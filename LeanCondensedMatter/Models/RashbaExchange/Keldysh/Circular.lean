@@ -153,6 +153,10 @@ private theorem disk_quarter {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ
   have ht (p : ℝ) (hp : p ∈ Set.uIcc 0 P) :
       IntervalIntegrable (fun θ => g p (θ + Real.pi / 2)) volume 0 (2 * Real.pi) :=
     (IntervalIntegrable.comp_add_right_iff).mpr (hi p hp _ _)
+  have hrot (p : ℝ) (hp : p ∈ Set.uIcc 0 P) :
+      IntervalIntegrable (fun θ => f (-(p * Real.sin θ)) (p * Real.cos θ))
+        volume 0 (2 * Real.pi) := by
+    simpa only [g, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, mul_neg] using ht p hp
   have he (p : ℝ) (hp : p ∈ Set.uIcc 0 P) :
       (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ) =
         (p : ℂ) • (∫ θ in (0 : ℝ)..(2 * Real.pi), f (-(p * Real.sin θ)) (p * Real.cos θ)) := by
@@ -164,8 +168,7 @@ private theorem disk_quarter {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ
     simpa only [g, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, mul_neg] using
       congrArg (fun z : W => (p : ℂ) • z) h
   have hr : DiskIntegrable P (fun x y => f (-y) x) := by
-    refine ⟨fun p hp => ?_, hf.radial.congr fun p hp => he p (Set.Ioc_subset_Icc_self hp)⟩
-    simpa only [g, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two, mul_neg] using ht p hp
+    exact ⟨hrot, hf.radial.congr fun p hp => he p (Set.Ioc_subset_Icc_self hp)⟩
   exact ⟨hr, intervalIntegral.integral_congr he⟩
 
 private theorem moment_map (L : PauliOperator →L[ℂ] PauliOperator) {f : ℝ → ℝ → PauliOperator}
@@ -175,12 +178,17 @@ private theorem moment_map (L : PauliOperator →L[ℂ] PauliOperator) {f : ℝ 
   have hi {a b : ℝ} {g : ℝ → PauliOperator} (h : IntervalIntegrable g volume a b) :
       IntervalIntegrable (fun x => L (g x)) volume a b :=
     ⟨L.integrable_comp h.1, L.integrable_comp h.2⟩
-  have _hangle (p : ℝ) (hp : p ∈ Set.uIcc 0 D.cutoff) := hi (hf.angular p hp)
+  have _hangle (p : ℝ) (hp : p ∈ Set.uIcc 0 D.cutoff) :
+      IntervalIntegrable (fun θ => L (f (p * Real.cos θ) (p * Real.sin θ)))
+        volume 0 (2 * Real.pi) := hi (hf.angular p hp)
+  have _hL : IntervalIntegrable (fun p : ℝ => L ((p : ℂ) • ∫ θ in (0 : ℝ)..(2 * Real.pi),
+      f (p * Real.cos θ) (p * Real.sin θ))) volume 0 D.cutoff := hi hf.radial
   have _hradial : IntervalIntegrable (fun p : ℝ => (p : ℂ) •
       ∫ θ in (0 : ℝ)..(2 * Real.pi), L (f (p * Real.cos θ) (p * Real.sin θ)))
       volume 0 D.cutoff := by
     apply (hi hf.radial).congr
     intro p hp
+    have _hli := _hangle p (Set.Ioc_subset_Icc_self hp)
     dsimp only
     rw [map_smul, L.intervalIntegral_comp_comm (hf.angular p (Set.Ioc_subset_Icc_self hp))]
   refine ⟨⟨_hangle, _hradial⟩, ?_⟩
@@ -310,27 +318,41 @@ section Adjoint
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
   [StarAddMonoid W] [NormedStarGroup W] [StarModule ℝ W] [CompleteSpace W]
 
-private theorem interval_star {u v : ℝ} {g : ℝ → W} (_hi : IntervalIntegrable g volume u v) :
-    star (∫ t in u..v, g t) = ∫ t in u..v, star (g t) :=
-  ((starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry.intervalIntegral_comp_comm g).symm
+omit [CompleteSpace W] in
+private theorem intervalIntegrable_star {u v : ℝ} {g : ℝ → W}
+    (hi : IntervalIntegrable g volume u v) :
+    IntervalIntegrable (fun t => star (g t)) volume u v := by
+  let L : W ≃ₗᵢ[ℝ] W := starₗᵢ ℝ
+  exact ⟨L.integrable_comp_iff.mpr hi.1, L.integrable_comp_iff.mpr hi.2⟩
+
+private theorem interval_star {u v : ℝ} {g : ℝ → W} (hi : IntervalIntegrable g volume u v) :
+    have _hs := intervalIntegrable_star hi
+    star (∫ t in u..v, g t) = ∫ t in u..v, star (g t) := by
+  intro hs
+  have _hi : IntervalIntegrable (fun t => (starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry (g t))
+      volume u v := hs
+  exact ((starₗᵢ ℝ : W ≃ₗᵢ[ℝ] W).toLinearIsometry.intervalIntegral_comp_comm g).symm
 
 variable [StarModule ℂ W]
 
 private theorem diskIntegrable_star {P : ℝ} {f : ℝ → ℝ → W} (hf : DiskIntegrable P f) :
     DiskIntegrable P (fun x y => star (f x y)) := by
-  have hs {u v : ℝ} {g : ℝ → W} (h : IntervalIntegrable g MeasureTheory.volume u v) :
-      IntervalIntegrable (fun t => star (g t)) MeasureTheory.volume u v := by
-    let L : W ≃ₗᵢ[ℝ] W := starₗᵢ ℝ
-    exact ⟨L.integrable_comp_iff.mpr h.1, L.integrable_comp_iff.mpr h.2⟩
-  refine ⟨fun p hp => hs (hf.1 p hp), ?_⟩
-  apply (hs hf.radial).congr
+  have ha (p : ℝ) (hp : p ∈ Set.uIcc 0 P) :
+      IntervalIntegrable (fun θ => star (f (p * Real.cos θ) (p * Real.sin θ)))
+        volume 0 (2 * Real.pi) := intervalIntegrable_star (hf.angular p hp)
+  refine ⟨ha, ?_⟩
+  apply (intervalIntegrable_star hf.radial).congr
   intro p hp
+  have _ha := ha p (Set.Ioc_subset_Icc_self hp)
   dsimp only
   rw [star_smul, interval_star (hf.angular p (Set.Ioc_subset_Icc_self hp))]
   simp
 
 private theorem disk_star {P : ℝ} {f : ℝ → ℝ → W} (hf : DiskIntegrable P f) :
     star (diskIntegral P f hf) = diskIntegral P (fun x y => star (f x y)) (diskIntegrable_star hf) := by
+  have _hs : IntervalIntegrable (fun t : ℝ => star ((t : ℂ) •
+      ∫ θ in (0 : ℝ)..(2 * Real.pi), f (t * Real.cos θ) (t * Real.sin θ))) volume 0 P :=
+    intervalIntegrable_star hf.radial
   have _hi := (diskIntegrable_star hf).radial
   have _ha := (diskIntegrable_star hf).angular
   unfold diskIntegral

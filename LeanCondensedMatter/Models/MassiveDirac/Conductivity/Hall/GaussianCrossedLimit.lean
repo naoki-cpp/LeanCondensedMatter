@@ -614,8 +614,12 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
     have h := tendsto_crossed_radial .psi e v m E ℏ P R hv hh.ne' (hp.trans hP).le hR hmetal hinside
     have hcutEq (s : ℝ) : f P s = radialPV (P / p) (mixedBesselKernel s)
         ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP)) := by
-      unfold f radialPV
-      rw [max_eq_right hcut]
+      have he (a b : ℝ) (ha : 1 < a) (hb : 1 < b) (hab : a = b) :
+          radialPV a (mixedBesselKernel s) ha (intervalIntegrable_shellMixed s ha) =
+            radialPV b (mixedBesselKernel s) hb (intervalIntegrable_shellMixed s hb) := by
+        subst b
+        rfl
+      exact he _ _ (one_lt_shellCutoff _) ((one_lt_div hp).mpr hP) (max_eq_right hcut)
     have hs := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := R) (f P) k
     rw [mul_zero, Complex.real_smul] at hs
     unfold F
