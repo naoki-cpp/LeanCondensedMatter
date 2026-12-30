@@ -183,7 +183,7 @@ private def occupiedExpectation : (Fock →L[ℂ] Fock) →L[ℂ] ℂ :=
 at the benchmark volume, frequency and positive switching rate. -/
 def channelConductivity (channel : ResponseChannel Fock) : ℂ :=
   QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential
-    ⟨6, by norm_num⟩ (7 / 10) (1 / 5)
+    ⟨6, by norm_num⟩ (7 / 10) (1 / 5) (Or.inr (by norm_num))
     (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 occupiedExpectation (7 / 10) (1 / 5)
       (adiabaticIntegrable_of_bounded_pos many _ _ _ _ _ (by norm_num)).lag)
 

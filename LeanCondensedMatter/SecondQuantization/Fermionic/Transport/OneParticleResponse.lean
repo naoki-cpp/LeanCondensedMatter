@@ -179,7 +179,7 @@ theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
     let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
       (ResponseChannel.infiniteTimeAdiabaticResponse
         (ResponseChannel.ofDisplacement many.hbar many.hamiltonian.1
           (finiteSecondQuantization D) (finiteSecondQuantization B) 1)

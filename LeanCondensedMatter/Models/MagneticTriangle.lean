@@ -185,21 +185,21 @@ theorem expectation_current_commutator (z : ℂ) :
 
 /-- The full finite-window conductivity, including its contact and volume
 normalization, has odd Hall part under flux reversal at every duration. -/
-theorem hallComponent_reverse (volume : PositiveVolume) (ω η T : ℝ) (z : ℂ) :
-    let σ := reciprocityData.conductivityFamily contact volume ω η T
+theorem hallComponent_reverse (volume : PositiveVolume) (ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (z : ℂ) :
+    let σ := reciprocityData.conductivityFamily contact volume ω η T hrate
     (σ z).hallComponent 0 1 = -(σ (star z)).hallComponent 0 1 := by
   intro σ
   apply ConductivityTensor.hallComponent_reverse σ reciprocityData.reverse
   exact (reciprocityData.conductivityFamily_isOnsagerReciprocal_iff contact
     (reciprocityData.contact_expectation_reverse contact contact_reverse)
-    volume ω η T).mpr (fun _ _ _ _ => rfl)
+    volume ω η T hrate).mpr (fun _ _ _ _ => rfl)
 
 /-- A nontrivial oriented two-hop difference suffices for nonzero Hall
 response for all short positive observation windows, not a DC limit. -/
 theorem eventually_hallComponent_ne_zero (volume : PositiveVolume) (ω η : ℝ)
     (hrate : ω ≠ 0 ∨ η ≠ 0) (z : ℂ) (hz : z ^ 2 ≠ star z ^ 2) :
     ∀ᶠ T in 𝓝[>] (0 : ℝ),
-      (reciprocityData.conductivityFamily contact volume ω η T z).hallComponent 0 1 ≠ 0 :=
+      (reciprocityData.conductivityFamily contact volume ω η T hrate z).hallComponent 0 1 ≠ 0 :=
   reciprocityData.eventually_hallComponent_ne_zero contact volume ω η hrate z 0 1
     (by rw [expectation_current_commutator]; exact sub_ne_zero.mpr hz)
 
@@ -216,7 +216,7 @@ theorem eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six
         (fun i => (reciprocityData.observable w i).1)
         (fun j => (reciprocityData.observable w j).1)
         (fun i j => (contact w i j).1)
-        volume (reciprocityData.system w).hbar ω η T
+        volume (reciprocityData.system w).hbar ω η T hrate
         (reciprocityData.density w).expectation
         (fun _ _ => QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand_all
           (reciprocityData.system w) _ _ _ ω η T)
@@ -233,13 +233,13 @@ theorem eventually_causal_hallComponent_ne_zero_and_reverse_pi_div_six
     with T (hT : 0 < T) hne
   intro σ
   have h (w : ℂ) :
-      (reciprocityData.conductivityFamily contact volume ω η T w).hallComponent 0 1 =
+      (reciprocityData.conductivityFamily contact volume ω η T hrate w).hallComponent 0 1 =
         (σ w).hallComponent 0 1 := by
     simp only [ConductivityTensor.hallComponent, σ, finiteTimeVectorPotentialConductivityTensor,
       reciprocityData.conductivityFamily_component_eq_finiteTimeAdiabaticResponse
-        contact volume ω η T hT.le w]
+        contact volume ω η T hrate hT.le w]
   rw [← h z, ← h (star z)]
-  exact ⟨hne, hallComponent_reverse volume ω η T z⟩
+  exact ⟨hne, hallComponent_reverse volume ω η T hrate z⟩
 
 end
 end QuantumTheory.Models.MagneticTriangle

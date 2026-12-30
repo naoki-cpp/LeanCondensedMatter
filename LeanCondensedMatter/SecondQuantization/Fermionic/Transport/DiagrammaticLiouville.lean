@@ -278,7 +278,7 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
       ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_iff.mp (ht s)⟩, hbar, hhbar⟩
     let channel := fun s => peierlsResponseChannel (b s) geometry measured source (K s) hbar q
     let z := Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)
-    let σ := QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+    let σ := QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
     LinearMap.finiteWeightedSum weight (fun s =>
       σ (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) z (t : ℂ))) =
     LinearMap.finiteWeightedSum weight (fun s =>

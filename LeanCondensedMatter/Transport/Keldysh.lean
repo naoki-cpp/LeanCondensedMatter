@@ -191,7 +191,8 @@ def field (s : SpectralSide) (j : ι) (p : P) (E : ℝ)
     (D.current j p) (D.fieldSelfEnergy s j E)
 
 /-- Occupied coefficient in the linear lesser response. -/
-def lesserII (j : ι) (p : P) (E : ℝ) : Op :=
+def lesserII (j : ι) (p : P) (E : ℝ)
+    (_hd : ∀ s, DifferentiableAt ℝ (D.green s p) E) : Op :=
   seaGreen (D.green .retarded p E) (D.green .advanced p E)
     (deriv (D.green .retarded p) E) (deriv (D.green .advanced p) E)
     (D.current j p) (D.fieldSelfEnergy .retarded j E) (D.fieldSelfEnergy .advanced j E)
@@ -200,7 +201,7 @@ def lesserII (j : ι) (p : P) (E : ℝ) : Op :=
 The zero-temperature step is handled separately by cutting the energy window. -/
 theorem lesser_eq (j : ι) (p : P) (E : ℝ) {f : ℝ → ℂ} {slope : ℂ}
     (hf : HasDerivAt f slope E) (hd : ∀ s, DifferentiableAt ℝ (D.green s p) E) :
-    deriv f E • D.lesserI j p E + f E • D.lesserII j p E =
+    deriv f E • D.lesserI j p E + f E • D.lesserII j p E hd =
       slope • D.lesserI j p E +
         f E • (D.field .advanced j p E (hd .advanced) - D.field .retarded j p E (hd .retarded)) := by
   rw [hf.deriv, lesserII, seaGreen_eq]
@@ -214,9 +215,24 @@ variable [FiniteDimensional ℂ V]
 def surfaceKernel (i j : ι) (μ : ℝ) (p : P) : ℂ :=
   I * finiteDimensionalOperatorTrace (D.current i p * D.lesserI j p μ)
 
+open scoped Classical in
+/-- Energy density of the occupied trace on the integration window. The
+extension by zero outside the window needs no off-window derivatives. -/
+def occupied (i j : ι) (a μ : ℝ) (p : P)
+    (hd : ∀ E ∈ Set.uIcc a μ, ∀ s, DifferentiableAt ℝ (D.green s p) E) (E : ℝ) : ℂ :=
+  if h : E ∈ Set.uIcc a μ then
+    -I * finiteDimensionalOperatorTrace (D.current i p * D.lesserII j p E (hd E h))
+  else 0
+
+/-- Regularity at fixed momentum on the occupied energy window. -/
+structure SeaRegular (i j : ι) (a μ : ℝ) (p : P) : Prop where
+  differentiable : ∀ E ∈ Set.uIcc a μ, ∀ s, DifferentiableAt ℝ (D.green s p) E
+  integrable : IntervalIntegrable (D.occupied i j a μ p differentiable) MeasureTheory.volume a μ
+
 /-- Occupied trace on the energy window [a, μ]. -/
-def seaKernel (i j : ι) (a μ : ℝ) (p : P) : ℂ :=
-  ∫ E in a..μ, -I * finiteDimensionalOperatorTrace (D.current i p * D.lesserII j p E)
+def seaKernel (i j : ι) (a μ : ℝ) (p : P) (h : D.SeaRegular i j a μ p) : ℂ :=
+  have _hi := h.integrable
+  ∫ E in a..μ, D.occupied i j a μ p h.differentiable E
 
 end Trace
 
@@ -240,24 +256,45 @@ theorem surfaceKernel_clean
   simp only [clean, smul_zero, add_zero, suppliedGreenStredaIPrimitiveTraceKernel,
     retardedResolvent, advancedResolvent]
 
-/-- Clean spectral derivatives give the conventional Středa II kernel
-without dropping either same-side field correction. -/
-theorem seaKernel_clean [CompleteSpace V]
+private theorem occupied_clean [CompleteSpace V]
     (H : P → Op) (J : ι → P → Op) (η : ℝ) (i j : ι) (a μ : ℝ) (p : P)
-    (hH : IsSelfAdjoint (H p)) (hη : 0 < η) :
-    (clean H J η).seaKernel i j a μ p =
-      ∫ E in a..μ, regularizedStredaIITraceKernel (H p) (J i p) (J j p) E η := by
-  unfold seaKernel
-  apply intervalIntegral.integral_congr
-  intro E _
+    (hH : IsSelfAdjoint (H p)) (hη : 0 < η)
+    (h : ∀ E ∈ Set.uIcc a μ, ∀ s, DifferentiableAt ℝ ((clean H J η).green s p) E)
+    (E : ℝ) (hE : E ∈ Set.uIcc a μ) :
+    (clean H J η).occupied i j a μ p h E =
+      regularizedStredaIITraceKernel (H p) (J i p) (J j p) E η := by
   have hd (s : SpectralSide) : HasDerivAt ((clean H J η).green s p)
       (-(spectralResolvent s (H p) E η ^ 2)) E :=
     hasDerivAt_resolvent_spectralParameterOfRegulator_energy (H p) hH E
       (s.regulator η) (s.regulator_ne_zero hη.ne')
   have _hdiff (s : SpectralSide) := (hd s).differentiableAt
-  dsimp only
-  rw [lesserII, (hd .retarded).deriv, (hd .advanced).deriv]
+  rw [occupied, dite_eq_left hE, lesserII, (hd .retarded).deriv, (hd .advanced).deriv]
   exact trace_seaGreen_clean (H p) (J i p) (J j p) E η
+
+/-- Positive width gives all regularity needed for the clean occupied response. -/
+theorem seaRegular_clean [CompleteSpace V]
+    (H : P → Op) (J : ι → P → Op) (η : ℝ) (i j : ι) (a μ : ℝ) (p : P)
+    (hH : IsSelfAdjoint (H p)) (hη : 0 < η) :
+    (clean H J η).SeaRegular i j a μ p := by
+  have hd : ∀ E ∈ Set.uIcc a μ, ∀ s, DifferentiableAt ℝ ((clean H J η).green s p) E :=
+    fun E _ s => (hasDerivAt_resolvent_spectralParameterOfRegulator_energy (H p) hH E
+      (s.regulator η) (s.regulator_ne_zero hη.ne')).differentiableAt
+  refine ⟨hd, ?_⟩
+  apply ((continuous_regularizedStredaIITraceKernel_energy (H p) hH (J i p) (J j p) η hη
+    ).intervalIntegrable a μ).congr
+  exact fun E hE => (occupied_clean H J η i j a μ p hH hη hd E (Set.Ioc_subset_Icc_self hE)).symm
+
+/-- Clean spectral derivatives give the conventional Středa II kernel
+without dropping either same-side field correction. -/
+theorem seaKernel_clean [CompleteSpace V]
+    (H : P → Op) (J : ι → P → Op) (η : ℝ) (i j : ι) (a μ : ℝ) (p : P)
+    (hH : IsSelfAdjoint (H p)) (hη : 0 < η) :
+    (clean H J η).seaKernel i j a μ p (seaRegular_clean H J η i j a μ p hH hη) =
+      ∫ E in a..μ, regularizedStredaIITraceKernel (H p) (J i p) (J j p) E η := by
+  have _hi := (continuous_regularizedStredaIITraceKernel_energy (H p) hH (J i p) (J j p) η hη
+    ).intervalIntegrable (μ := MeasureTheory.volume) a μ
+  unfold seaKernel
+  exact intervalIntegral.integral_congr fun E hE => occupied_clean H J η i j a μ p hH hη _ E hE
 
 /-- At fixed momentum and positive width, the zero-temperature clean response
 equals the finite-window Bastin integral plus the lower endpoint primitive.
@@ -265,7 +302,8 @@ The identity precedes momentum integration and any zero-width limit. -/
 theorem surfaceKernel_add_seaKernel_clean [CompleteSpace V]
     (H : P → Op) (J : ι → P → Op) (η : ℝ) (i j : ι) (a b μ : ℝ) (p : P)
     (hH : IsSelfAdjoint (H p)) (hη : 0 < η) (hμ : μ ∈ Set.Icc a b) :
-    (clean H J η).surfaceKernel i j μ p + (clean H J η).seaKernel i j a μ p =
+    (clean H J η).surfaceKernel i j μ p + (clean H J η).seaKernel i j a μ p
+      (seaRegular_clean H J η i j a μ p hH hη) =
       regularizedTracedBastinEnergyIntegral (H p) (J i p) (J j p) η a b
         (fun E => (zeroTemperatureOccupation μ E : ℂ)) hH hη
           (intervalIntegrable_zeroTemperatureOccupation_complex μ a b) +

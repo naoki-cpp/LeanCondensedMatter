@@ -32,7 +32,8 @@ private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) [NeZero ℏ] (hv : v 
   intro l
   have hN := Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
     e v m E ℏ P hv hh hmetal hcut
-  apply hN.curry_nhds
+  refine tendsto_iff_forall_eventually_mem.mpr fun s hs => eventually_curry_iff.mpr ?_
+  have hboundary := eventually_comap.mp (hN.eventually (eventually_mem_nhds_iff.mpr hs))
   have hr : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization v m E W ℏ P)
       l (𝓝 0) := by
     have hw : Tendsto (fun W : ℝ => W) l (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
@@ -41,10 +42,11 @@ private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) [NeZero ℏ] (hv : v 
   filter_upwards [hr.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
       eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
         v m E ℏ P hv hh.ne' hmetal hcut,
-      (show ∀ᶠ t in l, 0 < t from self_mem_nhdsWithin)] with W hren hdet hw
+      (show ∀ᶠ t in l, 0 < t from self_mem_nhdsWithin), hboundary] with W hren hdet hw hb
   let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hP, hv, hh.ne', hw, hmetal, hcut⟩
-  exact ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
+  have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
     (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
+  exact hη.eventually_mem (hb ⟨W, hw⟩ rfl)
 
 
 /-- The leading Gaussian white-noise Hall response from the finite-width

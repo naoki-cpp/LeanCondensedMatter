@@ -189,8 +189,9 @@ structure RegularBoundary (X : ℝ → FieldResponse) (a μ : ℝ) : Prop where
     (X z.1.1).measured 0 ((X z.1.1).pair μ raising) z.1.2 z.2)
   bare : ∀ i j, Continuous (fun z : (ℝ × ℝ) × ℝ =>
     (X z.1.1).measured i ((X z.1.1).surface j μ 0) z.1.2 z.2)
+  energy : ∀ η i j p, (X η).response.SeaRegular i j a μ p
   sea : ∀ i j, Continuous (fun z : (ℝ × ℝ) × ℝ =>
-    (X z.1.1).response.seaKernel i j a μ (z.1.2, z.2))
+    (X z.1.1).response.seaKernel i j a μ (z.1.2, z.2) (energy z.1.1 i j _))
 
 /-- Joint continuity at fixed density gives all disk-integrability witnesses. -/
 theorem RegularBoundary.momentIntegrable {X : ℝ → FieldResponse} {a μ : ℝ}
@@ -201,8 +202,8 @@ theorem RegularBoundary.momentIntegrable {X : ℝ → FieldResponse} {a μ : ℝ
     (fun t => (X t).measured 0 ((X t).pair μ raising)) h.trace η
   bare i j := diskIntegrable_of_continuous _
     (fun t => (X t).measured i ((X t).surface j μ 0)) (h.bare i j) η
-  sea i j := diskIntegrable_of_continuous _
-    (fun t x y => (X t).response.seaKernel i j a μ (x, y)) (h.sea i j) η
+  sea i j := ⟨h.energy η i j, diskIntegrable_of_continuous _
+    (fun t x y => (X t).response.seaKernel i j a μ (x, y) (h.energy t i j _)) (h.sea i j) η⟩
 
 private theorem diskIntegral_cutoff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
     [CompleteSpace V] (F : ℝ → ℝ → ℝ → V)
@@ -275,7 +276,7 @@ theorem RegularBoundary.limits {X : ℝ → FieldResponse} {a μ e : ℝ}
       (fun i j => hc (fun η => (X η).measured i ((X η).surface j μ 0)) (h.bare i j))).continuousWithinAt
   · exact fun r => (hs r (fun η i j => (X η).response.sigmaII i j a μ (X η).hbar (X η).cutoff
         ((h.momentIntegrable η).sea i j))
-      (fun i j => hc (fun η x y => (X η).response.seaKernel i j a μ (x, y)) (h.sea i j))).continuousWithinAt
+      (fun i j => hc (fun η x y => (X η).response.seaKernel i j a μ (x, y) (h.energy η i j _)) (h.sea i j))).continuousWithinAt
 
 /-- A radial primitive represents the actual retarded diagonal loop at every
 moving cutoff on the physical interval, eventually along the density limit. -/

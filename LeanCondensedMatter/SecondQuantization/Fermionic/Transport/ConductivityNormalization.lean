@@ -88,13 +88,13 @@ noncomputable def finiteTimeGeometricConductivity
     {I : Type*} (volume : PositiveVolume)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) :
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) :
     ConductivityTensor I :=
   finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
     (fun i => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction i))
     (fun j => boundedDirectionalCurrent geometry (system.hbar : ℂ) (q : ℂ) K (direction j))
     (fun i j => boundedMixedDirectionalContact geometry (system.hbar : ℂ) (q : ℂ) K (direction i) (direction j))
-    volume system.hbar ω η T
+    volume system.hbar ω η T hrate
     (QuantumTheory.gibbsState system.hamiltonian β).expectation
     (fun _ _ => intervalIntegrable_finiteTimeRetardedIntegrand_all system _ _ _ ω η T)
 
@@ -110,14 +110,14 @@ theorem finiteTimeGeometricConductivity_linearMixing
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
     (geometry : Site → E) (direction : I → E →ₗ[ℝ] ℝ)
-    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (q β ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (p : Equiv.Perm Site) (L : E →ₗ[ℝ] E) (a : E)
     (hposition : ∀ x, geometry (p x) = L (geometry x) + a)
     (hK : ∀ x y, K.toFinsuppMatrix (p x) (p y) = K.toFinsuppMatrix x y)
     (R : I → I → ℝ)
     (hDirection : ∀ i, (direction i).comp L = ∑ k, R i k • direction k) :
-    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
+    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T hrate
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
       σ.component i j := by
   classical
@@ -160,7 +160,7 @@ theorem finiteTimeGeometricConductivity_linearMixing
   exact finiteTimeGibbsConductivity_linearMixing system W.symm
     (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hHinv)
     J J C (fun i k => (R i k : ℂ)) (fun j l => (R j l : ℂ))
-    volume β ω η T hT
+    volume β ω η T hrate hT
     (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hJ)
     (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hJ)
     (by simpa only [Φ, LinearIsometryEquiv.symm_conjStarAlgEquiv] using hC) i j
@@ -181,7 +181,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis I ℝ V)
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
-    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (hLift : ∃ s : X.symmetryGroup,
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
@@ -189,7 +189,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
     let geometry : X.Site → V := Subtype.val
     let direction := b.toBasis.coord
     let R : Matrix I I ℝ := fun i k => direction i ((g : V ≃ₗᵢ[ℝ] V) (b k))
-    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
+    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T hrate
     ∀ i j, (∑ k, ∑ l, ((R i k : ℂ) * (R j l : ℂ)) * σ.component k l) =
       σ.component i j := by
   classical
@@ -209,7 +209,7 @@ theorem finiteTimeCrystalConductivity_pointGroup
   have hDirection (i : I) : (direction i).comp L = ∑ k, R i k • direction k :=
     (b.toBasis.sum_dual_apply_smul_coord ((direction i).comp L)).symm
   exact finiteTimeGeometricConductivity_linearMixing volume system geometry direction
-    K q β ω η T hT hHamiltonian p L (e 0) hposition hK R hDirection
+    K q β ω η T hrate hT hHamiltonian p L (e 0) hposition hK R hDirection
 
 /-- A proper planar rotation of the actual sample forces rotational isotropy
 of its normalized finite-time Gibbs Kubo tensor if the squared linear action
@@ -225,7 +225,7 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis (Fin 2) ℝ V)
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
-    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (hRotation : LinearMap.det (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = 1)
     (hOrder : ((g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap) ^ 2 ≠ 1)
@@ -233,11 +233,11 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation
       X.symmetryLinearPartHom (V := V) s = (g : V ≃ₗᵢ[ℝ] V) ∧
       ∀ x y : X.Site, K.toFinsuppMatrix (s • x) (s • y) = K.toFinsuppMatrix x y) :
     (finiteTimeGeometricConductivity volume system Subtype.val b.toBasis.coord
-      K q β ω η T).IsPlanarIsotropic := by
+      K q β ω η T hrate).IsPlanarIsotropic := by
   let L := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
   let R := LinearMap.toMatrix b.toBasis b.toBasis L
   let σ := finiteTimeGeometricConductivity volume system Subtype.val b.toBasis.coord
-    K q β ω η T
+    K q β ω η T hrate
   have horth : R * R.transpose = 1 :=
     (Matrix.mem_orthogonalGroup_iff _ _).mp
       (LinearIsometryEquiv.toMatrix_mem_unitaryGroup (g : V ≃ₗᵢ[ℝ] V) b b)
@@ -260,7 +260,7 @@ theorem finiteTimeCrystalConductivity_isPlanarIsotropic_of_rotation
     rw [Module.Basis.coord_apply]
     exact LinearMap.toMatrix_apply b.toBasis b.toBasis L a k
   simpa only [hR] using
-    finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T
+    finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T hrate
       hT hHamiltonian hLift i j
 
 /-- An orientation-reversing symmetry of the actual planar sample that
@@ -278,7 +278,7 @@ theorem finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection
     (g : X.pointGroup (V := V)) (b : OrthonormalBasis (Fin 2) ℝ V)
     (volume : PositiveVolume)
     (system : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation X.Site)))
-    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hT : 0 ≤ T)
+    (K : (X.Site →₀ ℂ) →ₗ[ℂ] (X.Site →₀ ℂ)) (q β ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (hT : 0 ≤ T)
     (hHamiltonian : system.hamiltonian.1 = boundedOneBodyOperator K)
     (hReflection : LinearMap.det (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap = -1)
     (hLift : ∃ s : X.symmetryGroup,
@@ -286,7 +286,7 @@ theorem finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection
       ∀ x y : X.Site, K.toFinsuppMatrix (s • x) (s • y) = K.toFinsuppMatrix x y) :
     let geometry : X.Site → V := Subtype.val
     let direction := b.toBasis.coord
-    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T
+    let σ := finiteTimeGeometricConductivity volume system geometry direction K q β ω η T hrate
     ∀ i j, σ.hallComponent i j = 0 := by
   intro geometry direction σ
   let L := (g : V ≃ₗᵢ[ℝ] V).toLinearEquiv.toLinearMap
@@ -300,7 +300,7 @@ theorem finiteTimeCrystalConductivity_hallComponent_eq_zero_of_reflection
     exact hReflection
   exact σ.hallComponent_eq_zero_of_planar_symmetry R false
     (by rw [hdet]; norm_num)
-    (finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T hT hHamiltonian hLift)
+    (finiteTimeCrystalConductivity_pointGroup X g b volume system K q β ω η T hrate hT hHamiltonian hLift)
 
 end
 end Transport

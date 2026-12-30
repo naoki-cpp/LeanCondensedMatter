@@ -166,7 +166,7 @@ theorem exists_stationary_fock_response :
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ 1 1
           (adiabaticIntegrable_of_bounded_pos many _ _ _ 1 1 zero_lt_one).lag =
         (3 - Complex.I) / 10 ∧
-      Transport.finiteVolumeConductivityFromVectorPotential ⟨1, by norm_num⟩ 1 1
+      Transport.finiteVolumeConductivityFromVectorPotential ⟨1, by norm_num⟩ 1 1 (Or.inr one_ne_zero)
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ 1 1
           (adiabaticIntegrable_of_bounded_pos many _ _ _ 1 1 zero_lt_one).lag) =
         -(2 + Complex.I) / 10 := by

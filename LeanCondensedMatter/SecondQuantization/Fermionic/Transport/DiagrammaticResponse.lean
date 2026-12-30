@@ -429,9 +429,10 @@ theorem finiteVolumeConductivity_peierlsThermalResponse_zero_eq_finiteTable
     (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (hhbar : 0 < hbar)
     (m : ℤ) (hm : 0 < m) (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     let ν := 2 * Real.pi * (m : ℝ) / β
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar)
+    have hrate : (0 : ℝ) ≠ 0 ∨ ν / hbar ≠ 0 := Or.inr (by dsimp only [ν]; positivity)
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume 0 (ν / hbar) hrate
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g 0) =
-      QuantumTheory.Transport.finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 (ν / hbar)
+      QuantumTheory.Transport.finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 (ν / hbar) hrate
         (freePeierlsConductivityTable b geometry measured source K ε β μ q hbar) := by
   dsimp only
   rw [peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
@@ -623,11 +624,11 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     (hOne : one.hamiltonian.1 = Common.finiteHilbertOperatorAlgEquiv (b.repr.conjAlgEquiv ℂ K))
     (hMany : many.hamiltonian.1 = AlgebraicFock.finiteHilbertDgamma b K)
     (hh : many.hbar = one.hbar) :
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol ω η
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol ω η (Or.inr hη.ne')
       ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
         (freePropagatorGroup many) many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η
         (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag) =
-    QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η
+    QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η (Or.inr hη.ne')
       (freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar) := by
   let U := peierlsEnergyCoordinates b
   let J := LinearMap.oneParticleDirectionalCurrent geometry (one.hbar : ℂ) (q : ℂ) K
@@ -641,7 +642,7 @@ theorem finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
   have h := finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many
     hH hh ε hdiag β μ (U (J measured)) (U (J source)) (U C) ω η hη
   rw [finiteSecondQuantization_peierlsResponseChannel b geometry measured source K one.hbar q] at h
-  exact h.trans (congrArg (QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η)
+  exact h.trans (congrArg (QuantumTheory.Transport.finiteConductivityTableValue vol one.hbar ω η (Or.inr hη.ne'))
     (freePeierlsConductivityTable_eq_quadraticCoordinates b geometry measured source K ε β μ q one.hbar))
 
 open Filter QuantumTheory.Transport in
@@ -675,7 +676,7 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
       ((b s).repr.conjAlgEquiv ℂ (LinearMap.oneParticleDirectionalCurrent
         geometry ((one s).hbar : ℂ) (q : ℂ) (K s) d))
     Tendsto (fun x => ∑ s, w s *
-      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x)
+      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x) (Or.inr (hpos x).ne')
         (ResponseChannel.infiniteTimeAdiabaticResponse
           (peierlsResponseChannel (b s) geometry measured source (K s) (one s).hbar q)
           (freePropagatorGroup (many s)) (many s).hbar
@@ -743,7 +744,7 @@ theorem tendsto_freePeierlsConductivity_re_zero
     (hMany : many.hamiltonian.1 = AlgebraicFock.finiteHilbertDgamma b K)
     (hh : many.hbar = one.hbar) :
     Filter.Tendsto (fun η : Set.Ioi (0 : ℝ) =>
-      (QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol 0 η.1
+      (QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential vol 0 η.1 (Or.inr (ne_of_gt η.2))
         ((peierlsResponseChannel b geometry measured source K one.hbar q).infiniteTimeAdiabaticResponse
           (freePropagatorGroup many) many.hbar
           (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation 0 η.1
@@ -788,7 +789,7 @@ theorem tendsto_freePeierlsConductivity_re_zero
     ⟨ε, fun i => f (ε i), _, _⟩)) at ht
   simp_rw [hm] at ht
   rw [hzero] at ht
-  refine (ht.comp tendsto_comap).congr' (Eventually.of_forall fun η => ?_)
+  refine ht.congr' (Eventually.of_forall fun η => ?_)
   exact congrArg Complex.re (finiteVolumeConductivity_freePeierlsChannel_eq_finiteTable
     vol b geometry measured source K ε β μ q 0 η.1 η.2 one many hK hOne hMany hh).symm
 

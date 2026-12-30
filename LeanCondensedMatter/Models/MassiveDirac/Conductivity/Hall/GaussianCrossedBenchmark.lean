@@ -274,7 +274,8 @@ theorem tendsto_bornLadder_add_adoBesselReferences
       Complex.besselJ 0 (r : ℂ) * Y₁ r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹)
     (h₀ : ∀ s > 0, HasDerivAt Y₀ (-Y₁ s) s)
     (h₁ : ∀ s > 0, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s)
-    (w lo hi : ℕ → ℝ) (hw : Tendsto w atTop (nhdsWithin 0 (Set.Ioi 0)))
+    (w : ℕ → Set.Ioi (0 : ℝ)) (lo hi : ℕ → ℝ)
+    (hw : Tendsto w atTop (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))))
     (hl : Tendsto lo atTop (nhdsWithin 0 (Set.Ioi 0)))
     (hu : Tendsto hi atTop atTop) :
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
@@ -286,7 +287,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
       Tendsto B (nhdsWithin 0 (Set.Ioi 0)) (𝓝 d) →
       Tendsto (fun n =>
         (FiniteCutoffBornDyson.surfaceBoundary
-          e v m μ (w n) hbar pMax).hallComponent 0 1 +
+          e v m μ (w n).1 hbar pMax (show 0 < (w n).1 from (w n).2).ne').hallComponent 0 1 +
         (Real.pi : ℂ) * X * (∫ s in (0 : ℝ)..hi n,
           Complex.besselJ 1 (s : ℂ) ^ 2 *
             (Complex.besselJ 1 (s : ℂ) * Y₀ s - Complex.besselJ 0 (s : ℂ) * Y₁ s)) +

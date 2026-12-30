@@ -54,7 +54,7 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
       (finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
         j e v m μ η W hbar P - currentOperator j e v))
     (hI : DiskIntegrable P (fun x y => D.surfaceKernel i j μ (x, y)))
-    (hII : DiskIntegrable P (fun x y => D.seaKernel i j a μ (x, y))) :
+    (hII : D.SeaDiskIntegrable i j a μ P) :
     let G := fun x y s E => finiteCutoffContinuumBornDysonGreenOperator s v m x y E η W hbar P
     ∀ (dG : ℝ → ℝ → SpectralSide → ℝ → DiracHilbert →L[ℂ] DiracHilbert)
       (hd : ∀ x y s, ∀ E ∈ Set.uIcc a μ, HasDerivAt (G x y s) (dG x y s E) E),
@@ -67,12 +67,12 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
         diskConductivity hbar P (fun x y =>
           ∫ E in a..μ, sided x y .retarded E - sided x y .advanced E)
           (by
-            convert hII using 1
+            convert hII.disk using 1
             funext x y
             unfold seaKernel
             apply intervalIntegral.integral_congr
             intro E hE
-            simp only [sided, lesserII, trace_seaGreen, hG, hJ, G,
+            simp only [sided, occupied, dite_eq_left hE, lesserII, trace_seaGreen, hG, hJ, G,
               ← (hd x y .retarded E hE).deriv, ← (hd x y .advanced E hE).deriv]) := by
   intro G dG hd sided _he
   refine congrArg₂ (· + ·) (surface_eq D i j e v m μ η W hbar P hI ?_) ?_
@@ -86,7 +86,7 @@ theorem sigmaI_add_sigmaII_bornDyson (i j : Fin 2) (e v m a μ η W hbar P : ℝ
     unfold seaKernel
     apply intervalIntegral.integral_congr
     intro E hE
-    simp only [sided, lesserII, trace_seaGreen, hG, hJ, G,
+    simp only [sided, occupied, dite_eq_left hE, lesserII, trace_seaGreen, hG, hJ, G,
       ← (hd x y .retarded E hE).deriv, ← (hd x y .advanced E hE).deriv]
 
 /-- In the zero-disorder specialization the existing finite-broadening
@@ -97,14 +97,14 @@ theorem sigmaI_add_sigmaII_zero_disorder (i j : Fin 2) (e v m a μ hbar P : ℝ)
     let J := fun k (_ : ℝ × ℝ) => currentOperator k e v
     let C := clean H J η
     ∀ (hI : DiskIntegrable P (fun x y => C.surfaceKernel i j μ (x, y)))
-      (hII : DiskIntegrable P (fun x y => C.seaKernel i j a μ (x, y))),
+      (hII : C.SeaDiskIntegrable i j a μ P),
     sigmaI C i j μ hbar P hI + sigmaII C i j a μ hbar P hII =
       (FiniteCutoffBornDyson.surfaceTensor e v m μ η 0 hbar P).component i j +
         diskConductivity hbar P (fun x y =>
           ∫ E in a..μ, regularizedStredaIITraceKernel
             (H (x, y)) (J i (x, y)) (J j (x, y)) E η)
           (by
-            convert hII using 1
+            convert hII.disk using 1
             exact funext fun x => funext fun y =>
               (seaKernel_clean H J η i j a μ (x, y) (hamiltonianOperator_isSelfAdjoint v m x y) hη).symm) := by
   intro H J C hI hII

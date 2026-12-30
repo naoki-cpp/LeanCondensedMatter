@@ -95,11 +95,11 @@ theorem contact_expectation_reverse
 Its physical interpretation for mixed observables requires matching source
 and force conventions; the formula alone does not establish that identification. -/
 noncomputable def conductivityFamily
-    (volume : PositiveVolume) (omega eta duration : ℝ) :
+    (volume : PositiveVolume) (omega eta duration : ℝ) (hrate : omega ≠ 0 ∨ eta ≠ 0) :
     M → ConductivityTensor d :=
   fun m =>
     { component := fun i j =>
-        finiteVolumeConductivityFromVectorPotential volume omega eta
+        finiteVolumeConductivityFromVectorPotential volume omega eta hrate
           (finiteTimeAdiabaticTransform
             (fun t => commutatorSusceptibility
               (freePropagatorGroup (data.system m)) (data.system m).hbar
@@ -114,9 +114,9 @@ exactly the normalized causal `ResponseChannel` evaluation with the same
 current in both slots and the same contact. This identifies representations,
 not a mixed-current force response or a DC limit. -/
 theorem conductivityFamily_component_eq_finiteTimeAdiabaticResponse
-    (volume : PositiveVolume) (ω η T : ℝ) (hT : 0 ≤ T) (m : M) (i j : d) :
-    (data.conductivityFamily contact volume ω η T m).component i j =
-      finiteVolumeConductivityFromVectorPotential volume ω η
+    (volume : PositiveVolume) (ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (hT : 0 ≤ T) (m : M) (i j : d) :
+    (data.conductivityFamily contact volume ω η T hrate m).component i j =
+      finiteVolumeConductivityFromVectorPotential volume ω η hrate
         ((⟨(data.observable m i).1, (data.observable m j).1, (contact m i j).1⟩ :
           ResponseChannel H).finiteTimeAdiabaticResponse
           (freePropagatorGroup (data.system m)) (data.system m).hbar
@@ -132,23 +132,21 @@ theorem conductivityFamily_component_eq_finiteTimeAdiabaticResponse
       (data.system m) (data.density m) (data.density_stationary m)) ω η hT
     (intervalIntegrable_finiteTimeCommutatorIntegrand (data.system m)
       (data.density m).expectation _ _ ω η T)
-  exact congrArg (finiteVolumeConductivityFromVectorPotential volume ω η) h.symm
+  exact congrArg (finiteVolumeConductivityFromVectorPotential volume ω η hrate) h.symm
 
 /-- At a nonzero field normalization, signed Onsager–Casimir exchange holds
 exactly when the contact expectations transform with the same parity product.
 The instantaneous term is a mean, not the operator itself
 ([Shimizu–Yuge, Eqs. (16)–(18)](https://arxiv.org/pdf/1101.1585#page=3)).
-At `ω = η = 0` the totalized inverse
-sets both coefficients to zero; that branch is not a DC limit. -/
+The singular zero-field conversion is excluded. -/
 theorem conductivityFamily_reverse_iff
-    (volume : PositiveVolume) (ω η T : ℝ) (m : M) (i j : d) :
-    (data.conductivityFamily contact volume ω η T m).component i j =
+    (volume : PositiveVolume) (ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (m : M) (i j : d) :
+    (data.conductivityFamily contact volume ω η T hrate m).component i j =
       ((data.parity i * data.parity j : ℝ) : ℂ) *
-        (data.conductivityFamily contact volume ω η T (data.reverse m)).component j i ↔
+        (data.conductivityFamily contact volume ω η T hrate (data.reverse m)).component j i ↔
       (data.density m).expectation (contact m i j).1 =
         ((data.parity i * data.parity j : ℝ) : ℂ) *
-          (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1 ∨
-      ω = 0 ∧ η = 0 := by
+          (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1 := by
   have hi (n : M) (a b : d) : IntervalIntegrable
       (fun t => adiabaticFrequencyPhase ω η t * commutatorSusceptibility
         (freePropagatorGroup (data.system n)) (data.system n).hbar
@@ -161,9 +159,7 @@ theorem conductivityFamily_reverse_iff
   have hf := hi m i j
   have hr := hi (data.reverse m) j i
   have hs := hr.const_mul ((data.parity i * data.parity j : ℝ) : ℂ)
-  rw [← finiteVolumeConductivityNormalization_eq_zero_iff volume ω η]
-  by_cases h : finiteVolumeConductivityNormalization volume ω η = 0
-  · simp [conductivityFamily, finiteVolumeConductivityFromVectorPotential, h]
+  have h := finiteVolumeConductivityNormalization_ne_zero volume ω η hrate
   have hphase (t : ℝ) (z : ℂ) : adiabaticFrequencyPhase ω η t *
       (((data.parity i * data.parity j : ℝ) : ℂ) * z) =
       ((data.parity i * data.parity j : ℝ) : ℂ) * (adiabaticFrequencyPhase ω η t * z) :=
@@ -171,7 +167,7 @@ theorem conductivityFamily_reverse_iff
   simp only [conductivityFamily, finiteVolumeConductivityFromVectorPotential, finiteTimeAdiabaticTransform,
     data.commutatorSusceptibility_reverse m i j, hphase]
   rw [intervalIntegral.integral_const_mul, ← mul_assoc, mul_add, mul_left_inj' h,
-    add_right_inj, or_iff_left h]
+    add_right_inj]
 
 /-- Under signed Onsager–Casimir exchange, the *unsigned* tensor law holds
 exactly when every nonzero response couples observables of equal parity.
@@ -183,8 +179,8 @@ theorem conductivityFamily_isOnsagerReciprocal_iff
     (hcontact : ∀ m i j, (data.density m).expectation (contact m i j).1 =
       ((data.parity i * data.parity j : ℝ) : ℂ) *
         (data.density (data.reverse m)).expectation (contact (data.reverse m) j i).1)
-    (volume : PositiveVolume) (omega eta duration : ℝ) :
-    let σ := data.conductivityFamily contact volume omega eta duration
+    (volume : PositiveVolume) (omega eta duration : ℝ) (hrate : omega ≠ 0 ∨ eta ≠ 0) :
+    let σ := data.conductivityFamily contact volume omega eta duration hrate
     ConductivityTensor.IsOnsagerReciprocal σ data.reverse ↔
       ∀ m i j, (σ m).component i j ≠ 0 → data.parity i = data.parity j := by
   intro σ
@@ -193,8 +189,8 @@ theorem conductivityFamily_isOnsagerReciprocal_iff
     rw [Complex.ofReal_eq_one]
     rcases data.parity_sign j with hj | hj <;> simp [hj, neg_eq_iff_eq_neg]
   have hsigned (m i j) :=
-    (data.conductivityFamily_reverse_iff contact volume omega eta duration m i j).mpr
-      (.inl (hcontact m i j))
+    (data.conductivityFamily_reverse_iff contact volume omega eta duration hrate m i j).mpr
+      (hcontact m i j)
   constructor
   · intro h m i j hne
     have heq := hsigned m i j
@@ -217,13 +213,13 @@ theorem eventually_hallComponent_ne_zero
     (m : M) (i j : d)
     (hcomm : (data.density m).expectation
       ⁅(data.observable m i).1, (data.observable m j).1⁆ ≠ 0) :
-    ∀ᶠ T in 𝓝[>] (0 : ℝ), (data.conductivityFamily contact volume ω η T m).hallComponent i j ≠ 0 := by
+    ∀ᶠ T in 𝓝[>] (0 : ℝ), (data.conductivityFamily contact volume ω η T hrate m).hallComponent i j ≠ 0 := by
   let K := fun a b t => commutatorSusceptibility
     (freePropagatorGroup (data.system m)) (data.system m).hbar
     (data.density m).expectation (data.observable m a).1 (data.observable m b).1 t 0
-  let N := finiteVolumeConductivityNormalization volume ω η
+  let N := finiteVolumeConductivityNormalization volume ω η hrate
   have hd (a b : d) : HasDerivAt
-      (fun T => (data.conductivityFamily contact volume ω η T m).component a b)
+      (fun T => (data.conductivityFamily contact volume ω η T hrate m).component a b)
       (K a b 0 * N) 0 := by
     have hc : Continuous (K a b) :=
       continuous_commutatorSusceptibility _ _ _ _ _
@@ -242,7 +238,7 @@ theorem eventually_hallComponent_ne_zero
   rw [show K j i 0 = -K i j 0 from commutatorSusceptibility_swap _ _ _ _ _ 0 0,
     neg_mul, sub_neg_eq_add, ← two_mul, mul_div_cancel_left₀ _ two_ne_zero] at h
   have hN : N ≠ 0 :=
-    mt (finiteVolumeConductivityNormalization_eq_zero_iff volume ω η).mp (not_and_or.mpr hrate)
+    finiteVolumeConductivityNormalization_ne_zero volume ω η hrate
   exact (h.eventually_ne (c := 0) (mul_ne_zero hK hN)).filter_mono
     (nhdsWithin_mono _ (fun _ ht => ne_of_gt ht))
 

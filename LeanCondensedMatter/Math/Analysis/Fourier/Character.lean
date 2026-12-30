@@ -51,10 +51,10 @@ theorem intervalAverage_eq_fourierCoeffOn_zero (f : ℝ → ℝ)
     ⟨hf.1.ofReal, hf.2.ofReal⟩
   have _hi : IntervalIntegrable (fun x => fourier (-0) (x : AddCircle (2 * π - 0)) •
       (f x : ℂ)) volume 0 (2 * π) := by simpa using hc
-  have _hz : IntervalIntegrable (fun x => fourier (-0) (x : AddCircle (2 * π)) •
-      (f x : ℂ)) volume 0 (2 * π) := by simpa using hc
-  rw [fourierCoeffOn_eq_integral, sub_zero, neg_zero]
-  simp only [fourier_zero, one_smul, intervalIntegral.integral_ofReal, interval_average_eq_div, sub_zero,
+  have hmode : Set.EqOn (fun x : ℝ => fourier (-0) (x : AddCircle (2 * π - 0)) •
+      (f x : ℂ)) (fun x => (f x : ℂ)) (Set.uIcc 0 (2 * π)) := fun x _ => by simp
+  rw [fourierCoeffOn_eq_integral, intervalIntegral.integral_congr hmode]
+  simp only [intervalIntegral.integral_ofReal, interval_average_eq_div, sub_zero,
     Complex.real_smul, Complex.ofReal_mul, div_eq_inv_mul, mul_one]
 
 /-- On the full turn the Fourier character has angular frequency exactly `n`. -/
@@ -79,20 +79,22 @@ theorem integral_mul_fourier_translate {a b : ℝ} (hab : a < b)
     simp only [fourier_coe_apply]
     fun_prop
   have hi := hK.mul_continuousOn hχ.continuousOn
-  have hs := hK.mul_continuousOn (hχ.comp (continuous_const (y := x) |>.add continuous_id)).continuousOn
-  have _hs := hs.1
+  have _hs := hK.mul_continuousOn
+    (hχ.comp (continuous_const (y := x) |>.add continuous_id)).continuousOn
+  have _ht := hi.mul_const (χ x)
   have _hi : IntervalIntegrable (fun t => fourier (- -n) (t : AddCircle (b - a)) • K t)
       volume a b := by simpa only [neg_neg, smul_eq_mul, mul_comm] using hi
-  have _hn : IntervalIntegrable (fun t => fourier n (t : AddCircle (b - a)) • K t)
-      volume a b := by simpa only [neg_neg] using _hi
-  have _hm : IntervalIntegrable (fun t => fourier n (t : AddCircle (b - a)) * K t)
-      volume a b := by simpa only [smul_eq_mul] using _hn
-  rw [fourierCoeffOn_eq_integral, neg_neg]
-  simp only [smul_eq_mul, mul_comm (fourier n (_ : AddCircle (b - a))) (K _)]
-  rw [intervalIntegral.integral_of_le hab.le,
-    intervalIntegral.integral_of_le hab.le, smul_mul_assoc]
-  exact congrArg (fun z : ℂ => (1 / (b - a)) • z)
-    (χ.integral_mul_translate (μ := volume.restrict (Set.Ioc a b)) K x hi.1)
+  have hmode : Set.EqOn (fun t : ℝ => fourier (- -n) (t : AddCircle (b - a)) • K t)
+      (fun t => K t * fourier n (t : AddCircle (b - a))) (Set.uIcc a b) :=
+    fun t _ => by simp only [neg_neg, smul_eq_mul, mul_comm]
+  have hshift : Set.EqOn (fun y => K y * fourier n ((x + y : ℝ) : AddCircle (b - a)))
+      (fun y => K y * fourier n (y : AddCircle (b - a)) * fourier n (x : AddCircle (b - a)))
+      (Set.uIcc a b) := by
+    intro y _
+    change K y * χ (x + y) = K y * χ y * χ x
+    rw [χ.map_add_eq_mul, mul_comm (χ x), ← mul_assoc]
+  rw [fourierCoeffOn_eq_integral, intervalIntegral.integral_congr hmode,
+    intervalIntegral.integral_congr hshift, intervalIntegral.integral_mul_const, smul_mul_assoc]
 
 /-- Every finite trigonometric polynomial is transformed mode by mode, with no
 degree bound. Both signs of the frequency and the constant mode are allowed. -/
@@ -105,16 +107,21 @@ theorem integral_mul_fourier_sum_translate {a b : ℝ} (hab : a < b)
   have hmode (n : ℤ) : IntervalIntegrable (fun y => K y *
       fourier n ((x + y : ℝ) : AddCircle (b - a))) volume a b :=
     hK.mul_continuousOn (by simp only [fourier_coe_apply]; fun_prop)
-  have _hmode (n : ℤ) : IntervalIntegrable (fun y => K y *
-      (fourier n ((x + y : ℝ) : AddCircle (b - a)) * c n)) volume a b := by
-    simp_rw [← mul_assoc]
-    exact (hmode n).mul_const _
-  simp_rw [Finset.mul_sum, ← mul_assoc]
+  let F (n : ℤ) (y : ℝ) := K y * fourier n ((x + y : ℝ) : AddCircle (b - a)) * c n
+  have hf (n : ℤ) : IntervalIntegrable (F n) volume a b := (hmode n).mul_const _
+  have _hsum : IntervalIntegrable (fun y => ∑ n ∈ s, F n y) volume a b := by
+    simpa only [← Finset.sum_apply] using IntervalIntegrable.sum s (fun n _ => hf n)
+  have hsum : Set.EqOn (fun y => K y *
+      ∑ n ∈ s, fourier n ((x + y : ℝ) : AddCircle (b - a)) * c n)
+      (fun y => ∑ n ∈ s, F n y) (Set.uIcc a b) :=
+    fun y _ => by simp only [F, Finset.mul_sum, mul_assoc]
+  rw [intervalIntegral.integral_congr hsum]
   rw [intervalIntegral.integral_finsetSum, Finset.smul_sum]
   · refine Finset.sum_congr rfl fun n _ => ?_
+    unfold F
     rw [intervalIntegral.integral_mul_const, ← smul_mul_assoc,
       integral_mul_fourier_translate hab K hK]
-  · exact fun n _ => (hmode n).mul_const _
+  · exact fun n _ => hf n
 
 /-- Real projections of a translated mode include both cosine and sine responses. -/
 theorem intervalAverage_mul_fourier_translate (W : ℝ → ℝ)

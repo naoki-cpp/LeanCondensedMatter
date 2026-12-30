@@ -59,9 +59,9 @@ theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun W => (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) •
-        FiniteCutoffBornDyson.hallMomentumTerms e v m probeEnergy W hbar pMax)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun W : Set.Ioi (0 : ℝ) => (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) •
+        FiniteCutoffBornDyson.hallMomentumTerms e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne')
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         ((![(((-e ^ 2 * probeEnergy * m /
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /

@@ -205,6 +205,7 @@ factor removes double counting of opposite orientations. For general pair data
 this is just a weighted sum, not an assertion of antisymmetry or locality. -/
 noncomputable def pairFlux [NeZero (2 : R)] [Fintype I] (B : I → I → V) :
     (I → I → R) →ₗ[R] V :=
+  have _htwo : (2 : R) ≠ 0 := NeZero.ne _
   (2 : R)⁻¹ • ∑ x : I, ∑ y : I,
     ((LinearMap.proj y : (I → R) →ₗ[R] R).comp
       (LinearMap.proj x : (I → I → R) →ₗ[R] (I → R))).smulRight (B x y)

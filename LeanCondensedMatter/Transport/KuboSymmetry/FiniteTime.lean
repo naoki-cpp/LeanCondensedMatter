@@ -42,33 +42,29 @@ variable (Φ : (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H))
 positive-volume vector-potential-to-electric-field normalization.
 The operator families must be supplied by a physical current and
 vector-potential coupling model for the components to be conductivities.
-For physical electric-field conversion require `0 ≤ T` and
-`ω ≠ 0 ∨ η ≠ 0`; the latter guarantees a nonzero normalization by
-`finiteVolumeConductivityNormalization_eq_zero_iff`. At `ω = η = 0` the totalized
-inverse returns zero, not a physical DC conductivity.
-There is no new tensor representation or normalization convention. -/
+A physical observation window has `0 ≤ T`. The nonvanishing electric-field
+amplitude is required even for the algebraic component identities. -/
 noncomputable def finiteTimeVectorPotentialConductivityTensor
     {I : Type*}
     (measured source : I → (H →L[ℂ] H))
     (variation : I → I → (H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) [NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (hbar ω η T : ℝ) [NeZero hbar] (hrate : ω ≠ 0 ∨ η ≠ 0)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hIntegrable : ∀ i j,
       IntervalIntegrable
         (fun s : ℝ => adiabaticFrequencyPhase ω η (T - s) *
           retardedSusceptibility U hbar expectation (measured i) (source j) T s)
         MeasureTheory.volume 0 T) :
     ConductivityTensor I where
-  component i j := finiteVolumeConductivityFromVectorPotential volume ω η
+  component i j := finiteVolumeConductivityFromVectorPotential volume ω η hrate
     (({ measured := measured i, source := source j,
         observableVariation := variation i j } : ResponseChannel H).finiteTimeAdiabaticResponse
       U hbar expectation ω η T (hIntegrable i j))
 
 /-- Microscopic unitary covariance and interval integrability imply
 the two-sided matrix constraint on the *normalized* finite-volume tensor.
-Only the already-defined scalar normalization is used. The equality is algebraic
-also at zero rates; its physical interpretation requires the nonzero-rate
-condition documented on the tensor definition. -/
+The common scalar normalization is nonzero on the entire conversion domain. -/
 theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
     {I : Type*} [Fintype I]
     (measured source : I → (H →L[ℂ] H))
@@ -77,7 +73,8 @@ theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
     (hU : ∀ t : ℝ, Φ (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) [NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (hbar ω η T : ℝ) [NeZero hbar] (hrate : ω ≠ 0 ∨ η ≠ 0)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ A : H →L[ℂ] H, expectation (Φ A) = expectation A)
     (hMeasured : ∀ i, Φ (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, Φ (source j) = ∑ l, S j l • source l)
@@ -91,12 +88,12 @@ theorem finiteTimeVectorPotentialConductivityTensor_linearMixing
     (i j : I) :
     (∑ k, ∑ l, (R i k * S j l) *
       (finiteTimeVectorPotentialConductivityTensor U measured source variation
-        volume hbar ω η T expectation hIntegrable).component k l) =
+        volume hbar ω η T hrate expectation hIntegrable).component k l) =
       (finiteTimeVectorPotentialConductivityTensor U measured source variation
-        volume hbar ω η T expectation hIntegrable).component i j := by
+        volume hbar ω η T hrate expectation hIntegrable).component i j := by
   simpa only [finiteTimeVectorPotentialConductivityTensor,
     finiteVolumeConductivityFromVectorPotential, Finset.sum_mul, mul_assoc] using
-    congrArg (· * finiteVolumeConductivityNormalization volume ω η)
+    congrArg (· * finiteVolumeConductivityNormalization volume ω η hrate)
       (ResponseChannel.finiteTimeAdiabaticResponse_linearMixing U Φ measured source variation R S
         hU hbar expectation hω hMeasured hSource hVariation ω η T hIntegrable i j)
 
@@ -118,7 +115,8 @@ theorem finiteTimeVectorPotentialConductivityTensor_exists_intertwiningMap
     (hU : ∀ g t, symmetry g (U (Multiplicative.ofAdd t) : H →L[ℂ] H) =
       (U (Multiplicative.ofAdd t) : H →L[ℂ] H))
     (volume : PositiveVolume)
-    (hbar ω η T : ℝ) [NeZero hbar] (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
+    (hbar ω η T : ℝ) [NeZero hbar] (hrate : ω ≠ 0 ∨ η ≠ 0)
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hω : ∀ g A, expectation (symmetry g A) = expectation A)
     (hMeasured : ∀ g i, symmetry g (measured i) =
       ∑ k, LinearMap.toMatrix' (ρout g) i k • measured k)
@@ -135,7 +133,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_exists_intertwiningMap
     ∃ F : Representation.IntertwiningMap ρin ρout,
       F.toLinearMap = Matrix.toLin'
         (finiteTimeVectorPotentialConductivityTensor U measured source variation
-          volume hbar ω η T expectation hIntegrable).component := by
+          volume hbar ω η T hrate expectation hIntegrable).component := by
   obtain ⟨F, hF⟩ := ResponseChannel.finiteTimeAdiabaticResponse_exists_intertwiningMap
     U ρin ρout symmetry measured source variation hU hbar expectation
     hω hMeasured hSource hVariation ω η T hIntegrable
@@ -144,7 +142,7 @@ theorem finiteTimeVectorPotentialConductivityTensor_exists_intertwiningMap
        observableVariation := variation i j } : ResponseChannel H).finiteTimeAdiabaticResponse
       U hbar expectation ω η T (hIntegrable i j)
   change F.toLinearMap = Matrix.toLin' X at hF
-  let n := finiteVolumeConductivityNormalization volume ω η
+  let n := finiteVolumeConductivityNormalization volume ω η hrate
   refine ⟨n • F, ?_⟩
   rw [Representation.IntertwiningMap.toLinearMap_smul, hF, ← map_smul]
   apply congrArg (fun M : Matrix I I ℂ => Matrix.toLin' M)
@@ -165,14 +163,14 @@ theorem finiteTimeGibbsConductivity_linearMixing
     (measured source : I → (H →L[ℂ] H))
     (variation : I → I → (H →L[ℂ] H))
     (R S : I → I → ℂ)
-    (volume : PositiveVolume) (β ω η T : ℝ) (hT : 0 ≤ T)
+    (volume : PositiveVolume) (β ω η T : ℝ) (hrate : ω ≠ 0 ∨ η ≠ 0) (hT : 0 ≤ T)
     (hMeasured : ∀ i, W.conjStarAlgEquiv (measured i) = ∑ k, R i k • measured k)
     (hSource : ∀ j, W.conjStarAlgEquiv (source j) = ∑ l, S j l • source l)
     (hVariation : ∀ i j, W.conjStarAlgEquiv (variation i j) =
       ∑ k, ∑ l, (R i k * S j l) • variation k l)
     (i j : I) :
     let σ := finiteTimeVectorPotentialConductivityTensor (freePropagatorGroup system)
-      measured source variation volume system.hbar ω η T
+      measured source variation volume system.hbar ω η T hrate
       (QuantumTheory.gibbsState system.hamiltonian β).expectation
       (fun i j => intervalIntegrable_finiteTimeRetardedIntegrand
         system _ (measured i) (source j) ω η T hT)
@@ -184,7 +182,7 @@ theorem finiteTimeGibbsConductivity_linearMixing
   exact finiteTimeVectorPotentialConductivityTensor_linearMixing
     (freePropagatorGroup system) W.conjStarAlgEquiv measured source variation R S
     (freePropagatorGroup_fixed_of_hamiltonian_fixed system W.conjStarAlgEquiv hH)
-    volume system.hbar ω η T ρ.expectation
+    volume system.hbar ω η T hrate ρ.expectation
     (ρ.expectation_conjStarAlgEquiv_of_fixed W hρ) hMeasured hSource hVariation
     (fun k l => intervalIntegrable_finiteTimeRetardedIntegrand
       system ρ.expectation (measured k) (source l) ω η T hT) i j

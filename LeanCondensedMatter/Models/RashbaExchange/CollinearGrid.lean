@@ -202,7 +202,7 @@ sum of squared band separation and squared switching energy. -/
 theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     (m α q h hbar η : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ)
     (hh : 0 < hbar) (hη : 0 < η) :
-    Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η ⟨table m α q h p f, 0⟩ =
+    Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η (Or.inr hη.ne') ⟨table m α q h p f, 0⟩ =
       ∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ) := by
   have hz (d : ℝ) : (d : ℂ) + Complex.I * ((hbar : ℂ) * (η : ℂ)) ≠ 0 := by
@@ -262,9 +262,10 @@ contributes zero before and after the limit. This is not a thermodynamic or
 disordered steady-state limit. -/
 theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     (m α q h hbar : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (hh : 0 < hbar) :
-    Tendsto (fun η : ℝ =>
-      Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η ⟨table m α q h p f, 0⟩)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Tendsto (fun η : Set.Ioi (0 : ℝ) =>
+      Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η.1 (Or.inr (ne_of_gt η.2))
+        ⟨table m α q h p f, 0⟩)
+      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (∑ k, if hg : 2 * α * p k = 0 then 0 else
         have _hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
           mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
@@ -277,7 +278,7 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
           (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hg) (sq_nonneg _)).ne'
       ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
-  refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
+  refine ((tendsto_finsetSum (f := term) _ (fun k _ => ?_)).comp tendsto_comap).congr' ?_
   · by_cases hg : 2 * α * p k = 0
     · simp only [term, dite_eq_left hg]
       exact tendsto_const_nhds
@@ -295,7 +296,9 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
         exact Complex.continuous_ofReal.continuousAt.comp (hn.div hden hd0)
       simpa only [term, dite_eq_right hg, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
         hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-  · filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with η hη
+  · filter_upwards with η'
+    rcases η' with ⟨η, hη⟩
+    dsimp only [Function.comp_apply]
     have _hd (k : κ) : V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2) ≠ 0 :=
       mul_ne_zero V.volume_pos.ne'
         (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (mul_pos hh hη))).ne'

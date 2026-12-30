@@ -198,12 +198,12 @@ theorem finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable
     (hhbar : many.hbar = one.hbar)
     (ε : Mode → ℝ) (heigen : ∀ i, one.hamiltonian.1 (basis i) = (ε i : ℂ) • basis i)
     (β μ : ℝ) (A B V : OneBody →L[ℂ] OneBody) (ω η : ℝ) (hη : 0 < η) :
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
       ((⟨finiteSecondQuantization A, finiteSecondQuantization B, finiteSecondQuantization V⟩
           : ResponseChannel Fock).infiniteTimeAdiabaticResponse (freePropagatorGroup many)
         many.hbar (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η
         (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag) =
-    QuantumTheory.Transport.finiteConductivityTableValue volume one.hbar ω η
+    QuantumTheory.Transport.finiteConductivityTableValue volume one.hbar ω η (Or.inr hη.ne')
       ⟨oneBodyLehmannTable ε (Common.thermalOccupation .fermion (fun j => ε j - μ) β) A B,
         ∑ i, inner ℂ (basis i) (V (basis i)) *
         (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)⟩ := by
@@ -256,7 +256,7 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
       finiteLehmannTableResponse (one s).hbar 0 0 (oneBodyLehmannTable (ε s) n (A s) (B s)) +
         ∑ i, inner ℂ (basis i) (V s (basis i)) * (n i : ℂ) = 0) :
     Tendsto (fun x => ∑ s, w s *
-      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x)
+      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x) (Or.inr (hpos x).ne')
         ((⟨finiteSecondQuantization (A s), finiteSecondQuantization (B s),
             finiteSecondQuantization (V s)⟩ : ResponseChannel Fock).infiniteTimeAdiabaticResponse
           (freePropagatorGroup (many s)) (many s).hbar
@@ -281,7 +281,9 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
     vol (one s).hbar
     lower upper radius basis (one s).hamiltonian.1 (A s) (B s) (ε s) f
     (one s).hamiltonian.2 (he s) (hblock s) hf hr (hgap s) (hl s) (hu s)
-  have hlim := ((htable.comp hη).sub hb).const_mul (w s)
+  have hη' : Tendsto (fun x => (⟨η x, hpos x⟩ : Set.Ioi (0 : ℝ))) L
+      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) := tendsto_comap_iff.mpr hη
+  have hlim := ((htable.comp hη').sub hb).const_mul (w s)
   change Tendsto _ L (nhds (w s * (finiteLehmannDCSpectralCoefficient vol (one s).hbar T -
     finiteLehmannDCSpectralCoefficient vol (one s).hbar T))) at hlim
   rw [sub_self, mul_zero] at hlim
@@ -312,7 +314,7 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
     (hl : ∀ i, lower ≤ ε i - radius) (hu : ∀ i, ε i + radius ≤ upper) :
     let f := Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β
     let σ (X Y : OneBody →L[ℂ] OneBody) (r : ℝ) (hrate : 0 < r) :=
-      (finiteVolumeConductivityFromVectorPotential vol 0 r
+      (finiteVolumeConductivityFromVectorPotential vol 0 r (Or.inr hrate.ne')
       ((⟨finiteSecondQuantization X, finiteSecondQuantization Y,
         finiteSecondQuantization V⟩ : ResponseChannel Fock).infiniteTimeAdiabaticResponse
           (freePropagatorGroup many) many.hbar
@@ -342,7 +344,9 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
   have hlim (X Y : OneBody →L[ℂ] OneBody) := tendsto_finiteConductivityTableValue_re_zero_rate
     vol one.hbar ⟨T X Y, -S X Y⟩ one.hbar_pos ((T X Y).residueAt_zero_of_equalEnergy (fun _ _ h => congrArg f h))
     (add_neg_cancel _)
-  have hs := ((hlim A B).sub (hlim B A)).comp hη
+  have hη' : Tendsto (fun x => (⟨η x, hpos x⟩ : Set.Ioi (0 : ℝ))) L
+      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) := tendsto_comap_iff.mpr hη
+  have hs := ((hlim A B).sub (hlim B A)).comp hη'
   have hb := tendsto_regularizedTracedBastinEnergyIntegral_sub_swap L Γ hΓpos hΓ
     vol one.hbar lower upper radius basis one.hamiltonian.1 A B ε f one.hamiltonian.2 he
     (continuous_fermiWeight β μ) hr hgap hl hu
@@ -359,10 +363,10 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
     finiteVolumeConductivity_finiteGrandCanonicalGibbs_eq_finiteTable vol one many hH hh ε he β μ _ _ V 0 _ hx]
   congr 1
   let C := ∑ i, inner ℂ (basis i) (V (basis i)) * (f (ε i) : ℂ)
-  change (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T A B, -S A B⟩).re -
-      (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T B A, -S B A⟩).re =
-    (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T A B, C⟩).re -
-      (finiteConductivityTableValue vol one.hbar 0 (η x) ⟨T B A, C⟩).re
+  change (finiteConductivityTableValue vol one.hbar 0 (η x) (Or.inr hx.ne') ⟨T A B, -S A B⟩).re -
+      (finiteConductivityTableValue vol one.hbar 0 (η x) (Or.inr hx.ne') ⟨T B A, -S B A⟩).re =
+    (finiteConductivityTableValue vol one.hbar 0 (η x) (Or.inr hx.ne') ⟨T A B, C⟩).re -
+      (finiteConductivityTableValue vol one.hbar 0 (η x) (Or.inr hx.ne') ⟨T B A, C⟩).re
   rw [hS]
   simp only [finiteConductivityTableValue, finiteVolumeConductivityFromVectorPotential, add_mul, Complex.add_re]
   abel

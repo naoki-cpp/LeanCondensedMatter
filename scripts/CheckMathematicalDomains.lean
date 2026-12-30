@@ -1450,6 +1450,24 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
           args := args.set! i (← onInterval args[i]! a[5]! a[6]!)
           changed := true
     if changed then return some args
+  -- The pointwise premise in a norm estimate quantifies over the same
+  -- window as the integral on its left. Scope only that integrand, even
+  -- when the upper bound contains a different function of the same type.
+  if #[`intervalIntegral.norm_integral_le_of_norm_le_const,
+      `intervalIntegral.norm_integral_le_of_norm_le_const_ae,
+      `intervalIntegral.norm_integral_le_of_norm_le,
+      `intervalIntegral.norm_integral_le_integral_norm,
+      `intervalIntegral.norm_integral_le_integral_norm_uIoc].contains op then
+    let t ← inferType e
+    if t.isAppOfArity `LE.le 4 && t.appFn!.appArg!.isAppOf `Norm.norm then
+      let integral := t.appFn!.appArg!.appArg!
+      if integral.isAppOfArity `intervalIntegral 7 then
+        let a := integral.getAppArgs
+        let mut args := e.getAppArgs
+        for i in [:args.size] do
+          if args[i]! == a[3]! then
+            args := args.set! i (← onInterval args[i]! a[4]! a[5]!)
+        return some args
   -- Congruence and interval conversion lemmas pass the integrand separately
   -- from its interval. Recover that interval from the instantiated conclusion.
   if #[`intervalIntegral.integral_smul, `intervalIntegral.integral_add, `intervalIntegral.integral_sub,
@@ -1718,6 +1736,18 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         let arg := (mkApp a[4]! i).headBeta
         mkLambdaFVars #[i] (mkApp a[3]! arg).headBeta
       return some (a.set! 3 composed)
+  -- The summand is curried in the opposite order to the limit function.
+  -- The last five arguments are the family, source, limit, finite set and
+  -- pointwise proof. Keep all premises and use the source of this conclusion.
+  if #[`tendsto_finsetSum, `tendsto_finsetProd].contains op && e.getAppNumArgs == 11 then
+    let a := e.getAppArgs
+    let t ← inferType e
+    let f := a[6]!.consumeMData
+    if f.isLambda && t.isAppOfArity `Filter.Tendsto 5 && t.getAppArgs[3]! == a[7]! then
+      let family ← withLocalDeclD f.bindingName! f.bindingDomain! fun i => do
+        let g ← underFilter (f.bindingBody!.instantiate1 i) a[7]!
+        mkLambdaFVars #[i] g
+      return some (a.set! 6 (← onRange a[9]! family))
   -- In a limit combinator, pair each function with its own Tendsto premise.
   unless #[`Filter.Tendsto.pow, `Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
       `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
@@ -2040,6 +2070,28 @@ private theorem rewriteSafe (a b : ℝ) (h : a = b) (_ha : a ≠ 0) (_hb : b ≠
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
 private theorem rewriteMissing (a b : ℝ) (h : a = b) :
     1 / a = 1 / b := congrArg (fun x : ℝ => 1 / x) h
+private theorem normWindow (a b C : ℝ) (f : ℝ → ℝ)
+    (_hd : ∀ x ∈ Set.uIcc a b, DifferentiableAt ℝ f x)
+    (h : ∀ x ∈ Set.uIoc a b, ‖deriv f x‖ ≤ C) :
+    ‖∫ x in a..b, deriv f x‖ ≤ C * |b - a| :=
+  intervalIntegral.norm_integral_le_of_norm_le_const h
+private theorem wrongNormWindow (a b c C : ℝ) (f : ℝ → ℝ)
+    (_hd : ∀ x ∈ Set.uIcc a c, DifferentiableAt ℝ f x)
+    (h : ∀ x ∈ Set.uIoc a b, ‖deriv f x‖ ≤ C) :
+    ‖∫ x in a..b, deriv f x‖ ≤ C * |b - a| :=
+  intervalIntegral.norm_integral_le_of_norm_le_const h
+private theorem sumLimit (s : Finset ℕ) (a : ℕ → ℝ)
+    (h : ∀ i ∈ s, Filter.Tendsto (fun x : ℝ => a i / x)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)) :
+    Filter.Tendsto (fun x : ℝ => ∑ i ∈ s, a i / x)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (∑ _i ∈ s, (0 : ℝ))) :=
+  tendsto_finsetSum s h
+private theorem wrongSumLimit (s : Finset ℕ) (a : ℕ → ℝ)
+    (h : ∀ i ∈ s, Filter.Tendsto (fun x : ℝ => a i / x)
+      (nhds 0) (nhds 0)) :
+    Filter.Tendsto (fun x : ℝ => ∑ i ∈ s, a i / x)
+      (nhds 0) (nhds (∑ _i ∈ s, (0 : ℝ))) :=
+  tendsto_finsetSum s h
 private theorem tailRewrite :
     Filter.Eventually (fun n : ℕ => (1 : ℝ) / n = 1 / n) Filter.atTop := by
   filter_upwards [Filter.eventually_gt_atTop (0 : ℕ)] with n _
@@ -2315,6 +2367,8 @@ run_cmd do
         throwError "domain identity regression for {name}: {missing}"
   for (name, expected) in #[(``rewriteSafe, true), (``rewriteMissing, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
+      (``normWindow, true), (``wrongNormWindow, false),
+      (``sumLimit, true), (``wrongSumLimit, false),
       (``tailRewrite, true), (``commuteBound, true), (``commuteTooFar, false),
       (``sumRewrite, true), (``sumRewriteBad, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing fixture {name}"

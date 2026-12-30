@@ -48,8 +48,7 @@ handles the reciprocal cell up to null boundaries. The model supplies the antiun
 susceptibility from antiunitary covariance and stationarity, without a transport model.
 `Transport.OnsagerCasimir` applies it to normalized finite-time conductivities. Away from `ω = η = 0`, signed reciprocity
 holds exactly when the **expectations** of the independent contacts obey signed exchange.
-Microscopic operator covariance suffices but is not necessary. At `ω = η = 0` the totalized
-normalization makes both coefficients zero; this is not a DC limit. With signed contact
+Microscopic operator covariance suffices but is not necessary. With signed contact
 expectations, unsigned reciprocity holds exactly when nonzero coefficients connect equal
 parities, including the all-odd charge-current case.
 For displacement-conjugate forces, `displacementForceResponse_reverse` instead derives
@@ -88,9 +87,10 @@ localizes the transition intervals on
 a common energy axis. Neither result identifies this integral with the static Bastin trace. Apply
 `finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
 Setting the driving frequency to zero at positive switching is not a zero-switching or DC limit.
-The normalization is a totalized inverse: at `ω = η = 0` it is zero by Lean's inverse convention,
-not a physical DC conductivity. `finiteVolumeConductivityNormalization_eq_zero_iff`
-identifies this as the only zero of the normalization.
+The conversion requires `ω ≠ 0 ∨ η ≠ 0` because the electric-field amplitude vanishes at the origin.
+`finiteVolumeConductivityNormalization_ne_zero` proves that the normalization is nonzero
+throughout this domain. At zero frequency the right-hand DC limit uses positive switching
+rates with the filter induced by `nhdsWithin 0 (Set.Ioi 0)`.
 
 The main semantic boundaries are:
 
@@ -578,6 +578,14 @@ separate the mixed pole from the two same-side poles. Reflection cancels
 the dispersive part of the retarded pole. On \([-1,1]\), \(x^2\le |x|\)
 bounds the density-scaled occupied integrand by a Lorentzian of width
 \(\sqrt n\), giving an integral norm at most \(\pi |M|\sqrt n\).
+
+The occupied response uses energy derivatives of both spectral
+propagators. `LinearField.SeaRegular` records differentiability throughout
+the closed energy window and integrability of the resulting trace at fixed
+momentum. The trace is extended by zero outside the window.
+`LinearField.SeaDiskIntegrable` adds the radial and angular integrability
+needed for disk conductivity. For a clean self-adjoint Hamiltonian,
+`seaRegular_clean` derives energy regularity from positive broadening.
 
 The [intrinsic reference](../../LeanCondensedMatter/Transport/Keldysh/Intrinsic.lean)
 keeps the equilibrium propagators and removes both field vertices. Energy

@@ -45,11 +45,11 @@ theorem infiniteTimeAdiabaticResponse_conductivity_eq_finiteTable
     (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι)
     (channel : ResponseChannel H) (ω η : ℝ) (hη : 0 < η) :
-    finiteVolumeConductivityFromVectorPotential volume ω η
+    finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
       (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
         system.hbar ((eigenbasisDensityOperator system data).expectation) ω η
           (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag) =
-      finiteConductivityTableValue volume system.hbar ω η
+      finiteConductivityTableValue volume system.hbar ω η (Or.inr hη.ne')
         (finiteConductivityTableOfEigenbasis system data channel) := by
   rw [ResponseChannel.infiniteTimeAdiabaticResponse_eq_finiteComplexEnergyResponse
     channel system data ω η hη]
@@ -65,7 +65,7 @@ theorem displacementConductivity_eq
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
     (hstationary : IsStationary (freePropagatorGroup system) expectation)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
-    finiteVolumeConductivityFromVectorPotential volume ω η
+    finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
       (ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
           (freePropagatorGroup system)
@@ -100,7 +100,7 @@ theorem properCurrentConductivity_eq_transport_add_sourceMoment
     let P := fun k : A => F (LinearMap.symmetrizedProduct (K := ℂ)
       X (ConservationLaw.heisenbergDerivation system.hbar k m))
     let σ := fun channel : ResponseChannel H =>
-      finiteVolumeConductivityFromVectorPotential volume ω η
+      finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
         (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system)
           system.hbar expectation ω η
           (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag)
@@ -119,7 +119,7 @@ theorem properCurrentConductivity_eq_transport_add_sourceMoment
     ← map_neg F, hsplit, hsplit]
   let R := ResponseChannel.infiniteTimeAdiabaticResponseMeasuredLinearMap
     system expectation (F B) ω η hη
-  exact (congrArg (· * finiteVolumeConductivityNormalization volume ω η)
+  exact (congrArg (· * finiteVolumeConductivityNormalization volume ω η (Or.inr hη.ne'))
     (R.map_add (j h, j (-B)) (P h, P (-B)))).trans (add_mul ..)
 
 /-- In a finite energy eigenbasis the same normalized displacement derivative
@@ -128,7 +128,7 @@ theorem displacementConductivity_eq_finiteLehmannTable
     [Fintype ι] (volume : PositiveVolume) (system : BoundedFreeSystem H)
     (data : EnergyEigenbasisLehmannData system ι)
     (D B : H →L[ℂ] H) (ω η : ℝ) (hη : 0 < η) :
-    finiteVolumeConductivityFromVectorPotential volume ω η
+    finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
       (ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.ofDisplacement system.hbar system.hamiltonian.1 D B 1)
           (freePropagatorGroup system)

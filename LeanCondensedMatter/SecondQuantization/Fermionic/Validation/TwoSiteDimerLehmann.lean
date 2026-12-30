@@ -172,7 +172,7 @@ theorem twoSiteDimerGroundState_lehmannResponse_frequency
 /-- For unit volume, the electric-field normalization is `-1 / (η - iω)`. -/
 theorem twoSiteDimerUnitVolume_normalization_frequency
     (omega eta : ℝ) (hrate : omega ≠ 0 ∨ eta ≠ 0) :
-    finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta =
+    finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta hrate =
       -(twoSiteDimerComplexRate omega eta)⁻¹ := by
   have hz := twoSiteDimerComplexRate_ne_zero omega eta hrate
   have hf := mt (adiabaticElectricFieldFactor_eq_zero_iff omega eta).mp (not_and_or.mpr hrate)
@@ -183,9 +183,7 @@ theorem twoSiteDimerUnitVolume_normalization_frequency
         -twoSiteDimerComplexRate omega eta := by
     unfold adiabaticElectricFieldFactor twoSiteDimerComplexRate
     ring
-  unfold finiteVolumeConductivityNormalization
-  rw [hfactor]
-  simp [twoSiteDimerUnitVolume]
+  simp [finiteVolumeConductivityNormalization, hfactor, twoSiteDimerUnitVolume]
 
 /-- Closed unit-volume finite-rate electrical conductivity of the unit-hopping dimer:
 
@@ -195,7 +193,7 @@ The proof keeps the Lehmann current response, Peierls contact `-1`, and electric
 normalization as the existing public definitions and simplifies them only at the final scalar step. -/
 theorem twoSiteDimerGroundState_conductivity_frequency
     (omega eta : ℝ) (heta : eta ≠ 0) :
-    finiteConductivityTableValue twoSiteDimerUnitVolume 1 omega eta
+    finiteConductivityTableValue twoSiteDimerUnitVolume 1 omega eta (Or.inr heta)
         twoSiteDimerGroundStateConductivityTable =
       twoSiteDimerComplexRate omega eta *
         (twoSiteDimerFrequencyDenominator omega eta)⁻¹ := by
@@ -204,7 +202,7 @@ theorem twoSiteDimerGroundState_conductivity_frequency
   unfold finiteConductivityTableValue
   change
     (finiteLehmannTableResponse 1 omega eta twoSiteDimerGroundStateLehmannTable + (-1 : ℂ)) *
-        finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta = _
+        finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta (Or.inr heta) = _
   rw [twoSiteDimerGroundState_lehmannResponse_frequency omega eta heta,
     twoSiteDimerUnitVolume_normalization_frequency omega eta (Or.inr heta)]
   field_simp [hz, hden]
@@ -223,7 +221,7 @@ theorem twoSiteDimerGroundState_lehmannResponse_zero_one :
 /-- At the same fixed-rate point, the unit-volume conductivity including the contact term is
 exactly `1/5`. -/
 theorem twoSiteDimerGroundState_conductivity_zero_one :
-    finiteConductivityTableValue twoSiteDimerUnitVolume 1 0 1
+    finiteConductivityTableValue twoSiteDimerUnitVolume 1 0 1 (Or.inr one_ne_zero)
         twoSiteDimerGroundStateConductivityTable = (1 : ℂ) / 5 := by
   have hden := twoSiteDimerFrequencyDenominator_ne_zero 0 1 one_ne_zero
   rw [twoSiteDimerGroundState_conductivity_frequency 0 1 one_ne_zero]

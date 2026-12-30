@@ -31,10 +31,11 @@ theorem surfaceTensor_isPlanarIsotropic
       momentumIntegral_yx_eq_neg_xy]
 
 /-- Zero-width RA surface tensor. Both independent entries include the momentum measure. -/
-def surfaceBoundary (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ConductivityTensor (Fin 2) where
+def surfaceBoundary (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hW : disorderStrength ≠ 0) : ConductivityTensor (Fin 2) where
   component :=
     let c : ℂ := (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ)
-    let row := momentumBoundary e v m probeEnergy disorderStrength hbar pMax
+    let row := momentumBoundary e v m probeEnergy disorderStrength hbar pMax hW
     !![c * row.1, c * row.2; -(c * row.2), c * row.1]
 
 /-- All four components converge as η → 0⁺ at fixed disorder and cutoff. -/
@@ -46,7 +47,7 @@ theorem tendsto_surfaceTensor_component (i j : Fin 2) (e : ℝ) (r : FixedCutoff
     Tendsto (fun η =>
       (surfaceTensor e r.v r.m r.probeEnergy η r.disorderStrength r.hbar r.pMax).component i j)
       (nhdsWithin 0 (Set.Ioi 0))
-      (nhds ((surfaceBoundary e r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax).component
+      (nhds ((surfaceBoundary e r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax r.disorder_pos.ne').component
         i j)) := by
   let c : ℂ := (bastinStredaConductivityNormalization r.hbar (momentumMeasurePrefactor r.hbar) : ℝ)
   have row := tendsto_momentumIntegral e r hrenorm hdet

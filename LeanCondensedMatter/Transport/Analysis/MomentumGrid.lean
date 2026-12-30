@@ -247,6 +247,9 @@ def physicalCutoffKernel (M n : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ]
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (z : ℤ × ℤ) : Matrix ι ι ℂ :=
   let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)
   let N := M * (n + 1)
+  have _ha : (a : ℂ) ^ 2 ≠ 0 := pow_ne_zero _ (Complex.ofReal_ne_zero.mpr
+    (div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) (NeZero.ne ℏ))
+      (Nat.cast_ne_zero.mpr (NeZero.ne M))))
   ((a : ℂ) ^ 2)⁻¹ • inverseFourierCoeff (cutoffSample (N := N) R (n + 1) (Nat.succ_pos _) B)
     (ZMod.rectangularFourierEquiv N N ((z.1 : ZMod N), (z.2 : ZMod N)))
 

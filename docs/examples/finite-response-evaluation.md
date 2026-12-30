@@ -32,14 +32,13 @@ the scalar evaluation is exactly the existing `eigenbasisLehmannSeries`.
 
 ## Electrical conductivity workflow
 
-Electrical conductivity additionally needs an explicit contact/observable-variation expectation and
-physical volume. That extra physical adapter is owned by
-`LeanCondensedMatter.Transport.FiniteConductivityTable`, not by `Transport.Core`. Provide the
-measured/source spectral data plus contact value as a `QuantumTheory.Transport.FiniteConductivityTable
-ι` and evaluate it directly with
+Electrical conductivity additionally needs an explicit contact expectation, a positive physical
+volume and a nonzero electric-field factor. Supply `hrate : ω ≠ 0 ∨ η ≠ 0`. For example, given
+`hη : 0 < η`, use `Or.inr hη.ne'`. Combine the measured and source spectral data with the
+contact value in a `QuantumTheory.Transport.FiniteConductivityTable ι` and evaluate it using
 
 ```text
-finiteConductivityTableValue volume ℏ ω η table
+finiteConductivityTableValue volume ℏ ω η hrate table
 ```
 
 The scalar table and evaluator are representation-independent. Given an energy eigenbasis and

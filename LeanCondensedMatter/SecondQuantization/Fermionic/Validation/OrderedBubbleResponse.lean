@@ -126,7 +126,7 @@ contact contributes the same term in each order, while the regular response chan
 theorem unitRate_conductivity_swap (contact : ℂ) :
     let vol : PositiveVolume := ⟨1, by norm_num⟩
     let σ := fun (A B : Fin 2 → Fin 2 → ℂ) =>
-      finiteConductivityTableValue vol 1 0 1 ⟨table A B, contact⟩
+      finiteConductivityTableValue vol 1 0 1 (Or.inr one_ne_zero) ⟨table A B, contact⟩
     σ x y = -contact + 1 / 6 ∧ σ y x = -contact - 1 / 6 ∧ σ x y - σ y x = 1 / 3 := by
   have _hm : -1 + Complex.I ≠ 0 := fun h => by simpa using congrArg Complex.im h
   have _hp : 1 + Complex.I ≠ 0 := fun h => by simpa using congrArg Complex.im h
@@ -145,7 +145,7 @@ theorem unitRate_conductivity_swap (contact : ℂ) :
       Complex.simplePoleFinitePart_eq_div _ _ _hm, Complex.simplePoleFinitePart_eq_div _ _ _hp,
       Complex.div_re, Complex.div_im, Complex.normSq_apply]
   intro vol σ
-  have hnorm : finiteVolumeConductivityNormalization vol 0 1 = -1 := by
+  have hnorm : finiteVolumeConductivityNormalization vol 0 1 (Or.inr one_ne_zero) = -1 := by
     simpa [adiabaticElectricFieldFactor, vol] using
       finiteVolumeConductivityNormalization_cancel_factor vol 0 1 (Or.inr one_ne_zero) (-1)
   norm_num [σ, finiteConductivityTableValue, hxy, hyx, finiteVolumeConductivityFromVectorPotential,

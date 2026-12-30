@@ -132,7 +132,7 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
       ((b s).repr.conjAlgEquiv ℂ (LinearMap.oneParticleDirectionalCurrent
         geometry ((one s).hbar : ℂ) (q : ℂ) (K s) d))
     Tendsto (fun x => ∑ s, w s *
-      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x)
+      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x) (Or.inr (hpos x).ne')
         (PowerSeries.constantCoeff (PowerSeries.taylorSeries
           (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q (one s).hbar (g s)
             (Complex.ofReal ((one s).hbar * 0) + Complex.I *

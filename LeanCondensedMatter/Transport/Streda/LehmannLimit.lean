@@ -62,17 +62,30 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (∑ mn, L mn)) := by
     apply tendsto_finsetSum
     intro mn _
+    have hpos : ∀ᶠ Γ : ℝ in nhdsWithin 0 (Set.Ioi 0), 0 < Γ := self_mem_nhdsWithin
+    have _hi (Γ : ℝ) (hΓ : 0 < Γ) :=
+      intervalIntegrable_realWeighted_scalarBastinBandPairContribution
+        (table.energy mn.2) (table.energy mn.1) Γ lower upper (F mn) (F (s mn)) occupation hcont hΓ
     by_cases he : table.energy mn.1 = table.energy mn.2
-    · simp [he, L, w]
-    · simp only [ite_eq_right he]
-      have hf := tendsto_integral_weighted_scalarBastinBandPairContribution_interband
+    · refine (tendsto_const_nhds (x := L mn)).congr' ?_
+      refine hpos.mono fun Γ _ => ?_
+      have hw : w mn = 0 := ite_eq_left he
+      simp [he, L, hw]
+    · have hf := tendsto_integral_weighted_scalarBastinBandPairContribution_interband
         (table.energy mn.2) (table.energy mn.1) lower upper radius (F mn) (F (s mn))
         (fun E => (occupation E : ℂ)) hradius (hgap _ _ (Ne.symm he))
         (by rw [← min_sub_sub_right]; exact le_min (hlower _) (hlower _))
         (by rw [← max_add_add_right]; exact max_le (hupper _) (hupper _))
         (Complex.continuous_ofReal.comp hcont)
-      simpa only [Function.comp_def, interbandPoleLimit_re _ _ _ _ (sub_ne_zero.mpr he), L, w, ite_eq_right he, d, p, hweight, div_eq_mul_inv] using
-        Complex.continuous_re.continuousAt.tendsto.comp hf
+      have hlim := Complex.continuous_re.continuousAt.tendsto.comp hf
+      rw [interbandPoleLimit_re _ _ _ _ (sub_ne_zero.mpr he)] at hlim
+      have ht : L mn = 2 * Real.pi * ((F mn - F (s mn)).im /
+          (table.energy mn.1 - table.energy mn.2) ^ 2) * occupation (table.energy mn.1) := by
+        simp only [L, w, ite_eq_right he, d, p, hweight, div_eq_mul_inv]
+      rw [ht]
+      refine hlim.congr' ?_
+      refine hpos.mono fun Γ _ => ?_
+      simp only [Function.comp_apply, ite_eq_right he]
   have hd (mn : ι × ι) : d (s mn) ^ 2 = d mn ^ 2 := by
     dsimp [s, d]
     ring

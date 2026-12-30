@@ -31,10 +31,12 @@ noncomputable section
 open Filter QuantumTheory.Transport
 
 /-- The two ordered xy contributions, from r_y Γ_x and r_x Γ_y respectively. -/
-def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : Fin 2 → ℂ :=
+def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hW : disorderStrength ≠ 0) : Fin 2 → ℂ :=
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let pref : ℂ :=
     (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ)
+  have _hpref : pref ≠ 0 := weightedPrefactor_ne hW
   let solved := finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary
     v m probeEnergy disorderStrength hbar pMax
   let rung := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
@@ -42,12 +44,13 @@ def hallMomentumTerms (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZe
   let scale := (-2 : ℂ) * q ^ 2 * pref⁻¹
   ![scale * (rung 1 * solved 0), scale * (rung 0 * solved 1)]
 
-/-- Exact decomposition at arbitrary disorder, before taking any limit. -/
+/-- Exact decomposition at nonzero disorder, before taking any limit. -/
 theorem momentumBoundary_snd_eq_rungSolvedProvenance
-    (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
-    (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2 =
-      hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 0 +
-      hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax 1 := by
+    (e v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hW : disorderStrength ≠ 0) :
+    (momentumBoundary e v m probeEnergy disorderStrength hbar pMax hW).2 =
+      hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax hW 0 +
+      hallMomentumTerms e v m probeEnergy disorderStrength hbar pMax hW 1 := by
   simp [momentumBoundary, hallMomentumTerms, Matrix.planarRotationBlock_mulVec_one]
   ring
 
@@ -58,14 +61,17 @@ theorem tendsto_hallMomentumTerms
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun W => hallMomentumTerms e v m probeEnergy W hbar pMax)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun W : Set.Ioi (0 : ℝ) => hallMomentumTerms e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne')
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         ((![(((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
             (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
   letI : NeZero v := ⟨hvelocity⟩
+  have hval : Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhdsWithin 0 (Set.Ioi 0)) :=
+    Filter.tendsto_comap
   unfold hallMomentumTerms
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
@@ -104,15 +110,14 @@ theorem tendsto_hallMomentumTerms
     apply Tendsto.congr' ?_ (by
       rw [← htargetReal]
       dsimp only [q, measure] at hscaled
-      apply hscaled.mono_right
+      apply (hscaled.comp hval).mono_right
       apply le_of_eq
       apply congrArg nhds
       push_cast
       ring)
-    filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-    have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
-      exact_mod_cast ne_of_gt hdisorder
-    dsimp [q, measure, weightedMomentumMeasurePrefactor]
+    refine Eventually.of_forall fun W => ?_
+    have hdisorderC : (W.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (show 0 < W.1 from W.2).ne'
+    dsimp [Function.comp_def, q, measure, weightedMomentumMeasurePrefactor]
     push_cast
     field_simp [hdisorderC, hmeasure]
   · have hrung :=
@@ -140,15 +145,14 @@ theorem tendsto_hallMomentumTerms
     apply Tendsto.congr' ?_ (by
       rw [← htargetReal]
       dsimp only [q, measure] at hscaled
-      apply hscaled.mono_right
+      apply (hscaled.comp hval).mono_right
       apply le_of_eq
       apply congrArg nhds
       push_cast
       ring)
-    filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-    have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
-      exact_mod_cast ne_of_gt hdisorder
-    dsimp [q, measure, weightedMomentumMeasurePrefactor]
+    refine Eventually.of_forall fun W => ?_
+    have hdisorderC : (W.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (show 0 < W.1 from W.2).ne'
+    dsimp [Function.comp_def, q, measure, weightedMomentumMeasurePrefactor]
     push_cast
     field_simp [hdisorderC, hmeasure]
 
