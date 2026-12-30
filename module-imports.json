@@ -7563,7 +7563,9 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.SecondQuantization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel"
       ],
       "externalImportCount": 1
     },
@@ -7571,7 +7573,10 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticMatsubaraBoundary",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/DiagrammaticMatsubaraBoundary.lean",
       "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Gibbs",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Matsubara",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel"
       ],
       "externalImportCount": 0
     },
@@ -7593,6 +7598,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.OperatorInsertion",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse"
       ],
       "externalImportCount": 0
@@ -7611,7 +7617,8 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/GrandCanonicalResponse.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel"
       ],
       "externalImportCount": 0
     },
@@ -7622,6 +7629,20 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/PeierlsChannel.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Channel",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.OccupationFieldEquivalence",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis"
       ],
       "externalImportCount": 0
@@ -7675,6 +7696,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.GrandCanonicalResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.TwoModeResponse"
       ],
