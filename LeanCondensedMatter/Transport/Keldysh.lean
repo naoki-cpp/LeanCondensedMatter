@@ -267,7 +267,8 @@ theorem surfaceKernel_add_seaKernel_clean [CompleteSpace V]
     (hH : IsSelfAdjoint (H p)) (hη : 0 < η) (hμ : μ ∈ Set.Icc a b) :
     (clean H J η).surfaceKernel i j μ p + (clean H J η).seaKernel i j a μ p =
       regularizedTracedBastinEnergyIntegral (H p) (J i p) (J j p) η a b
-        (fun E => (zeroTemperatureOccupation μ E : ℂ)) +
+        (fun E => (zeroTemperatureOccupation μ E : ℂ)) hH hη
+          (intervalIntegrable_zeroTemperatureOccupation_complex μ a b) +
       regularizedStredaSurfacePrimitiveTrace (H p) (J i p) (J j p) a η := by
   rw [surfaceKernel_clean, seaKernel_clean H J η i j a μ p hH hη,
     regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation hH hη hμ]

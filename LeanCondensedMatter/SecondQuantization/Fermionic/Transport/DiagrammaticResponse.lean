@@ -221,6 +221,8 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     let d := fun i j => b.repr (C (b j)) i
     let w := fun t : ℝ =>
       Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
+    have hw : Continuous w := by dsimp [w]; fun_prop
+    have _hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw n
     AnalyticAt ℂ (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g) 0 ∧
     PowerSeries.coeff n (PowerSeries.taylorSeries
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g)) =
@@ -230,17 +232,13 @@ theorem analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
           (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) +
       PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
         creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
-  intro J C a c d w
+  intro J C a c d w hw hc
   let energy := fermionEnergy (fun k => ε k - μ)
   let V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g
   let A := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma a)
   let B := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma c)
   let D := Common.finiteContinuousOperatorAlgEquiv (occupationDgamma d)
-  have hw : Continuous w := by
-    dsimp [w]
-    fun_prop
   have hint := Common.intervalIntegrable_analyticConnectedTwoInsertionTrace energy V A B β w hw
-  have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw n
   let f := fun z : ℂ => ∫ t in (0 : ℝ)..β, w t *
     Common.analyticConnectedTwoInsertionTrace energy V A B β t 0 z
   let h := Common.analyticNormalizedOneInsertionTrace energy V D β
@@ -274,10 +272,11 @@ theorem analyticAt_peierlsThermalResponse
     (ε : Mode → ℝ) (β μ q hbar : ℝ) [NeZero hbar] (hβ : 0 < β) (m : ℤ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) :
     AnalyticAt ℂ (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g) 0 := by
-  have hi (a c : Mode → Mode → ℂ) :=
-    intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c
-      (fun t : ℝ => Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ)))
-      (by fun_prop) 0
+  let J := LinearMap.oneParticleDirectionalCurrent geometry (hbar : ℂ) (q : ℂ)
+  have hi := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g
+    (fun i j => b.repr (J K measured (b j)) i) (fun i j => b.repr (J K source (b j)) i)
+    (fun t : ℝ => Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ)))
+    (by fun_prop) 0
   exact (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse b geometry measured source
     K ε β μ q hbar hβ m g 0).1
 
@@ -299,30 +298,26 @@ theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
     let d := fun i j => b.repr (C (b j)) i
     let w := fun t : ℝ =>
       Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
+    have hw : Continuous w := by dsimp [w]; fun_prop
+    have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw n
+    let preconnected := fun t : ℝ =>
+      ∑ p : (Mode × Mode) × (Mode × Mode), (a p.1.1 p.1.2 * c p.2.1 p.2.2) *
+        ∑ D : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
+          if (D.1.1.vertexGraph.map (Sum.map Common.pairedExternalOwner id)).Preconnected then
+            D.1.1.dysonAmplitude (fun i => ε i - μ) β g (Common.pairedExternalTimes t 0)
+          else 0
+    have _hpre : IntervalIntegrable (fun t => w t * preconnected t) MeasureTheory.volume 0 β := by
+      refine hc.congr ?_
+      intro t _
+      exact congrArg (fun z : ℂ => w t * z)
+        (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
+          (fun i => ε i - μ) β t 0 hβ.le g a c n)
     PowerSeries.coeff n (PowerSeries.taylorSeries
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g)) =
-      (∫ t in (0 : ℝ)..β, w t *
-        ∑ p : (Mode × Mode) × (Mode × Mode), (a p.1.1 p.1.2 * c p.2.1 p.2.2) *
-          ∑ D : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
-            if (D.1.1.vertexGraph.map (Sum.map Common.pairedExternalOwner id)).Preconnected then
-              D.1.1.dysonAmplitude (fun i => ε i - μ) β g (Common.pairedExternalTimes t 0)
-            else 0) +
+      (∫ t in (0 : ℝ)..β, w t * preconnected t) +
       PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
         creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
-  intro J C a c d w
-  have hw : Continuous w := by dsimp [w]; fun_prop
-  have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw n
-  have hpre : IntervalIntegrable (fun t => w t *
-        ∑ p : (Mode × Mode) × (Mode × Mode), (a p.1.1 p.1.2 * c p.2.1 p.2.2) *
-          ∑ D : VacuumFreeFixedWickDiagram Mode r 2 n (pairedObservableExternalLabels p),
-            if (D.1.1.vertexGraph.map (Sum.map Common.pairedExternalOwner id)).Preconnected then
-              D.1.1.dysonAmplitude (fun i => ε i - μ) β g (Common.pairedExternalTimes t 0)
-            else 0) MeasureTheory.volume 0 β := by
-    refine hc.congr ?_
-    intro t _
-    exact congrArg (fun z : ℂ => w t * z)
-      (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
-        (fun i => ε i - μ) β t 0 hβ.le g a c n)
+  intro J C a c d w hw hc preconnected hpre
   rw [(analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       b geometry measured source K ε β μ q hbar hβ m g n).2]
   congr 1
@@ -371,8 +366,11 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   let w := fun t : ℝ => Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ))
   have hw : Continuous w := by dsimp [w]; fun_prop
   have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw 0
-  have hconst := hc
-  simp only [PowerSeries.coeff_zero_eq_constantCoeff] at hconst
+  have hconst : IntervalIntegrable (fun t => w t *
+      PowerSeries.constantCoeff (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
+          pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
+          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) MeasureTheory.volume 0 β := by
+    simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using hc
   have hcorr : IntervalIntegrable (fun t => w t * connectedCorrelation
       (Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β)
       (imaginaryTimeEvolve ε t (occupationDgamma a)) (imaginaryTimeEvolve ε 0 (occupationDgamma c)))
@@ -658,7 +656,8 @@ thermodynamic limit is needed. The integration window contains the stated
 isolated spectral neighborhoods, and retains the full Bastin trace. -/
 theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
     {Ω α : Type*} [Fintype Ω] (L : Filter α) (η Γ : α → ℝ)
-    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
+    (hΓpos : ∀ x, 0 < Γ x) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (w : Ω → ℝ) (β μ q lower upper radius : ℝ)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
@@ -685,7 +684,8 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
         bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1
             (j s measured) (j s source) (Γ x) lower upper
-            (fun u => (Common.thermalOccupation .fermion (fun v : ℝ => v - μ) β u : ℂ))).re))
+            (fun u => (Common.thermalOccupation .fermion (fun v : ℝ => v - μ) β u : ℂ))
+            (one s).hamiltonian.2 (hΓpos x) (intervalIntegrable_fermiWeight β μ lower upper)).re))
       L (nhds 0) := by
   intro j
   let c (s : Ω) := peierlsEnergyCoordinates (b s)
@@ -719,7 +719,7 @@ theorem tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
     rw [← freePeierlsConductivityTable_eq_quadraticCoordinates (b s) geometry measured source
       (K s) (ε s) β μ q (one s).hbar] at h
     exact h
-  have h := tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hpos hη hΓ vol w β μ lower
+  have h := tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hpos hη hΓpos hΓ vol w β μ lower
     upper radius one many hd hh ε he (fun s => j s measured) (fun s => j s source) c
     hblock hr hgap hl hu hstatic
   simpa only [show ∀ s d, j s d = peierlsEnergyCoordinates (b s)
@@ -809,6 +809,9 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
     let d := fun ω i j => (b ω).repr (oneParticleMixedDirectionalContact geometry hbar q (K ω) measured source (b ω j)) i
     let w := fun t : ℝ =>
       Complex.exp (Complex.I * ((2 * Real.pi * (m : ℝ) / β : ℝ) : ℂ) * (t : ℂ))
+    have hw : Continuous w := by dsimp [w]; fun_prop
+    have _hc (ω : Ω) := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair
+      (ε ω) β μ hβ.le (g ω) (a ω) (c ω) w hw n
     PowerSeries.coeff n (PowerSeries.taylorSeries (fun z =>
       LinearMap.finiteWeightedSum weight (fun ω =>
         peierlsThermalResponse (b ω) geometry measured source (K ω) (ε ω) β μ q hbar hβ.ne' m (g ω) z))) =
@@ -819,10 +822,7 @@ theorem coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse
             (fun p => (a ω) p.1.1 p.1.2 * (c ω) p.2.1 p.2.2))) +
         PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) (ε ω) β μ (g ω)
           creationAnnihilationSourceLabels (fun _ => 0) (fun p => d ω p.1 p.2))) := by
-  intro J a c d w
-  have hw : Continuous w := by dsimp [w]; fun_prop
-  have hc (ω : Ω) := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair
-    (ε ω) β μ hβ.le (g ω) (a ω) (c ω) w hw n
+  intro J a c d w hw hc
   let F (ω : Ω) := peierlsThermalResponse (b ω) geometry measured source
     (K ω) (ε ω) β μ q hbar hβ.ne' m (g ω)
   have h (ω : Ω) := analyticAt_and_coeff_taylorSeries_peierlsThermalResponse

@@ -88,7 +88,8 @@ theorem average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
     (hf' : ∀ E ∈ Set.Ioo (min a b) (max a b), HasDerivAt f (f' E) E)
     (hfi : IntervalIntegrable f' volume a b) (X Y : H →L[ℂ] H) :
     D.average (fun s => regularizedTracedBastinEnergyIntegral
-      (D.configurationHamiltonian s).1 X Y Γ a b f) =
+      (D.configurationHamiltonian s).1 X Y Γ a b f
+        (D.configurationHamiltonian s).2 hΓ hf.intervalIntegrable) =
     -(∫ E in a..b, f' E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) +
       D.average (fun s =>
         let K := (D.configurationHamiltonian s).1
@@ -103,7 +104,7 @@ theorem average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
   let K := (D.configurationHamiltonian s).1
   have facts : TracedStredaKernelFacts K Γ a b f f' :=
     ⟨(D.configurationHamiltonian s).2, hΓ, hf, hf', hfi⟩
-  change regularizedTracedBastinEnergyIntegral K X Y Γ a b f = _
+  change regularizedTracedBastinEnergyIntegral K X Y Γ a b f facts.hamiltonian_selfAdjoint hΓ hf.intervalIntegrable = _
   rw [facts.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders X Y]
   change _ = -(∫ E in a..b, f' E * twoGreenVertexTraceKernel X
       (retardedResolvent K E Γ) Y (advancedResolvent K E Γ)) + _
@@ -149,7 +150,8 @@ theorem average_bastin_add_retardedAdvancedCorrection
     (hfi : IntervalIntegrable f' volume a d)
     (hmodel : IntervalIntegrable (fun E => f' E * trace E) volume a d) :
     D.average (fun s => regularizedTracedBastinEnergyIntegral
-      (D.configurationHamiltonian s).1 X Y Γ a d f) +
+      (D.configurationHamiltonian s).1 X Y Γ a d f
+        (D.configurationHamiltonian s).2 hΓ hf.intervalIntegrable) +
       D.retardedAdvancedCorrection Γ X Y a d f' trace (by
         simp only [mul_sub]
         exact (D.integral_weightedAveragedRetardedAdvanced Γ a d hΓ.ne' f' hfi X Y).1.sub hmodel) =

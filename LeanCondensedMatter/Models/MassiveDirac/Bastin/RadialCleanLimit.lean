@@ -102,7 +102,7 @@ private theorem stronglyMeasurable_radialInterbandPoleIntegrand
     exact (continuous_const.mul (Complex.continuous_ofReal.comp
       (continuous_const.div (henergy.comp continuous_fst) (fun z => hE z.1)))).mul continuous_const
   simp_rw [targetCenteredInterbandSpectatorCurrentFactor_radial_eq
-    band e v m _ _ broadening (hE _)]
+    band e v m _ _ broadening (hE _) hb]
   have hk : Continuous (fun z : ℝ × ℝ => (Lorentzian.spectralKernel z.2 broadening : ℂ)) :=
     Complex.continuous_ofReal.comp
       ((Lorentzian.continuous_spectralKernel_fixed_broadening broadening hb).comp continuous_snd)

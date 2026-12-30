@@ -62,7 +62,7 @@ private theorem integral_away {f : ℝ → ℂ} (hf : Continuous f) (hf' : Diffe
         (2 : ℂ)).congr_deriv
       simp only [radialResolventWeight_eq hc, heq x hx, mul_div_mul_left _ _ hs']
       push_cast
-      ring
+      field_simp
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt ht hi,
       heq b ⟨hab, le_rfl⟩, heq a ⟨le_rfl, hab⟩]
     ring
@@ -105,6 +105,7 @@ private theorem radialPV_split {f : ℝ → ℂ} (hf : Continuous f) (hf' : Diff
   have _hir := ((continuousOn_radialResolventWeight (away_ne (by linarith) hd hr)).mul
     hf.continuousOn).intervalIntegrable_of_Icc (μ := volume) (by linarith)
   have _hic := hi (1-δ) (1+δ) (by linarith) (by linarith)
+  have _hlog : 0 < L ^ 2 - 1 := by nlinarith
   have _hminus : 0 < 2 - δ := by linarith
   have _hplus : 0 < 2 + δ := by positivity
   have _hml : 0 < δ * (2 - δ) := mul_pos hd (by linarith)
@@ -262,6 +263,8 @@ private theorem tendsto_boundary :
     (fun x hx => le_trans (by linarith [hx.2]) (le_abs_self _))
   have hr := norm_integral_besselPair_away s (1+δ) L δ (by linarith) (by linarith)
     (by linarith) hd (fun x hx => le_trans (by linarith [hx.1]) (neg_le_abs _))
+  have _hirMax : IntervalIntegrable (fun x => radialResolventWeight x * besselPair s x)
+      volume (1 + δ) (max 2 L) := by rwa [max_eq_right hL]
   have _hic := intervalIntegrable_shellRemainder hf hf'
     (show 0 ≤ 1-δ by linarith) (show 0 ≤ 1+δ by linarith)
   have _hlog := div_pos hmδ hpδ

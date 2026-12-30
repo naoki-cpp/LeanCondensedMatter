@@ -89,6 +89,36 @@ def besselMinor (s p : ℝ) : ℂ :=
   if 1 - (p : ℂ) ^ 2 = 0 then 0 else
     (p : ℂ) * (J₁ s * J₀ (p * s) - (p : ℂ) * J₀ s * J₁ (p * s)) / (1 - (p : ℂ) ^ 2)
 
+/-- Fubini on compact radial rectangles, with each section integrable. -/
+theorem integral_continuous_swap (f : ℝ → ℝ → ℂ) (hc : Continuous (Function.uncurry f))
+    {L R : ℝ} (hL : 0 ≤ L) (hR : 0 ≤ R) :
+    (∫ x in (0 : ℝ)..L, ∫ s in (0 : ℝ)..R, f x s) =
+      ∫ s in (0 : ℝ)..R, ∫ x in (0 : ℝ)..L, f x s := by
+  have hx (x : ℝ) : IntervalIntegrable (f x) volume 0 R :=
+    (hc.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
+  have hs (s : ℝ) : IntervalIntegrable (fun x => f x s) volume 0 L :=
+    (hc.comp (continuous_id.prodMk continuous_const)).intervalIntegrable _ _
+  have _hix (x : ℝ) : Integrable (f x) (volume.restrict (Set.Ioc 0 R)) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).mp (hx x)
+  have _his (s : ℝ) : Integrable (fun x => f x s) (volume.restrict (Set.Ioc 0 L)) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hL).mp (hs s)
+  have _hx : IntervalIntegrable (fun x => ∫ s in (0 : ℝ)..R, f x s) volume 0 L :=
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hc _ _).intervalIntegrable _ _
+  have _hs : IntervalIntegrable (fun s => ∫ x in (0 : ℝ)..L, f x s) volume 0 R :=
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun s x => f x s) (hc.comp continuous_swap) _ _).intervalIntegrable _ _
+  have hi : Integrable (Function.uncurry f)
+      ((volume.restrict (Set.Ioc 0 L)).prod (volume.restrict (Set.Ioc 0 R))) := by
+    rw [Measure.prod_restrict]
+    exact (hc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+      (Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioc_subset_Icc_self)
+  have _hleft : Integrable (fun x => ∫ s in Set.Ioc 0 R, f x s)
+      (volume.restrict (Set.Ioc 0 L)) := hi.integral_prod_left
+  have _hright : Integrable (fun s => ∫ x in Set.Ioc 0 L, f x s)
+      (volume.restrict (Set.Ioc 0 R)) := hi.integral_prod_right
+  simp only [intervalIntegral.integral_of_le hL, intervalIntegral.integral_of_le hR]
+  exact integral_integral_swap hi
+
 /-- Removal of the coincident-frequency pole by the two-frequency Bessel identity.
 In particular the result still holds when the cutoff crosses the pole. -/
 theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
@@ -99,11 +129,6 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
     (Complex.continuous_ofReal.comp continuous_fst).mul
       (((Complex.continuous_ofReal.comp continuous_snd).mul (continuous_besselJ_zero_real.comp continuous_snd)).mul
         (continuous_besselJ_zero_real.comp (continuous_fst.mul continuous_snd)))
-  have hint : Integrable (Function.uncurry f)
-      ((volume.restrict (Set.Ioc 0 L)).prod (volume.restrict (Set.Ioc 0 s))) := by
-    rw [Measure.prod_restrict]
-    exact (hc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioc_subset_Icc_self)
   have _hweight (p : ℝ) : IntervalIntegrable (fun t : ℝ => (t : ℂ) * J₀ t * J₀ (p * t))
       volume 0 s :=
     ((Complex.continuous_ofReal.mul continuous_besselJ_zero_real).mul
@@ -138,8 +163,7 @@ theorem integral_bessel_minor (L s : ℝ) (hL : 0 ≤ L) (hs : 0 ≤ s) :
       rw [← intervalIntegral.integral_const_mul]
       exact intervalIntegral.integral_congr_ae_restrict he
     _ = ∫ t in (0 : ℝ)..s, ∫ p in (0 : ℝ)..L, f p t := by
-      simp only [intervalIntegral.integral_of_le hL, intervalIntegral.integral_of_le hs]
-      exact integral_integral_swap hint
+      exact integral_continuous_swap f hc hL hs
     _ = _ := by
       apply intervalIntegral.integral_congr
       intro t _
@@ -170,7 +194,7 @@ private theorem projection_by_parts (L s : ℝ) :
     ((continuous_const.mul (continuous_besselJ_one_real.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _)
   unfold hankelShellProjection
   rw [h]
-  simp [Complex.besselJ_zero]
+  simp only [mul_zero, Complex.ofReal_zero, Complex.besselJ_zero, ite_true, neg_mul_neg]
   ring
 
 theorem norm_besselJ_zero_le_one (x : ℝ) : ‖J₀ x‖ ≤ 1 := by
@@ -242,7 +266,8 @@ theorem tendsto_integral_mul_hankelShellProjection (R : ℝ) (hR : 0 ≤ R) (g :
         rw [Set.uIoc_of_le hs.1.le] at ht
         simpa using (tendsto_scaled_besselJ_zero ht.1).const_mul (J₁ t)
     simp_rw [projection_by_parts]
-    simpa using (((tendsto_const_nhds (x := (1 : ℂ))).sub
+    simpa only [intervalIntegral.integral_zero, mul_zero, sub_zero, mul_one] using
+      (((tendsto_const_nhds (x := (1 : ℂ))).sub
       ((tendsto_scaled_besselJ_zero hs.1).const_mul (J₀ s))).sub hz).const_mul (g s)
 
 end

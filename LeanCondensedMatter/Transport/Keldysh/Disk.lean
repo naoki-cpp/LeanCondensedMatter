@@ -64,7 +64,8 @@ theorem sigmaI_add_sigmaII_clean [CompleteSpace V]
     sigmaI (clean H J η) i j μ hbar P hI + sigmaII (clean H J η) i j a μ hbar P hII =
       diskConductivity hbar P (fun x y =>
         regularizedTracedBastinEnergyIntegral (H (x, y)) (J i (x, y)) (J j (x, y)) η a b
-          (fun E => (zeroTemperatureOccupation μ E : ℂ)) +
+          (fun E => (zeroTemperatureOccupation μ E : ℂ)) (hH (x, y)) hη
+          (intervalIntegrable_zeroTemperatureOccupation_complex μ a b) +
         regularizedStredaSurfacePrimitiveTrace (H (x, y)) (J i (x, y)) (J j (x, y)) a η)
         (by
           convert hI.add hII using 1

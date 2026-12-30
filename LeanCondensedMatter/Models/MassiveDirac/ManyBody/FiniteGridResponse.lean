@@ -218,7 +218,7 @@ exact sample average with a Born or ladder trace. -/
 theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
     {Sample α : Type*} [Fintype Sample] (L : Filter α) (η Γ : α → ℝ)
     (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
-    (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (hΓpos : ∀ x, 0 < Γ x) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (w : Sample → ℝ)
     (b : Sample → OrthonormalBasis Mode ℂ Spinor) (ε : Sample → Mode → ℝ)
     (px py : Grid → ℝ) (e v m β μ : ℝ)
@@ -241,7 +241,9 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
             ((b s).repr.conjStarAlgEquiv (finiteGridCurrent measured e v))
             ((b s).repr.conjStarAlgEquiv (finiteGridCurrent source e v))
             (Γ x) lower upper (fun E =>
-              (SecondQuantization.Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β E : ℂ))).re))
+              (SecondQuantization.Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β E : ℂ))
+            ((finiteGridHamiltonian_isSelfAdjoint px py v m (V s) (hV s)).map
+              (b s).repr.conjStarAlgEquiv) (hΓpos x) (intervalIntegrable_fermiWeight β μ lower upper)).re))
       L (nhds 0) := by
   let H := fun s => finiteGridHamiltonian px py v m (V s)
   let hH := fun s => finiteGridHamiltonian_isSelfAdjoint px py v m (V s) (hV s)
@@ -256,7 +258,7 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_bastin
     rw [show A s = (b s).repr.conjStarAlgEquiv (finiteGridCurrent measured e v) by rfl,
       inner_energyCoordinates]
     exact hblock s i j hij
-  refine tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hpos hη hΓ vol w
+  refine tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin L η Γ hpos hη hΓpos hΓ vol w
     β μ lower upper radius one (fun s => quadraticSystem (one s))
     (fun _ => rfl) (fun _ => rfl) ε hdiag A B D hb hr hgap hl hu ?_
   intro s

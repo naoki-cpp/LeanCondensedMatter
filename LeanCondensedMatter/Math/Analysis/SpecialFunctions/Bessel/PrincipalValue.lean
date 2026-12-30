@@ -109,6 +109,8 @@ theorem conj_radialPV {L : ℝ} (hL : 1 < L) {f : ℝ → ℂ}
     conj (radialPV L f hL hi) = radialPV L f hL hi := by
   have _hi : Integrable (shellRemainder f) (volume.restrict (Set.Ioc 0 L)) :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le (zero_le_one.trans hL.le)).mp hi
+  have _hc : Integrable (fun x => conj (shellRemainder f x)) (volume.restrict (Set.Ioc 0 L)) :=
+    Complex.conjCLE.toContinuousLinearMap.integrable_comp _hi
   unfold radialPV
   rw [map_sub, map_mul, map_div₀, Complex.conj_ofReal, map_ofNat, hf,
     intervalIntegral.integral_of_le (zero_le_one.trans hL.le), ← integral_conj]
@@ -156,7 +158,7 @@ private theorem continuous_dslope_param {F D : ℝ → ℝ → ℂ}
 
 /-- Interchanging the radial principal value with a finite integral is justified
 by joint continuity of the divided difference. Both resulting integrals exist. -/
-theorem integral_radialPV_comm (L S R : ℝ) (hL : 1 < L) (hR : S ≤ R)
+theorem integral_radialPV_comm (L R : ℝ) {S : ℝ} (hL : 1 < L) (hR : S ≤ R)
     (F D : ℝ → ℝ → ℂ) (hc : Continuous (Function.uncurry F))
     (hd : ∀ s x, HasDerivAt (F s) (D s x) x) (hdc : Continuous (Function.uncurry D)) :
     let h := fun s => intervalIntegrable_shellRemainder
@@ -184,6 +186,14 @@ theorem integral_radialPV_comm (L S R : ℝ) (hL : 1 < L) (hR : S ≤ R)
   have _hiF (x : ℝ) := (hF x).intervalIntegrable (μ := volume) S R
   have _hU (s : ℝ) : Integrable (shellRemainder (F s)) (volume.restrict (Set.Ioc 0 L)) :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hn).mp (h s)
+  have _hV (x : ℝ) : Integrable (fun s => shellRemainder (F s) x)
+      (volume.restrict (Set.Ioc S R)) := by
+    by_cases hx : 1 + (x : ℂ) = 0
+    · simp [shellRemainder, hx]
+    have ht : Continuous fun s => dslope (F s) 1 x :=
+      (continuous_dslope_param hd hdc).comp (continuous_id.prodMk continuous_const)
+    simp only [shellRemainder, ite_eq_right hx]
+    exact (ht.const_mul _).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
   have hleft : Integrable (fun s => ∫ x in Set.Ioc 0 L, shellRemainder (F s) x)
       (volume.restrict (Set.Ioc S R)) := hi.integral_prod_left
   have hright : Integrable (fun x => ∫ s in Set.Ioc S R, shellRemainder (F s) x)

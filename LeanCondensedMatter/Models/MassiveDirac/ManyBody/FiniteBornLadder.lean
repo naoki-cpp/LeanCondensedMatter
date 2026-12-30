@@ -2,6 +2,7 @@ import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse
 import LeanCondensedMatter.Transport.Disorder.SCBA
 import LeanCondensedMatter.Transport.Disorder.Streda
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse
 
 set_option linter.style.header false
 
@@ -74,7 +75,9 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
       (D.averagedTwoGreenVertexTraceKernelOfRegulators E (Γ x) E (-(Γ x)) X Y - trace x E)) volume a d,
     let correction := fun x => D.retardedAdvancedCorrection (Γ x) X Y a d f' (trace x) (hi x)
     let bastin := fun x => D.average (fun s => regularizedTracedBastinEnergyIntegral
-      (D.configurationHamiltonian s).1 X Y (Γ x) a d (fun E => (f E : ℂ)))
+      (D.configurationHamiltonian s).1 X Y (Γ x) a d (fun E => (f E : ℂ))
+      (D.configurationHamiltonian s).2 (S x a).broadening_pos
+      (SecondQuantization.Fermionic.Transport.intervalIntegrable_fermiWeight β μ a d))
     let pref := bastinStredaTraceConductivityPrefactor hbar / vol.volume
     (∀ x, IntervalIntegrable (bound x) volume a d) →
     Tendsto (fun x => ∫ E in a..d, bound x E) L (nhds 0) →
@@ -96,7 +99,8 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
     change D.baseHamiltonian.1 + (D.impurityPotential s).1 = _
     rw [hbase]
     simp [finiteGridHamiltonian]
-  have h := tendsto_finiteGridFockConductivity_quenched_sub_bastin L η Γ hpos hη hΓ vol
+  have h := tendsto_finiteGridFockConductivity_quenched_sub_bastin L η Γ hpos hη
+    (fun x => (S x a).broadening_pos) hΓ vol
     D.law.weights b ε px py e v m β μ (fun s => (D.impurityPotential s).1) C
     (fun s => (D.impurityPotential s).2) (fun s i => by rw [← hs]; exact hε s i)
     measured source hbar hhbar a d radius hr hgap hl hu hblock hstatic
@@ -107,7 +111,6 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
   refine hdiff.congr' (.of_forall fun x => ?_)
   simp only [Complex.add_re, mul_add, sub_add_eq_sub_sub]
   congr 1
-  simp_rw [regularizedTracedBastinEnergyIntegral_conjStarAlgEquiv, ← hs]
   have reSum (g : Ω → ℂ) : (∑ s, g s).re = ∑ s, (g s).re := by
     simpa only [Complex.reCLM_apply] using map_sum Complex.reCLM g Finset.univ
   simp only [bastin, FiniteDisorderEnsemble.average, LinearMap.finiteWeightedAverage,
@@ -117,6 +120,16 @@ theorem tendsto_finiteGridFockConductivity_quenched_sub_BornLadder
   rw [← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl ?_
   intro s _
+  let H : {A : Op // IsSelfAdjoint A} :=
+    ⟨_, finiteGridHamiltonian_isSelfAdjoint px py v m _ (D.impurityPotential s).2⟩
+  have heq : H = D.configurationHamiltonian s := Subtype.ext (hs s).symm
+  have hi := SecondQuantization.Fermionic.Transport.intervalIntegrable_fermiWeight β μ a d
+  have hb := regularizedTracedBastinEnergyIntegral_conjStarAlgEquiv (b s).repr
+    H.1 X Y (Γ x) a d (fun E => (f E : ℂ)) H.2 (S x a).broadening_pos hi
+  have hcast := congrArg (fun K : {A : Op // IsSelfAdjoint A} =>
+    regularizedTracedBastinEnergyIntegral K.1 X Y (Γ x) a d (fun E => (f E : ℂ))
+      K.2 (S x a).broadening_pos hi) heq
+  erw [hb.trans hcast]
   ring
 
 end

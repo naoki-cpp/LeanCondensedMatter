@@ -1,5 +1,6 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse
 
 set_option linter.style.header false
 
@@ -111,7 +112,8 @@ quadratic theorem is applied to the same states after the neutral-orbit
 chemical-potential comparison, with no assumption at zero switching. -/
 theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
     {Ω α : Type*} [Fintype Ω] (L : Filter α) (η Γ : α → ℝ)
-    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
+    (hΓpos : ∀ x, 0 < Γ x) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (w : Ω → ℝ) (β μ q lower upper radius : ℝ)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
@@ -138,11 +140,12 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
         bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1
             (j s measured) (j s source) (Γ x) lower upper
-            (fun u => (Common.thermalOccupation .fermion (fun v : ℝ => v - μ) β u : ℂ))).re))
+            (fun u => (Common.thermalOccupation .fermion (fun v : ℝ => v - μ) β u : ℂ))
+            (one s).hamiltonian.2 (hΓpos x) (intervalIntegrable_fermiWeight β μ lower upper)).re))
       L (nhds 0) := by
   intro j
   have hlim := tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
-    L η Γ hpos hη hΓ vol w β μ q lower upper radius b geometry measured source K ε
+    L η Γ hpos hη hΓpos hΓ vol w β μ q lower upper radius b geometry measured source K ε
     one many hK hOne hMany hh hr hgap hl hu
   apply hlim.congr'
   filter_upwards [hη.eventually self_mem_nhdsWithin] with x hx

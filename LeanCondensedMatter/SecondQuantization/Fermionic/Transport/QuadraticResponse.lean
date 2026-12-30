@@ -227,6 +227,12 @@ private theorem continuous_fermiWeight (β μ : ℝ) :
     Continuous (Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β) :=
   continuous_iff_continuousAt.mpr fun E => (differentiableAt_fermiWeight β μ E).continuousAt
 
+/-- The complex Fermi occupation is integrable on every finite energy window. -/
+theorem intervalIntegrable_fermiWeight (β μ a d : ℝ) :
+    IntervalIntegrable (fun E => (Common.thermalOccupation .fermion
+      (fun u : ℝ => u - μ) β E : ℂ)) MeasureTheory.volume a d :=
+  (Complex.continuous_ofReal.comp (continuous_fermiWeight β μ)).intervalIntegrable a d
+
 /-- In a finite ensemble of quadratic samples, the real grand-canonical Fock
 conductivity and the normalized ordinary one-particle Bastin trace have the same
 clean limit under independent switching and broadening paths. The currents and
@@ -235,7 +241,8 @@ static response plus contact must vanish. No cancellation is assumed *between*
 samples. With probability weights this is a quenched, not annealed, comparison. -/
 theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
     {Ω α : Type*} [Fintype Ω] (L : Filter α) (η Γ : α → ℝ)
-    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
+    (hΓpos : ∀ x, 0 < Γ x) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (w : Ω → ℝ) (β μ lower upper radius : ℝ)
     (one : Ω → BoundedFreeSystem OneBody) (many : Ω → BoundedFreeSystem Fock)
     (hH : ∀ s, (many s).hamiltonian.1 = finiteSecondQuantization (one s).hamiltonian.1)
@@ -257,7 +264,8 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
           (adiabaticIntegrable_of_bounded_pos (many s) _ _ _ 0 (η x) (hpos x)).lag)).re -
         bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1 (A s) (B s) (Γ x)
-            lower upper (fun E => (Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β E : ℂ))).re))
+            lower upper (fun E => (Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β E : ℂ))
+            (one s).hamiltonian.2 (hΓpos x) (intervalIntegrable_fermiWeight β μ lower upper)).re))
       L (nhds 0) := by
   let f := Common.thermalOccupation .fermion (fun u : ℝ => u - μ) β
   have hf : Continuous f := continuous_fermiWeight β μ
@@ -269,10 +277,11 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
   have hres : T.residueAt 0 = 0 := T.residueAt_zero_of_equalEnergy (fun _ _ h => congrArg f h)
   have htable := tendsto_finiteConductivityTableValue_re_zero_rate vol (one s).hbar
     ⟨T, C⟩ (one s).hbar_pos hres (hstatic s)
-  have hb := tendsto_regularizedTracedBastinEnergyIntegral_of_interband vol (one s).hbar
+  have hb := tendsto_regularizedTracedBastinEnergyIntegral_of_interband L Γ hΓpos hΓ
+    vol (one s).hbar
     lower upper radius basis (one s).hamiltonian.1 (A s) (B s) (ε s) f
     (one s).hamiltonian.2 (he s) (hblock s) hf hr (hgap s) (hl s) (hu s)
-  have hlim := ((htable.comp hη).sub (hb.comp hΓ)).const_mul (w s)
+  have hlim := ((htable.comp hη).sub hb).const_mul (w s)
   change Tendsto _ L (nhds (w s * (finiteLehmannDCSpectralCoefficient vol (one s).hbar T -
     finiteLehmannDCSpectralCoefficient vol (one s).hbar T))) at hlim
   rw [sub_self, mul_zero] at hlim
@@ -291,7 +300,8 @@ This is twice the antisymmetric conductivity of a finite quadratic sample,
 not a thermodynamic or disorder-broadening limit. -/
 theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
     {α : Type*} (L : Filter α) (η Γ : α → ℝ)
-    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
+    (hΓpos : ∀ x, 0 < Γ x) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (β μ lower upper radius : ℝ)
     (one : BoundedFreeSystem OneBody) (many : BoundedFreeSystem Fock)
     (hH : many.hamiltonian.1 = finiteSecondQuantization one.hamiltonian.1)
@@ -308,11 +318,12 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
           (freePropagatorGroup many) many.hbar
           (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation 0 r
           (adiabaticIntegrable_of_bounded_pos many _ _ _ 0 r hrate).lag)).re
-    let btrace (X Y : OneBody →L[ℂ] OneBody) (g : ℝ) :=
-      (regularizedTracedBastinEnergyIntegral one.hamiltonian.1 X Y g lower upper (fun e => (f e : ℂ))).re
+    let btrace (X Y : OneBody →L[ℂ] OneBody) (g : ℝ) (hg : 0 < g) :=
+      (regularizedTracedBastinEnergyIntegral one.hamiltonian.1 X Y g lower upper (fun e => (f e : ℂ))
+        one.hamiltonian.2 hg (intervalIntegrable_fermiWeight β μ lower upper)).re
     Tendsto (fun x => (σ A B (η x) (hpos x) - σ B A (η x) (hpos x)) -
         bastinStredaTraceConductivityPrefactor one.hbar / vol.volume *
-          (btrace A B (Γ x) - btrace B A (Γ x))) L (nhds 0) := by
+          (btrace A B (Γ x) (hΓpos x) - btrace B A (Γ x) (hΓpos x))) L (nhds 0) := by
   intro f σ btrace
   let T (X Y : OneBody →L[ℂ] OneBody) := oneBodyLehmannTable ε (fun i => f (ε i)) X Y
   let S (X Y : OneBody →L[ℂ] OneBody) := finiteLehmannTableResponse one.hbar 0 0 (T X Y)
@@ -332,8 +343,9 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
     vol one.hbar ⟨T X Y, -S X Y⟩ one.hbar_pos ((T X Y).residueAt_zero_of_equalEnergy (fun _ _ h => congrArg f h))
     (add_neg_cancel _)
   have hs := ((hlim A B).sub (hlim B A)).comp hη
-  have hb := (tendsto_regularizedTracedBastinEnergyIntegral_sub_swap vol one.hbar lower upper radius
-    basis one.hamiltonian.1 A B ε f one.hamiltonian.2 he (continuous_fermiWeight β μ) hr hgap hl hu).comp hΓ
+  have hb := tendsto_regularizedTracedBastinEnergyIntegral_sub_swap L Γ hΓpos hΓ
+    vol one.hbar lower upper radius basis one.hamiltonian.1 A B ε f one.hamiltonian.2 he
+    (continuous_fermiWeight β μ) hr hgap hl hu
   have h := hs.sub hb
   change Tendsto _ L (nhds ((finiteLehmannDCSpectralCoefficient vol one.hbar (T A B) -
       finiteLehmannDCSpectralCoefficient vol one.hbar (T B A)) -

@@ -119,13 +119,12 @@ noncomputable def cleanBastinPointResponse
     (params : Parameters) (measured source : Fin 2) (px py : ℝ)
     (lowerEnergy upperEnergy : ℝ) (occupation : ℝ → ℂ)
     (hη : 0 < params.broadening) (hocc : IntervalIntegrable occupation volume lowerEnergy upperEnergy) : ℂ :=
-  have _hi := intervalIntegrable_weighted_bastinTrace params measured source px py
-    lowerEnergy upperEnergy occupation hη hocc
   regularizedTracedBastinEnergyIntegral
     (hamiltonianOperator params px py)
     (currentBoundedOperator params measured px py)
     (currentBoundedOperator params source px py)
     params.broadening lowerEnergy upperEnergy occupation
+    (hamiltonianOperator_isSelfAdjoint params px py) hη hocc
 
 /-- Ordered Hall projection of the full finite-broadening Bastin response. -/
 noncomputable def antisymmetricCleanBastinPointResponse

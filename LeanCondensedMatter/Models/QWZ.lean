@@ -511,6 +511,10 @@ This is not cancellation between time-reversed blocks. -/
 theorem chernIntegral_oppositeBand (band : TwoBand) :
     (bandProjector hgap band.oppositeBand).chernIntegral (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) =
       -(bandProjector hgap band).chernIntegral (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) := by
+  have _hopposite : Integrable
+      (fun k => (bandProjector hgap band.oppositeBand).berryCurvature k (1, 0) (0, 1))
+      (volume.restrict (Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π))) :=
+    (bandProjector hgap band.oppositeBand).integrableOn_berryCurvature_Ico
   have hi := (bandProjector hgap band).integrableOn_berryCurvature_Ico
     (a := 0) (b := 2 * π) (c := 0) (d := 2 * π)
   have _hneg : IntegrableOn (fun k => -(bandProjector hgap band).berryCurvature k (1, 0) (0, 1))
@@ -586,7 +590,7 @@ theorem chernIntegral_neg_mass (hneg : (blochHamiltonian (-m)).IsFermiGapped 0) 
   have hpre : IsAddFundamentalDomain reciprocalLattice ((fun k => c + k) ⁻¹' F) volume :=
     hF.preimage_of_equiv hm.quasiMeasurePreserving (Equiv.refl reciprocalLattice).bijective
       (fun g k => show c + ((g : ℝ × ℝ) + k) = (g : ℝ × ℝ) + (c + k) by rw [add_left_comm])
-  have _hP : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F :=
+  have _hP : Integrable (fun k => P.berryCurvature k (1, 0) (0, 1)) (volume.restrict F) :=
     P.integrableOn_berryCurvature_Ico
   have hQ := Q.integrableOn_berryCurvature_of_isAddFundamentalDomain hF hpre
     Q.integrableOn_berryCurvature_Ico
@@ -748,11 +752,14 @@ private theorem differentiableAt_mSineCircle_snd (r : ℝ) (hr : 0 < r) (hr' : r
 set_option maxHeartbeats 400000 in
 -- Both inverse-sine chain rules and the lifted tangent comparison share this local budget.
 private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' : r < 1) :
+    have _hdx := differentiableAt_mSineCircle_fst r hr hr' t
+    have _hdy := differentiableAt_mSineCircle_snd r hr hr' t
     let k := mSineCircle r t;
     -(northConnectionY m k.swap - southConnectionY m k.swap) *
         deriv (fun u => (mSineCircle r u).1) t +
       (northConnectionY m k - southConnectionY m k) *
         deriv (fun u => (mSineCircle r u).2) t = 1 := by
+  intro _hdx _hdy
   dsimp only
   have hc : |r * cos t| < 1 := by
     rw [abs_mul, abs_of_pos hr]
@@ -790,8 +797,6 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
   have hy : HasDerivAt (fun u : ℝ => π - arcsin (r * sin u))
       (-((1 / √(1 - (r * sin t) ^ 2)) * (r * cos t))) t :=
     hasDerivAt_pi_sub_arcsin hdy hs₁ hs₂
-  have _hdx := differentiableAt_mSineCircle_fst r hr hr' t
-  have _hdy := differentiableAt_mSineCircle_snd r hr hr' t
   have hd₁ : deriv (fun u => (mSineCircle r u).1) t =
       -sin (mSineCircle r t).2 / cos (mSineCircle r t).1 := by
     rw [hys, hcosx]
@@ -817,14 +822,15 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
 minus south connection has circulation `2π`. This does not integrate the
 curvature on the punctured torus or evaluate the Chern integral. -/
 theorem gaugeTransition_circulation_M (m r : ℝ) (hr : 0 < r) (hr' : r < 1) :
+    have _hdx (t : ℝ) := differentiableAt_mSineCircle_fst r hr hr' t
+    have _hdy (t : ℝ) := differentiableAt_mSineCircle_snd r hr hr' t
     (∫ t in (0 : ℝ)..(2 * π),
       let k := mSineCircle r t;
       -(northConnectionY m k.swap - southConnectionY m k.swap) *
           deriv (fun u => (mSineCircle r u).1) t +
         (northConnectionY m k - southConnectionY m k) *
           deriv (fun u => (mSineCircle r u).2) t) = 2 * π := by
-  have _hdx (t : ℝ) := differentiableAt_mSineCircle_fst r hr hr' t
-  have _hdy (t : ℝ) := differentiableAt_mSineCircle_snd r hr hr' t
+  intro _hdx _hdy
   have _hi : IntervalIntegrable (fun t =>
       let k := mSineCircle r t;
       -(northConnectionY m k.swap - southConnectionY m k.swap) *
@@ -1044,14 +1050,16 @@ the curl of the northern connection, with Aₓ(x,y) = −Aᵧ(y,x). No globally
 smooth gauge or evaluation of the curvature integral is assumed. -/
 theorem berryCurvature_lower_eq_northCurl_of_ne_M (hm₀ : 0 < m) (hm₂ : m < 2)
     {k : ℝ × ℝ} (hk : k ∈ Set.Ico 0 (2 * π) ×ˢ Set.Ico 0 (2 * π)) (hM : k ≠ (π, π)) :
+    have h := (northChart_singular_iff hm₀ hm₂ hk).not.mpr hM
+    have hs := (northChart_singular_iff hm₀ hm₂ (k := k.swap) ⟨hk.2, hk.1⟩).not.mpr
+      (fun he => hM (by simpa using congrArg Prod.swap he))
+    have _hx := hasDerivAt_northConnectionY hgap k.1 k.2 h
+    have _hy := hasDerivAt_northConnectionY hgap k.2 k.1 hs
     (bandProjector hgap .lower).berryCurvature k (1, 0) (0, 1) =
       deriv (fun x => northConnectionY m (x, k.2)) k.1 +
       deriv (fun y => northConnectionY m (y, k.1)) k.2 := by
-  have h := (northChart_singular_iff hm₀ hm₂ hk).not.mpr hM
-  have hs := (northChart_singular_iff hm₀ hm₂ (k := k.swap) ⟨hk.2, hk.1⟩).not.mpr
-    (fun he => hM (by simpa using congrArg Prod.swap he))
-  rw [(hasDerivAt_northConnectionY hgap k.1 k.2 h).deriv,
-      (hasDerivAt_northConnectionY hgap k.2 k.1 hs).deriv]
+  intro h hs hx hy
+  rw [hx.deriv, hy.deriv]
   exact berryCurvature_lower_eq_northCurl hgap k h
 
 private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
@@ -1066,6 +1074,8 @@ private theorem chernIntegral_eq_zero_of_two_lt (hm : 2 < m) :
     (hgd.add (hgd.comp continuous_swap)).continuousOn.integrableOn_Ico_prod_Ico
   have _hfaces : IntervalIntegrable (fun y => B (π, y) - B (-π, y)) volume (-π) π := by
     simp [B, northConnectionY]
+  have _hfaces' : IntervalIntegrable (fun x => B (x, π).swap - B (x, -π).swap)
+      volume (-π) π := _hfaces
   have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
     (A := B) (B := fun k => B k.swap) (f := g) (g := fun k => g k.swap) hπ hπ
     hgd.continuousOn (hgd.comp continuous_swap).continuousOn
@@ -1240,6 +1250,8 @@ private theorem green_cell {f B g : ℝ × ℝ → ℝ} {a b c d : ℝ} (hab : a
     cell f a b c d hf = edgeDifference B hab hcd hB + edgeDifference B hcd hab hB' := by
   have hs : ContinuousOn (fun k : ℝ × ℝ => g k.swap) (Set.Icc a b ×ˢ Set.Icc c d) :=
     hc'.comp continuous_swap.continuousOn (fun _ h => ⟨h.2, h.1⟩)
+  have _hf : Integrable (fun k => f k) (volume.restrict (Set.Ico a b ×ˢ Set.Ico c d)) :=
+    hf.continuousOn.integrableOn_Ico_prod_Ico
   have _hi := (hc.add hs).integrableOn_Ico_prod_Ico
   have _hx := intervalIntegrable_edge_sub hab hcd hB
   have _hy := intervalIntegrable_edge_sub hcd hab hB'
@@ -1417,9 +1429,15 @@ theorem chernIntegral_eq_one_of_pos_of_lt_two (hm₀ : 0 < m) (hm₂ : m < 2) :
   have hp : p ≤ π := by dsimp [p]; linarith [pi_pos]
   have hn : (blochHamiltonian (-m)).IsFermiGapped 0 := (isFermiGapped_iff _).2
     ⟨by linarith, by linarith, by linarith⟩
-  have hb₀ : ∀ c d hi, edge (northConnectionY m) 0 c d hi = 0 := by simp [edge, northConnectionY]
-  have hbπ : ∀ c d hi, edge (northConnectionY m) π c d hi = 0 := by simp [edge, northConnectionY]
-  have hsπ : ∀ c d hi, edge (southConnectionY m) π c d hi = 0 := by simp [edge, southConnectionY]
+  have hb₀ : ∀ c d hi, edge (northConnectionY m) 0 c d hi = 0 := by
+    intro c d hi
+    simp [edge, northConnectionY]
+  have hbπ : ∀ c d hi, edge (northConnectionY m) π c d hi = 0 := by
+    intro c d hi
+    simp [edge, northConnectionY]
+  have hsπ : ∀ c d hi, edge (southConnectionY m) π c d hi = 0 := by
+    intro c d hi
+    simp [edge, southConnectionY]
   have hcont := (bandProjector hgap .lower).continuous_berryCurvature (1, 0) (0, 1)
   have hll := north_rectangle hgap (a := 0) (c := 0) h0 h0 (fun k hk =>
     regular_north_quarter hm₀ hm₂ ⟨hk.1.1, hk.1.2.trans hp⟩ ⟨hk.2.1, hk.2.2.trans hp⟩ (Or.inl hk.1.2))

@@ -109,6 +109,7 @@ private theorem integral_mixed (x R : ℝ) (hR : 0 ≤ R) :
   have hc : Continuous fun s => besselPair s 1 * J₁ s * s * J₀ (x * s) :=
     (((ha 1).mul continuous_besselJ_one_real).mul Complex.continuous_ofReal).mul
       (continuous_besselJ_zero_real.comp (continuous_const.mul continuous_id))
+  have _hic := (hc.const_mul (1 - (x : ℂ)^2)).intervalIntegrable (μ := volume) 0 R
   have hi := (hb.sub (hc.const_mul (1 - (x : ℂ)^2))).intervalIntegrable (μ := volume) 0 R
   have he := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hR
     (f := fun t => besselPair t 1 * besselPair t x)
@@ -168,7 +169,7 @@ private theorem mixed_comm (L S R : ℝ) (hL : 1 < L) (hR : S ≤ R) :
   let a (s : ℝ) := J₁ s * (J₁ s ^ 2 + J₀ s * (J₀ s - J₂ s))
   let b (s : ℝ) := J₀ s * J₁ s ^ 2
   let D (s x : ℝ) := a s * (-(s : ℂ) * J₁ (s * x)) + b s * ((s : ℂ) * x * J₀ (s * x))
-  apply integral_radialPV_comm L S R hL hR _ D continuous_mixed
+  apply integral_radialPV_comm L R hL hR _ D continuous_mixed
   · intro s x
     have he : mixedBesselKernel s = fun t => a s * J₀ (s * t) + b s * (t * J₁ (s * t)) := by
       ext1 t
@@ -222,17 +223,11 @@ private theorem residual_integral (L R : ℝ) (hL : 0 ≤ L) (hR : 0 ≤ R) :
     (Complex.continuous_ofReal.comp continuous_fst).mul
       ((((ha.mul continuous_besselJ_one_real).mul Complex.continuous_ofReal).comp continuous_snd).mul
         (continuous_besselJ_zero_real.comp (continuous_fst.mul continuous_snd)))
-  have hi : Integrable (Function.uncurry f)
-      ((volume.restrict (Set.Ioc 0 L)).prod (volume.restrict (Set.Ioc 0 R))) := by
-    rw [Measure.prod_restrict]
-    exact (hc.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioc_subset_Icc_self)
   calc
     _ = ∫ x in (0 : ℝ)..L, ∫ s in (0 : ℝ)..R, f x s := by
       simp only [f, intervalIntegral.integral_const_mul]
     _ = ∫ s in (0 : ℝ)..R, ∫ x in (0 : ℝ)..L, f x s := by
-      simp only [intervalIntegral.integral_of_le hL, intervalIntegral.integral_of_le hR]
-      exact integral_integral_swap hi
+      exact integral_continuous_swap f hc hL hR
     _ = _ := by
       apply intervalIntegral.integral_congr
       intro s _
@@ -264,10 +259,13 @@ theorem integral_mixedBesselKernel_pv (L R : ℝ) (hL : 1 < L) (hR : 0 ≤ R) :
       ((((ha.mul continuous_besselJ_one_real).mul Complex.continuous_ofReal).comp continuous_snd).mul
         (continuous_besselJ_zero_real.comp (continuous_fst.mul continuous_snd))) _ _
   have hi := intervalIntegrable_shellPair R hL
+  let F (x : ℝ) := besselPair R 1 * besselPair R x + (1 - (x : ℂ)^2) * C x
+  have hf : (fun x => ∫ s in (0 : ℝ)..R, mixedBesselKernel s x) = F :=
+    funext fun x => integral_mixed x R hR
+  have _hf : IntervalIntegrable (shellRemainder F) volume 0 L := hf ▸ hfi
   rw [hcomm, ← residual_integral L R hn hR]
   unfold radialPV
-  simp_rw [fun x => integral_mixed x R hR]
-  let F (x : ℝ) := besselPair R 1 * besselPair R x + (1 - (x : ℂ)^2) * C x
+  rw [hf]
   have he : (∫ x in (0 : ℝ)..L, shellRemainder F x) =
       ∫ x in (0 : ℝ)..L, besselPair R 1 * shellRemainder (besselPair R) x + x * C x := by
     apply intervalIntegral.integral_congr_ae
@@ -285,7 +283,7 @@ theorem integral_mixedBesselKernel_pv (L R : ℝ) (hL : 1 < L) (hR : 0 ≤ R) :
     ring
   rw [he, intervalIntegral.integral_add (g := fun x => (x : ℂ) * C x) (hi.const_mul _)
     ((Complex.continuous_ofReal.mul hc).intervalIntegrable _ _), intervalIntegral.integral_const_mul]
-  simp only [C, Complex.ofReal_one]
+  simp only [F, C, Complex.ofReal_one]
   ring
 
 /-- At fixed radius the high-frequency remainder tends to zero. Integration by
@@ -321,6 +319,8 @@ theorem tendsto_integral_besselPair_remainder (R : ℝ) (hR : 0 < R) :
   have cg : Continuous G := (cD.mul v).add (ca.mul cd)
   have _hG (L : ℝ) : IntervalIntegrable (fun s => G s * J₀ (L * s)) volume 0 R :=
     (cg.mul (u.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _
+  have _hGn (L : ℝ) : IntervalIntegrable (fun s => G s * -J₀ (L * s)) volume 0 R :=
+    (cg.mul (u.comp (continuous_const.mul continuous_id)).neg).intervalIntegrable _ _
   have he (L : ℝ) :
       (∫ s in (0 : ℝ)..R, F s * (L * J₁ (L * s))) =
         F R * -J₀ (L * R) + ∫ s in (0 : ℝ)..R, G s * J₀ (L * s) := by

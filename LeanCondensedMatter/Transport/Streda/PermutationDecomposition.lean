@@ -30,8 +30,8 @@ theorem regularizedTracedBastinEnergyIntegral_antisymm
     (occupation : ℝ → ℂ)
     (hself : IsSelfAdjoint hamiltonian) (hη : 0 < broadening)
     (hocc : IntervalIntegrable occupation volume lowerEnergy upperEnergy) :
-    (regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy occupation -
-      regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy upperEnergy occupation) / 2 =
+    (regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy occupation hself hη hocc -
+      regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy upperEnergy occupation hself hη hocc) / 2 =
       ∫ energy in lowerEnergy..upperEnergy,
         occupation energy * ((1 / 2 : ℂ) * finiteDimensionalOperatorTrace
           ((J * ((retardedResolvent hamiltonian energy broadening) ^ 2 +
@@ -43,9 +43,7 @@ theorem regularizedTracedBastinEnergyIntegral_antisymm
     regularizedBastinTraceIntegrand hamiltonian k l energy broadening
   have hi (k l : H →L[ℂ] H) : IntervalIntegrable (fun energy => occupation energy * B k l energy)
       volume lowerEnergy upperEnergy :=
-    hocc.mul_continuousOn ((finiteDimensionalOperatorTrace (H := H)).continuous.comp
-      (continuous_regularizedBastinOperatorIntegrand_energy hamiltonian hself
-        k l broadening hη)).continuousOn
+    intervalIntegrable_weighted_regularizedBastinTraceIntegrand k l hself hη hocc
   change ((∫ energy in lowerEnergy..upperEnergy, occupation energy * B J K energy) -
     (∫ energy in lowerEnergy..upperEnergy, occupation energy * B K J energy)) / 2 = _
   rw [← intervalIntegral.integral_sub (hi J K) (hi K J), div_eq_mul_inv,
@@ -61,8 +59,10 @@ theorem regularizedTracedBastinEnergyIntegral_symm
     {occupation occupationDerivative : ℝ → ℂ}
     (data : TracedStredaKernelFacts hamiltonian broadening lowerEnergy upperEnergy
       occupation occupationDerivative) :
-    (regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy occupation +
-      regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy upperEnergy occupation) / 2 =
+    (regularizedTracedBastinEnergyIntegral hamiltonian J K broadening lowerEnergy upperEnergy occupation
+        data.hamiltonian_selfAdjoint data.broadening_pos data.occupation_continuous.intervalIntegrable +
+      regularizedTracedBastinEnergyIntegral hamiltonian K J broadening lowerEnergy upperEnergy occupation
+        data.hamiltonian_selfAdjoint data.broadening_pos data.occupation_continuous.intervalIntegrable) / 2 =
       (regularizedTracedStredaBoundaryTerm hamiltonian J K broadening lowerEnergy upperEnergy occupation +
         regularizedTracedStredaBoundaryTerm hamiltonian K J broadening lowerEnergy upperEnergy occupation) / 2 +
       -(∫ energy in lowerEnergy..upperEnergy,
@@ -86,7 +86,8 @@ theorem regularizedTracedBastinEnergyIntegral_symm
       (fun E _ => (hasDerivAt_regularizedStredaSurfacePrimitiveTrace hamiltonian
         data.hamiltonian_selfAdjoint k l E broadening data.broadening_pos).continuousAt.continuousWithinAt)
   have hsplit (k l : H →L[ℂ] H) :
-      regularizedTracedBastinEnergyIntegral hamiltonian k l broadening lowerEnergy upperEnergy occupation =
+      regularizedTracedBastinEnergyIntegral hamiltonian k l broadening lowerEnergy upperEnergy occupation
+        data.hamiltonian_selfAdjoint data.broadening_pos data.occupation_continuous.intervalIntegrable =
         Δ k l + -(∫ energy in lowerEnergy..upperEnergy, occupationDerivative energy * P k l energy) +
           ∫ energy in lowerEnergy..upperEnergy, occupation energy * Q k l energy :=
     data.regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea k l

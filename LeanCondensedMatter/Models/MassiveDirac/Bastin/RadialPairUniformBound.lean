@@ -54,7 +54,7 @@ def radialInterbandCurrentAmplitude
 opposite-band resolvents times the common radial current amplitude. -/
 theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     (band : TwoBand) (e v m p offset broadening : ℝ)
-    (hE : energy v m p 0 ≠ 0) :
+    (hE : energy v m p 0 ≠ 0) (_hb : broadening ≠ 0) :
     targetCenteredInterbandSpectatorCurrentFactor
         band e v m p 0 (offset, broadening) =
       (((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +

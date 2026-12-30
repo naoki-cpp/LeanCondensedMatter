@@ -425,6 +425,10 @@ private theorem realPlusImagNe {x y : ℝ} (hx : x ≠ 0) :
   apply hx
   simpa using congrArg Complex.re he
 
+private theorem conjImagNe {z : ℂ} (h : z.im ≠ 0) : (starRingEnd ℂ z).im ≠ 0 := by
+  rw [Complex.conj_im]
+  exact neg_ne_zero.mpr h
+
 private theorem complexSubRealNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : z - (d : ℂ) ≠ 0 := by
   intro he
   apply hz
@@ -564,7 +568,7 @@ private def nonzeroRules (target : Expr) : Array Name := Id.run do
   if x.isAppOf `HSub.hSub && target.getAppArgs[0]!.isConstOf `Complex then
     rs := rs ++ #[``shiftedWidthNe, ``rateSubNe, ``widthSubNe, ``complexSubRealNe, ``realCastSubNe]
   if x.isAppOf `Complex.im then
-    rs := rs ++ #[``widthImagNe, ``imagRealMulNe, ``imagProductNe, ``productImagNe, ``imagOffsetNe]
+    rs := rs ++ #[``conjImagNe, ``widthImagNe, ``imagRealMulNe, ``imagProductNe, ``productImagNe, ``imagOffsetNe]
   if x.isAppOf `HAdd.hAdd && numeral? x.appArg! == some 1 then rs := rs.push ``castNatSuccNe
   if x.isAppOf `Nat.rawCast then rs := rs.push ``rawNe
   if x.isAppOf `Neg.neg then rs := rs.push ``negNe
@@ -2185,6 +2189,10 @@ private noncomputable def offAxis (x y γ : ℝ) (_hγ : γ ≠ 0) :=
   ((x : ℂ) + (γ : ℂ) * Complex.I - (y : ℂ))⁻¹
 private noncomputable def onAxis (x y γ : ℝ) (_hx : x ≠ 0) :=
   ((x : ℂ) + (γ : ℂ) * Complex.I - (y : ℂ))⁻¹
+private noncomputable def conjugateGap (z : ℂ) (x : ℝ) (_h : z.im ≠ 0) :=
+  (starRingEnd ℂ z - (x : ℂ))⁻¹
+private noncomputable def realGap (z : ℂ) (x : ℝ) (_h : z.re ≠ 0) :=
+  (starRingEnd ℂ z - (x : ℂ))⁻¹
 private noncomputable def familyDeriv (f : ℕ → ℝ → ℝ) (x : ℝ)
     (_h : ∀ i, HasDerivAt (f i) 1 x) (i : ℕ) := deriv (f i) x
 private noncomputable def otherDeriv (f : ℕ → ℝ → ℝ) (x y : ℝ)
@@ -2267,6 +2275,7 @@ run_cmd do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[
       (``scaledWindow, true), (``otherScaledWindow, false), (``offAxis, true), (``onAxis, false),
+      (``conjugateGap, true), (``realGap, false),
       (``familyDeriv, true), (``otherDeriv, false), (``familySeries, true), (``otherSeries, false),
       (``sumIntegral, true), (``wrongSumIntegral, false),
       (``restrictedFamily, true), (``otherRestriction, false),

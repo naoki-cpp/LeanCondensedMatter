@@ -73,6 +73,7 @@ private theorem translated_diff (s z K : ℝ) (hs : 4 ≤ s) (hz : 0 ≤ z) (hz'
     (by
       intro t ht
       change s / 2 ≤ t at ht
+      have _hd := hd t ht
       have _ht := ht_ne t ht
       have _htz := ht_ne (t + z) (by linarith)
       rw [(translated_deriv z t (by linarith) (by linarith)).deriv, norm_mul, norm_neg]

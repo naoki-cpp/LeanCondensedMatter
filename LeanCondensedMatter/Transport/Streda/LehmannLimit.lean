@@ -123,10 +123,10 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
 private def bastinPairIntegral {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [Fintype ι] (b : OrthonormalBasis ι ℂ H) (ε : ι → ℝ) (A B : H →L[ℂ] H)
     (f : ℝ → ℝ) (Γ lower upper : ℝ) (hf : Continuous f) (hΓ : 0 < Γ) (p : ι × ι) : ℝ :=
-  have _hi := ((Complex.continuous_ofReal.comp hf).mul
-    (continuous_scalarBastinBandPairContribution_energy (ε p.2) (ε p.1) Γ
-      (inner ℂ (b p.1) (A (b p.2)) * inner ℂ (b p.2) (B (b p.1)))
-      (inner ℂ (b p.2) (A (b p.1)) * inner ℂ (b p.1) (B (b p.2))) hΓ.ne')).intervalIntegrable (μ := MeasureTheory.volume) lower upper
+  have _hi := intervalIntegrable_realWeighted_scalarBastinBandPairContribution
+    (ε p.2) (ε p.1) Γ lower upper
+    (inner ℂ (b p.1) (A (b p.2)) * inner ℂ (b p.2) (B (b p.1)))
+    (inner ℂ (b p.2) (A (b p.1)) * inner ℂ (b p.1) (B (b p.2))) f hf hΓ
   (∫ E in lower..upper, (f E : ℂ) * scalarBastinBandPairContribution (ε p.2) (ε p.1) E Γ
     (inner ℂ (b p.1) (A (b p.2)) * inner ℂ (b p.2) (B (b p.1)))
     (inner ℂ (b p.2) (A (b p.1)) * inner ℂ (b p.1) (B (b p.2)))).re
@@ -137,11 +137,12 @@ private theorem tracedBastin_re_eq_sum_pairs {H ι : Type*}
     (K A B : H →L[ℂ] H) (ε : ι → ℝ) (f : ℝ → ℝ)
     (hK : IsSelfAdjoint K) (he : ∀ i, K (b i) = (ε i : ℂ) • b i)
     (hf : Continuous f) (Γ lower upper : ℝ) (hΓ : 0 < Γ) :
-    (regularizedTracedBastinEnergyIntegral K A B Γ lower upper (fun E => (f E : ℂ))).re =
+    (regularizedTracedBastinEnergyIntegral K A B Γ lower upper (fun E => (f E : ℂ))
+      hK hΓ ((Complex.continuous_ofReal.comp hf).intervalIntegrable _ _)).re =
       ∑ p, bastinPairIntegral b ε A B f Γ lower upper hf hΓ p := by
   have hfi : IntervalIntegrable (fun E => (f E : ℂ)) MeasureTheory.volume lower upper :=
     (Complex.continuous_ofReal.comp hf).intervalIntegrable _ _
-  rw [regularizedTracedBastinEnergyIntegral_eq_spectral b ε A B hK he _ _ _ _ hΓ.ne' hfi]
+  rw [regularizedTracedBastinEnergyIntegral_eq_spectral b ε A B hK he _ _ _ _ hΓ hfi]
   let F (i j : ι) := inner ℂ (b i) (A (b j)) * inner ℂ (b j) (B (b i))
   let g (p : ι × ι) (E : ℝ) := (f E : ℂ) *
     scalarBastinBandPairContribution (ε p.2) (ε p.1) E Γ (F p.1 p.2) (F p.2 p.1)
@@ -166,6 +167,8 @@ one-particle trace. Compare the ordered vertices in Bonbien–Manchon, Eq. (5). 
 theorem tendsto_regularizedTracedBastinEnergyIntegral_of_interband
     {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [FiniteDimensional ℂ H] [Fintype ι]
+    {α : Type*} (L : Filter α) (Γ : α → ℝ) (hpos : ∀ x, 0 < Γ x)
+    (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (hbar lower upper radius : ℝ) (b : OrthonormalBasis ι ℂ H)
     (K A B : H →L[ℂ] H) (ε : ι → ℝ) (f : ℝ → ℝ)
     (hK : IsSelfAdjoint K) (he : ∀ i, K (b i) = (ε i : ℂ) • b i)
@@ -173,20 +176,22 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_of_interband
     (hf : Continuous f) (hr : 0 < radius)
     (hgap : ∀ i j, ε i ≠ ε j → 2 * radius < |ε i - ε j|)
     (hl : ∀ i, lower ≤ ε i - radius) (hu : ∀ i, ε i + radius ≤ upper) :
-    Tendsto (fun Γ : ℝ => bastinStredaTraceConductivityPrefactor hbar / vol.volume *
-      (regularizedTracedBastinEnergyIntegral K A B Γ lower upper (fun E => (f E : ℂ))).re)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Tendsto (fun x => bastinStredaTraceConductivityPrefactor hbar / vol.volume *
+      (regularizedTracedBastinEnergyIntegral K A B (Γ x) lower upper (fun E => (f E : ℂ))
+        hK (hpos x) ((Complex.continuous_ofReal.comp hf).intervalIntegrable _ _)).re)
+      L
       (nhds (finiteLehmannDCSpectralCoefficient vol hbar
         ⟨ε, fun i => f (ε i), fun i j => inner ℂ (b i) (A (b j)),
           fun i j => inner ℂ (b i) (B (b j))⟩)) := by
   classical
   let T : FiniteLehmannTable ι := ⟨ε, fun i => f (ε i),
     fun i j => inner ℂ (b i) (A (b j)), fun i j => inner ℂ (b i) (B (b j))⟩
-  apply (tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
-    vol hbar lower upper radius T f (fun _ => rfl) hf hr hgap hl hu).congr'
-  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
+  apply ((tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
+    vol hbar lower upper radius T f (fun _ => rfl) hf hr hgap hl hu).comp hΓ).congr'
+  refine Filter.Eventually.of_forall fun x => ?_
+  simp only [Function.comp_apply]
   congr 1
-  rw [tracedBastin_re_eq_sum_pairs b K A B ε f hK he hf Γ lower upper hΓ]
+  rw [tracedBastin_re_eq_sum_pairs b K A B ε f hK he hf (Γ x) lower upper (hpos x)]
   refine Finset.sum_congr rfl fun p _ => ?_
   by_cases h : ε p.1 = ε p.2
   · simp [T, h, bastinPairIntegral, hblock _ _ h, hblock _ _ h.symm, scalarBastinBandPairContribution]
@@ -199,6 +204,8 @@ is twice the antisymmetric projection in Bonbien–Manchon, Eq. (15). -/
 theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
     {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [FiniteDimensional ℂ H] [Fintype ι]
+    {α : Type*} (L : Filter α) (Γ : α → ℝ) (hpos : ∀ x, 0 < Γ x)
+    (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (hbar lower upper radius : ℝ) (b : OrthonormalBasis ι ℂ H)
     (K A B : H →L[ℂ] H) (ε : ι → ℝ) (f : ℝ → ℝ)
     (hK : IsSelfAdjoint K) (he : ∀ i, K (b i) = (ε i : ℂ) • b i)
@@ -207,22 +214,25 @@ theorem tendsto_regularizedTracedBastinEnergyIntegral_sub_swap
     (hl : ∀ i, lower ≤ ε i - radius) (hu : ∀ i, ε i + radius ≤ upper) :
     let T (X Y : H →L[ℂ] H) : FiniteLehmannTable ι := ⟨ε, fun i => f (ε i),
       fun i j => inner ℂ (b i) (X (b j)), fun i j => inner ℂ (b i) (Y (b j))⟩
-    Tendsto (fun Γ : ℝ => bastinStredaTraceConductivityPrefactor hbar / vol.volume *
-      ((regularizedTracedBastinEnergyIntegral K A B Γ lower upper (fun E => (f E : ℂ))).re -
-       (regularizedTracedBastinEnergyIntegral K B A Γ lower upper (fun E => (f E : ℂ))).re))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (finiteLehmannDCSpectralCoefficient vol hbar (T A B) -
+    Tendsto (fun x => bastinStredaTraceConductivityPrefactor hbar / vol.volume *
+      ((regularizedTracedBastinEnergyIntegral K A B (Γ x) lower upper (fun E => (f E : ℂ))
+        hK (hpos x) ((Complex.continuous_ofReal.comp hf).intervalIntegrable _ _)).re -
+       (regularizedTracedBastinEnergyIntegral K B A (Γ x) lower upper (fun E => (f E : ℂ))
+        hK (hpos x) ((Complex.continuous_ofReal.comp hf).intervalIntegrable _ _)).re))
+      L (nhds (finiteLehmannDCSpectralCoefficient vol hbar (T A B) -
         finiteLehmannDCSpectralCoefficient vol hbar (T B A))) := by
   classical
   intro T
   have hlim (X Y : H →L[ℂ] H) :=
     tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient vol hbar lower upper radius
       (T X Y) f (fun _ => rfl) hf hr hgap hl hu
-  apply ((hlim A B).sub (hlim B A)).congr'
-  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with Γ hΓ
-  rw [← mul_sub, tracedBastin_re_eq_sum_pairs b K A B ε f hK he hf Γ lower upper hΓ,
-    tracedBastin_re_eq_sum_pairs b K B A ε f hK he hf Γ lower upper hΓ]
+  apply (((hlim A B).sub (hlim B A)).comp hΓ).congr'
+  refine Filter.Eventually.of_forall fun x => ?_
+  simp only [Function.comp_apply]
+  rw [← mul_sub, tracedBastin_re_eq_sum_pairs b K A B ε f hK he hf (Γ x) lower upper (hpos x),
+    tracedBastin_re_eq_sum_pairs b K B A ε f hK he hf (Γ x) lower upper (hpos x)]
   congr 1
-  let P (X Y : H →L[ℂ] H) := bastinPairIntegral b ε X Y f Γ lower upper hf hΓ
+  let P (X Y : H →L[ℂ] H) := bastinPairIntegral b ε X Y f (Γ x) lower upper hf (hpos x)
   let D (X Y : H →L[ℂ] H) (p : ι × ι) := if ε p.1 = ε p.2 then P X Y p else 0
   have hcut (X Y : H →L[ℂ] H) : (∑ p : ι × ι, if ε p.1 = ε p.2 then 0 else P X Y p) =
       (∑ p, P X Y p) - ∑ p, D X Y p := by

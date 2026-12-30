@@ -17,11 +17,12 @@ theorem AddChar.integral_mul_translate {G : Type*} [AddMonoid G] [MeasurableSpac
     {μ : Measure G} (χ : AddChar G ℂ) (K : G → ℂ) (x : G)
     (hK : Integrable (fun y => K y * χ y) μ) :
     (∫ y, K y * χ (x + y) ∂μ) = (∫ y, K y * χ y ∂μ) * χ x := by
-  have _hshift : Integrable (fun y => K y * χ (x + y)) μ := by
-    simp_rw [χ.map_add_eq_mul, mul_comm (χ x), ← mul_assoc]
-    exact hK.mul_const _
-  simp_rw [χ.map_add_eq_mul, mul_comm (χ x), ← mul_assoc]
-  exact integral_mul_const _ _
+  have hmul (y : G) : K y * χ (x + y) = K y * χ y * χ x := by
+    rw [χ.map_add_eq_mul, mul_comm (χ x), ← mul_assoc]
+  have _hshift : Integrable (fun y => K y * χ (x + y)) μ :=
+    (hK.mul_const (χ x)).congr (Filter.Eventually.of_forall fun y => (hmul y).symm)
+  rw [← integral_mul_const]
+  exact integral_congr_ae (Filter.Eventually.of_forall hmul)
 
 namespace AngularHarmonics
 
@@ -49,6 +50,8 @@ theorem intervalAverage_eq_fourierCoeffOn_zero (f : ℝ → ℝ)
   have hc : IntervalIntegrable (fun x => (f x : ℂ)) volume 0 (2 * π) :=
     ⟨hf.1.ofReal, hf.2.ofReal⟩
   have _hi : IntervalIntegrable (fun x => fourier (-0) (x : AddCircle (2 * π - 0)) •
+      (f x : ℂ)) volume 0 (2 * π) := by simpa using hc
+  have _hz : IntervalIntegrable (fun x => fourier (-0) (x : AddCircle (2 * π)) •
       (f x : ℂ)) volume 0 (2 * π) := by simpa using hc
   rw [fourierCoeffOn_eq_integral, sub_zero, neg_zero]
   simp only [fourier_zero, one_smul, intervalIntegral.integral_ofReal, interval_average_eq_div, sub_zero,
@@ -80,6 +83,10 @@ theorem integral_mul_fourier_translate {a b : ℝ} (hab : a < b)
   have _hs := hs.1
   have _hi : IntervalIntegrable (fun t => fourier (- -n) (t : AddCircle (b - a)) • K t)
       volume a b := by simpa only [neg_neg, smul_eq_mul, mul_comm] using hi
+  have _hn : IntervalIntegrable (fun t => fourier n (t : AddCircle (b - a)) • K t)
+      volume a b := by simpa only [neg_neg] using _hi
+  have _hm : IntervalIntegrable (fun t => fourier n (t : AddCircle (b - a)) * K t)
+      volume a b := by simpa only [smul_eq_mul] using _hn
   rw [fourierCoeffOn_eq_integral, neg_neg]
   simp only [smul_eq_mul, mul_comm (fourier n (_ : AddCircle (b - a))) (K _)]
   rw [intervalIntegral.integral_of_le hab.le,
@@ -95,12 +102,19 @@ theorem integral_mul_fourier_sum_translate {a b : ℝ} (hab : a < b)
     (1 / (b - a)) • (∫ y in a..b, K y *
       ∑ n ∈ s, fourier n ((x + y : ℝ) : AddCircle (b - a)) * c n) =
     ∑ n ∈ s, fourierCoeffOn hab K (-n) * fourier n (x : AddCircle (b - a)) * c n := by
+  have hmode (n : ℤ) : IntervalIntegrable (fun y => K y *
+      fourier n ((x + y : ℝ) : AddCircle (b - a))) volume a b :=
+    hK.mul_continuousOn (by simp only [fourier_coe_apply]; fun_prop)
+  have _hmode (n : ℤ) : IntervalIntegrable (fun y => K y *
+      (fourier n ((x + y : ℝ) : AddCircle (b - a)) * c n)) volume a b := by
+    simp_rw [← mul_assoc]
+    exact (hmode n).mul_const _
   simp_rw [Finset.mul_sum, ← mul_assoc]
   rw [intervalIntegral.integral_finsetSum, Finset.smul_sum]
   · refine Finset.sum_congr rfl fun n _ => ?_
     rw [intervalIntegral.integral_mul_const, ← smul_mul_assoc,
       integral_mul_fourier_translate hab K hK]
-  · exact fun n _ => (hK.mul_continuousOn (by simp only [fourier_coe_apply]; fun_prop)).mul_const _
+  · exact fun n _ => (hmode n).mul_const _
 
 /-- Real projections of a translated mode include both cosine and sine responses. -/
 theorem intervalAverage_mul_fourier_translate (W : ℝ → ℝ)
@@ -116,6 +130,10 @@ theorem intervalAverage_mul_fourier_translate (W : ℝ → ℝ)
     ⟨hW.1.ofReal, hW.2.ofReal⟩
   have h := integral_mul_fourier_translate Real.two_pi_pos (fun y => (W y : ℂ)) hW' n x
   simp only [fourier_coe_apply, sub_zero] at h hc ⊢
+  have hmap {g : ℝ → ℂ} (hg : IntervalIntegrable g volume 0 (2 * π)) :
+      IntervalIntegrable (fun t => L (g t)) volume 0 (2 * π) :=
+    ⟨L.integrable_comp hg.1, L.integrable_comp hg.2⟩
+  have _hL := hmap hc
   rw [← h, map_smul, ← L.intervalIntegral_comp_comm hc,
     interval_average_eq_div, sub_zero, smul_eq_mul, one_div, inv_mul_eq_div]
   simp_rw [← Complex.real_smul, map_smul, smul_eq_mul]

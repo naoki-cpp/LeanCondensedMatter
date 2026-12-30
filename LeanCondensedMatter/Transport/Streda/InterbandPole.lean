@@ -105,6 +105,10 @@ theorem scalarSpectralDifferenceCoefficient_eq_lorentzian
       (-2 * Complex.I) *
         (Lorentzian.spectralKernel
           (probeEnergy - targetEnergy) broadening : ℂ) := by
+  have _hr : spectralParameterOfRegulator probeEnergy broadening - (targetEnergy : ℂ) ≠ 0 :=
+    fun h => hb (by simpa using congrArg Complex.im h)
+  have _ha : spectralParameterOfRegulator probeEnergy (-broadening) - (targetEnergy : ℂ) ≠ 0 :=
+    fun h => hb (by simpa using congrArg Complex.im h)
   unfold scalarSpectralDifferenceCoefficient scalarResolventCoefficient
   rw [spectralParameter_retarded_ofRegulator, spectralParameter_advanced_ofRegulator]
   unfold spectralParameterOfRegulator
@@ -139,6 +143,10 @@ theorem norm_interbandPoleRegularFactor_le
   have hsep : separation - radius ≤ |gap + offset| :=
     (sub_le_sub hgap (le_refl radius)).trans
       (abs_gap_sub_radius_le_abs_gap_add_offset gap offset radius hoffset)
+  have _hne (side : SpectralSide) : spectralParameter side (gap + offset) width ≠ 0 := by
+    intro h
+    have hzero : gap + offset = 0 := by simpa [spectralParameter] using congrArg Complex.re h
+    exact (abs_pos.mp ((sub_pos.mpr hradius).trans_le hsep)) hzero
   have hterm (side : SpectralSide) (z : ℂ) (hz : ‖z‖ ≤ bound) :
       ‖(spectralParameter side (gap + offset) width)⁻¹ ^ 2 * z‖ ≤
         (separation - radius)⁻¹ ^ 2 * bound := by
@@ -179,6 +187,28 @@ theorem continuous_interbandPoleRegularFactor_fixed_broadening (gap γ : ℝ) (f
   exact (((h .retarded).pow 2).mul continuous_const).sub
     (((h .advanced).pow 2).mul continuous_const)
 
+/-- A real continuous occupation times a fixed positive-width pair has a finite
+integral on every compact energy window. -/
+theorem intervalIntegrable_realWeighted_scalarBastinBandPairContribution
+    (source target Γ a b : ℝ) (forward reverse : ℂ) (f : ℝ → ℝ)
+    (hf : Continuous f) (hΓ : 0 < Γ) :
+    IntervalIntegrable (fun E => (f E : ℂ) *
+      scalarBastinBandPairContribution source target E Γ forward reverse)
+      MeasureTheory.volume a b :=
+  ((Complex.continuous_ofReal.comp hf).mul
+    (continuous_scalarBastinBandPairContribution_energy source target Γ forward reverse
+      hΓ.ne')).intervalIntegrable _ _
+
+/-- The shift to the target energy preserves integrability at fixed nonzero width. -/
+theorem intervalIntegrable_weighted_scalarBastinBandPairContribution_targetCentered
+    (source target Γ a b : ℝ) (forward reverse : ℂ) (f : ℝ → ℂ)
+    (hf : IntervalIntegrable f MeasureTheory.volume a b) (hΓ : Γ ≠ 0) :
+    IntervalIntegrable (fun x => f x *
+      scalarBastinBandPairContribution source target (target + x) Γ forward reverse)
+      MeasureTheory.volume a b :=
+  hf.mul_continuousOn ((continuous_scalarBastinBandPairContribution_energy source target
+    Γ forward reverse hΓ).comp ((continuous_const (y := target)).add continuous_id)).continuousOn
+
 /-- Integrable scalar weights preserve the exact finite-window Bastin pole factorization. -/
 theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
     (sourceEnergy targetEnergy radius broadening : ℝ) (forward reverse : ℂ)
@@ -191,9 +221,8 @@ theorem integral_weighted_scalarBastinBandPairContribution_targetCentered
         ((Lorentzian.spectralKernel offset broadening : ℂ) *
           interbandPoleRegularFactor (targetEnergy - sourceEnergy) forward reverse
             (offset, broadening))) := by
-  have _hl := hi.mul_continuousOn
-    ((continuous_scalarBastinBandPairContribution_energy sourceEnergy targetEnergy
-      broadening forward reverse hb).comp ((continuous_const (y := targetEnergy)).add continuous_id)).continuousOn
+  have _hl := intervalIntegrable_weighted_scalarBastinBandPairContribution_targetCentered
+    sourceEnergy targetEnergy broadening _ _ forward reverse weight hi hb
   have _hr := hi.mul_continuousOn
     ((Complex.continuous_ofReal.comp (Lorentzian.continuous_spectralKernel_fixed_broadening _ hb)).mul
       (continuous_interbandPoleRegularFactor_fixed_broadening (targetEnergy - sourceEnergy) _ forward reverse hb)).continuousOn
@@ -237,6 +266,8 @@ theorem interbandPoleRegularFactor_zero
     (gap : ℝ) (forward reverse : ℂ) (_hg : gap ≠ 0) :
     interbandPoleRegularFactor gap forward reverse (0, 0) =
       (forward - reverse) / ((gap ^ 2 : ℝ) : ℂ) := by
+  have _hne (side : SpectralSide) : spectralParameter side (gap + ((0, 0) : ℝ × ℝ).1) ((0, 0) : ℝ × ℝ).2 ≠ 0 :=
+    fun h => _hg (by simpa [spectralParameter] using congrArg Complex.re h)
   unfold interbandPoleRegularFactor spectralParameter spectralParameterOfRegulator
   simp [SpectralSide.regulator, div_eq_mul_inv, sub_mul, mul_comm]
 

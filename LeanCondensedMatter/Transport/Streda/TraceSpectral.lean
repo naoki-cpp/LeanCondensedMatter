@@ -91,25 +91,17 @@ theorem regularizedBastinTraceIntegrand_eq_spectral_sum
   ring
 
 /-- The finite-window occupation-weighted integral obeys the same exact spectral identity
-at every fixed nonzero width for an interval-integrable occupation. -/
+at every fixed positive width for an interval-integrable occupation. -/
 theorem regularizedTracedBastinEnergyIntegral_eq_spectral
     (broadening lowerEnergy upperEnergy : ℝ)
-    (occupation : ℝ → ℂ) (hΓ : broadening ≠ 0)
+    (occupation : ℝ → ℂ) (hΓ : 0 < broadening)
     (hf : IntervalIntegrable occupation volume lowerEnergy upperEnergy) :
     regularizedTracedBastinEnergyIntegral
         hamiltonian current₁ current₂ broadening
-          lowerEnergy upperEnergy occupation =
+          lowerEnergy upperEnergy occupation hself hΓ hf =
       regularizedBastinSpectralEnergyIntegral
         basis eigenvalue current₁ current₂ broadening
-          lowerEnergy upperEnergy occupation hΓ hf := by
-  have hi := hf.mul_continuousOn
-    (continuous_regularizedBastinSpectralTraceSum basis eigenvalue current₁ current₂ broadening hΓ).continuousOn
-  have _ht : IntervalIntegrable (fun E => occupation E *
-      regularizedBastinTraceIntegrand hamiltonian current₁ current₂ E broadening)
-      volume lowerEnergy upperEnergy := by
-    simp_rw [regularizedBastinTraceIntegrand_eq_spectral_sum
-      basis eigenvalue current₁ current₂ hself hdiag _ broadening]
-    exact hi
+          lowerEnergy upperEnergy occupation hΓ.ne' hf := by
   unfold regularizedTracedBastinEnergyIntegral
     regularizedBastinSpectralEnergyIntegral
   simp_rw [regularizedBastinTraceIntegrand_eq_spectral_sum

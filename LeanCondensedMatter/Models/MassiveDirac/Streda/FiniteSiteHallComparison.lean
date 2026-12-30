@@ -52,8 +52,10 @@ private def hallCutoffSea (K X Y : H →L[ℂ] H) (μ η lo : ℝ)
 private theorem zeroTemperatureBastin_hall_eq_RA_add_cutoff_sea (K X Y : H →L[ℂ] H)
     (hK : IsSelfAdjoint K) (μ η lo hi : ℝ) (hη : 0 < η) (hμ : μ ∈ Set.Icc lo hi) :
     let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
-    (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
-      regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 =
+    (regularizedTracedBastinEnergyIntegral K X Y η lo hi f hK hη
+      (intervalIntegrable_zeroTemperatureOccupation_complex μ lo hi) -
+      regularizedTracedBastinEnergyIntegral K Y X η lo hi f hK hη
+      (intervalIntegrable_zeroTemperatureOccupation_complex μ lo hi)) / 2 =
       (twoGreenVertexTraceKernel X (retardedResolvent K μ η) Y (advancedResolvent K μ η) -
         twoGreenVertexTraceKernel Y (retardedResolvent K μ η) X (advancedResolvent K μ η)) / 2 +
       hallCutoffSea K X Y μ η lo hK hη := by
@@ -85,8 +87,10 @@ def HasFiniteSiteBastinHallRAFourthCoefficient
     ∀ t : ℝ, ens.average (fun ω =>
         let K := scaleHamiltonian ens t ω
         let f := fun E => (zeroTemperatureOccupation μ E : ℂ)
-        (regularizedTracedBastinEnergyIntegral K X Y η lo hi f -
-          regularizedTracedBastinEnergyIntegral K Y X η lo hi f) / 2 -
+        (regularizedTracedBastinEnergyIntegral K X Y η lo hi f (scaleHamiltonian_selfAdjoint ens t ω) hη
+            (intervalIntegrable_zeroTemperatureOccupation_complex μ lo hi) -
+          regularizedTracedBastinEnergyIntegral K Y X η lo hi f (scaleHamiltonian_selfAdjoint ens t ω) hη
+            (intervalIntegrable_zeroTemperatureOccupation_complex μ lo hi)) / 2 -
           hallCutoffSea K X Y μ η lo (scaleHamiltonian_selfAdjoint ens t ω) hη) =
       (low t X Y - low t Y X) / 2 + (t : ℂ)^4 * rem t
 
