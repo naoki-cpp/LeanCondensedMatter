@@ -497,6 +497,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     apply Continuous.intervalIntegrable
     exact (((Complex.continuous_ofReal.const_mul (2 : ℂ)).mul hk).mul
       (by fun_prop)).mul ((hInv .retarded).sub (hInv .advanced))
+  have hiK : IntervalIntegrable (fun p : ℝ =>
+      2 * (p : ℂ) * k2 p * (((v * p : ℝ) : ℂ) ^ 2 * factor) * (invR p - invA p))
+      volume 0 pMax := by
+    simpa only [k2, polarFourierAngularKernel_eq_besselJ, Nat.cast_ofNat, Complex.I_sq,
+      mul_neg_one, neg_mul] using _hi2
+  have _hiLeft := hiK.const_mul measure
+  have _hiRight := _hsub.const_mul (2 * (v : ℂ) ^ 2 * factor * measure)
   have hk2 := (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax).2
@@ -1676,8 +1683,14 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   let M := fun q : ℝ × ℝ => finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P
   let B := fun q : ℝ × ℝ => ((‖ex .retarded q‖ + c) * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
-  have hjump := tendsto_disorderInv_smul_zeroMomentumNumerator_jump v m E hbar P hv hmetal hcut
-  dsimp only at hjump
+  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hne : ∀ᶠ q : ℝ × ℝ in l.curry l, (q.1 : ℂ) ≠ 0 :=
+    hpos.mono fun _ hq => Complex.ofReal_ne_zero.mpr hq.1.ne'
+  have hjump : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)⁻¹ • (ex .retarded q - ex .advanced q))
+      (l.curry l) (nhds _) :=
+    tendsto_disorderInv_smul_zeroMomentumNumerator_jump v m E hbar P hv hmetal hcut
   have hb : Tendsto B (l.curry l) (nhds _) :=
     (((((hx .retarded).norm.add_const c).mul hV.norm).mul ((hx .advanced).norm.add_const c)).mul hm)
   have hb' : Tendsto (fun q : ℝ × ℝ =>
@@ -1687,13 +1700,10 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   obtain ⟨C, hC⟩ := (hb.max hb').isBoundedUnder_le
   change ∀ᶠ q : ℝ × ℝ in l.curry l, max (B q)
     ((2 * ‖(q.1 : ℂ)⁻¹ • (ex .retarded q - ex .advanced q)‖ * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q) ≤ C at hC
-  refine ⟨C, ?_⟩
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
-  filter_upwards [hC, hpos] with q hq hposq
-  have _hne := Complex.ofReal_ne_zero.mpr hposq.1.ne'
-  intro r i j
+  refine ⟨C, hC.mp ((hpos.and hne).mono fun q h => ?_)⟩
+  have hposq := h.1
+  have _hneq := h.2
+  intro hq r i j
   constructor
   · intro t
     exact (norm_weightedFourier_current_le_shellMass v m E q.2 q.1 hbar P t (V q) r i j
@@ -2047,19 +2057,23 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
   have _hi : IntervalIntegrable (fun θ => phase p₀ θ * (S θ * V₀ * S θ) i j) volume 0 (2 * Real.pi) :=
     (hg.comp ((continuous_const (y := (u₀,p₀))).prodMk continuous_id)).intervalIntegrable _ _
+  have hi (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) :
+      IntervalIntegrable (fun p => (ρ q p : ℂ) * f (u q,p)) volume 0 P :=
+    ((Complex.continuous_ofReal.comp (hcρ q hq.1 hq.2)).mul
+      (hf.comp ((continuous_const (y := u q)).prodMk continuous_id))).intervalIntegrable _ _
   have H := intervalIntegral.tendsto_integral_mul_of_concentration (l.curry l) 0 P p₀ hP ρ _ hρ hm hoff u u₀ hu f hf
   change Tendsto _ _ (nhds (_ * f (u₀,p₀)))
   apply H.congr'
-  filter_upwards [hpos] with q hq
+  refine hpos.mono fun q hq => ?_
   symm
-  rw [finiteCutoffMomentumPolarInverseFourier_eq_integral ℏ P
-    (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r
-    (continuous_bornDyson_polar_sandwich t t.opposite (V q) v m E q.2 q.1 ℏ P i j
-      hq.2.ne' hq.1.le hP)]
-  rw [← mul_assoc, ← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro p _
-  change (q.1 : ℂ) * (μ : ℂ) * (∫ θ in (0 : ℝ)..(2 * Real.pi),
+  change (q.1 : ℂ) * finiteCutoffMomentumPolarInverseFourier ℏ P
+    (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r =
+    ∫ p in (0 : ℝ)..P, (ρ q p : ℂ) * f (u q,p)
+  rw [finiteCutoffMomentumPolarInverseFourier, ← mul_assoc, ← polarIntegral_const_mul,
+    ← polarIntegral_eq_integral (hi q hq)]
+  apply congrArg (polarIntegral P)
+  funext p
+  change (q.1 : ℂ) * (μ : ℂ) * (polarIntegral (2 * Real.pi) fun θ =>
     ((p : ℂ) * phase p θ) * (G q t p θ * V q * G q t.opposite p θ) i j) = _
   have _hreg := hdensity q hq p
   have ha (θ : ℝ) : ((p : ℂ) * phase p θ) * (G q t p θ * V q * G q t.opposite p θ) i j =
@@ -2069,7 +2083,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     simp only [Matrix.smul_apply, smul_eq_mul, g, u, N, D, div_eq_mul_inv]
     ring
   simp_rw [ha]
-  rw [intervalIntegral.integral_const_mul]
+  rw [polarIntegral_const_mul, polarIntegral_eq_integral (_hint (u q,p))]
   change _ = (ρ q p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi), g (u q,p) θ
   simp only [ρ, ite_eq_right (hdensity q hq p), Complex.ofReal_mul, Complex.ofReal_div]
   ring

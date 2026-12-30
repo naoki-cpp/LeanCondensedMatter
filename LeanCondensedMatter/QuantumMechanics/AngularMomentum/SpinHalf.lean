@@ -190,6 +190,8 @@ theorem spinMatrix_eq_rotationDerivative (ℏ : ℝ) (n : SpinSpace) (speed : �
     have hs : HasDerivAt (fun t : ℝ => speed * t) speed 0 := by
       simpa using (hasDerivAt_id' (0 : ℝ)).const_mul speed
     exact (hasDerivAt_exp_orbit_zero (spinorGenerator n)).scomp_of_eq 0 hs (mul_zero speed).symm
+  have _hd : DifferentiableAt ℝ (fun t : ℝ =>
+      (spinRotation n (Multiplicative.ofAdd (speed * t))).val) 0 := ⟨_, hd⟩
   rw [hd.deriv, spinMatrix, LinearMap.copy_eq, LinearMap.smul_apply, Complex.coe_smul, smul_comm]
 
 /-- Pauli coordinates of the spin generator for any real component vector. -/

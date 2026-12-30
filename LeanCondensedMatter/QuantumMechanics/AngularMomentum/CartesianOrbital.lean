@@ -79,15 +79,17 @@ theorem cartesianAngularMomentum_eq (ℏ : ℝ) (axis : Fin 3) :
   simp [pderiv_linearForm]
 
 open scoped Matrix.Norms.L2Operator in
+theorem hasDerivAt_cartesianRotation_apply (axis i j : Fin 3) :
+    HasDerivAt (fun t => cartesianRotation axis t i j)
+      (cartesianRotationGenerator (R := ℂ) axis i j) 0 := by
+  simp only [cartesianRotation_eq_exponential]
+  exact ((Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt
+    0 (hasDerivAt_exp_orbit_zero (cartesianRotationGenerator (R := ℂ) axis))
+
 theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
     cartesianAngularMomentum ℏ axis i j =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
-  have hd : HasDerivAt (fun t => cartesianRotation axis t i j)
-      (cartesianRotationGenerator (R := ℂ) axis i j) 0 := by
-    simp only [cartesianRotation_eq_exponential]
-    exact ((Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt
-      0 (hasDerivAt_exp_orbit_zero (cartesianRotationGenerator (R := ℂ) axis))
-  rw [hd.deriv, cartesianAngularMomentum_eq]
+  rw [(hasDerivAt_cartesianRotation_apply axis i j).deriv, cartesianAngularMomentum_eq]
   rfl
 
 /-- In the real Cartesian basis the Hermitian angular momentum matrices are skew under

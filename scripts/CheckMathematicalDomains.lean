@@ -731,13 +731,6 @@ private def membership (g : MVarId) : MetaM Unit := do
       catch _ => saved.restore
     failure
 
--- HasDerivAt is stated for topological modules. Keep those exact instances
--- when the codomain has several norms (for example, a matrix space).
-private theorem differentiableOfDeriv {K E : Type*} [NontriviallyNormedField K]
-    [AddCommGroup E] [Module K E] [TopologicalSpace E] [ContinuousSMul K E]
-    {f : K → E} {v : E} {x : K} (h : HasDerivAt f v x) : DifferentiableAt K f x :=
-  ⟨_, h⟩
-
 -- Project the regularity claim before applying the witness. The value of
 -- a sum or derivative need not occur in the goal, even for a local family.
 private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool := false) : MetaM Unit := do
@@ -745,7 +738,7 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool :
   let rules := if target.isAppOf `Summable then #[`HasSum.summable]
     else if target.isAppOf `Multipliable then #[`HasProd.multipliable]
     else if target.isAppOf `DifferentiableAt then
-      #[`HasFDerivAt.differentiableAt]
+      #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt]
     else if target.isAppOf `IntervalIntegrable then
       #[`Continuous.intervalIntegrable, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
@@ -766,9 +759,7 @@ private def fromWitnesses (goal : MVarId) (proofs : Array Expr) (unfold : Bool :
       let mut pending := []
       let mut proof := pf
       if head != target.getAppFn.constName? then
-        let some r := if target.isAppOf `DifferentiableAt && head == some `HasDerivAt then
-            some ``differentiableOfDeriv
-          else rules.find? (fun n => some n.getPrefix == head) | failure
+        let some r := rules.find? (fun n => some n.getPrefix == head) | failure
         if target.isAppOf `IntervalIntegrable then
           let h :: rest ← g.applyConst r | failure
           g := h
@@ -838,7 +829,7 @@ private def regularityRule? (t : Expr) : Option Name :=
   | some `MeasureTheory.IntegrableOn => some `MeasureTheory.IntegrableOn.integrable
   | some `HasSum => some `HasSum.summable
   | some `HasProd => some `HasProd.multipliable
-  | some `HasDerivAt => some ``differentiableOfDeriv
+  | some `HasDerivAt => some `HasDerivAt.differentiableAt
   | some `HasFDerivAt => some `HasFDerivAt.differentiableAt
   | _ => none
 
@@ -876,7 +867,9 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
       let some i := env.const2ModIdx.get? op | continue
       unless modules[i.toNat]?.getD false do continue
     facts ← withoutModifyingState do
-      -- Index the projected regularity only if its type can be reconstructed.
+      -- HasDerivAt can use a topological module with no compatible norm.
+      -- Only add a derived search hint if the projection typechecks. The audit
+      -- still visits the declaration and checks every use of deriv separately.
       let mut ty := th.type
       if (regularityRule? r).isSome || r.isAppOf `And then
         let some pf ← observing? (regularityLemma n) | return facts
@@ -987,7 +980,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         `MeasureTheory.Integrable.smul, `MeasureTheory.Integrable.neg, `MeasureTheory.Integrable.ofReal,
         `Continuous.integrable_of_hasCompactSupport]
     else if target.isAppOf `DifferentiableAt then
-      #[``differentiableOfDeriv, `HasFDerivAt.differentiableAt, `Differentiable.differentiableAt]
+      #[`HasDerivAt.differentiableAt, `HasFDerivAt.differentiableAt, `Differentiable.differentiableAt]
     else if target.isAppOfArity `Ne 3 && ty.isConstOf `Complex then
       let x := target.appFn!.appArg!
       if x.isAppOf `HSub.hSub then #[``subPoleNe]
@@ -1821,7 +1814,8 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     return some (a.set! 2 (← underFilter a[2]! a[3]!))
   -- Recover each family and its own source filter from its uniform limit.
   -- In a congruence or composition, inspect both the premise and conclusion.
-  let uniformRule := #[`TendstoUniformlyOn.congr, `UniformContinuous.comp_tendstoUniformlyOn].contains op
+  let uniformRule := #[`TendstoUniformlyOn.congr, `TendstoUniformlyOn.tendsto_at,
+    `UniformContinuous.comp_tendstoUniformlyOn].contains op
   if uniformRule || #[`TendstoUniformly, `TendstoUniformlyOn, `Metric.tendstoUniformly_iff,
       `Metric.tendstoUniformlyOn_iff].contains op then
     let ts ← if op == `TendstoUniformly || op == `TendstoUniformlyOn then pure #[e]
@@ -1941,9 +1935,10 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] g
       return some (a.set! 6 (← onRange a[9]! family))
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`Filter.Tendsto.pow, `Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
+  unless #[`tendsto_nhds_unique, `Filter.Tendsto.pow, `Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
       `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
-      `Filter.Tendsto.add, `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
+      `Filter.Tendsto.add, `Filter.Tendsto.max, `Filter.Tendsto.min,
+      `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
       `Filter.Tendsto.div_const, `Filter.Tendsto.norm, `Filter.Tendsto.mul_const,
       `Filter.Tendsto.const_mul_atTop, `Filter.Tendsto.pos_mul_atTop,
       `Filter.Tendsto.mono_left, `Filter.Tendsto.atTop_add, `Filter.Tendsto.neg_mul_atTop, `Filter.Tendsto.isBoundedUnder_le].contains op do return none

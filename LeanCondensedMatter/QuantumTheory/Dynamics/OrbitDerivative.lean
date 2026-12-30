@@ -62,18 +62,12 @@ theorem hasDerivAt_exp_orbit_zero {A : Type*} [NormedRing A]
   simpa only [Complex.coe_smul, zero_smul, NormedSpace.exp_zero, mul_one] using
     hasDerivAt_exp_smul_const' G (0 : ℝ)
 
-/-- A phase with real weight `w`, parametrized as `exp(-it w/ℏ)`,
-recovers multiplication by that weight. This includes position in
-configuration space and charge in an occupation representation. -/
-theorem smul_deriv_phase (ℏ : ℝ) (hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
-    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z) 0 =
-      (w : ℂ) * z := by
-  have hphase : HasDerivAt
-      (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z)
+/-- The derivative of the phase orbit with real weight `w` at zero. -/
+theorem hasDerivAt_phase (ℏ : ℝ) (_hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
+    HasDerivAt (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z)
       ((-(Complex.I / (ℏ : ℂ))) • ((w : ℂ) * z)) 0 := by
-    simpa only [Complex.exp_eq_exp_ℂ, smul_eq_mul, mul_assoc] using
-      (hasDerivAt_exp_orbit_zero (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))).mul_const z
-  exact smul_deriv_eq_of_schrodingerDerivative ℏ hℏ hphase
+  simpa only [Complex.exp_eq_exp_ℂ, smul_eq_mul, mul_assoc] using
+    (hasDerivAt_exp_orbit_zero (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))).mul_const z
 
 /-- An exponential orbit can be realized in any complex normed vector space
 by a continuous linear map, including evaluation of an operator on a vector. -/

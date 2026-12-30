@@ -116,9 +116,8 @@ theorem localOrbitalRotation_generator (site : Fin 2) :
       = localOrbitalMoment site := by
   have hd (i j : Fin 4) : DifferentiableAt ℝ (fun θ => localOrbitalRotation site θ i j) 0 := by
     by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
-    · simp only [localOrbitalRotation, ite_eq_left h, Matrix.cartesianRotation,
-        Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-      fun_prop
+    · simp only [localOrbitalRotation, ite_eq_left h]
+      exact (QuantumTheory.hasDerivAt_cartesianRotation_apply _ _ _).differentiableAt
     · simp only [localOrbitalRotation, ite_eq_right h]
       exact differentiableAt_const _
   ext i j

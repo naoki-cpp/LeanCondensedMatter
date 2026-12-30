@@ -92,8 +92,10 @@ private theorem hasSum_inner_adjoint_apply {ι κ : Type*} (d : HilbertBasis ι 
   set g : ι × κ → ℂ :=
     fun p => (inner ℂ (S (d p.1)) (f p.2) : ℂ) * (inner ℂ (f p.2) (T (d p.1)) : ℂ) with hg_def
   have hg_summable : Summable g := by
-    obtain ⟨_, hs⟩ := hSd
-    obtain ⟨_, ht⟩ := hTd
+    obtain ⟨a, hs⟩ := hSd
+    obtain ⟨b, ht⟩ := hTd
+    have _ha : 0 ≤ a := hs.nonneg fun _ => sq_nonneg _
+    have _hb : 0 ≤ b := ht.nonneg fun _ => sq_nonneg _
     have hS := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)
       (fun i => S (d i)) (by simpa only [one_mul] using hs)
     have hT := f.hasSum_weighted_norm_sq_inner (fun _ : ι => 1) (fun _ => zero_le_one)

@@ -78,6 +78,11 @@ theorem energyShellBerryWeight_eq (band : TwoBand) (m ε₀ ε₁ : ℝ)
     rw [uIcc_of_le hord]
     intro h0
     exact (not_le_of_gt hε₀) h0.1
+  have hc : ContinuousOn (fun ε : ℝ => ε ^ (-2 : ℤ)) (uIcc ε₀ ε₁) :=
+    continuousOn_id.zpow₀ (-2) fun ε hε => Or.inl (fun h => hzero (h ▸ hε))
+  have _hi := hc.intervalIntegrable (μ := volume)
+  have _hscaled := _hi.const_mul (-(bandSign band * m / 2))
+  have _hε₁ : ε₁ ≠ 0 := (hε₀.trans_le hord).ne'
   have hzpow :
       (∫ ε : ℝ in ε₀..ε₁, ε ^ (-2 : ℤ)) =
         (ε₁ ^ ((-2 : ℤ) + 1) - ε₀ ^ ((-2 : ℤ) + 1)) /
@@ -125,6 +130,10 @@ filled lower band and the occupied part of the upper band. -/
 def zeroTemperatureOccupiedBerryWeightCutoff
     (m fermiEnergy Λ : ℝ) : ℝ :=
   ∑ band : TwoBand, zeroTemperatureOccupiedBandBerryWeightCutoff band m fermiEnergy Λ
+
+private theorem radialBerryEnergyDensity_zero_mass (band : TwoBand) (ε : ℝ) :
+    radialBerryEnergyDensity band 0 ε = 0 := by
+  simp only [radialBerryEnergyDensity, mul_zero, zero_div, neg_zero, zero_mul]
 
 /-- If `|m| ≤ εF ≤ Λ`, zero-temperature occupation leaves the lower-band Berry density unchanged
 throughout the finite cutoff interval, with the massless endpoint handled by the vanishing density. -/
@@ -179,7 +188,7 @@ theorem zeroTemperatureOccupiedBerryWeightCutoff_eq
   by_cases hm : m = 0
   · simp [metallicBerryWeightUV, zeroTemperatureOccupiedBerryWeightCutoff,
       zeroTemperatureOccupiedBandBerryWeightCutoff,
-      zeroTemperatureOccupiedRadialBerryEnergyDensity, radialBerryEnergyDensity, hm]
+      zeroTemperatureOccupiedRadialBerryEnergyDensity, radialBerryEnergyDensity_zero_mass, hm]
   · have hmAbsPos : 0 < |m| := abs_pos.mpr hm
     unfold zeroTemperatureOccupiedBerryWeightCutoff
     rw [sum_band,

@@ -311,9 +311,11 @@ private theorem tendsto_retarded_radial_moment
       .retarded v m p 0 E q.2 q.1 hbar P ≠ 0 := by rw [heq]; exact hq p
   have _hleft := intervalIntegrable_radial_subtracted v P a (z q) (F a) H hq hH
   have hcD : Continuous (fun p : ℝ => D q p) := by unfold D; fun_prop
-  have _hright := ((Complex.continuous_ofReal.mul (hcD.inv₀ hq)).mul hfc).intervalIntegrable
-    (μ := volume) 0 P
-  simp_rw [← heq] at _hright
+  have _hright : IntervalIntegrable (fun p : ℝ => (p : ℂ) *
+      (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ *
+        F (v ^ 2 * p ^ 2)) volume 0 P := by
+    simp_rw [heq]
+    exact ((Complex.continuous_ofReal.mul (hcD.inv₀ hq)).mul hfc).intervalIntegrable _ _
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
   intro p _
@@ -682,8 +684,11 @@ private theorem exists_uniform_radial_moment_of_derivative
     simpa only [abs_of_pos hpos] using hq.1
   have _hsub := hne.mono fun q hq r =>
     intervalIntegrable_radial_subtracted v P a (z q) (f₀ r) (H r) hq (hHr r)
-  have h := RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted (Set.Icc (-R) R)
-    v P a z w hv hP ha hcut hz true hs hw C hc' hM f₀ H (fun r _ => hHr r) L K hL hK
+  have h : TendstoUniformlyOn (fun q r => ∫ p in (0 : ℝ)..P, (p : ℂ) *
+      (f₀ r + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) * H r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)
+      (subtractedRadialBoundary v P a hv ha hcut f₀ H hH) l (Set.Icc (-R) R) :=
+    RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted (Set.Icc (-R) R)
+      v P a z w hv hP ha hcut hz true hs hw C hc' hM f₀ H (fun r _ => hHr r) L K hL hK
   refine ⟨subtractedRadialBoundary v P a hv ha hcut f₀ H hH,
     continuous_subtractedRadialBoundary v P a hv ha hcut f₀ H hf₀ hH, h.congr ?_⟩
   refine hne.mono ?_
@@ -813,19 +818,22 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
     v m E hbar P R hv hh hP hmetal hcut _ _ hF₀ hd₀ h₀
   obtain ⟨L₁, hL₁, hU₁⟩ := exists_uniform_retarded_radial_moment
     v m E hbar P R hv hh hP hmetal hcut _ _ hF₁ hd₁ h₁
-  have hi (q : ℝ × ℝ) (hpos : 0 < q.2 ∧ 0 ≤ q.1) (r : ℝ) (F : ℝ × ℝ → ℂ) (hF : Continuous F) :
+  have hi (q : ℝ × ℝ) (hη : q.2 ≠ 0) (hW : 0 ≤ q.1) (r : ℝ)
+      (F : ℝ × ℝ → ℂ) (hF : Continuous F) :
       IntervalIntegrable (fun p : ℝ => (p : ℂ) *
         (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p))
         volume 0 P := by
     have hc := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-      .retarded v m E q.2 q.1 hbar P hpos.1.ne' hpos.2 hP
+      .retarded v m E q.2 q.1 hbar P hη hW hP
     exact ((Complex.continuous_ofReal.mul hc).mul (hF.comp (by fun_prop))).intervalIntegrable _ _
   let μ : ℂ := momentumMeasurePrefactor hbar
   refine ⟨fun r => μ * L₀ r, fun r => μ * L₁ r, hL₀.const_mul μ, hL₁.const_mul μ, ?_, ?_⟩
   · refine (((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₀).congr ?_
     refine eventually_ordered_regulators_pos.mono ?_
     intro q hpos r _
-    have _hint := hi q hpos r _ hF₀
+    have _hn (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 E q.2 q.1 hbar P hpos.1.ne' hpos.2 hP
+    have _hint := hi q hpos.1.ne' hpos.2 r _ hF₀
     have _hgen := (continuous_bornDysonRadialGeneratorIntegrand
       .retarded v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 hP).intervalIntegrable (μ := volume) 0 P
     simp only [G, finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
@@ -834,7 +842,9 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
   · refine (((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₁).congr ?_
     refine eventually_ordered_regulators_pos.mono ?_
     intro q hpos r _
-    have _hint := hi q hpos r _ hF₁
+    have _hn (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 E q.2 q.1 hbar P hpos.1.ne' hpos.2 hP
+    have _hint := hi q hpos.1.ne' hpos.2 r _ hF₁
     have _hd := differentiableAt_bornDysonRadialGenerator
       .retarded v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 hP
     have _hgen := intervalIntegrable_bornDysonRadialGeneratorDeriv
@@ -896,7 +906,10 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     refine ((hall.and (Metric.tendstoUniformlyOn_iff.mp hU₀ 1 zero_lt_one)).and
       (eventually_ordered_regulators_pos.and hdreg)).mono ?_
     intro q hq'
-    obtain ⟨⟨hq, h0⟩, hpos, hreg⟩ := hq'
+    have hq := hq'.1.1
+    have h0 := hq'.1.2
+    have hpos := hq'.2.1
+    have hreg : ∀ s r, DifferentiableAt ℝ (G s q) r := hq'.2.2
     intro h1 s r hr
     have hnorm : ∀ s, ‖G s q r‖ ≤ b₀ ∧ ‖deriv (G s q) r‖ ≤ b₁ := by
       have hG₀ := (norm_le_of_mem_closedBall (show G .retarded q r ∈ Metric.closedBall (L₀ r) 1 from

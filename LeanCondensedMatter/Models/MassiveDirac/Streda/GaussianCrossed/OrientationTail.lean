@@ -613,7 +613,6 @@ private theorem tendsto_weightedFullCurrent_onShell
   intro i
   apply tendsto_pi_nhds.mpr
   intro j
-  have h := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P s i j (side s) r hv hh hP hmetal hcut
   obtain ⟨C, hC⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hv hh hP hmetal hcut
   let D (q : ℝ × ℝ) := (bornDysonFullDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r -
       bornDysonDiagonalDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r) i j
@@ -627,7 +626,8 @@ private theorem tendsto_weightedFullCurrent_onShell
     exact mul_le_mul_of_nonneg_left ((hq s r i j).trans (le_max_right _ _)) (norm_nonneg _)
   have hdiag : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
       bornDysonDiagonalDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r i j)
-      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ hv hh hmetal s r i j)) := h
+      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ hv hh hmetal s r i j)) :=
+    tendsto_weightedFourier_current_onShell_ordered v m E ℏ P s i j (side s) r hv hh hP hmetal hcut
   have ht := hdiag.add hD
   rw [add_zero] at ht
   apply ht.congr
