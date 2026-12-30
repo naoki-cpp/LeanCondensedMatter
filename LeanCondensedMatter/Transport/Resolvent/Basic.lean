@@ -178,6 +178,17 @@ theorem spectralParameterOfRegulator_not_mem_spectrum
   QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero hamiltonian hself _
     (by simpa only [spectralParameterOfRegulator_im] using hregulator)
 
+/-- At fixed nonreal energy, a continuous self-adjoint family has continuous resolvent,
+including at degeneracies of the Hamiltonian. -/
+theorem continuous_resolvent_of_isSelfAdjoint {X : Type*} [TopologicalSpace X]
+    {A : X → H →L[ℂ] H} (hA : Continuous A) (hself : ∀ x, IsSelfAdjoint (A x))
+    (energy regulator : ℝ) (hγ : regulator ≠ 0) :
+    Continuous (fun x => resolvent (A x) (spectralParameterOfRegulator energy regulator)) :=
+  continuous_iff_continuousAt.mpr fun x =>
+    (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp
+      (spectralParameterOfRegulator_not_mem_spectrum _ (hself x) energy regulator hγ))).continuousAt
+      |>.comp_of_eq hA.continuousAt rfl
+
 /-- For an arbitrary nonzero signed regulator, the spectral shift multiplied by its resolvent is
 the identity. -/
 theorem spectralShift_mul_resolvent_spectralParameterOfRegulator

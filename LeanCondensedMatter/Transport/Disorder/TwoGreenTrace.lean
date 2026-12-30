@@ -2,6 +2,7 @@ import LeanCondensedMatter.Math.Algebra.FiniteGeometric
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.Transport.Resolvent.Basic
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Abel
@@ -100,11 +101,8 @@ theorem configurationTwoGreenTrace_fourthOrder
   · have hH : Continuous (fun t : ℝ => ensemble.baseHamiltonian.1 + t • V) :=
       continuous_const.add (continuous_id.smul continuous_const)
     have hc (energy regulator : ℝ) (hγ : regulator ≠ 0) : Continuous (scaled energy regulator) :=
-      continuous_iff_continuousAt.mpr fun t =>
-        (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp
-          (spectralParameterOfRegulator_not_mem_spectrum _
-            ((scaledEnsemble t).configurationHamiltonian ω).2 energy regulator hγ))).continuousAt
-          |>.comp_of_eq hH.continuousAt rfl
+      continuous_resolvent_of_isSelfAdjoint hH
+        (fun t => ((scaledEnsemble t).configurationHamiltonian ω).2) energy regulator hγ
     have hl := hc energyLeft regulatorLeft hL
     have hr := hc energyRight regulatorRight hR
     exact ((continuous_finsetSum _ fun p _ => continuous_twoGreenVertexTraceKernel X Y

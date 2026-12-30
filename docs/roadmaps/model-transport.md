@@ -110,6 +110,9 @@ or a single energy pole requires a different benchmark.
   gives zero for the sum and twice the first occupied integral for the difference.
   `QWZ.bhz_midpointHallComponents` proves the analogous finite-grid Hall cancellation by
   reversing both midpoint indices. The block difference does not yet define a measured spin current.
+- Massive Dirac, Rashba–exchange and Weyl share `BerryGeometry.interbandBerryWeight`
+  for each ordered pair with a nonzero gap. Weyl and disorder use
+  `continuous_resolvent_of_isSelfAdjoint` at fixed nonzero regulator without a gap assumption.
 - **Weyl node.** For the [untilted cone](../../LeanCondensedMatter/Models/Weyl.lean)
   with nonzero signed slopes \(a_i\) in right-handed axes, let \(q = k-k_0\)
   and \(E = \sqrt{\sum_i a_i^2 q_i^2}\). Off the node the interband trace gives

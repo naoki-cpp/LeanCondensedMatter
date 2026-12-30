@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
 import LeanCondensedMatter.QuantumTheory.TwoBand
@@ -32,11 +33,9 @@ theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
         Algebra.projectorBlockTrace Matrix.trace
           (bandProjector params (oppositeBand band) px py) (velocityOperator params μ px py)
           (bandProjector params band px py) (velocityOperator params ν px py) := by
-  unfold currentBandBlockTrace Algebra.projectorBlockTrace bandProjectorOperator
-    currentBoundedOperator currentOperator
-  rw [← map_mul, ← map_mul, ← map_mul, finiteDimensionalOperatorTrace_toEuclideanCLM]
-  simp only [mul_smul_comm, smul_mul_assoc, smul_smul, Matrix.trace_smul, smul_eq_mul,
-    pow_two, Complex.ofReal_mul]
+  exact projectorBlockTrace_toEuclideanCLM_smul params.signedCharge
+    (bandProjector params (oppositeBand band) px py) (velocityOperator params μ px py)
+    (bandProjector params band px py) (velocityOperator params ν px py)
 
 /-- Normalizing the interband current block by the squared energy gap reproduces `q²` times the
 closed Rashba-exchange Berry curvature. -/
@@ -50,7 +49,7 @@ theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryC
     params 0 1]
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
   rw [← forceMatrixBerryCurvature_eq_berryCurvature params band px py hE]
-  unfold forceMatrixBerryCurvature
+  unfold forceMatrixBerryCurvature BerryGeometry.interbandBerryWeight
   ring
 
 /-- The antisymmetric imaginary current block for a target band, normalized

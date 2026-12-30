@@ -327,8 +327,10 @@ degeneracies within the occupied subspace need not close its Fermi gap. Then:
 2. The clean zero-temperature interband expression uses the actual wave-vector
    derivatives of the Hamiltonian, with measured index first.
    `GappedBlochSystem.interbandHallWeightInBasis_eq_neg_berryCurvature`
-   proves its relation to the occupied curvature in any pointwise orthonormal
-   energy basis. The squared denominator is only used across the Fermi gap;
+   specializes `BerryGeometry.interbandSum_eq_projectorCurvature` to the
+   Fermi level. The pointwise identity uses differentiated commutation
+   and a spectral partition independent of any lattice. Only transitions
+   across the partition require nonzero energy differences and
    degeneracies within an occupied or empty subspace are allowed.
    `GappedBlochSystem.interbandHallIntegral_eq_chernIntegral` gives
    `σ_H = (e²/h) C` for this spectral expression, using

@@ -97,4 +97,33 @@ theorem card_coarsenings_with_card_parts_eq_stirlingSecond {s : Finset α}
     _ = Nat.stirlingSecond π.parts.card k :=
       card_partitions_with_card_parts_eq_stirlingSecond π.parts k
 
+/-- A partition with two blocks is a coatom in the refinement order. -/
+theorem isCoatom_of_card_parts_eq_two {s : Finset α} {π : Finpartition s}
+    (h : π.parts.card = 2) : IsCoatom π := by
+  classical
+  have hne : π ≠ ⊤ := by
+    intro he
+    have ht := Finset.card_le_card (parts_top_subset s)
+    rw [he] at h
+    rw [Finset.card_singleton] at ht
+    omega
+  refine ⟨hne, ?_⟩
+  intro σ hσ
+  let T := {ρ : Finpartition s // π ≤ ρ}
+  let p : T := ⟨π, le_rfl⟩
+  let t : T := ⟨⊤, le_top⟩
+  have hpt : p ≠ t := fun e => hne (congrArg Subtype.val e)
+  have hc : Fintype.card T = 2 := by
+    rw [Fintype.card_congr π.coarseningsOrderIsoBlockPartitions.toEquiv]
+    have hc := sum_partsCard_eq_stirlingSecond π.parts (fun _ => (1 : ℕ))
+    rw [h] at hc
+    have hsum : (∑ k ∈ Finset.range (2 + 1), Nat.stirlingSecond 2 k) = 2 := by decide
+    simpa [hsum] using hc
+  have hu : ({p, t} : Finset T) = Finset.univ :=
+    Finset.eq_of_subset_of_card_le (Finset.subset_univ _) (by simp [hc, hpt])
+  have hm : (⟨σ, hσ.le⟩ : T) ∈ ({p, t} : Finset T) := by rw [hu]; exact Finset.mem_univ _
+  rcases Finset.mem_insert.mp hm with e | e
+  · exact (hσ.ne (congrArg Subtype.val e).symm).elim
+  · exact congrArg Subtype.val (Finset.mem_singleton.mp e)
+
 end Finpartition

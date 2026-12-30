@@ -78,14 +78,12 @@ theorem continuous_green (s : SpectralSide) : Continuous (p.green s) := by
     simp only [Node.hamiltonian, pauliCombination_eq_components,
       Node.coefficients, pauliAxisComponent, map_add, map_smul]
     fun_prop
-  refine continuous_iff_continuousAt.mpr fun q => ?_
-  have hs : IsSelfAdjoint (p.hamiltonianOperator q) :=
+  have hs (q : ℝ × ℝ × ℝ) : IsSelfAdjoint (p.hamiltonianOperator q) :=
     (pauliCombination_ofReal_isHermitian (p.node.coefficients
       (fun i => p.node.position i + pauliAxisComponent i q.1 q.2.1 q.2.2))).isSelfAdjoint.map
       (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
-  exact (spectrum.hasFDerivAt_resolvent (spectrum.notMem_iff.mp
-    (spectralParameterOfRegulator_not_mem_spectrum _ hs p.chemicalPotential _
-      (s.regulator_ne_zero p.broadening_pos.ne')))).continuousAt.comp hH.continuousAt
+  exact continuous_resolvent_of_isSelfAdjoint hH hs p.chemicalPotential _
+    (s.regulator_ne_zero p.broadening_pos.ne')
 
 /-- Conventional I weight multiplying −f′ at μ: RA minus the RR/AA half-sum,
 [Bonbien and Manchon, Eq. (6)](https://arxiv.org/pdf/2005.04678#page=2).

@@ -1,17 +1,15 @@
 import LeanCondensedMatter.Math.Analysis.Dyson.Series
-import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+
 set_option linter.style.header false
 
 /-!
-## First-variation bounds for generic Dyson evolution
+## Dyson remainders and coupling derivatives
 
-This module isolates the quantitative estimate needed to differentiate the bounded Dyson evolution
-with respect to its scalar coupling. After removing the zeroth and first weighted coefficients, the
-remaining series starts at order two and is controlled termwise by the shifted factorial majorant.
-
-The theorem remains in the state-independent `Analysis.Dyson` layer. Physical coupling conventions,
-Planck's constant, and interaction-picture observables belong to downstream `QuantumTheory`
-specializations.
+The factorial bound controls truncation errors and gives an infinite radius of convergence
+in the real coupling parameter. The ordered coefficients determine all derivatives at zero.
 -/
 
 /-- Scaling by a number in [0,1] gains at least its p-th power from degree p onward. -/
@@ -24,8 +22,7 @@ theorem Real.mul_pow_div_factorial_le_pow_mul {r x : ℝ} (hr : 0 ≤ r) (hr1 : 
 
 namespace Dyson
 
-open Filter Set
-open scoped Topology
+open Set
 
 noncomputable section
 
@@ -65,6 +62,44 @@ theorem norm_evolution_sub_partialSum_le_pow_mul_of_bound
         (mul_nonneg ((norm_nonneg _).trans (h τ hτ)) hτ.1) n p)
     (hbase.mul_left _)
 
+/-- The Dyson expansion in a real parameter along any complex direction has infinite radius. -/
+theorem hasFPowerSeriesOnBall_evolution_of_bound
+    {V : ℝ → A} {β M τ : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
+    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
+    HasFPowerSeriesOnBall (fun x : ℝ => evolution V ((x : ℂ) * κ) τ)
+      (fun n => ContinuousMultilinearMap.mkPiRing ℝ (Fin n) (κ ^ n • coeff V n τ)) 0 ⊤ := by
+  refine ⟨?_, by simp, ?_⟩
+  · apply ge_of_eq
+    apply FormalMultilinearSeries.radius_eq_top_of_summable_norm
+    intro r
+    refine Summable.of_nonneg_of_le (fun n => mul_nonneg (norm_nonneg _) (by positivity))
+      (fun n => ?_) (Real.summable_pow_div_factorial (‖((r : ℝ) : ℂ) * κ‖ * M * τ))
+    rw [ContinuousMultilinearMap.norm_mkPiRing, mul_comm]
+    simpa only [norm_smul, norm_pow, norm_mul, mul_pow, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_nonneg r.coe_nonneg, mul_assoc] using
+      norm_term_le_of_bound hOne h (((r : ℝ) : ℂ) * κ) n hτ hi
+  · intro x _
+    rw [zero_add]
+    refine (hasSum_evolution_of_bound hOne h ((x : ℂ) * κ) hτ hi).congr_fun fun n => ?_
+    change (∏ _ : Fin n, x) • (κ ^ n • coeff V n τ) = ((x : ℂ) * κ) ^ n • coeff V n τ
+    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    rw [← IsScalarTower.smul_assoc, Complex.real_smul, Complex.ofReal_pow, mul_pow]
+
+/-- All derivatives at zero are the factorial-scaled ordered coefficients. -/
+theorem iteratedDeriv_evolution_linear_coupling_zero_of_bound
+    {V : ℝ → A} {β M τ : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
+    (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
+    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ) (n : ℕ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
+    iteratedDeriv n (fun x : ℝ => evolution V ((x : ℂ) * κ) τ) 0 =
+      n.factorial • (κ ^ n • coeff V n τ) := by
+  rw [iteratedDeriv_eq_iteratedFDeriv,
+    ← (hasFPowerSeriesOnBall_evolution_of_bound hOne h hτ κ hi).factorial_smul (1 : ℝ) n]
+  change n.factorial • ((∏ _ : Fin n, (1 : ℝ)) • (κ ^ n • coeff V n τ)) = _
+  simp
+
 /-- A Dyson evolution whose complex scalar coupling depends linearly on a real parameter is
 differentiable at zero. The derivative is the exact first Dyson coefficient multiplied by the
 linear coupling constant. -/
@@ -77,42 +112,12 @@ theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
       (fun lam : ℝ => evolution V ((lam : ℂ) * κ) τ)
       ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)
       0 := by
-  rw [hasDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]
-  intro ε hε
-  have htail := (summable_nat_add_iff 2).2 (Real.summable_pow_div_factorial (M * τ))
-  let C : ℝ := ∑' n : ℕ, (M * τ) ^ (n + 2) / (n + 2).factorial
-  have habs : Tendsto (fun lam : ℝ => |lam|) (𝓝 0) (𝓝 0) := by
-    simpa [Real.norm_eq_abs] using (continuous_norm.tendsto (0 : ℝ))
-  have hscaled : Tendsto (fun lam : ℝ => |lam| * ‖κ‖) (𝓝 0) (𝓝 0) := by
-    simpa using habs.mul_const ‖κ‖
-  have hsmall : ∀ᶠ lam : ℝ in 𝓝 0, |lam| * ‖κ‖ ≤ 1 :=
-    hscaled (Iic_mem_nhds zero_lt_one)
-  have hlimit : Tendsto (fun lam : ℝ => |lam| * (‖κ‖ ^ 2 * C)) (𝓝 0) (𝓝 0) := by
-    simpa using habs.mul_const (‖κ‖ ^ 2 * C)
-  filter_upwards [hsmall, hlimit (Iic_mem_nhds hε)] with lam hlam hbound
-  have hlam' : ‖((lam : ℂ) * κ)‖ ≤ 1 := by
-    simpa using hlam
-  have hrem := norm_evolution_sub_partialSum_le_pow_mul_of_bound
-    hOne h ((lam : ℂ) * κ) hlam' hτ 2 hi
-  have hscalar : lam • (-κ) = -((lam : ℂ) * κ) := by
-    simpa [Algebra.smul_def] using (mul_neg (lam : ℂ) κ)
-  have hlin :
-      lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ) =
-        ((lam : ℂ) * κ) • coeff V 1 τ := by
-    rw [← IsScalarTower.smul_assoc, hscalar, coeff_one V τ (Admissible.of_bound h hτ hi), smul_neg, neg_smul]
-  have hrem' :
-      ‖evolution V ((lam : ℂ) * κ) τ -
-          evolution V (((0 : ℝ) : ℂ) * κ) τ -
-          lam • ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)‖ ≤
-        (|lam| * ‖κ‖) ^ 2 * C := by
-    rw [hlin]
-    simpa [C, Finset.sum_range_succ, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
-      using hrem
-  simp only [sub_zero, Real.norm_eq_abs]
-  refine hrem'.trans ?_
-  calc
-    (|lam| * ‖κ‖) ^ 2 * C = |lam| * (‖κ‖ ^ 2 * C) * |lam| := by ring
-    _ ≤ ε * |lam| := mul_le_mul_of_nonneg_right hbound (abs_nonneg lam)
+  have hd := (hasFPowerSeriesOnBall_evolution_of_bound hOne h hτ κ hi).hasFPowerSeriesAt.analyticAt
+  have h1 := iteratedDeriv_evolution_linear_coupling_zero_of_bound hOne h hτ κ 1 hi
+  rw [iteratedDeriv_one, Nat.factorial_one, one_smul, pow_one,
+    coeff_one V τ (Admissible.of_bound h hτ hi), smul_neg, ← neg_smul] at h1
+  exact hd.differentiableAt.hasDerivAt.congr_deriv h1
+
 
 end
 end Dyson

@@ -469,13 +469,6 @@ private theorem occupied_commutes (k : K) :
 
 variable {ι : Type*} [Fintype ι]
 
-omit [FiniteDimensional ℂ H] in
-private theorem inner_apply_of_eigenvector (T : H →L[ℂ] H) (hT : IsSelfAdjoint T)
-    {x y : H} {E : ℝ} (hx : T x = (E : ℂ) • x) :
-    inner ℂ x (T y) = (E : ℂ) * inner ℂ x y := by
-  have hadj : T.adjoint = T := hT.star_eq
-  rw [← adjoint_inner_left, hadj, hx, inner_smul_left, Complex.conj_ofReal]
-
 private theorem interbandGap_ne_zero {x y μ : ℝ} (hx : x < μ) (hy : ¬ y < μ) :
     (x : ℂ) - (y : ℂ) ≠ 0 :=
   sub_ne_zero.mpr (Complex.ofReal_injective.ne (ne_of_lt (hx.trans_le (le_of_not_gt hy))))
@@ -485,15 +478,9 @@ before the overall charge, reduced Planck constant and momentum measure factors.
 Energies need not be distinct within an occupied or an empty group. -/
 def interbandHallWeightInBasis (k u v : K) (b : OrthonormalBasis ι ℂ H)
     (E : ι → ℝ) : ℂ :=
-  -Complex.I * ∑ i, if hi : E i < S.fermiLevel then
-    ∑ j, if hj : E j < S.fermiLevel then 0 else
-      have _hgap := interbandGap_ne_zero hi hj
-      (inner ℂ (b i) (S.hamiltonianDerivative k u (b j)) *
-        inner ℂ (b j) (S.hamiltonianDerivative k v (b i)) -
-      inner ℂ (b i) (S.hamiltonianDerivative k v (b j)) *
-        inner ℂ (b j) (S.hamiltonianDerivative k u (b i))) /
-        ((E i : ℂ) - (E j : ℂ)) ^ 2
-    else 0
+  -Complex.I * BerryGeometry.interbandSum b E (fun i => E i < S.fermiLevel)
+    (fun hi hj => interbandGap_ne_zero hi hj)
+    (S.hamiltonianDerivative k u) (S.hamiltonianDerivative k v)
 
 /-- The zero-temperature antisymmetric interband expression is the negative
 occupied projector curvature, with the ordered vertices of
@@ -511,29 +498,12 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
   let T := S.blochHamiltonian.hamiltonian k
   let D (w : K) := Q.directionalDerivative k w
   let V (w : K) := S.hamiltonianDerivative k w
-  let c (A : H →L[ℂ] H) (i j : ι) := inner ℂ (b i) (A (b j))
   let p (i : ι) : ℝ := if E i < S.fermiLevel then 1 else 0
   have hP (i : ι) : P (b i) = (p i : ℂ) • b i := by
     have h := S.occupiedProjector_apply_eigenvector k (E i) (b i) (he i)
     by_cases hi : E i < S.fermiLevel <;> simpa [P, Q, p, hi] using h
   have hPstar : IsSelfAdjoint P := (Q.isStarProjection k).isSelfAdjoint
   have hTstar : IsSelfAdjoint T := S.blochHamiltonian.selfAdjoint k
-  have clP (A : H →L[ℂ] H) (i j : ι) : c (P * A) i j = (p i : ℂ) * c A i j :=
-    inner_apply_of_eigenvector P hPstar (hP i)
-  have crP (A : H →L[ℂ] H) (i j : ι) : c (A * P) i j = (p j : ℂ) * c A i j := by
-    change inner ℂ (b i) (A (P (b j))) = _
-    rw [hP, map_smul, inner_smul_right]
-  have clT (A : H →L[ℂ] H) (i j : ι) : c (T * A) i j = (E i : ℂ) * c A i j :=
-    inner_apply_of_eigenvector T hTstar (he i)
-  have crT (A : H →L[ℂ] H) (i j : ι) : c (A * T) i j = (E j : ℂ) * c A i j := by
-    change inner ℂ (b i) (A (T (b j))) = _
-    rw [he j, map_smul, inner_smul_right]
-  have cadd (A B : H →L[ℂ] H) (i j : ι) : c (A + B) i j = c A i j + c B i j := by
-    simp only [c, add_apply, inner_add_right]
-  have csub (A B : H →L[ℂ] H) (i j : ι) : c (A - B) i j = c A i j - c B i j := by
-    simp only [c, sub_apply, inner_sub_right]
-  have cmul (A B : H →L[ℂ] H) (i : ι) : c (A * B) i i = ∑ j, c A i j * c B j i :=
-    b.inner_clm_mul_eq_sum A B i i
   have hdP := Q.smooth.differentiable (by simp) k
   have hdT := S.blochHamiltonian.smooth.differentiable (by simp) k
   have hdComm (w : K) : V w * P + T * D w = D w * T + P * V w := by
@@ -547,45 +517,9 @@ theorem interbandHallWeightInBasis_eq_neg_berryCurvature (k u v : K)
   have hgap {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
       (E i : ℂ) - (E j : ℂ) ≠ 0 :=
     interbandGap_ne_zero hi hj
-  have hdDiff (w : K) {i j : ι} (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
-      c (D w) i j = c (V w) i j / ((E i : ℂ) - (E j : ℂ)) ∧
-      c (D w) j i = c (V w) j i / ((E i : ℂ) - (E j : ℂ)) := by
-    have hij := hgap hi hj
-    have h₁ := congrArg (fun X => c X i j) (hdComm w)
-    have h₂ := congrArg (fun X => c X j i) (hdComm w)
-    rw [cadd, cadd, crP, clT, crT, clP] at h₁ h₂
-    simp [p, hi, hj] at h₁ h₂
-    constructor
-    · apply (eq_div_iff hij).2
-      linear_combination h₁
-    · apply (eq_div_iff hij).2
-      linear_combination -h₂
-  rw [PeriodicBlochProjector.coe_berryCurvature, BerryGeometry.projectorCurvatureComplex,
-    ← finiteDimensionalOperatorTrace_insert_one_sub P (D u) (D v),
-    finiteDimensionalOperatorTrace_apply, LinearMap.trace_eq_sum_inner _ b]
-  change -Complex.I * _ = -(Complex.I * ∑ i,
-    c (P * D u * (1 - P) * D v - P * D v * (1 - P) * D u) i i)
-  rw [← neg_mul]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [csub, cmul, cmul, ← Finset.sum_sub_distrib]
-  simp only [mul_sub, mul_one, csub, crP, clP]
-  by_cases hi : E i < S.fermiLevel
-  · rw [dite_eq_left hi]
-    simp only [ite_eq_left hi, p, Complex.ofReal_one, one_mul]
-    apply Finset.sum_congr rfl
-    intro j _
-    by_cases hj : E j < S.fermiLevel
-    · rw [dite_eq_left hj]
-      simp [hj]
-    · rw [dite_eq_right hj]
-      simp only [ite_eq_right hj, Complex.ofReal_zero, zero_mul, sub_zero,
-        (hdDiff u hi hj).1, (hdDiff u hi hj).2,
-        (hdDiff v hi hj).1, (hdDiff v hi hj).2]
-      rw [div_mul_div_comm, div_mul_div_comm, ← sub_div, ← pow_two]
-  · rw [dite_eq_right hi]
-    simp [p, hi]
+  rw [PeriodicBlochProjector.coe_berryCurvature, interbandHallWeightInBasis, neg_mul]
+  exact congrArg Neg.neg (BerryGeometry.interbandSum_eq_projectorCurvature b E
+    (fun i => E i < S.fermiLevel) hgap T P D V u v hTstar hPstar he hP hdComm)
 
 /-- Real dc interband weight, evaluated in the pointwise spectral basis.
 The interband formula above shows independence from any basis choices,

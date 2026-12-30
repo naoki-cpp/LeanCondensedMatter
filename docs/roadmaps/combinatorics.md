@@ -158,3 +158,9 @@ fiberwise signs and `FiniteSumModEq` the modular sums for pairing crossings.
 Keep power series in `Math/RingTheory/PowerSeries`, shared imaginary-time order
 and diagram semantics in `SecondQuantization.Common`, and statistics-specific
 amplitudes downstream.
+
+[Grouping marked vertices](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/GroupedGraph.lean)
+joins their component partition with the grouping fibers. Mathlib's
+`Function.factorsThrough_iff` lets the part map descend through both quotients.
+Only the criterion for preconnectedness of the entire image graph requires
+every group to be represented and every original component to meet a mark.

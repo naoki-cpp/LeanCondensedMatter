@@ -177,8 +177,11 @@ Mathlib's finite sum reindexing and differentiation rules reduce the two vertice
 to one transition sum and differentiate the mean number. With a positive potential
 coupling the static polarization is nonpositive. Equal energies contribute
 `−β f(1−f)`, including at zero transfer, where the result is `−∂⟨N⟩/∂μ`.
-This is the extensive equilibrium response. RPA screening and a continuum
-long-wavelength limit require separate arguments.
+The [static RPA equation](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/StaticRPA.lean)
+divides this extensive response by the positive volume once. For a repulsive
+interaction the dielectric function is at least one. Mathlib’s `eq_div_iff` and
+`div_le_iff₀` give a unique screened interaction in `[0, v]` without a series
+convergence assumption. The continuum long-wavelength limit remains separate.
 
 The [finite quenched Bastin comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
 `tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin` sends positive
@@ -342,7 +345,7 @@ words contribute the identity. This holds at arbitrary chemical potential and
 nonnegative inverse temperature, including source/interaction ties.
 
 **Proved for the full grouped graph at each finite interaction order.**
-[`map_inl_preconnected_iff_connectedOver`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/GroupedGraph.lean)
+[`map_inl_preconnected_iff_connectedOver`](../../LeanCondensedMatter/Math/Combinatorics/SetPartition/GroupedGraph.lean)
 identifies the partition join condition with preconnectedness after identifying
 source slots in the same group. Every group must be represented, every original
 component must meet a source, and interaction vertices are not identified.
