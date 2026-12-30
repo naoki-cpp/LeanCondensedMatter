@@ -36,6 +36,12 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `LinearMap.ofFiniteMatrix_single_one` — The simp rule evaluates a finite matrix on a coordinate vector directly, without introducing the matrix of the associated linear map.
+- `QuantumTheory.LinearResponse.timeDependentInteractionPropagatorFrom_mul` — The interaction-picture composition law holds for arbitrary time order and exposes the physical coupling through the two-time propagator.
+- `SecondQuantization.Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pairing` — The finite Gibbs pairing formula states the thermal and exchange hypotheses in terms of observables so callers need no abstract pairing recursion.
+- `SecondQuantization.Fermionic.imaginaryTimeEvolve_zero` — The zero-time simp rule normalizes fermionic evolution without unfolding the diagonal energy action on occupation states.
+- `cfc_apply_eigenvector` — Global continuity suffices for eigenvector evaluation in entropy, Gibbs state and spectral estimates without introducing the spectrum into each application.
+
 - `LinearMap.symmetrizedProduct_eq_mul_sub_half_lie` — Over a field of characteristic different from two, the symmetrized product of two associative-algebra elements is their ordinary product minus half their unscaled commutator. For commuting factors it reduces to ordinary multiplication.
 - `QuantumMechanics.SingleParticle.lie_positionMomentumWedge_of_canonical` — the infinitesimal orbital action on position for canonical position-momentum commutators.
 

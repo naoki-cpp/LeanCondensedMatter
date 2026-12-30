@@ -24,19 +24,6 @@ noncomputable section
 open ContinuousLinearMap
 open QuantumTheory.Transport QuantumTheory.TwoBand
 
-/-- An opposite-band ordered current block is `q²` times the gauge-independent velocity
-force-matrix numerator. -/
-theorem currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
-    (params : Parameters) (μ ν : Fin 2) (band : TwoBand) (px py : ℝ) :
-    currentBandBlockTrace params μ ν band (oppositeBand band) px py =
-      (((params.signedCharge ^ 2 : ℝ) : ℂ)) *
-        Algebra.projectorBlockTrace Matrix.trace
-          (bandProjector params (oppositeBand band) px py) (velocityOperator params μ px py)
-          (bandProjector params band px py) (velocityOperator params ν px py) := by
-  exact projectorBlockTrace_toEuclideanCLM_smul params.signedCharge
-    (bandProjector params (oppositeBand band) px py) (velocityOperator params μ px py)
-    (bandProjector params band px py) (velocityOperator params ν px py)
-
 /-- Normalizing the interband current block by the squared energy gap reproduces `q²` times the
 closed Rashba-exchange Berry curvature. -/
 theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature
@@ -45,8 +32,11 @@ theorem two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryC
     2 * (currentBandBlockTrace params 0 1 band (oppositeBand band) px py).im /
         interbandEnergyGap params band px py ^ 2 =
       params.signedCharge ^ 2 * berryCurvature params band px py := by
-  rw [currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator
-    params 0 1]
+  have hblock : currentBandBlockTrace params 0 1 band (oppositeBand band) px py = _ :=
+    projectorBlockTrace_toEuclideanCLM_smul params.signedCharge
+      (bandProjector params (oppositeBand band) px py) (velocityOperator params 0 px py)
+      (bandProjector params band px py) (velocityOperator params 1 px py)
+  rw [hblock]
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
   rw [← forceMatrixBerryCurvature_eq_berryCurvature params band px py hE]
   unfold forceMatrixBerryCurvature BerryGeometry.interbandBerryWeight
