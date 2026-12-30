@@ -84,10 +84,9 @@ theorem IsSelfAdjoint.im_eq_zero_of_mem_spectrum_commutator
     have h := (spectrum.norm_le_norm_mul_of_mem hm).trans
       ((mul_le_of_le_one_left (norm_nonneg _) hb).trans ContinuousLinearMap.norm_id_le)
     simpa only [← Complex.exp_eq_exp_ℂ, Complex.norm_exp, Real.exp_le_one_iff] using h
-  have h₁ := hle Complex.I Complex.I_ne_zero (by simp)
-  have h₂ := hle (-Complex.I) (neg_ne_zero.mpr Complex.I_ne_zero) (by simp)
-  simp [Complex.I_mul] at h₁ h₂
-  exact le_antisymm h₂ h₁
+  apply le_antisymm
+  · simpa [Complex.I_mul] using hle (-Complex.I) (neg_ne_zero.mpr Complex.I_ne_zero) (by simp)
+  · simpa [Complex.I_mul] using hle Complex.I Complex.I_ne_zero (by simp)
 
 /-- Integrated interaction-picture equation for a forced commutator flow.
 The integrability hypothesis concerns only the transformed source; no

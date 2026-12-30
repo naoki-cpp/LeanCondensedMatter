@@ -61,6 +61,12 @@ noncomputable def EnergyEigenbasisLehmannData.ofSingleOccupied
   .ofFinite system (fun i => if i = occupied then 1 else 0)
     (by intro i; split <;> norm_num) (hasSum_ite_eq occupied 1)
 
+@[simp]
+theorem EnergyEigenbasisLehmannData.ofSingleOccupied_probability
+    [FiniteDimensional ℂ H] (system : BoundedFreeSystem H) (occupied i : Fin (Module.finrank ℂ H)) :
+    (EnergyEigenbasisLehmannData.ofSingleOccupied system occupied).probability i =
+      if i = occupied then 1 else 0 := rfl
+
 variable {ι : Type*} (system : BoundedFreeSystem H)
 
 /-- Adapt one operator-level ordered pair to the canonical Lehmann transition data. -/

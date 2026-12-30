@@ -219,7 +219,7 @@ theorem conductivityYX_eq_finiteLehmannTable :
   intro F data
   have h := displacementConductivity_oneParticleFock_eq_finiteLehmannTable
     ⟨6, by norm_num⟩ system many (boundedOneBodyOperator_apply_oneParticle hopping) rfl data occupied
-    (by simp [data, EnergyEigenbasisLehmannData.ofSingleOccupied])
+    (by simp [data])
     (F spinDisplacementY) (F chargeSourceX) (7 / 10) (1 / 5) (by norm_num)
   have lift (A : Module.End ℂ (SpinfulMode Site →₀ ℂ)) :
       finiteSecondQuantization (F A) = boundedOneBodyOperator A := finiteSecondQuantization_ofAlgebraic A
