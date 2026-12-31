@@ -39,7 +39,7 @@ theorem pauliSandwichInPlane_conj (z M : ℂ) :
         ((2 * (z * star M).im : ℝ) : ℂ)] := by
   funext i
   fin_cases i <;> apply Complex.ext <;>
-    simp [pauliSandwichInPlaneCoefficients, Complex.star_def, Complex.normSq_apply,
+    simp [pauliSandwichInPlaneCoefficients, Complex.normSq_apply,
       Complex.mul_re, Complex.mul_im] <;> ring
 
 /-- Scalar propagator factors multiply both channels of the full angular response equally. -/
