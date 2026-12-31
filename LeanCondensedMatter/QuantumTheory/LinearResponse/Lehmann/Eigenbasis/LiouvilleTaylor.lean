@@ -1,7 +1,6 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
-import Mathlib.LinearAlgebra.Dual.Basis
 
 set_option linter.style.header false
 
@@ -64,24 +63,12 @@ theorem hasFPowerSeriesAt_liouvilleInverse_affine
     simp only [ContinuousMultilinearMap.mkPiRing_apply, Finset.prod_const_one, one_smul]
     rfl
 
-private theorem taylorSeries_comp_map {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {f : ℂ → E} {p : FormalMultilinearSeries ℂ ℂ E} (hp : HasFPowerSeriesAt f p 0)
-    (L : E →L[ℂ] ℂ) :
-    AnalyticAt ℂ (fun t => L (f t)) 0 ∧
-    PowerSeries.taylorSeries (fun t => L (f t)) =
-      PowerSeries.mk (fun n => L (p.coeff n)) := by
-  obtain ⟨r, hr⟩ := hp
-  have hL : HasFPowerSeriesAt (L ∘ f) (L.compFormalMultilinearSeries p) 0 :=
-    ⟨r, L.comp_hasFPowerSeriesOnBall hr⟩
-  refine ⟨hL.analyticAt, ?_⟩
-  exact PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hL
-
 /-- The affine Liouville response coefficient convolves the Gibbs/expectation
 series with the ordered inverse coefficients, then adds the separate contact
 expectation at that same coupling order. The bounded analytic expectation
 need not be a positive state at complex coupling. -/
 theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
-    [FiniteDimensional ℂ H] (channel : ResponseChannel H)
+    (channel : ResponseChannel H)
     (K V : Op) (z : ℂ) (hz : IsUnit (liouvilleShift K z))
     {state : ℂ → (Op →L[ℂ] ℂ)} {p : FormalMultilinearSeries ℂ ℂ (Op →L[ℂ] ℂ)}
     (hstate : HasFPowerSeriesAt state p 0) (n : ℕ) :
@@ -91,60 +78,31 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
         let X := liouvilleNeumannCoefficient K V z ij.2 channel.source
         p.coeff ij.1 (X * channel.measured - channel.measured * X)) +
         p.coeff n channel.observableVariation := by
-  classical
   obtain ⟨r, hr, hc⟩ := hasFPowerSeriesAt_liouvilleInverse_affine K V z hz
   let A := channel.measured
   let C : (Op →L[ℂ] Op) →L[ℂ] Op :=
     ((ContinuousLinearMap.commutator ℂ Op).flip A).comp
       (ContinuousLinearMap.apply ℂ Op channel.source)
   let F (t : ℂ) := Ring.inverse (liouvilleShift (K + t • V) z)
-  let b := Module.finBasis ℂ Op
-  let coord i := (b.coord i).toContinuousLinearMap
-  have dual (φ : Op →L[ℂ] ℂ) (x : Op) : (∑ i, φ (b i) * coord i x) = φ x := by
-    change (∑ i, φ.toLinearMap (b i) * (b.coord i) x) = φ.toLinearMap x
-    simpa only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul] using
-      DFunLike.congr_fun (b.sum_dual_apply_smul_coord φ.toLinearMap) x
-  let f i (t : ℂ) := state t (b i)
-  let g i (t : ℂ) := coord i (C (F t))
-  let h (t : ℂ) := state t channel.observableVariation
-  have hf i := taylorSeries_comp_map hstate (ContinuousLinearMap.apply ℂ ℂ (b i))
-  have hg i := taylorSeries_comp_map hr ((coord i).comp C)
-  have hh := taylorSeries_comp_map hstate (ContinuousLinearMap.apply ℂ ℂ channel.observableVariation)
-  have hs : ∀ i, AnalyticAt ℂ (fun t => f i t * g i t) 0 :=
-    fun i => (hf i).1.mul (hg i).1
-  let W (t : ℂ) := LinearMap.finiteWeightedSum
-    (fun _ : Fin (Module.finrank ℂ Op) => (1 : ℂ))
-    (fun i => f i t * g i t)
-  have hW : AnalyticAt ℂ W 0 := by
-    simp only [W, LinearMap.finiteWeightedSum_apply, one_smul]
-    exact Finset.analyticAt_fun_sum _ fun i _ => hs i
-  have he :
-      (fun t => channel.liouvilleResponse (K + t • V) (state t) z) =
-        fun t => W t + h t := by
-    funext t
-    unfold ResponseChannel.liouvilleResponse W h f g
-    simp only [LinearMap.finiteWeightedSum_apply, one_smul]
-    exact congrArg (· + state t channel.observableVariation) (dual (state t) (C (F t))).symm
-  have hha : AnalyticAt ℂ h 0 := hh.1
-  have hht : PowerSeries.taylorSeries h =
-      PowerSeries.mk (fun i => p.coeff i channel.observableVariation) := hh.2
-  rw [he]
-  change PowerSeries.coeff n (PowerSeries.taylorSeries (W + h)) = _
-  rw [PowerSeries.taylorSeries_add hW hha, map_add, hht, PowerSeries.coeff_mk]
+  have hC : HasFPowerSeriesAt (C ∘ F) (C.compFormalMultilinearSeries r) 0 := by
+    obtain ⟨_, h⟩ := hr
+    exact ⟨_, C.comp_hasFPowerSeriesOnBall h⟩
+  have hpair := hstate.bilinear_pairing hC (ContinuousLinearMap.apply ℂ ℂ).flip
+  let L := ContinuousLinearMap.apply ℂ ℂ channel.observableVariation
+  have hL : HasFPowerSeriesAt (L ∘ state) (L.compFormalMultilinearSeries p) 0 := by
+    obtain ⟨_, h⟩ := hstate
+    exact ⟨_, L.comp_hasFPowerSeriesOnBall h⟩
+  change PowerSeries.coeff n (PowerSeries.taylorSeries
+    ((fun t => state t (C (F t))) + (L ∘ state))) = _
+  rw [PowerSeries.taylorSeries_add hpair.analyticAt hL.analyticAt, map_add,
+    PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hpair,
+    PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hL,
+    PowerSeries.coeff_mk, PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
   apply congrArg (· + p.coeff n channel.observableVariation)
-  unfold W
-  rw [PowerSeries.taylorSeries_finiteWeightedSum _ _ hs]
-  simp only [LinearMap.finiteWeightedSum_apply, one_smul]
-  rw [map_sum]
-  have hterm i : PowerSeries.taylorSeries (fun t => f i t * g i t) =
-      PowerSeries.mk (fun j => p.coeff j (b i)) *
-        PowerSeries.mk (fun j => coord i (C (r.coeff j))) := by
-    exact (PowerSeries.taylorSeries_mul (hf i).1 (hg i).1).trans
-      (congrArg₂ (· * ·) (hf i).2 (hg i).2)
-  simp only [hterm, PowerSeries.coeff_mul, PowerSeries.coeff_mk, hc]
-  rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ij _ => ?_
-  exact dual (p.coeff ij.1) (C (liouvilleNeumannCoefficient K V z ij.2))
+  change p.coeff ij.1 (C (r.coeff ij.2)) = _
+  rw [hc]
+  rfl
 
 end
 end QuantumTheory.LinearResponse

@@ -92,6 +92,13 @@ The commutator acts on the Banach space of operators. Its real spectrum follows 
 (`Math.Analysis.Calculus.ExponentialConjugation`). This argument requires no state.
 The finite Lehmann sum and the Gibbs trace enter when evaluating the response.
 
+At an invertible expansion center, the ordered Liouville coefficients use only bounded
+operators and a locally analytic expectation functional. Mathlib's
+`hasFPowerSeriesAt_iff`, `FormalMultilinearSeries.summable_norm_apply` and
+`Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd` give the Cauchy product for
+a continuous bilinear pairing. This avoids choosing coordinates on the operator space.
+The contact term uses the expectation coefficient at the same order.
+
 The directories describe semantic responsibilities, not an assertion of a strict linear import
 order. A response kernel depends on free dynamics, while the Kubo theorem also depends on
 perturbations. The scalar Lehmann core remains independent of operator frequency-response proofs.
