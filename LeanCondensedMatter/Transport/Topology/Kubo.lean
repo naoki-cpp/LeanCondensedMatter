@@ -70,6 +70,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
     by_cases hi : E i < S.fermiLevel <;> by_cases hj : E j < S.fermiLevel <;>
       simp only [G, hi, hj, dite_true, dite_false] <;>
       simp [T, blochCurrentTable, weight, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
+      field_simp [hhbar.ne', _hd, _hr] <;>
       ring
   have hw : (S.interbandHallWeightInBasis k u v b E).re =
       ∑ i, ∑ j, (G X Y i j - G Y X j i) := by
@@ -92,7 +93,8 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
         simp only [G, dite_eq_left hi, dite_eq_right hj, weight, X, Y, ← Complex.ofReal_sub,
           ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
           Complex.mul_im, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
-        ring
+        field_simp [_hd]
+        <;> ring
     · simp only [G, dite_eq_right hi, Complex.zero_im, sub_zero, Finset.sum_const_zero]
   rw [hw]
   change finiteLehmannDCSpectralCoefficient ⟨1, one_pos⟩ hbar T = _
