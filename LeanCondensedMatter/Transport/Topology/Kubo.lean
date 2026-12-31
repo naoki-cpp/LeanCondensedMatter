@@ -64,8 +64,11 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
       rw [hz X Y i j he, hz Y X j i he.symm, sub_self, mul_zero]
     have _hd : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr he)
     have _hr : (E j - E i) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm he))
+    have _ht : (T.energy i - T.energy j) ^ 2 ≠ 0 := _hd
+    have _ht' : (T.energy j - T.energy i) ^ 2 ≠ 0 := _hr
+    rw [ite_eq_right (show T.energy i ≠ T.energy j from he)]
     by_cases hi : E i < S.fermiLevel <;> by_cases hj : E j < S.fermiLevel <;>
-      simp [T, blochCurrentTable, G, X, Y, hi, hj, he, Complex.mul_im, Complex.mul_re] <;>
+      simp [T, blochCurrentTable, G, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
       ring
   have hw : (S.interbandHallWeightInBasis k u v b E).re =
       ∑ i, ∑ j, (G X Y i j - G Y X j i) := by
