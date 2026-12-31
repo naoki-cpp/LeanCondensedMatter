@@ -74,19 +74,16 @@
       "sourceRoots": [
         "LeanCondensedMatter/SecondQuantization/Fermionic/Algebra",
         "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice",
-        "LeanCondensedMatter/SecondQuantization/Fermionic/Transport",
-        "LeanCondensedMatter/SecondQuantization/Fermionic/Validation"
+        "LeanCondensedMatter/SecondQuantization/Fermionic/Transport"
       ],
       "layers": [
         {"id": "algebra", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Algebra"]},
         {"id": "lattice", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Lattice"]},
-        {"id": "transport", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Transport"]},
-        {"id": "validation", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Validation"]}
+        {"id": "transport", "modulePrefixes": ["LeanCondensedMatter.SecondQuantization.Fermionic.Transport"]}
       ],
       "edges": [
         {"upstream": "algebra", "downstream": "lattice"},
-        {"upstream": "lattice", "downstream": "transport"},
-        {"upstream": "transport", "downstream": "validation"}
+        {"upstream": "lattice", "downstream": "transport"}
       ]
     },
     {
