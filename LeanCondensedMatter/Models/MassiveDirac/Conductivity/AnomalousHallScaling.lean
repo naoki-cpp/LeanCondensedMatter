@@ -74,7 +74,7 @@ theorem tendsto_weakDisorder (hhbar : 0 < p.hbar) :
   have hxy := FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
     e p.v p.m p.probeEnergy p.hbar p.pMax p.velocity_ne_zero hhbar p.metallic p.cutoff_shell
   have scaled := (unit.continuous.tendsto _).comp hxx
-  simp only [Function.comp_def, ← smul_eq_mul, map_smul] at scaled
+  simp only [Function.comp_def, ← smul_eq_mul (_ : ℂ) _, map_smul] at scaled
   exact scaled.prodMk_nhds ((unit.continuous.tendsto _).comp hxy)
 
 end FixedCutoffMetallicBornRegime
