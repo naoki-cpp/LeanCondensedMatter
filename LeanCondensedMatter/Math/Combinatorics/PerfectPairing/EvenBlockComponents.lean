@@ -150,32 +150,6 @@ theorem componentLegShuffle_restrictComponent_partner
     d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B d.vertexGraph_eq_ordered)
       (d.componentBlockLegEquiv B).symm p
 
-/-- A component remains connected in local coordinates, even for a pure vacuum block. -/
-theorem restrictComponent_isConnected :
-    (d.restrictComponent B).vertexGraph.Connected := by
-  classical
-  let T := rightSubtypeSector B.1
-  let vEquiv : (Fin (2 * d.externalPairCount B) ⊕ ↥T) ≃ ↥B.1 :=
-    (Equiv.sumCongr (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv
-      (Equiv.refl _)).trans (componentVertexEquiv B.1).symm
-  have hv (p : Fin (2 * (r * T.card + d.externalPairCount B))) :
-      (vEquiv ((FiniteIndex.singletonBlockVertex (r := r)) p)).1 =
-        (FiniteIndex.singletonBlockVertex (r := r)) (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
-    cases p using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := d.externalPairCount B) <;>
-      dsimp only [T] <;> simp only [componentLegShuffle_singletonIndex, componentLegShuffle_blockIndex,
-        FiniteIndex.singletonBlockVertex_singletonIndex, FiniteIndex.singletonBlockVertex_blockIndex] <;> rfl
-  have iso : (d.restrictComponent B).vertexGraph ≃g
-      d.vertexGraph.induce (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S))) := by
-    simp only [VertexDiagram.EvenBlocks.vertexGraph_eq_ordered,
-      VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm]
-    exact d.pairing.vertexGraphRestrictAlongEquivIso
-      (s := (↑B.1 : Set ((Fin (2 * E) ⊕ ↥S)))) (FiniteIndex.singletonBlockVertex (r := r))
-      (FiniteIndex.singletonBlockVertex (r := r)) (d.mem_component_iff_partner B d.vertexGraph_eq_ordered)
-      (d.componentBlockLegEquiv B).symm vEquiv (fun p => (hv p).symm)
-  obtain ⟨v, -, hvB⟩ := d.vertexGraph.componentPartition.part_surjOn B.2
-  exact iso.connected_iff.mpr
-    (hvB ▸ d.vertexGraph.connected_induce_componentPartition_part v)
-
 /-- The total ordered inter-component inversion parity of the full component-leg shuffle is exactly
 the parity of the external-only component shuffle. -/
 theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
