@@ -285,7 +285,7 @@ The [2D measure](../../LeanCondensedMatter/Transport/Analysis/ContinuumMeasure.l
 The crossed real-space blocks already contain the momentum measures; their
 conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
 
-## Clean TKNN theorem
+## Clean TKNN target
 
 For a clean 2D band insulator, the occupied projector determines the
 quantized Hall conductivity without a global eigenbasis.
