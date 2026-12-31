@@ -55,7 +55,20 @@ theorem intervalIntegrable_bornDysonRadialGeneratorDeriv
   radialGreen_deriv_integrable _ hbar P
     (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial side v m E η W hbar P hη hW hP) r
 
-/-- Finite-cutoff scalar resolvent Fourier transform, including its physical
+/-- Radial Fourier transform at fixed Born self-energy. Only the denominator
+depends on the Born cutoff P. The signed integration endpoint outer can
+vary independently, including in the fixed-self-energy UV limit. -/
+noncomputable def bornDysonRadialGenerator
+    (side : SpectralSide) (v m E η W hbar P : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) (outer : ℝ) : ℝ → ℂ :=
+  have _hD (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+    side v m p 0 E η W hbar P hη hW hP
+  radialGreenGenerator
+    (fun p => (finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar P)⁻¹)
+    hbar outer
+    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial side v m E η W hbar P hη hW hP)
+
+/-- Equal Born and Fourier cutoffs for the scalar resolvent Fourier transform, including its physical
 momentum measure. This is the scalar generator of the radial Dirac Green
 matrix, not the coefficient of the identity matrix itself. It is extended by zero
 outside the finite-width regime for use in limits. Its boundary value is taken
@@ -66,13 +79,8 @@ noncomputable def finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
   if hη : broadening ≠ 0 then
     if hW : 0 ≤ disorderStrength then
       if hP : 0 ≤ pMax then
-        have _hD (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax hη hW hP
-        radialGreenGenerator
-          (fun p => (finiteCutoffContinuumBornDysonDenominator
-            side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) hbar pMax
-          (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-            side v m probeEnergy broadening disorderStrength hbar pMax hη hW hP) radius
+        bornDysonRadialGenerator side v m probeEnergy broadening disorderStrength hbar pMax
+          hη hW hP pMax radius
       else 0
     else 0
   else 0
@@ -218,7 +226,8 @@ private theorem finiteCutoffContinuumBornDyson_radialKernel_eq_scaledGenerator
       ((continuous_polarFourierAngularKernel 0).comp (by fun_prop))
   simp_rw [hkernel]
   rw [intervalIntegral.integral_const_mul]
-  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator, radialGreenGenerator,
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+    bornDysonRadialGenerator, radialGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   ring
 
