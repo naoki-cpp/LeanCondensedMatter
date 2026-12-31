@@ -287,8 +287,8 @@ conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
 
 ## Clean TKNN target
 
-For a clean 2D band insulator, the occupied projector determines the
-quantized Hall conductivity without a global eigenbasis.
+For a clean 2D band insulator, derive the quantized Hall conductivity
+from the occupied subspace without choosing a global eigenbasis.
 
 The [periodic Bloch model](../../LeanCondensedMatter/Transport/Topology.lean)
 takes a smooth occupied projector `P` as input. In finite dimension
