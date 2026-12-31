@@ -20,7 +20,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      source: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.source == 'true' }}
+      source: >-
+        ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.architecture == 'true' ||
+            steps.filter.outputs.explorer == 'true' || steps.filter.outputs.grid == 'true' }}
+      architecture: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.architecture == 'true' }}
+      explorer: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.explorer == 'true' }}
+      grid: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.grid == 'true' }}
       lean: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.lean == 'true' }}
       advisory: ${{ steps.filter.outputs.advisory == 'true' }}
 
@@ -38,11 +43,10 @@ jobs:
         uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.3
         with:
           filters: |
-            source:
+            architecture:
               - 'LeanCondensedMatter.lean'
               - 'LeanCondensedMatter/**/*.lean'
               - 'scripts/check_architecture.py'
-              - 'scripts/massive_dirac_radial_grid.py'
               - 'scripts/check_architecture_graphs.py'
               - 'scripts/check_source_contracts.py'
               - 'scripts/architecture_audit_common.py'
@@ -50,6 +54,13 @@ jobs:
               - 'scripts/export_module_import_graph.py'
               - 'scripts/test_module_import_costs.py'
               - 'scripts/architecture/*.json'
+              - '.github/workflows/lean_action_ci.yml'
+            grid:
+              - 'LeanCondensedMatter/Models/MassiveDirac.lean'
+              - 'LeanCondensedMatter/Models/MassiveDirac/**/*.lean'
+              - 'scripts/massive_dirac_radial_grid.py'
+              - '.github/workflows/lean_action_ci.yml'
+            explorer:
               - 'docs-site/**'
               - 'docs/roadmap.md'
               - 'scripts/render-roadmap.mjs'
@@ -92,26 +103,33 @@ jobs:
           persist-credentials: false
 
       - name: Check source architecture
+        if: needs.changes.outputs.architecture == 'true'
         run: python3 scripts/check_architecture.py
 
       - name: Test declaration explorer
+        if: needs.changes.outputs.explorer == 'true'
         run: node --test docs-site/tests/*.test.mjs
 
       - name: Check massive-Dirac finite momentum-grid reference
+        if: needs.changes.outputs.grid == 'true'
         run: python3 scripts/massive_dirac_radial_grid.py --check
 
       - name: Report project-local import overlap candidates (advisory)
+        if: needs.changes.outputs.architecture == 'true'
         run: python3 scripts/export_module_import_graph.py --report-overlaps --limit 30
 
       - name: Report implementation imports of public umbrellas (advisory)
+        if: needs.changes.outputs.architecture == 'true'
         run: |
           python3 scripts/export_module_import_graph.py --report-umbrella-consumers --source-prefix LeanCondensedMatter/SecondQuantization/Fermionic --limit 30
           python3 scripts/export_module_import_graph.py --report-umbrella-consumers --source-prefix LeanCondensedMatter/QuantumTheory/LinearResponse --limit 30
 
       - name: Test public umbrella footprint accounting
+        if: needs.changes.outputs.architecture == 'true'
         run: python3 -m unittest discover -s scripts -p 'test_module_import_costs.py'
 
       - name: Compare public umbrella dependency breadth (advisory)
+        if: needs.changes.outputs.architecture == 'true'
         run: |
           python3 scripts/export_module_import_graph.py --report-umbrella-costs \
             --baseline LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics \
