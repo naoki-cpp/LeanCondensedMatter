@@ -487,15 +487,14 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
       P.directionalDerivative k w = A w k * P.projector k - P.projector k * A w k := by
     have hp := P.smooth.differentiable (by simp) k
     have he := congrArg (fun F : K → H →L[ℂ] H => fderiv ℝ F k w) (funext hP)
-
     rw [fderiv_fun_mul' hp hu, fderiv_fun_mul' hu (differentiableAt_const p),
       fderiv_const_apply] at he
     change P.projector k * d w k + P.directionalDerivative k w * U k =
       U k * 0 + d w k * p at he
     rw [mul_zero, zero_add, ← hAU w k, mul_assoc _ (U k) p, ← hP,
-      ← mul_assoc, ← mul_assoc] at he
+      ← mul_assoc (P.projector k) (A w k) (U k),
+      ← mul_assoc (A w k) (P.projector k) (U k)] at he
     have ht := congrArg (fun X => X * V k) he
-
     rw [add_mul, mul_assoc _ (U k), mul_assoc _ (U k), mul_assoc _ (U k),
       hUV, mul_one, mul_one, mul_one] at ht
     exact eq_sub_of_add_eq' ht
@@ -511,10 +510,11 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
     rwa [map_zero, zero_add] at he
   have he := (hcross v u).trans ((hU.contDiffAt.isSymmSndFDerivAt (by simp) u v).trans
     (hcross u v).symm)
-  rw [← hAU u k, ← hAU v k, ← mul_assoc, ← mul_assoc, ← add_mul, ← add_mul] at he
+  rw [← hAU u k, ← hAU v k,
+    ← mul_assoc (A v k) (A u k) (U k), ← mul_assoc (A u k) (A v k) (U k),
+    ← add_mul, ← add_mul] at he
   have ht := congrArg (fun X => X * V k) he
-
-  rw [mul_assoc, mul_assoc, hUV, mul_one, mul_one] at ht
+  rw [mul_assoc _ (U k) (V k), mul_assoc _ (U k) (V k), hUV, mul_one, mul_one] at ht
   exact sub_eq_sub_iff_add_eq_add.mpr (by simpa only [add_comm] using ht)
 
 section ChernIntegral
@@ -678,6 +678,54 @@ theorem exists_int_chernIntegral_of_unit_square_connection
     intervalIntegral.integral_sub (hfEdge 1) (hfEdge 0),
     intervalIntegral.integral_sub (hgEdge 0) (hgEdge 1)]
   abel
+
+open ContinuousLinearMap in
+/-- Trace connection in a smooth frame U with inverse V. The imaginary
+part gives the sign used in the normalized Chern integral. -/
+def frameConnection (U V : ℝ × ℝ → H →L[ℂ] H) (v k : ℝ × ℝ) : ℝ :=
+  (finiteDimensionalOperatorTrace (P.projector k * (fderiv ℝ U k v * V k))).im
+
+open ContinuousLinearMap in
+/-- Integrality from a frame on the cover and the differential equations
+for its two determinant transition functions. -/
+theorem exists_int_chernIntegral_of_frame
+    (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
+    (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V)
+    (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
+    (hP : ∀ x, P.projector x * U x = U x * p)
+    (z w : ℝ → ℂ) (hz0 : z 0 ≠ 0) (hw0 : w 0 ≠ 0)
+    (hz : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt z
+      ((P.frameConnection U V (0, 1) (1, t) - P.frameConnection U V (0, 1) (0, t) : ℝ) *
+        Complex.I * z t) t)
+    (hw : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt w
+      ((P.frameConnection U V (1, 0) (t, 1) - P.frameConnection U V (1, 0) (t, 0) : ℝ) *
+        Complex.I * w t) t)
+    (hcorner : z 1 * w 0 = z 0 * w 1) :
+    let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1))
+        (Set.Icc (0, 0) (1, 1)) :=
+      (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
+    ∃ n : ℤ, P.chernIntegral (Set.Icc (0, 0) (1, 1)) hi = (n : ℝ) := by
+  intro hi
+  have hd : Differentiable ℝ (fderiv ℝ U) :=
+    (hU.fderiv_right (m := 1) (by simp)).differentiable (by simp)
+  have hA (v : ℝ × ℝ) : Differentiable ℝ (P.frameConnection U V v) := by
+    let T := Complex.imCLM.comp
+      ((finiteDimensionalOperatorTrace (H := H)).restrictScalars ℝ)
+    exact T.differentiable.comp ((P.smooth.differentiable (by simp)).mul
+      ((hd.clm_apply (differentiable_const v)).mul hV))
+  refine P.exists_int_chernIntegral_of_unit_square_connection hi
+    (P.frameConnection U V (0, 1)) (fun k => -P.frameConnection U V (1, 0) k)
+    (hA _).continuous (hA _).continuous.neg
+    (fderiv ℝ (P.frameConnection U V (0, 1)))
+    (fun k => -fderiv ℝ (P.frameConnection U V (1, 0)) k)
+    (fun k _ => (hA _ k).hasFDerivAt) (fun k _ => (hA _ k).hasFDerivAt.neg)
+    ?_ z w hz0 hw0 hz ?_ hcorner
+  · intro k _
+    rw [ContinuousLinearMap.neg_apply, ← sub_eq_add_neg]
+    exact P.berryCurvature_eq_frame_curl k (1, 0) (0, 1) U V p hU hV hUV hVU hP
+  · intro t ht
+    rw [neg_sub_neg]
+    exact hw t ht
 
 end ChernIntegral
 
