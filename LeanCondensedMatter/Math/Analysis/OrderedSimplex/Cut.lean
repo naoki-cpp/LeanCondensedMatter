@@ -353,11 +353,11 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
   have hs (σ : Fin n → ℝ) : label (fun t => orderedSimplexAboveCutCount t.val σ) ∈ s := by
     have hcount := aboveCutCount_le c σ
     have := orderedSimplexAboveCutCount_antitone hcd σ
-    simp only [hl, s, Finset.mem_sigma, middle, if_pos (aboveCutCount_le d σ), Finset.mem_range]
+    simp only [hl, s, Finset.mem_sigma, middle, ite_eq_left (aboveCutCount_le d σ), Finset.mem_range]
     omega
   have hb (i : Σ _ : ℕ, ℕ) (hi : i ∈ s) : MeasurableLocallyBounded (branch i.1 i.2) := by
     have hk := Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_sigma.mp hi).1)
-    simp only [s, Finset.mem_sigma, middle, if_pos hk, Finset.mem_range] at hi
+    simp only [s, Finset.mem_sigma, middle, ite_eq_left hk, Finset.mem_range] at hi
     exact hbranch i.1 i.2 (by omega)
   refine (orderedSimplexIntegral_eq_sum_cuts n (hc.trans (hcd.trans hdβ)) cuts s label hs f
     (fun i => branch i.1 i.2) hb (by simpa only [hl, cuts, Finset.coe_insert,
@@ -366,7 +366,7 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
   rw [Finset.sum_sigma]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  simp only [middle, if_pos hk']
+  simp only [middle, ite_eq_left hk']
   refine Finset.sum_congr rfl fun m hm => ?_
   have hm' := Finset.mem_range.mp hm
   rw [← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ _ (hbranch k m (by omega))]
