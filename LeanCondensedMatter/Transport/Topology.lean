@@ -679,6 +679,47 @@ theorem exists_int_chernIntegral_of_unit_square_connection
     intervalIntegral.integral_sub (hgEdge 0) (hgEdge 1)]
   abel
 
+/-- Determinant of the occupied change of frame extended by the identity
+on the complementary subspace of the reference projector. -/
+def occupiedTransitionDet (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
+    (x y : ℝ × ℝ) : ℂ :=
+  LinearMap.det ((V x * U y * p + (1 - p) : H →L[ℂ] H) : H →ₗ[ℂ] H)
+
+theorem occupiedTransitionDet_mul
+    (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
+    (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
+    (hP : ∀ x, P.projector x * U x = U x * p)
+    (x y z : ℝ × ℝ) (hyz : P.projector y = P.projector z) :
+    occupiedTransitionDet U V p x y * occupiedTransitionDet U V p y z =
+      occupiedTransitionDet U V p x z := by
+  have hp : p * p = p := by
+    have hpp : P.projector y * P.projector y = P.projector y :=
+      (P.isStarProjection y).isIdempotentElem
+    calc
+      _ = V y * (U y * p * p) := by rw [← mul_assoc, ← mul_assoc, hVU, one_mul]
+      _ = p := by
+        rw [← hP, mul_assoc (P.projector y), ← hP, ← mul_assoc (P.projector y),
+          hpp, hP, ← mul_assoc, hVU, one_mul]
+  have hc : p * (V y * U z) = V y * U z * p := by
+    have hv : p * V y = V y * P.projector y := by
+      calc
+        _ = V y * (U y * p) * V y := by rw [← mul_assoc, hVU, one_mul]
+        _ = _ := by rw [← hP, ← mul_assoc, mul_assoc _ (U y), hUV, mul_one]
+    rw [← mul_assoc, hv, mul_assoc, hyz, hP, mul_assoc]
+  have hmul : (V x * U y * p + (1 - p)) * (V y * U z * p + (1 - p)) =
+      V x * U z * p + (1 - p) := by
+    have hh : V x * U y * p * (V y * U z * p) = V x * U z * p := by
+      rw [← mul_assoc _ (V y * U z) p, mul_assoc _ p (V y * U z), hc,
+        ← mul_assoc _ (V y * U z) p, mul_assoc _ p p, hp, ← mul_assoc _ (V y) (U z),
+        mul_assoc (V x) (U y), hUV, mul_one]
+    rw [add_mul, mul_add, mul_add, hh, mul_sub, mul_one, mul_assoc _ p p, hp,
+      sub_self, add_zero, sub_mul, one_mul, ← mul_assoc p (V y * U z), hc,
+      mul_assoc _ p p, hp, sub_self, zero_add, sub_mul, one_mul, mul_sub, mul_one,
+      hp, sub_self, sub_zero]
+  unfold occupiedTransitionDet
+  rw [← map_mul, ← hmul]
+  rfl
+
 open ContinuousLinearMap in
 /-- Trace connection in a smooth frame U with inverse V. The imaginary
 part gives the sign used in the normalized Chern integral. -/
@@ -695,19 +736,47 @@ theorem exists_int_chernIntegral_of_frame
     (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V)
     (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
     (hP : ∀ x, P.projector x * U x = U x * p)
-    (z w : ℝ → ℂ) (hz0 : z 0 ≠ 0) (hw0 : w 0 ≠ 0)
-    (hz : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt z
+    (hx : (1, 0) ∈ Lstar) (hy : (0, 1) ∈ Lstar) :
+    let z := fun t => occupiedTransitionDet U V p (0, t) (1, t)
+    let w := fun t => occupiedTransitionDet U V p (t, 0) (t, 1)
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt z
       ((P.frameTraceConnection U V hU (0, 1) (1, t) - P.frameTraceConnection U V hU (0, 1) (0, t) : ℝ) *
-        Complex.I * z t) t)
-    (hw : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt w
+        Complex.I * z t) t) →
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt w
       ((P.frameTraceConnection U V hU (1, 0) (t, 1) - P.frameTraceConnection U V hU (1, 0) (t, 0) : ℝ) *
-        Complex.I * w t) t)
-    (hcorner : z 1 * w 0 = z 0 * w 1) :
+        Complex.I * w t) t) →
     let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1))
         (Set.Icc (0, 0) (1, 1)) :=
       (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
     ∃ n : ℤ, P.chernIntegral (Set.Icc (0, 0) (1, 1)) hi = (n : ℝ) := by
-  intro hi
+  intro z w hz hw hi
+  have hX (t : ℝ) : P.projector (1, t) = P.projector (0, t) := by
+    have h := P.periodic ⟨(1, 0), hx⟩ (0, t)
+    change P.projector (1 + 0, 0 + t) = _ at h
+    simpa using h
+  have hY (t : ℝ) : P.projector (t, 1) = P.projector (t, 0) := by
+    have h := P.periodic ⟨(0, 1), hy⟩ (t, 0)
+    change P.projector (0 + t, 1 + 0) = _ at h
+    simpa using h
+  have hmul := P.occupiedTransitionDet_mul U V p hUV hVU hP
+  have hn (y : ℝ × ℝ) (he : P.projector y = P.projector (0, 0)) :
+      occupiedTransitionDet U V p (0, 0) y ≠ 0 := by
+    have h := hmul (0, 0) y (0, 0) he
+    have h1 : occupiedTransitionDet U V p (0, 0) (0, 0) = 1 := by
+      unfold occupiedTransitionDet
+      rw [hVU, one_mul, add_comm p, sub_add_cancel]
+      change LinearMap.det (1 : H →ₗ[ℂ] H) = 1
+      exact map_one _
+    rw [h1] at h
+    intro hzero
+    rw [hzero, zero_mul] at h
+    exact zero_ne_one h
+  have hz0 : z 0 ≠ 0 := hn (1, 0) (hX 0)
+  have hw0 : w 0 ≠ 0 := hn (0, 1) (hY 0)
+  have hcorner : z 1 * w 0 = z 0 * w 1 := by
+    rw [mul_comm]
+    exact (hmul (0, 0) (0, 1) (1, 1) (hX 1).symm).trans
+      (hmul (0, 0) (1, 0) (1, 1) (hY 1).symm).symm
   have hd : Differentiable ℝ (fderiv ℝ U) :=
     (hU.fderiv_right (m := 1) (by simp)).differentiable (by simp)
   have hA (v : ℝ × ℝ) : Differentiable ℝ (P.frameTraceConnection U V hU v) := by
