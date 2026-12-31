@@ -374,11 +374,11 @@ noncomputable def finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoef
 /-- The external disorder-line / physical-measure prefactor is one power of the Born damping scale:
 `W /(2πℏ)² = γ v² / π²`. -/
 theorem continuumBornDisorderMeasurePrefactor_eq_dampingScale
-    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hv : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     weightedMomentumMeasurePrefactor disorderStrength hbar =
       continuumBornDampingScale v disorderStrength hbar * v ^ 2 / Real.pi ^ 2 := by
   unfold weightedMomentumMeasurePrefactor continuumBornDampingScale momentumMeasurePrefactor
-  field_simp [hv, hhbar, Real.pi_ne_zero]
+  field_simp [(NeZero.ne v), (NeZero.ne hbar), Real.pi_ne_zero]
   ring
 
 /-- Arctangent phase for a pair with nonzero resonance width. -/
@@ -393,7 +393,7 @@ def continuumBornRetardedAdvancedCurrentRungArctanPhase
 the resonance width. This is the form adapted to the `disorderStrength → 0⁺` limit. -/
 theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_eq_arctan_normalized
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
-    (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : disorderStrength ≠ 0)
+    (hdisorder : disorderStrength ≠ 0)
     (hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0) :
     finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient 0
         v m probeEnergy disorderStrength hbar pMax
@@ -407,6 +407,8 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
           continuumBornRetardedAdvancedCurrentRungArctanPhase
             v m pMax probeEnergy disorderStrength hbar
               (continuumBornRADenominatorWidth_ne_zero hdisorder hsum)) := by
+  have hhbar := NeZero.ne hbar
+  have hv := NeZero.ne v
   have hgamma : continuumBornDampingScale v disorderStrength hbar ≠ 0 := by
     unfold continuumBornDampingScale
     exact div_ne_zero hdisorder
@@ -466,7 +468,7 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
   generalize Real.arctan ((A - v ^ 2 * pMax ^ 2) / B) = θ
   generalize Real.arctan (A / B) = φ
   rw [continuumBornDisorderMeasurePrefactor_eq_dampingScale
-    v disorderStrength hbar hv hhbar]
+    v disorderStrength hbar]
   dsimp [B, continuumBornRADenominatorWidth]
   field_simp [hv, hhbar, hgamma, hsum, Real.pi_ne_zero]
   ring

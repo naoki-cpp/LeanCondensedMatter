@@ -61,7 +61,7 @@ upper-band DOS
 `D_F = ε_F / (2π ℏ² v²)`.
 -/
 theorem upperBandFermiSurfaceDensityOfStates_eq
-    (hbar v m fermiEnergy : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) (hv : v ≠ 0)
+    (hbar v m fermiEnergy : ℝ) [NeZero hbar] (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
     upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy hv hmF =
       fermiEnergy / (2 * Real.pi * hbar ^ 2 * v ^ 2) := by
@@ -77,7 +77,7 @@ theorem upperBandFermiSurfaceDensityOfStates_eq
     energy_metallicFermiRadius v m fermiEnergy hv hmF.le]
   unfold momentumMeasurePrefactor
   norm_num
-  field_simp [hhbar, hv, hp.ne', hF.ne', Real.pi_ne_zero]
+  field_simp [(NeZero.ne hbar), hv, hp.ne', hF.ne', Real.pi_ne_zero]
 
 /-- Zero-temperature Fermi-surface relaxation-time-approximation benchmark for the longitudinal
 electrical conductivity.
@@ -100,7 +100,7 @@ def zeroTemperatureRelaxationTimeLongitudinalConductivity
 theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
     (e hbar v m fermiEnergy : ℝ) [NeZero hbar]
     (transportLifetime : PositiveTransportLifetime)
-    (hhbar : hbar ≠ 0) (hv : v ≠ 0)
+    (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
     zeroTemperatureRelaxationTimeLongitudinalConductivity
         e hbar v m fermiEnergy hv hmF transportLifetime =
@@ -108,9 +108,9 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_eq
         (4 * Real.pi * hbar ^ 2 * fermiEnergy) := by
   have hfermiNe := ((abs_nonneg m).trans_lt hmF).ne'
   unfold zeroTemperatureRelaxationTimeLongitudinalConductivity fermiSurfaceRelaxationTimeConductivity
-  rw [upperBandFermiSurfaceDensityOfStates_eq hbar v m fermiEnergy hhbar hv hmF,
+  rw [upperBandFermiSurfaceDensityOfStates_eq hbar v m fermiEnergy hv hmF,
     isotropicFermiSurfaceMeanSquareVelocityX_eq v m fermiEnergy hv hmF.le hfermiNe]
-  field_simp [hhbar, hv, hfermiNe, Real.pi_ne_zero]
+  field_simp [(NeZero.ne hbar), hv, hfermiNe, Real.pi_ne_zero]
   ring
 
 /-- With nonzero charge and nonzero `ℏ`, the finite zero-temperature RTA longitudinal conductivity
@@ -118,14 +118,14 @@ is positive in the strict metallic regime. -/
 theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_pos
     (e hbar v m fermiEnergy : ℝ) [NeZero hbar]
     (transportLifetime : PositiveTransportLifetime)
-    (he : e ≠ 0) (hhbar : hbar ≠ 0) (hv : v ≠ 0)
+    (he : e ≠ 0) (hv : v ≠ 0)
     (hmF : |m| < fermiEnergy) :
     0 < zeroTemperatureRelaxationTimeLongitudinalConductivity
       e hbar v m fermiEnergy hv hmF transportLifetime := by
   apply fermiSurfaceRelaxationTimeConductivity_pos
   · exact he
   · exact radialDensityOfStates_pos 2 _ _ _ (by norm_num)
-      (mul_pos Real.pi_pos (momentumMeasurePrefactor_pos hbar hhbar))
+      (mul_pos Real.pi_pos (momentumMeasurePrefactor_pos hbar))
       (metallicFermiRadius_pos v m fermiEnergy hv hmF)
       (radialEnergyDerivative_pos m hv (metallicFermiRadius_pos v m fermiEnergy hv hmF)).ne'
   · exact isotropicFermiSurfaceMeanSquareVelocityX_pos v m fermiEnergy hv hmF

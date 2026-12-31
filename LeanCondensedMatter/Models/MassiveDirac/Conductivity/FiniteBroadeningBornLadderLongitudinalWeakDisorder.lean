@@ -46,7 +46,7 @@ theorem tendsto_disorder_mul_conductivity
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hmomentum :=
     tendsto_disorder_mul_momentum_integral
-      e v m probeEnergy hbar pMax hvelocity hhbarNe hmetal hcutoff
+      e v m probeEnergy hbar pMax hvelocity hmetal hcutoff
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]

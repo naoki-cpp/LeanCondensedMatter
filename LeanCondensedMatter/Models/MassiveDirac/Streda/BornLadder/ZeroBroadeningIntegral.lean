@@ -29,7 +29,7 @@ open scoped Interval
 theorem weightedPrefactor_ne {W hbar : ℝ} [NeZero hbar] (hW : W ≠ 0) :
     (weightedMomentumMeasurePrefactor W hbar : ℂ) ≠ 0 := by
   unfold weightedMomentumMeasurePrefactor
-  exact_mod_cast mul_ne_zero hW (momentumMeasurePrefactor_pos hbar (NeZero.ne hbar)).ne'
+  exact_mod_cast mul_ne_zero hW (momentumMeasurePrefactor_pos hbar).ne'
 
 private def momentumEndpoint
     (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
@@ -222,7 +222,7 @@ theorem tendsto_momentumIntegral
   have hden (side : SpectralSide) (p : ℝ) :=
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       side v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hhbar hdisorder hmetal hcutoff hrenorm
+      hvelocity hdisorder hmetal hcutoff hrenorm
   have same (side : SpectralSide) := tendsto_sameSideEndpoint
     side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
     (hden side pMax)

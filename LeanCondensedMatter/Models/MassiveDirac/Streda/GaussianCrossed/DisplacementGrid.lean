@@ -172,7 +172,7 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
     let z := displacementIndex (M+1) q
     let pos (t : ℤ × ℤ) := ![a * (t.1 : ℝ), a * (t.2 : ℝ)]
     let B' (F : (Fin 2 → ℝ) → InternalSpace.PauliMatrix) (t : ℤ × ℤ) := FiniteSiteFourier.polarCutoffKernel P ℏ F (pos t)
-    have h := FiniteSiteFourier.tendsto_crossed_finite_displacement_sum d (M+1) P ℏ hP hℏ.ne' hM
+    have h := FiniteSiteFourier.tendsto_crossed_finite_displacement_sum d (M+1) P ℏ hP hM
       (fun _ => Vx) (G .retarded) (fun _ => Vy) (G .advanced) continuous_const (hG .retarded)
       continuous_const (hG .advanced) ((g ^ 2 : ℝ) : ℂ) {z}
     simp only [Finset.sum_singleton] at h

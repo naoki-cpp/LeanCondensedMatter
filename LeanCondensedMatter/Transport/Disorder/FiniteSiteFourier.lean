@@ -108,7 +108,7 @@ current `R Y A`, and the conjugate Ψ word. The input symbols are fixed.
 Here `w` is the scalar weight of the mixed contraction (e.g. `g²`);
 no endpoints, displacement refinement, or regulator limit is implied. -/
 theorem tendsto_crossed_finite_displacement_sum (d : GaussianCrossedDiagram)
-    (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ] (hR : 0 ≤ R) (hℏ : ℏ ≠ 0) (hNyquist : 2 * R < M)
+    (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ] (hR : 0 ≤ R) (hNyquist : 2 * R < M)
     (X G Y A : (Fin 2 → ℝ) → Matrix ι ι ℂ)
     (hX : Continuous X) (hG : Continuous G) (hY : Continuous Y) (hA : Continuous A)
     (w : ℂ) (s : Finset (ℤ × ℤ)) :
@@ -125,7 +125,7 @@ theorem tendsto_crossed_finite_displacement_sum (d : GaussianCrossedDiagram)
   let P (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (z : ℤ × ℤ) := polarCutoffKernel R ℏ B ![a * (z.1 : ℝ), a * (z.2 : ℝ)]
   have conv (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (hB : Continuous B) (z : ℤ × ℤ) :
       Tendsto (fun n => K n B z) atTop (𝓝 (P B z)) :=
-    tendsto_physicalCutoffKernel M R ℏ hR hℏ hNyquist B hB z
+    tendsto_physicalCutoffKernel M R ℏ hR hNyquist B hB z
   have hJx : Continuous (A * X * G) := (hA.matrix_mul hX).matrix_mul hG
   have hJy : Continuous (G * Y * A) := (hG.matrix_mul hY).matrix_mul hA
   have point (z : ℤ × ℤ) : Tendsto (fun n => gaussianCrossedTraceKernel d

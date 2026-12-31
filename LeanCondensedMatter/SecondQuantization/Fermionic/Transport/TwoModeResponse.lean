@@ -211,7 +211,7 @@ theorem twoModeFockHallKuboResponse_re
       ← twoModeFockLehmannTableResponse_eq_kubo energy probability B A hbar 0 eta hhbar hpos hsum heta]
     rw [twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _,
       twoModeFockLehmannTableResponse_eq _ _ _ _ _ _ _]
-    simp only [orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar.ne',
+    simp only [orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _,
       Complex.ofReal_zero, mul_zero, add_zero, ← Complex.ofReal_mul]
     have hswap : energy 1 - energy 0 = -gap := neg_sub _ _ |>.symm
     simp only [show energy 0 - energy 1 = gap from rfl, hswap]

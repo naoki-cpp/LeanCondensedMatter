@@ -244,11 +244,11 @@ of `W` suppresses this orientation error even though the unscaled correction gen
 does **not** tend to zero. The two x/y signs are the transpose and the odd y vertex;
 there is no assertion at nonzero separation, or after the position integral. -/
 theorem gaussianCrossed_origin_signedOrientation_ordered_limit
-    (v m E hbar pMax : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ pMax)
+    (v m E hbar pMax : ℝ) [NeZero hbar] (hv : v ≠ 0) (hP : 0 ≤ pMax)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let J := fun η W : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-      (_hbar_ne := ⟨hh⟩) 1 v m E η W hbar pMax 0
+      1 v m E η W hbar pMax 0
     let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
     let B : ℂ := ((Real.pi * fullAngleMomentumMeasurePrefactor hbar * E * m /
       (v ^ 2 * (E ^ 2 + m ^ 2)) : ℝ) : ℂ)
@@ -257,20 +257,19 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧
       Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
   letI : NeZero v := ⟨hv⟩
-  letI : NeZero hbar := ⟨hh⟩
   intro l J κ B
   let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
   let Rb := fun W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
     v m E W hbar pMax
   have hl : l ≤ nhds 0 := inf_le_left
   have hR := tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
-    v m E hbar pMax hv hh hmetal hcut
+    v m E hbar pMax hv hmetal hcut
   have hRx : Tendsto (fun W => Rb W 0) l (nhds κ) := by
     simpa only [Rb, l, κ, Matrix.cons_val_zero, Matrix.cons_val_one] using
       tendsto_pi_nhds.mp hR 0
   have hQ : Tendsto (fun W : ℝ => Rb W 1 / (W : ℂ)) l (nhds B) :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
-      v m E hbar pMax hv hh hmetal hcut
+      v m E hbar pMax hv hmetal hcut
   have hk : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
     tendsto_const_nhds.sub hRx
@@ -302,7 +301,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hd hr
     have hWp : 0 < W := hW
     have hWc : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hWp.ne'
-    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, pMax, hP, hv, hh, hWp, hmetal, hcut⟩
+    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, pMax, hP, hv, (NeZero.ne hbar), hWp, hmetal, hcut⟩
     have hrung : Tendsto (fun η => R η W) l (nhds (Rb W)) :=
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
         regime hr
@@ -415,27 +414,26 @@ matrix-gradient relation; it is not assumed to vanish or be subleading.
 No disorder/broadening/UV/radius limit is taken. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
-    (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
+    (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     let gap := finiteCutoffContinuumBornDysonRACenterDifference
       v m probeEnergy broadening disorderStrength hbar pMax
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let jxx := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-      (_hbar_ne := ⟨hhbar⟩) .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
+      .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
     let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-      (_hbar_ne := ⟨hhbar⟩) .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
+      .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
     let FR := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      (_hbar_ne := ⟨hhbar⟩) .retarded v m probeEnergy broadening disorderStrength hbar pMax r
+      .retarded v m probeEnergy broadening disorderStrength hbar pMax r
     let FA := fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      (_hbar_ne := ⟨hhbar⟩) .advanced v m probeEnergy broadening disorderStrength hbar pMax r
+      .advanced v m probeEnergy broadening disorderStrength hbar pMax r
     have _hd (s : SpectralSide) := differentiableAt_deriv_bornDysonRadialGenerator s v m
       probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
     (radius : ℂ) * gap * (jxx - jyy) =
       -2 * (v : ℂ) ^ 2 * factor * (hbar : ℂ) ^ 2 *
         ((radius : ℂ) * (deriv (deriv FR) radius - deriv (deriv FA) radius) -
           (deriv FR radius - deriv FA radius)) := by
-  letI : NeZero hbar := ⟨hhbar⟩
   dsimp only
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
@@ -526,10 +524,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     ring
   have hR := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
     .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax
+    hbroadening hdisorder hpMax
   have hA := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian
     .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax
+    hbroadening hdisorder hpMax
   linear_combination (radius : ℂ) * hk + 2 * (v : ℂ) ^ 2 * factor * (hR - hA)
 
 /-- The *actual* R/A Dyson propagator product at finite broadening is a
@@ -844,7 +842,7 @@ needed to split the physical finite-cutoff energy-shell integral into a
 centered window and two off-shell tails. -/
 theorem eventually_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanWindow_in_boundaryShell
     (v m probeEnergy hbar pMax windowRadius : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
+    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hwindowLower : windowRadius < probeEnergy ^ 2 - m ^ 2)
@@ -863,7 +861,7 @@ theorem eventually_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanWindow_i
       .retarded v m 0 probeEnergy W hbar pMax).re
   have hcenter : Tendsto A l (nhds (probeEnergy ^ 2 - m ^ 2)) :=
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff).1
+      v m probeEnergy hbar pMax hvelocity hmetal hcutoff).1
   have hright : probeEnergy ^ 2 - m ^ 2 <
       v ^ 2 * pMax ^ 2 - windowRadius := by linarith
   have hinside := hcenter.eventually (Ioo_mem_nhds hwindowLower hright)
@@ -883,7 +881,7 @@ theorem; the distinct moving-center correction and asymmetric tails
 still need to be controlled for the full crossed-current limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow
     (v m probeEnergy hbar pMax radius windowRadius : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
+    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hwindowPos : 0 < windowRadius) :
@@ -941,7 +939,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
   have hWidth : Tendsto width
       (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) :=
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff).2.1
+      v m probeEnergy hbar pMax hvelocity hmetal hcutoff).2.1
   have hResult := hPole.comp hWidth
   have hpos : 0 ≤ E0 / v ^ 2 := by
     apply div_nonneg _ (sq_pos_of_ne_zero hvelocity).le
@@ -963,7 +961,7 @@ singular Lorentzian kernel. Below the band edge we take the positive part of
 the squared momentum, extending the radial argument by zero. -/
 theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movingCenterFactor
     (v m probeEnergy hbar pMax radius windowRadius : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
+    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     let E0 := probeEnergy ^ 2 - m ^ 2
@@ -1009,7 +1007,7 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
     huniformContinuous.tendstoUniformlyOn hE0
   have hCenter : Tendsto center l (nhds E0) :=
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff).1
+      v m probeEnergy hbar pMax hvelocity hmetal hcutoff).1
   have hCenterWithin : Tendsto center l (nhdsWithin E0 U) :=
     tendsto_nhdsWithin_iff.mpr ⟨hCenter,
       (hCenter.eventually (Ioo_mem_nhds
@@ -1139,7 +1137,7 @@ private theorem norm_greenEntry_le_retarded_shell
 displacement plane. Its mass is exactly the momentum-disk mass with the physical measure. -/
 theorem finiteCutoffBornDyson_realSpaceGreen_plancherel
     (s : SpectralSide) (v m E η W hbar P : ℝ) [NeZero hbar] (i j : Fin 2)
-    (hη : η ≠ 0) (hW : 0 ≤ W) (hh : hbar ≠ 0) (hP : 0 ≤ P) :
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
     let G := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P
     Integrable (fun r => ‖G r i j‖ ^ 2) ∧
       (∫ r, ‖G r i j‖ ^ 2) = momentumMeasurePrefactor hbar *
@@ -1153,18 +1151,18 @@ theorem finiteCutoffBornDyson_realSpaceGreen_plancherel
   let g := finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => f (polarPoint2D p θ))
   change Integrable (fun r => ‖g r‖ ^ 2) ∧ (∫ r, ‖g r‖ ^ 2) =
     momentumMeasurePrefactor hbar * ∫ k in momentumDisk P, ‖f k‖ ^ 2
-  exact integral_norm_sq_finiteCutoffMomentumPolarInverseFourier hbar P hh hP f hc
+  exact integral_norm_sq_finiteCutoffMomentumPolarInverseFourier hbar P hP f hc
 
 /-- At finite regulators the full displacement mass of each physical Born–Dyson Green
 entry is bounded by the actual weighted retarded shell mass. Neither compact support
 in displacement nor a disorder-independent pointwise pole bound is used. -/
 theorem disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass
     (s : SpectralSide) (v m E η W hbar P : ℝ) [NeZero hbar] (i j : Fin 2)
-    (hη : η ≠ 0) (hW : 0 ≤ W) (hh : hbar ≠ 0) (hP : 0 ≤ P) :
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
     W * (∫ r, ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P r i j‖ ^ 2) ≤
       (‖finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +
         |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)) ^ 2 * finiteCutoffBornDysonWeightedShellMass v m E η W hbar P := by
-  have hplan := finiteCutoffBornDyson_realSpaceGreen_plancherel s v m E η W hbar P i j hη hW hh hP
+  have hplan := finiteCutoffBornDyson_realSpaceGreen_plancherel s v m E η W hbar P i j hη hW hP
   have _hiG := hplan.1
   let f (k : Fin 2 → ℝ) := finiteCutoffContinuumBornDysonGreenMatrix s v m (k 0) (k 1) E η W hbar P i j
   let C := ‖finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ + |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)
@@ -1191,7 +1189,7 @@ theorem disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass
     congr 1
     exact (integral_momentumDisk_eq_polar P hP ψ hψ).symm
   rw [hz, ← Complex.ofReal_mul, Complex.norm_real, Real.norm_eq_abs,
-    abs_of_nonneg (mul_nonneg hW (mul_nonneg (momentumMeasurePrefactor_pos hbar hh).le
+    abs_of_nonneg (mul_nonneg hW (mul_nonneg (momentumMeasurePrefactor_pos hbar).le
       (integral_nonneg fun _ => sq_nonneg _)))] at hb
   rw [hplan.2]
   exact hb
@@ -1200,7 +1198,7 @@ theorem disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass
 first and then the positive disorder strength. The disorder-normalized full-plane
 Green mass remains bounded, on either spectral side. -/
 theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
-    (v m E hbar P : ℝ) [NeZero hbar] (s : SpectralSide) (i j : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0)
+    (v m E hbar P : ℝ) [NeZero hbar] (s : SpectralSide) (i j : Fin 2) (hv : v ≠ 0)
     (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (l.curry l).IsBoundedUnder (· ≤ ·) fun q : ℝ × ℝ =>
@@ -1213,14 +1211,14 @@ theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
         hη.ne' hW.le hP).matrix_elem i j).norm.pow 2) P
   have _hiG (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
     (finiteCutoffBornDyson_realSpaceGreen_plancherel s v m E q.2 q.1 hbar P i j
-      hη.ne' hW.le hh hP).1
+      hη.ne' hW.le hP).1
   let C (q : ℝ × ℝ) := ‖finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P‖ +
     |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)
-  obtain ⟨_, hN⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  obtain ⟨_, hN⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hP hmetal hcut
   have hc : Tendsto C (l.curry l) (nhds _) :=
     ((((hN s).1.smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
       ((hN s).2.smul (tendsto_const_nhds (x := InternalSpace.pauliZ)))).norm.add_const _)
-  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hP hmetal hcut
   obtain ⟨K, hK⟩ := ((hc.pow 2).mul hm).isBoundedUnder_le
   refine ⟨K, ?_⟩
   change ∀ᶠ q : ℝ × ℝ in l.curry l,
@@ -1231,7 +1229,7 @@ theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
   exact ((eventually_map.mp hK).and hpos).mono fun q hq =>
     have _hireg := _hiG q hq.2.1 hq.2.2
     (disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass s v m E q.2 q.1 hbar P i j
-      hq.2.2.ne' hq.2.1.le hh hP).trans hq.1
+      hq.2.2.ne' hq.2.1.le hP).trans hq.1
 
 private theorem continuous_bornDyson_polar_entry (s : SpectralSide)
     (v m E η W hbar P : ℝ) [NeZero hbar] (i j : Fin 2)
@@ -1251,7 +1249,7 @@ spectral side. The external width tends to zero first. The proof uses the finite
 weighted-pair shell bound and an auxiliary smoothed window, not a pointwise bound on
 the zero-disorder propagator at its pole. -/
 theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
-    (v m E hbar P : ℝ) [NeZero hbar] (s : SpectralSide) (i j : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0)
+    (v m E hbar P : ℝ) [NeZero hbar] (s : SpectralSide) (i j : Fin 2) (hv : v ≠ 0)
     (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G := fun (q : ℝ × ℝ) p θ => finiteCutoffContinuumBornDysonGreenMatrix s v m
@@ -1276,8 +1274,8 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
     rw [← heq]
     exact finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
   let μ := fullAngleMomentumMeasurePrefactor hbar
-  have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar hh
-  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
+  have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hP hmetal hcut
   have hmass (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (hd : ∀ p, D q p ≠ 0) :
       (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
       q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
@@ -1306,7 +1304,7 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   have hsmall := Lorentzian.tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell v P _ z hv hP hw hne hM
   let N (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P
   let C (q : ℝ × ℝ) := ‖N q‖ + |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)
-  obtain ⟨_, hN⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  obtain ⟨_, hN⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hP hmetal hcut
   have hc : Tendsto C (l.curry l) (nhds _) :=
     ((((hN s).1.smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
       ((hN s).2.smul (tendsto_const_nhds (x := InternalSpace.pauliZ)))).norm.add_const _)
@@ -1500,7 +1498,7 @@ displacements, matrix entries and both RA orientations. Only the Fourier integra
 is restricted to the sub-shell disk; the propagators still use their full self-energy
 cutoff `P`. Thus a disorder-weighted current from this disk is O(W) for bounded vertices. -/
 theorem eventually_uniformly_bounded_subshell_fourier_current
-    (v m E hbar P a : ℝ) [NeZero hbar] (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P a : ℝ) [NeZero hbar] (hv : v ≠ 0) (hP : 0 ≤ P)
     (ha : 0 ≤ a) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)
     (haShell : v ^ 2 * a ^ 2 < E ^ 2 - m ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -1516,7 +1514,7 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
   let N (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 hbar P
   let S₀ : InternalSpace.PauliMatrix := (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ
   let c := |v| * a * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)
-  obtain ⟨_, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  obtain ⟨_, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hP hmetal hcut
   have hx (s : SpectralSide) : Tendsto (N s) (l.curry l) (nhds S₀) :=
     (((he s).1.smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
       ((he s).2.smul (tendsto_const_nhds (x := InternalSpace.pauliZ))))
@@ -1589,7 +1587,7 @@ private theorem norm_weightedFourier_current_le_shellMass
 strength, is eventually bounded uniformly in displacement and in the input vertex.
 The compactness is in the scalar momentum-shell mass, not the displacement. -/
 theorem eventually_norm_disorder_mul_fourierVertex_le
-    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     ∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s V r i j,
@@ -1599,12 +1597,12 @@ theorem eventually_norm_disorder_mul_fourierVertex_le
   intro l
   let N (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator s v m E q.2 q.1 ℏ P
   let c := |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)
-  obtain ⟨_, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hh hP hmetal hcut
+  obtain ⟨_, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hP hmetal hcut
   have hn (s : SpectralSide) : Tendsto (N s) (l.curry l)
       (nhds ((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ)) :=
     (((he s).1.smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
       ((he s).2.smul (tendsto_const_nhds (x := InternalSpace.pauliZ))))
-  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hh hP hmetal hcut
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hP hmetal hcut
   let B := fun q : ℝ × ℝ => (‖N .retarded q‖ + c) * (‖N .advanced q‖ + c) *
     finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 ℏ P
   obtain ⟨C, hC⟩ := (((((hn .retarded).norm.add_const c).mul
@@ -1647,7 +1645,7 @@ uniformly bounded. The limit order is external width first, then disorder. These
 bounds do not give an integrable spatial tail or a bound for the two remaining Green
 blocks of a crossed trace. -/
 theorem eventually_uniformly_bounded_fourier_current_and_orientation
-    (v m E hbar P : ℝ) [NeZero hbar] (s : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P : ℝ) [NeZero hbar] (s : Fin 2) (hv : v ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G := fun (q : ℝ × ℝ) side p θ => finiteCutoffContinuumBornDysonGreenMatrix side v m
@@ -1664,7 +1662,7 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   let ex (side : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator side v m E q.2 q.1 hbar P
   let S₀ : InternalSpace.PauliMatrix := (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
-  obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
+  obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hP hmetal hcut
   have hx (side : SpectralSide) : Tendsto (ex side) (l.curry l) (nhds S₀) :=
     (((he side).1.smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
       ((he side).2.smul (tendsto_const_nhds (x := InternalSpace.pauliZ))))
@@ -1674,7 +1672,7 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   let c := |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)
   let M := fun q : ℝ × ℝ => finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P
   let B := fun q : ℝ × ℝ => ((‖ex .retarded q‖ + c) * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q
-  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hh hP hmetal hcut
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hv hP hmetal hcut
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
     exact (h.prod_mk h).filter_mono curry_le_prod
@@ -1719,7 +1717,7 @@ transform of the signed RA-minus-AR numerator. This is sequential in the two
 regulators, not a joint limit. Uniform smallness on the plane is not an integrable
 majorant there for the complete X/Ψ diagram. -/
 theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
-    (v m E hbar P : ℝ) [NeZero hbar] (s i j : Fin 2) (hv : v ≠ 0) (hh : hbar ≠ 0) (hP : 0 ≤ P)
+    (v m E hbar P : ℝ) [NeZero hbar] (s i j : Fin 2) (hv : v ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G := fun (q : ℝ × ℝ) side p θ => finiteCutoffContinuumBornDysonGreenMatrix side v m
@@ -1733,7 +1731,7 @@ theorem tendstoUniformly_weightedFourier_currentOrientation_ordered
   letI : NeZero v := ⟨hv⟩
   intro l G V J
   obtain ⟨C, hC⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
-    v m E hbar P s hv hh hP hmetal hcut
+    v m E hbar P s hv hP hmetal hcut
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right
       (show l ≤ nhds 0 from inf_le_left)
@@ -1860,7 +1858,7 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
   let N (t : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator t v m E q.2 q.1 ℏ P
   let S₀ : InternalSpace.PauliMatrix := (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
-  obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hh.ne' hP hmetal hcut
+  obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hP hmetal hcut
   have hx (t : SpectralSide) : Tendsto (N t) (l.curry l) (nhds S₀) :=
     (((he t).1.smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
       ((he t).2.smul (tendsto_const_nhds (x := InternalSpace.pauliZ))))
@@ -1870,7 +1868,7 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
   let c := |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)
   let M (q : ℝ × ℝ) := finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 ℏ P
   let B (q : ℝ × ℝ) := ((‖N .retarded q‖ + c) * ‖V q‖ * (‖N .advanced q‖ + c)) * M q
-  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hh.ne' hP hmetal hcut
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hP hmetal hcut
   have hb : Tendsto B (l.curry l) (nhds _) :=
     (((((hx .retarded).norm.add_const c).mul hV.norm).mul ((hx .advanced).norm.add_const c)).mul hm)
   obtain ⟨b, hb⟩ := hb.isBoundedUnder_le
@@ -1879,7 +1877,7 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
   let τ := (ε/2)/K
   have hτ : 0 < τ := by dsimp [τ]; positivity
   obtain ⟨R₀, hR⟩ := eventually_atTop.1 (eventually_weighted_annulus_fourier_current_le v m E ℏ P a τ ha haP hh hτ)
-  obtain ⟨C, hlow⟩ := eventually_uniformly_bounded_subshell_fourier_current v m E ℏ P a hv hh.ne' hP ha.le hmetal hcut haShell
+  obtain ⟨C, hlow⟩ := eventually_uniformly_bounded_subshell_fourier_current v m E ℏ P a hv hP ha.le hmetal hcut haShell
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right (show l ≤ nhds 0 from inf_le_left)
   have hsmall : ∀ᶠ q : ℝ × ℝ in l.curry l, q.1 * (C * ‖V q‖) < ε/2 :=
@@ -1916,7 +1914,7 @@ of the complete finite-width conductivity. The limit sends external broadening t
 fixed and strictly above the positive Fermi momentum. Both RA and AR have this same limit. -/
 theorem tendsto_weightedFourier_current_onShell_ordered
     (v m E ℏ P : ℝ) [NeZero ℏ] (s i j : Fin 2) (t : SpectralSide) (r : Fin 2 → ℝ)
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hv : v ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) side p θ := finiteCutoffContinuumBornDysonGreenMatrix side v m
@@ -1942,7 +1940,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     rw [Real.sq_sqrt (div_nonneg hΔ.le hv2.le), mul_div_cancel₀ _ hv2.ne']
   let N (u : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator u v m E q.2 q.1 ℏ P
   let S₀ : InternalSpace.PauliMatrix := (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ
-  obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hh hP hmetal hcut
+  obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hv hP hmetal hcut
   have hn (u : SpectralSide) : Tendsto (N u) (l.curry l) (nhds S₀) :=
     (((he u).1.smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
       ((he u).2.smul (tendsto_const_nhds (x := InternalSpace.pauliZ))))
@@ -1996,7 +1994,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     field_simp [Real.pi_ne_zero]
   have hm : Tendsto (fun q => ∫ p in (0 : ℝ)..P, ρ q p) (l.curry l)
       (nhds ((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi))) :=
-    ((tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hh hP hmetal hcut).div_const
+    ((tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E ℏ P hv hP hmetal hcut).div_const
       (2 * Real.pi)).congr' (hpos.mono hmass_eq)
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right (show l ≤ nhds 0 from inf_le_left)

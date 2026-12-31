@@ -251,7 +251,7 @@ zero-broadening Born-Dyson denominator away from zero at every radial momentum. 
 theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     (side : SpectralSide)
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
+    (hvelocity : v ≠ 0)
     (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hrenorm :
@@ -262,7 +262,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
   have hgap : 0 < probeEnergy ^ 2 - m ^ 2 :=
     sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self _)))
   have hmeasure : 0 < fullAngleMomentumMeasurePrefactor hbar :=
-    fullAngleMomentumMeasurePrefactor_pos hbar hhbar
+    fullAngleMomentumMeasurePrefactor_pos hbar
   have hg :
       0 < disorderStrength * fullAngleMomentumMeasurePrefactor hbar :=
     mul_pos hdisorder hmeasure
@@ -308,7 +308,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
 product is nonzero at every radial momentum. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
+    (hvelocity : v ≠ 0)
     (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hrenorm :
@@ -320,10 +320,10 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroa
   exact mul_ne_zero
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       .retarded v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hhbar hdisorder hmetal hcutoff hrenorm)
+      hvelocity hdisorder hmetal hcutoff hrenorm)
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       .advanced v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hhbar hdisorder hmetal hcutoff hrenorm)
+      hvelocity hdisorder hmetal hcutoff hrenorm)
 
 end
 

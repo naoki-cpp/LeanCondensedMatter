@@ -42,7 +42,6 @@ At fixed nonzero `ℏ`, broadening, and nonnegative disorder/cutoff
 these are algebraic consequences of the actual Born-Dyson propagator. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
-    (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     let eR := finiteCutoffContinuumBornEffectiveEnergy
@@ -53,27 +52,25 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
       .retarded v m probeEnergy broadening disorderStrength hbar pMax
     let mA := finiteCutoffContinuumBornEffectiveMass
       .advanced v m probeEnergy broadening disorderStrength hbar pMax
-    let fR := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
+    let fR := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let fA := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
+    let fA := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
     let dfR := deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      (_hbar_ne := ⟨hhbar⟩)
       .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius
     let dfA := deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      (_hbar_ne := ⟨hhbar⟩)
       .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius
-    let sR := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient (_hbar_ne := ⟨hhbar⟩)
+    let sR := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let sA := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient (_hbar_ne := ⟨hhbar⟩)
+    let sA := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    let zR := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .z
+    let zR := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .z
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let zA := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .z
+    let zA := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .z
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    let xR := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .x
+    let xR := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let xA := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient (_hbar_ne := ⟨hhbar⟩) .x
+    let xA := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
     (sR * zA - sA * zR =
       (eR * mA - eA * mR) * fR * fA) ∧
@@ -83,7 +80,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
     (sA * xR - sR * xA =
       (-Complex.I * (((hbar * v : ℝ) : ℂ))) *
         (eA * fA * dfR - eR * fR * dfA)) := by
-  letI : NeZero hbar := ⟨hhbar⟩
   dsimp only
   have hs side := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
     side v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -93,7 +89,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
     hbroadening hdisorder hpMax
   have hx side := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator
     side v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax
+    (NeZero.ne hbar) hbroadening hdisorder hpMax
   simp only [hs, hz, hx]
   constructor
   · ring
@@ -187,7 +183,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
   obtain ⟨hscalarZ, hxZ, hscalarX⟩ :=
     finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
       v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-      hhbar hbroadening hdisorder hpMax
+      hbroadening hdisorder hpMax
   dsimp only at htrace hscalarZ hxZ hscalarX
   rw [htrace]
   unfold finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude

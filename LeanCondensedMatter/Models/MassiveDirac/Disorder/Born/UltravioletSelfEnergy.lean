@@ -113,7 +113,7 @@ private theorem bornScalarNormalization_ne_zero
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening ≠ 0 := by
   refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
-    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') ?_
+    (fullAngleMomentumMeasurePrefactor_pos hbar)).ne') ?_
   simpa only [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
     Complex.ofReal_zero, sub_zero] using
     spectralParameterOfRegulator_sub_real_ne_zero probeEnergy (side.regulator broadening) 0
@@ -147,7 +147,7 @@ private theorem bornMassNormalization_ne_zero
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .z side m probeEnergy broadening ≠ 0 := by
   exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
-    (fullAngleMomentumMeasurePrefactor_pos hbar hhbar.ne')).ne') (Complex.ofReal_ne_zero.mpr hm)
+    (fullAngleMomentumMeasurePrefactor_pos hbar)).ne') (Complex.ofReal_ne_zero.mpr hm)
 
 /-- The z-Pauli Born coefficient also has a divergent normalized real
 projection when the bare mass is nonzero. -/

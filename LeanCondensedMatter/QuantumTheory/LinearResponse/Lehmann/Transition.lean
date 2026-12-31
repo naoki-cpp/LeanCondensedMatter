@@ -132,12 +132,13 @@ end LehmannTransitionData
 before any matrix-element or transport specialization. -/
 theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
     (hbar omega eta energyM energyN probabilityM probabilityN : ℝ) [NeZero hbar]
-    (a b : ℂ) (hhbar : hbar ≠ 0) :
+    (a b : ℂ) :
     (orderedLehmannTransitionData hbar energyM energyN probabilityM probabilityN a b).frequencyTerm
       omega eta =
       Complex.simplePoleFinitePart (((probabilityN - probabilityM : ℝ) : ℂ) * a * b)
         (((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
           Complex.I * ((hbar : ℂ) * (eta : ℂ))) := by
+  have hhbar := NeZero.ne hbar
   let z : ℂ := ((energyM - energyN : ℝ) : ℂ) + (hbar : ℂ) * (omega : ℂ) +
     Complex.I * ((hbar : ℂ) * (eta : ℂ))
   have hd : lehmannDenominator hbar omega eta (energyM - energyN) =

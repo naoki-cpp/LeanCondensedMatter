@@ -45,7 +45,7 @@ private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) [NeZero ℏ] (hv : v 
       (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue .retarded v m E P).re)
   filter_upwards [(hr.comp ht).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
       ht.eventually (eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
-        v m E ℏ P hv hh.ne' hmetal hcut), hboundary] with W hren hdet hb
+        v m E ℏ P hv hmetal hcut), hboundary] with W hren hdet hb
   let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hP, hv, hh.ne', W.property, hmetal, hcut⟩
   have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
     (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
@@ -171,13 +171,13 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
       weightedCrossedDressingError d side v m E q.2 q.1 ℏ P) hR
     (Metric.tendstoUniformly_iff.mpr fun ε hε => tendsto_positive_regulators.eventually
       (Metric.tendstoUniformly_iff.mp (tendstoUniformly_weightedCrossedDressingError
-        d side v m E ℏ P hv hh.ne' hP hmetal hcut) ε hε)) (Eventually.of_forall hDressing)
+        d side v m E ℏ P hv hP hmetal hcut) ε hε)) (Eventually.of_forall hDressing)
   have ho := tendsto_integral_polar_of_tendstoUniformly_zero (l := atBot.curry atBot)
     (f := fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       weightedCrossedOrientationError d v m E q.2 q.1 ℏ P) hR
     (Metric.tendstoUniformly_iff.mpr fun ε hε => tendsto_positive_regulators.eventually
       (Metric.tendstoUniformly_iff.mp (tendstoUniformly_weightedCrossedOrientationError
-        d v m E ℏ P hv hh.ne' hP hmetal hcut) ε hε)) (Eventually.of_forall hOrientation)
+        d v m E ℏ P hv hP hmetal hcut) ε hε)) (Eventually.of_forall hOrientation)
   have h := (hd.add ho).const_mul c
   rw [add_zero, mul_zero] at h
   apply h.congr

@@ -57,7 +57,7 @@ theorem momentumBoundary_snd_eq_rungSolvedProvenance
 /-- Joint weak-disorder limit of the two ordered xy contributions. -/
 theorem tendsto_hallMomentumTerms
     (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0)
+    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -76,7 +76,7 @@ theorem tendsto_hallMomentumTerms
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hmeasureReal : momentumMeasurePrefactor hbar ≠ 0 :=
-    (momentumMeasurePrefactor_pos hbar hhbar).ne'
+    (momentumMeasurePrefactor_pos hbar).ne'
   have hmeasure : measure ≠ 0 := by
     dsimp [measure]
     exact_mod_cast hmeasureReal
@@ -90,10 +90,10 @@ theorem tendsto_hallMomentumTerms
   fin_cases i
   · have hslope :=
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
-        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+        v m probeEnergy hbar pMax hvelocity hmetal hcutoff
     have hsolved :=
       tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_disorder_zero
-        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+        v m probeEnergy hbar pMax hvelocity hmetal hcutoff
     have hsolvedX := tendsto_pi_nhds.mp hsolved (0 : Fin 2)
     simp only [Matrix.cons_val_zero] at hsolvedX
     have hscaled := (hslope.mul hsolvedX).const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
@@ -121,12 +121,12 @@ theorem tendsto_hallMomentumTerms
     field_simp [hdisorderC, hmeasure]
   · have hrung :=
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
-        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+        v m probeEnergy hbar pMax hvelocity hmetal hcutoff
     have hrungX := tendsto_pi_nhds.mp hrung (0 : Fin 2)
     simp only [Matrix.cons_val_zero] at hrungX
     have hsolvedSlope :=
       tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary_y_div_disorder_zero
-        v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+        v m probeEnergy hbar pMax hvelocity hmetal hcutoff
     have hscaled := (hrungX.mul hsolvedSlope).const_mul ((-2 : ℂ) * q ^ 2 * measure⁻¹)
     have htargetReal :
         (-2 : ℝ) * ((-e) * v) ^ 2 * (momentumMeasurePrefactor hbar)⁻¹ *

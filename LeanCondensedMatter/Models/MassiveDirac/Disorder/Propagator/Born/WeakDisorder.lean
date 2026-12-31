@@ -38,11 +38,11 @@ def continuumBornDisorderStrengthOfDampingScale (v hbar gamma : ℝ) : ℝ :=
 
 /-- The parameterization `W(γ) = 4 γ ℏ² v²` exactly inverts the Born damping scale. -/
 theorem continuumBornDampingScale_disorderStrengthOfDampingScale
-    (v hbar gamma : ℝ) [NeZero v] [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v hbar gamma : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornDampingScale v
         (continuumBornDisorderStrengthOfDampingScale v hbar gamma) hbar = gamma := by
   unfold continuumBornDampingScale continuumBornDisorderStrengthOfDampingScale
-  field_simp [hvelocity, hhbar]
+  field_simp [(NeZero.ne v), (NeZero.ne hbar)]
 
 /-- Quadratic denominator of the Born-dressed two-band propagator. -/
 def continuumBornPauliGreenDenominator

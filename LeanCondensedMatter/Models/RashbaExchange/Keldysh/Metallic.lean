@@ -757,7 +757,7 @@ theorem tendsto_single_circle {D : ℝ → ℝ → FieldResponse} {a μ u ν N :
   have hN : 0 < N := by
     apply pos_of_mul_pos_left _ hv.le
     rw [hN']
-    exact mul_pos (@QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos hbar ⟨hh.ne'⟩ hh.ne') hradius
+    exact mul_pos (@QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos hbar ⟨hh.ne'⟩) hradius
   have hcoh := lower_coherence params r (by
     rw [hE]
     exact (add_pos_of_nonneg_of_pos (mul_nonneg hm.le (sq_nonneg _)) hd).ne')

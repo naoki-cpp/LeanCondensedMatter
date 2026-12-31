@@ -73,14 +73,14 @@ def continuumBornUpperBandFermiCircleRatePrefactor
 unweighted projector-overlap average. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
-    (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0) :
+    (hfermiEnergy : fermiEnergy ≠ 0) :
     continuumBornUpperBandSingleParticleScatteringRate
-        v m fermiEnergy disorderStrength hbar hhbar hfermiEnergy =
+        v m fermiEnergy disorderStrength hbar hfermiEnergy =
       continuumBornUpperBandFermiCircleRatePrefactor
-          v fermiEnergy disorderStrength hbar hv hhbar *
+          v fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) *
         (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy hfermiEnergy θ) := by
   rw [continuumBornUpperBandSingleParticleScatteringRate_eq v m fermiEnergy disorderStrength hbar
-    hv hhbar hfermiEnergy,
+    hfermiEnergy,
     intervalAverage_diracFactor]
   unfold continuumBornUpperBandFermiCircleRatePrefactor
   simp only [div_eq_mul_inv, mul_inv]
@@ -137,12 +137,12 @@ theorem circleHarmonicRate_diracFactor_div_average
 /-- The rate comparison in multiplicative form, without dividing by a scattering rate. -/
 theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
-    (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0) :
-    continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar hv hhbar hfermiEnergy =
+    (hfermiEnergy : fermiEnergy ≠ 0) :
+    continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hfermiEnergy =
       (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2)) *
-        continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength hbar hhbar hfermiEnergy := by
+        continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength hbar hfermiEnergy := by
   rw [continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight
-        _ _ _ _ _ hv hhbar hfermiEnergy,
+        _ _ _ _ _ hfermiEnergy,
     ← circleHarmonicRate_diracFactor_div_average m fermiEnergy hfermiEnergy,
     continuumBornUpperBandTransportScatteringRate, mul_left_comm,
     div_mul_cancel₀ _ (intervalAverage_diracFactor_pos m fermiEnergy hfermiEnergy).ne']
@@ -184,20 +184,20 @@ theorem continuumBornUpperBandTransportLifetime_pos
 /-- Transport lifetime as a vertex factor times the single-particle lifetime. -/
 theorem continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
-    (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0)
+    (hF : fermiEnergy ≠ 0)
     (hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0) :
-    continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar hv hhbar hF hrate =
+      v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF ≠ 0) :
+    continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF hrate =
       (2 * (fermiEnergy ^ 2 + m ^ 2) / (fermiEnergy ^ 2 + 3 * m ^ 2)) *
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
-          v m fermiEnergy disorderStrength hbar hF) hhbar
+          v m fermiEnergy disorderStrength hbar hF) (NeZero.ne hbar)
             (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
   have hprod := hrate
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate] at hprod
   have _hfactor := left_ne_zero_of_mul hprod
   have _hsingle := right_ne_zero_of_mul hprod
   unfold continuumBornUpperBandTransportLifetime
-  rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate _ _ _ _ _ hv hhbar hF,
+  rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate _ _ _ _ _ hF,
     mul_inv, inv_div]
   rfl
 

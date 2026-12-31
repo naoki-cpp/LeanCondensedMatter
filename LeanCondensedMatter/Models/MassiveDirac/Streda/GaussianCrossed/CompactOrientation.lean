@@ -111,7 +111,7 @@ theorem continuous_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
 uniformly to zero at fixed momentum cutoff. Uniformity alone does not imply an
 all-space integrated limit. -/
 theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
-    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (v m E ℏ P : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)
@@ -123,9 +123,9 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
   let J (q : ℝ × ℝ) s i := finiteCutoffContinuumBornDysonFourierVertex s
     (F q • InternalSpace.inPlanePauli i) v m E q.2 q.1 ℏ P
   obtain ⟨a, hxa⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
-    v m E ℏ P 0 hv hh hP hmetal hcut
+    v m E ℏ P 0 hv hP hmetal hcut
   obtain ⟨b, hyb⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
-    v m E ℏ P 1 hv hh hP hmetal hcut
+    v m E ℏ P 1 hv hP hmetal hcut
   have hx : ∀ᶠ q in l.curry l, ∀ r i j, ‖(q.1 : ℂ) * J q .advanced 0 r i j‖ ≤ a := by
     filter_upwards [hxa] with q h r i j
     exact (h r i j).1 .advanced
@@ -149,7 +149,7 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
     intro i
     apply eventually_all.mpr
     intro j
-    have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s i j hv hh hP hmetal hcut
+    have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s i j hv hP hmetal hcut
     refine (Metric.tendstoUniformly_iff.mp hg t htpos).mp (hpos.mono ?_)
     intro q hq h r _
     exact le_of_lt (by simpa only [dist_comm (0 : ℂ), dist_zero_right, G,
@@ -231,7 +231,7 @@ theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l : Filter 
 vanishes after the ordered regulator limits. No estimate uniform in disk radius, no
 ultraviolet cutoff removal, and no weak-disorder value of the surviving term is asserted. -/
 theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
-    (v m E ℏ P R : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
+    (v m E ℏ P R : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
@@ -245,7 +245,7 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
     intervalIntegrable_polar_angle (hc q hW hη)
   have _hr (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
     intervalIntegrable_polar_radius (hc q hW hη) R
-  have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hv hh hP hmetal hcut
+  have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hv hP hmetal hcut
   refine tendsto_integral_polar_of_tendstoUniformly_zero hR hu ?_
   have hpos : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
   filter_upwards [(hpos.prod_mk hpos).filter_mono curry_le_prod] with q hq
@@ -335,7 +335,7 @@ eventually bounded uniformly in displacement. The local dressing correction is O
 and cancels the O(1/W) bound for the two-propagator Fourier map. -/
 theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ]
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hv : v ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     ∃ b : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ i r j k,
@@ -356,7 +356,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
     exact (h.prod_mk h).filter_mono curry_le_prod
   have _ha := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
-  obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hh hP hmetal hcut
+  obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hv hP hmetal hcut
   have hx0 := hx.mul hw0
   rw [mul_zero] at hx0
   let pM : ℝ := ‖InternalSpace.inPlanePauli 0‖ + ‖InternalSpace.inPlanePauli 1‖
@@ -369,14 +369,13 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     exact hpos.mono fun q hp => ⟨⟨q, hp.1⟩, rfl⟩
   obtain ⟨B, hB⟩ := (((hx0.norm.add hy.norm).mul
     (tendsto_const_nhds (x := pM))).comp hi).isBoundedUnder_le
-  obtain ⟨C, hC⟩ := eventually_norm_disorder_mul_fourierVertex_le v m E ℏ P hv hh hP hmetal hcut
+  obtain ⟨C, hC⟩ := eventually_norm_disorder_mul_fourierVertex_le v m E ℏ P hv hP hmetal hcut
   let b := max 0 C * max 0 B
   refine ⟨b, ?_⟩
   rw [← map_comap_of_mem hrange, eventually_map]
   filter_upwards [hi.eventually hpos, hB, hi.eventually hC] with z hp hqb hqc
   let q : ℝ × ℝ := z.val
   intro i r j k
-  letI : NeZero ℏ := ⟨hh⟩
   have hwne : (q.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hp.1.ne'
   let x := (S q 0 - F q) / (q.1 : ℂ)
   let y := S q 1 / (q.1 : ℂ)
@@ -406,7 +405,7 @@ remainder stays bounded after the two-Green Fourier transform; it is the two
 square-root-disorder Green factors that force the local trace error to zero. -/
 theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagram)
     (side : Fin 2 → SpectralSide) (v m E ℏ P : ℝ) [NeZero ℏ]
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P)
+    (hv : v ≠ 0) (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     TendstoUniformly (fun q : ℝ × ℝ => weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)
@@ -421,10 +420,10 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
     exact (h.prod_mk h).filter_mono curry_le_prod
-  obtain ⟨b, hb⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hv hh hP hmetal hcut
+  obtain ⟨b, hb⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hv hP hmetal hcut
   have hD (i : Fin 2) : ∃ a : ℝ, ∀ᶠ q in l.curry l, ∀ r j k, ‖(q.1 : ℂ) * D q i r j k‖ ≤ a := by
     obtain ⟨a, ha⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
-      v m E ℏ P i hv hh hP hmetal hcut
+      v m E ℏ P i hv hP hmetal hcut
     refine ⟨a, ?_⟩
     filter_upwards [ha] with q h r j k
     exact (h r j k).1 (side i)
@@ -446,7 +445,7 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
     intro j
     apply eventually_all.mpr
     intro k
-    have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s j k hv hh hP hmetal hcut
+    have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s j k hv hP hmetal hcut
     refine (Metric.tendstoUniformly_iff.mp hg t htpos).mp (hpos.mono ?_)
     intro q hq h r _
     exact le_of_lt (by simpa only [dist_comm (0 : ℂ), dist_zero_right, G,
@@ -481,7 +480,7 @@ vanishes. Their current orientations are identical on each leg. This justifies
 the vertex reduction used in Ado et al., Eq. (14), on bounded displacements;
 it neither evaluates the surviving conductivity nor removes either cutoff. -/
 theorem tendsto_integral_weightedCrossedDressingError (d : GaussianCrossedDiagram)
-    (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0)
+    (side : Fin 2 → SpectralSide) (v m E ℏ P R : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
@@ -496,7 +495,7 @@ theorem tendsto_integral_weightedCrossedDressingError (d : GaussianCrossedDiagra
   have _hr (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
     intervalIntegrable_polar_radius (hc q hW hη) R
   refine tendsto_integral_polar_of_tendstoUniformly_zero hR
-    (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hv hh hP hmetal hcut) ?_
+    (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hv hP hmetal hcut) ?_
   have hpos : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
   filter_upwards [(hpos.prod_mk hpos).filter_mono curry_le_prod] with q hq
   exact hc q hq.1 hq.2

@@ -141,7 +141,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     simp_rw [hph, hn]
     exact _hκ
   have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
-    (polarPoint2D r 0) hv hh hP hmetal hcut
+    (polarPoint2D r 0) hv hP hmetal hcut
   dsimp only at ht
   change Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r j k)

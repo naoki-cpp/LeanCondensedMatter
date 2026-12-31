@@ -42,27 +42,27 @@ angular reduction. -/
 
 /-- Multiplying the full-angle momentum measure by `ℏ` gives one inverse
 factor of `2πℏ` for nonzero reduced Planck constant. -/
-theorem hbar_mul_fullAngleMomentumMeasurePrefactor (hbar : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) :
+theorem hbar_mul_fullAngleMomentumMeasurePrefactor (hbar : ℝ) [NeZero hbar] :
     hbar * fullAngleMomentumMeasurePrefactor hbar = 1 / (2 * Real.pi * hbar) := by
   rw [fullAngleMomentumMeasurePrefactor, ← mul_assoc, mul_comm hbar, momentumMeasurePrefactor]
-  have hx := mul_ne_zero (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero) hhbar
+  have hx := mul_ne_zero (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero) (NeZero.ne hbar)
   generalize 2 * Real.pi * hbar = x at hx ⊢
   rw [pow_two, one_div, one_div, mul_inv, ← mul_assoc, mul_inv_cancel₀ hx, one_mul]
 
 /-- The two-dimensional physical-momentum normalization is positive when ℏ is nonzero. -/
-theorem momentumMeasurePrefactor_pos (hbar : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) :
+theorem momentumMeasurePrefactor_pos (hbar : ℝ) [NeZero hbar] :
     0 < momentumMeasurePrefactor hbar := by
   unfold momentumMeasurePrefactor
   exact one_div_pos.mpr
     (sq_pos_of_ne_zero
-      (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hhbar))
+      (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) (NeZero.ne hbar)))
 
 /-- Full-angle integration preserves positivity of the physical-momentum measure. -/
-theorem fullAngleMomentumMeasurePrefactor_pos (hbar : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0) :
+theorem fullAngleMomentumMeasurePrefactor_pos (hbar : ℝ) [NeZero hbar] :
     0 < fullAngleMomentumMeasurePrefactor hbar := by
   unfold fullAngleMomentumMeasurePrefactor
   exact mul_pos (mul_pos (by norm_num) Real.pi_pos)
-    (momentumMeasurePrefactor_pos hbar hhbar)
+    (momentumMeasurePrefactor_pos hbar)
 
 end Transport
 end QuantumTheory

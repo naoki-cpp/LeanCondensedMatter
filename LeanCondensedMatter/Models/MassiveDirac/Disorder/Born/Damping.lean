@@ -36,13 +36,13 @@ open ContinuousLinearMap
 
 /-- Physical momentum measure times the magnitude of the imaginary radial limit. -/
 theorem continuumBornDampingScale_eq_selfEnergyPrefactor
-    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) :
+    (v disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] :
     continuumBornDampingScale v disorderStrength hbar =
       (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
         (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) := by
   have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
   unfold continuumBornDampingScale fullAngleMomentumMeasurePrefactor momentumMeasurePrefactor
-  field_simp [hhbar, hvelocity, hpi]
+  field_simp [(NeZero.ne hbar), (NeZero.ne v), hpi]
   ring
 
 /-- The physical continuum prefactor rescales the metallic imaginary limit of either
@@ -141,13 +141,13 @@ theorem continuumBornUpperBandDampingEnergy_eq
 strict metallic regime `|m| < εF`. -/
 theorem continuumBornUpperBandDampingEnergy_pos
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hdisorder : 0 < disorderStrength)
+    (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandDampingEnergy
       v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne' := by
   have hfermi : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
-  have hhbarSq : 0 < hbar ^ 2 := sq_pos_of_ne_zero hhbar
-  have hvelocitySq : 0 < v ^ 2 := sq_pos_of_ne_zero hvelocity
+  have hhbarSq : 0 < hbar ^ 2 := sq_pos_of_ne_zero (NeZero.ne hbar)
+  have hvelocitySq : 0 < v ^ 2 := sq_pos_of_ne_zero (NeZero.ne v)
   unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth continuumBornDampingScale
   positivity
 
@@ -186,20 +186,20 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
 minus the positive Born damping energy. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dampingEnergy
     (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : hbar ≠ 0) (hmF : |m| < fermiEnergy)
+    (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
-          v m fermiEnergy broadening disorderStrength hbar pMax hvelocity hmF.le).im)
+          v m fermiEnergy broadening disorderStrength hbar pMax (NeZero.ne v) hmF.le).im)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
         v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne')) := by
   simpa only [continuumBornUpperBandDampingEnergy_eq v m fermiEnergy disorderStrength hbar
       (ne_of_gt ((abs_nonneg m).trans_lt hmF)),
-    continuumBornDampingScale_eq_selfEnergyPrefactor v disorderStrength hbar hvelocity hhbar] using
+    continuumBornDampingScale_eq_selfEnergyPrefactor v disorderStrength hbar] using
     tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
-      v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff
+      v m fermiEnergy disorderStrength hbar pMax (NeZero.ne v) hmF hcutoff
 
 end
 
