@@ -168,12 +168,13 @@ private theorem dysonSequenceCoeff_cons {n : ℕ}
       -∫ σ in (0 : ℝ)..t,
         (g q0 * f q0 σ) *
           dysonSequenceCoeff f g q σ := by
-  have _hboundary := (intervalIntegral.Continuous.measurableLocallyBounded
+  have hboundary := (intervalIntegral.Continuous.measurableLocallyBounded
     (continuous_sequenceTimeFactor f hf (Fin.cons q0 q))).intervalIntegrable_orderedSimplexIntegral_boundary t
   have _hi := (((continuous_const (y := g q0)).mul (hf q0)).mul
     (continuous_dysonSequenceCoeff f g hf q)).intervalIntegrable (μ := MeasureTheory.volume) 0 t
   conv_lhs => unfold dysonSequenceCoeff
-  simp only [intervalIntegral.orderedSimplexIntegral_succ,
+  simp only [intervalIntegral.orderedSimplexIntegral_succ n t
+      (sequenceTimeFactor f (Fin.cons q0 q)) hboundary,
     Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_neg]
   apply intervalIntegral.integral_congr
@@ -184,7 +185,8 @@ private theorem dysonSequenceCoeff_cons {n : ℕ}
     funext rest
     simp [sequenceTimeFactor, Fin.prod_univ_succ]
   dsimp only
-  rw [hfactor, intervalIntegral.orderedSimplexIntegral_smul, dysonSequenceCoeff]
+  have htime := intervalIntegral.Continuous.measurableLocallyBounded (continuous_sequenceTimeFactor f hf q)
+  rw [hfactor, intervalIntegral.orderedSimplexIntegral_smul n σ (f q0 σ) _ htime, dysonSequenceCoeff]
   ring
 
 /-- If the interaction-picture operator is a finite sum of fixed operators with

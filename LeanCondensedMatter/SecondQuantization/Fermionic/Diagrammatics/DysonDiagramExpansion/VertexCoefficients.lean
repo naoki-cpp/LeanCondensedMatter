@@ -208,24 +208,6 @@ noncomputable def sourceVertexDysonCoefficient {r E : ℕ}
   intervalIntegral.orderedSimplexIntegral n β
     (sourceVertexDysonIntegrand ε β μ g externalLabel externalTime)
 
-/-- Physical-H Dyson coefficients at explicit μ are transported to the effective
-dispersion with a scalar independent of the integration coordinates and order. -/
-theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {r E : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
-    sourceVertexDysonCoefficient ε β μ g externalLabel externalTime n =
-      Common.insertionChemicalPotentialFactor μ externalLabel externalTime *
-        sourceVertexDysonCoefficient
-          (fun k => ε k - μ) β 0 g externalLabel externalTime n := by
-  unfold sourceVertexDysonCoefficient sourceVertexDysonIntegrand
-  rw [← intervalIntegral.orderedSimplexIntegral_smul]
-  apply intervalIntegral.orderedSimplexIntegral_congr
-  intro σ
-  simp only [sourceVertexProduct_eq_shiftedDispersion ε μ,
-    map_smul, smul_eq_mul, sub_zero, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun q _ => by ac_rfl
-
 /-- Pointwise Wick expansion of the physical vertex integrand, including the
 chemical-potential factor on the operator insertions. -/
 private theorem sourceVertexDysonIntegrand_eq_sum
@@ -305,6 +287,26 @@ theorem measurableLocallyBounded_sourceVertexDysonIntegrand
   exact (intervalIntegral.measurableLocallyBounded_const _).mul
     (intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _
       (fun d _ => d.1.measurableLocallyBounded_dysonFixedTimeAmplitude _ β g externalTime))
+
+/-- Physical-H Dyson coefficients at explicit μ are transported to the effective
+dispersion with a scalar independent of the integration coordinates and order. -/
+theorem sourceVertexDysonCoefficient_eq_shiftedDispersion {r E : ℕ}
+    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
+    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
+    (externalTime : Fin (2 * E) → ℝ) (n : ℕ) :
+    sourceVertexDysonCoefficient ε β μ g externalLabel externalTime n =
+      Common.insertionChemicalPotentialFactor μ externalLabel externalTime *
+        sourceVertexDysonCoefficient
+          (fun k => ε k - μ) β 0 g externalLabel externalTime n := by
+  have hshift := measurableLocallyBounded_sourceVertexDysonIntegrand (E := E) (n := n)
+    (fun k => ε k - μ) β 0 g externalLabel externalTime
+  unfold sourceVertexDysonCoefficient
+  rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ _ hshift]
+  apply intervalIntegral.orderedSimplexIntegral_congr
+  intro σ
+  simp only [sourceVertexDysonIntegrand, sourceVertexProduct_eq_shiftedDispersion ε μ,
+    map_smul, smul_eq_mul, sub_zero, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun q _ => by ac_rfl
 
 /-- At μ = 0, the interaction-picture vertex Dyson coefficient equals the
 integrated Wick-diagram coefficient at each finite perturbative order. -/

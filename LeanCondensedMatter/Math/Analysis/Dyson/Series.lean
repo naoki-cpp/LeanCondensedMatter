@@ -120,10 +120,12 @@ theorem Admissible.continuousOn_coeff {V : ℝ → A} {τ : ℝ} (h : Admissible
     have his (s : ℝ) (hs : s ∈ uIcc 0 τ) :
         IntervalIntegrable (fun σ => V σ * coeff V n σ) volume 0 s :=
       hi.mono_set (uIcc_subset_uIcc left_mem_uIcc hs)
-    apply (intervalIntegral.continuousOn_primitive_interval' hi left_mem_uIcc).neg.congr
-    intro s hs
-    rw [coeff_step, step, ite_eq_left (h.mono hs), ite_eq_left (his s hs)]
-    rfl
+    have heq : Set.EqOn (-(coeff V (n + 1)))
+        (fun s => ∫ σ in (0 : ℝ)..s, V σ * coeff V n σ) (uIcc 0 τ) := by
+      intro s hs
+      rw [Pi.neg_apply, coeff_step, step, ite_eq_left (h.mono hs), ite_eq_left (his s hs), neg_neg]
+    have hp := (intervalIntegral.continuousOn_primitive_interval' hi left_mem_uIcc).congr heq
+    simpa only [neg_neg] using hp.neg
 
 theorem Admissible.integrable_coeff {V : ℝ → A} {τ : ℝ} (h : Admissible V τ) (n : ℕ) :
     IntervalIntegrable (fun σ => V σ * coeff V n σ) volume 0 τ :=
@@ -390,22 +392,14 @@ theorem norm_term_le_uniform_of_bound {V : ℝ → A} {β M : ℝ}
 on which the interaction is continuous. -/
 theorem continuousOn_coeff {V : ℝ → A} {a b : ℝ} (hV : ContinuousOn V (Icc a b))
     (h0 : (0 : ℝ) ∈ Icc a b) (n : ℕ) : ContinuousOn (coeff V n) (Icc a b) := by
-  induction n with
-  | zero => exact continuousOn_const
-  | succ n ih =>
-    have hab := h0.1.trans h0.2
-    have hi : IntervalIntegrable (fun t => V t * coeff V n t) volume a b :=
-      (hV.mul ih).intervalIntegrable_of_Icc hab
-    have _hs (s : ℝ) (hs : s ∈ Icc a b) :
-        IntervalIntegrable (fun x => V x * coeff V n x) volume 0 s :=
-      ((hV.mul ih).mono (uIcc_subset_Icc h0 hs)).intervalIntegrable
-    have _hs' (s : ℝ) (hs : s ∈ uIcc a b) := _hs s (by rwa [uIcc_of_le hab] at hs)
-    have hp := intervalIntegral.continuousOn_primitive_interval' hi
-      (show (0 : ℝ) ∈ uIcc a b by rwa [uIcc_of_le hab])
-    rw [uIcc_of_le hab] at hp
-    apply hp.neg.congr
-    intro s hs
-    exact coeff_succ _ _ _ (Admissible.of_continuousOn (hV.mono (uIcc_subset_Icc h0 hs)))
+  have hab := h0.1.trans h0.2
+  have onSegment (x : ℝ) (hx : x ∈ Icc a b) :=
+    (Admissible.of_continuousOn (hV.mono (uIcc_subset_Icc h0 hx))).continuousOn_coeff n
+  have hl := onSegment a (left_mem_Icc.mpr hab)
+  have hr := onSegment b (right_mem_Icc.mpr hab)
+  rw [uIcc_of_ge h0.1] at hl
+  rw [uIcc_of_le h0.2] at hr
+  simpa only [Icc_union_Icc_eq_Icc h0.1 h0.2] using hl.union_of_isClosed hr isClosed_Icc isClosed_Icc
 
 /-- Continuous interactions have continuous Dyson coefficients. -/
 theorem continuous_coeff {V : ℝ → A} (hV : Continuous V) (n : ℕ) :

@@ -543,7 +543,7 @@ theorem orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff [Nonempty Config]
     (energy : Config → ℝ) (V A B : Module.End ℂ (AlgebraicFock Config))
     (n : ℕ) (t : Fin 2 → ℝ) {β : ℝ}
     (h0 : 0 ≤ t 1) (ht : t 1 ≤ t 0) (hβ : t 0 ≤ β)
-    (f : (Fin n → ℝ) → ℂ)
+    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
     (h : ∀ σ : Fin n → ℝ, StrictAnti σ →
       let ext : Fin 2 → Module.End ℂ (AlgebraicFock Config) := fun e =>
         if e = 0 then interactionPicture energy A (t 0) else interactionPicture energy B (t 1)
@@ -554,7 +554,7 @@ theorem orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff [Nonempty Config]
         intervalIntegral.orderedSimplexIntegral n β f =
       dysonTwoInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A)
         (finiteContinuousOperatorAlgEquiv B) (β - t 0) (t 0 - t 1) (t 1) n := by
-  rw [← intervalIntegral.orderedSimplexIntegral_smul]
+  rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ f hf]
   apply orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 ht hβ
   intro σ hσ _
   let ext : Fin 2 → Module.End ℂ (AlgebraicFock Config) := fun e =>

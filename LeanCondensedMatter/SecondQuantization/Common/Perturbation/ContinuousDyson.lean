@@ -144,8 +144,9 @@ theorem continuousOperatorIntervalIntegral_eq
   have hInt := (continuous_finiteContinuousOperator F hF).intervalIntegrable
     (μ := MeasureTheory.volume) a b
   have hm := (hF m n).intervalIntegrable a b (μ := MeasureTheory.volume)
-  have hcoeff := (coeff.continuous.comp (continuous_finiteContinuousOperator F hF)).intervalIntegrable
-    a b (μ := MeasureTheory.volume)
+  have hcoeff : IntervalIntegrable
+      (fun x => coeff (finiteContinuousOperatorAlgEquiv (F x))) MeasureTheory.volume a b :=
+    (coeff.continuous.comp (continuous_finiteContinuousOperator F hF)).intervalIntegrable a b
   rw [finiteContinuousOperator_basis_apply, matrixCoeff_operatorIntervalIntegralOn _ hS]
   change (∫ τ in a..b, matrixCoeff (F τ) m n) =
     coeff (∫ τ in a..b, finiteContinuousOperatorAlgEquiv (F τ))
@@ -259,6 +260,9 @@ theorem finiteContinuousOperator_dysonCoeff_eq_coeff (energy : Config → ℝ)
         (fun σ _ => support_interactionPicture_mul_dysonCoeff energy V n σ),
         Dyson.coeff_succ _ _ _ (Dyson.Admissible.of_continuousOn
           (continuous_continuousInteractionPicture energy V).continuousOn)]
+      apply congrArg Neg.neg
+      apply intervalIntegral.integral_congr
+      intro σ _
       simp only [map_mul, ih, continuousInteractionPicture]
 
 end

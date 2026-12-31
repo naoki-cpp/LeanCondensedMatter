@@ -113,12 +113,16 @@ def orderedSimplexCutIntegral :
       ∫ t in c..β, orderedSimplexCutIntegral n k c t (fun rest => f (Fin.cons t rest))
 
 private theorem orderedSimplexIntegral_cut_below (n k : ℕ) {c β : ℝ}
-    (hβ : 0 ≤ β) (hbc : β ≤ c) (f : (Fin n → ℝ) → ℂ) :
+    (hβ : 0 ≤ β) (hbc : β ≤ c) (f : (Fin n → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
     orderedSimplexIntegral n β (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0) =
       if k = 0 then orderedSimplexIntegral n β f else 0 := by
+  have hg : MeasurableLocallyBounded (fun σ => if k = 0 then f σ else 0) := by
+    by_cases hk : k = 0
+    · simpa only [hk, ↓reduceIte] using hf
+    · simpa only [hk, ↓reduceIte] using (measurableLocallyBounded_const (X := Fin n → ℝ) 0)
   have h := orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp) n β hβ
     (fun σ => if orderedSimplexAboveCutCount c σ = k then f σ else 0)
-    (fun σ => if k = 0 then f σ else 0) (by
+    (fun σ => if k = 0 then f σ else 0) hg (by
       intro σ _ hσ
       rw [aboveCutCount_eq_zero (fun i => (hσ i).1.2.le.trans hbc)]
       simp [eq_comm])
@@ -149,13 +153,13 @@ theorem orderedSimplexIntegral_cut_eq (n k : ℕ) {c β : ℝ}
         apply hG.mono_set'
         grind [Set.uIoc, Set.uIcc]
       change orderedSimplexIntegral (n + 1) β F = _
-      rw [orderedSimplexIntegral_succ]
+      rw [orderedSimplexIntegral_succ n β F hG]
       change (∫ t in (0 : ℝ)..β, G t) = _
       rw [← integral_add_adjacent_intervals hGc hGcb]
       have hlow : (∫ t in (0 : ℝ)..c, G t) =
           if k = 0 then orderedSimplexIntegral (n + 1) c f else 0 := by
         change orderedSimplexIntegral (n + 1) c F = _
-        exact orderedSimplexIntegral_cut_below (n + 1) k hc le_rfl f
+        exact orderedSimplexIntegral_cut_below (n + 1) k hc le_rfl f hf
       rw [hlow]
       cases k with
       | zero =>
@@ -200,6 +204,7 @@ theorem orderedSimplexIntegral_eq_sum_cut_of_eq (n : ℕ) {c β : ℝ}
   calc
     _ = orderedSimplexIntegral n β (fun σ => ∑ k ∈ Finset.range (n + 1), sector k σ) := by
       apply orderedSimplexIntegral_congr_of_strictAnti (s := {c}) (by simp) n β (hc.trans hcb)
+      · exact MeasurableLocallyBounded.finsetSum _ sector hs
       intro σ hanti hbound
       have hk := Finset.mem_range.mpr (Nat.lt_succ_of_le (aboveCutCount_le c σ))
       simpa [sector, hk] using h σ hanti hbound
@@ -324,11 +329,15 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
       (measurableLocallyBounded_cut (hbranch k m (feasible k hk m hm)) c (k + m)) d k
   let upper (k : ℕ) (σ : Fin n → ℝ) :=
     if k ≤ n then ∑ m ∈ Finset.range (n - k + 1), sector k m σ else 0
+  have hu (k : ℕ) (hk : k ∈ Finset.range (n + 1)) : MeasurableLocallyBounded (upper k) := by
+    simpa only [upper, ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hk))] using
+      MeasurableLocallyBounded.finsetSum _ (sector k) (hs k hk)
   calc
     _ = orderedSimplexIntegral n β (fun σ => ∑ k ∈ Finset.range (n + 1), upper k σ) := by
       apply orderedSimplexIntegral_congr_of_strictAnti (s := {c, d})
         (by rw [Set.insert_eq]; exact measure_union_null (by simp) (by simp))
         n β (hc.trans (hcd.trans hdβ))
+      · exact MeasurableLocallyBounded.finsetSum _ upper hu
       intro σ hanti hbound
       rw [h σ hanti hbound, Finset.sum_eq_single_of_mem (orderedSimplexAboveCutCount d σ)
         (Finset.mem_range.mpr (Nat.lt_succ_of_le (aboveCutCount_le d σ)))]
@@ -342,9 +351,6 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
       · intro k _ hne
         simp [upper, sector, Ne.symm hne]
     _ = _ := by
-      have hu (k : ℕ) (hk : k ∈ Finset.range (n + 1)) : MeasurableLocallyBounded (upper k) := by
-        simpa only [upper, ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hk))] using
-          MeasurableLocallyBounded.finsetSum _ (sector k) (hs k hk)
       rw [orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded _ n β upper hu]
       refine Finset.sum_congr rfl fun k hk => ?_
       simp only [upper, ite_eq_left (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]

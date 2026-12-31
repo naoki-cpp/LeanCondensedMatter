@@ -341,13 +341,20 @@ theorem integral_analyticConnectedTwoInsertionTrace_add_oneInsertion_eq_complexE
       energy V C β lam hZ, ← hH, ← hC,
       finiteComplexGibbsFunctional_eq_gibbs_expectation,
       gibbsState_eq_eigenbasisDensityOperator system data β hp]
-  dsimp only
-  simp_rw [analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
-    energy V A B β _ lam system.hamiltonian hH]
-  rw [gibbsState_eq_eigenbasisGibbsDensityOperator system.hamiltonian β
+  have htrace (τ : ℝ) := analyticConnectedTwoInsertionTrace_zero_eq_gibbs_connectedCorrelation
+    energy V A B β τ lam system.hamiltonian hH
+  simp_rw [gibbsState_eq_eigenbasisGibbsDensityOperator system.hamiltonian β
     data.basis data.energy (eigenbasisGibbsSummable_of_finite data.energy β)
-    data.hamiltonian_apply_basis, ← hA, ← hB,
-    integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode
+    data.hamiltonian_apply_basis, ← hA, ← hB] at htrace
+  have _hg : IntervalIntegrable (fun τ : ℝ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation (fun X => (eigenbasisGibbsDensityOperator data.basis data.energy β
+        (eigenbasisGibbsSummable_of_finite data.energy β)).expectation X)
+        (imaginaryTimeEvolution system.hamiltonian τ channel.measured) channel.source)
+      MeasureTheory.volume 0 β :=
+    _hi.congr (fun τ _ => congrArg (_ * ·) (htrace τ))
+  dsimp only
+  simp_rw [htrace]
+  rw [integral_gibbs_connectedCorrelation_imaginaryTime_eq_response_add_zeroMode
       system data channel.measured channel.source β hβ n hp,
     hc, ResponseChannel.finiteComplexEnergyResponse]
   abel

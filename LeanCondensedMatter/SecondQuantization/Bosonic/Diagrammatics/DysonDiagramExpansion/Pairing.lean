@@ -119,7 +119,9 @@ theorem factorial_mul_grandCanonicalGibbsDysonCoeff_ladderInteraction_eq_sum_dys
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
   unfold Combinatorics.VertexDiagram.orderedDataPairingEvaluation
-  rw [Common.dysonSequenceCoeff, intervalIntegral.orderedSimplexIntegral_smul]
+  have htime := intervalIntegral.Continuous.measurableLocallyBounded
+    (Common.continuous_sequenceTimeFactor _ (Common.continuous_vertexTimeFactor ε legs) (e q))
+  rw [Common.dysonSequenceCoeff, intervalIntegral.orderedSimplexIntegral_smul S.card t _ _ htime]
   exact (mul_right_comm _ _ _).trans (mul_assoc _ _ _)
 
 end

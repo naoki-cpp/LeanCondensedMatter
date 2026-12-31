@@ -233,8 +233,8 @@ theorem taylorSeries_peierlsThermalResponse_static_eq_zero
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' 0 g) = 0 := by
   trans PowerSeries.taylorSeries (fun _ => 0)
   · apply taylorSeries_eq_of_eventually_eq_real
-      (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse b geometry measured source
-        K ε β μ q hbar hβ 0 g 0).1 analyticAt_const
+      (analyticAt_peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ 0 g)
+      analyticAt_const
     filter_upwards [hreal] with t ht
     exact peierlsThermalResponse_static_eq_zero_of_commute_position b geometry measured source
       K ε β μ q hbar hβ.ne' hhbar g t hK ht hV

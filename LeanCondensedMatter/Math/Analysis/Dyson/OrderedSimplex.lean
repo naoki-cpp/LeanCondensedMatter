@@ -47,7 +47,8 @@ theorem orderedSimplexIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
           ih (L := M) (β := t)
       have houter := ((L.continuous.comp (hV.mul (continuous_coeff hV n))).neg.congr
         (fun t => (boundary t).symm)).intervalIntegrable 0 β (μ := MeasureTheory.volume)
-      rw [orderedSimplexIntegral_succ, coeff_succ _ _ _ (Admissible.of_continuousOn hV.continuousOn),
+      rw [orderedSimplexIntegral_succ n β (fun σ => L ((List.ofFn (fun i => -V (σ i))).prod)) houter,
+        coeff_succ _ _ _ (Admissible.of_continuousOn hV.continuousOn),
         map_neg, ← L.intervalIntegral_comp_comm hInt, ← intervalIntegral.integral_neg]
       exact intervalIntegral.integral_congr fun t _ => boundary t
 

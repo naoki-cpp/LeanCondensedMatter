@@ -144,11 +144,12 @@ private theorem integral_of_boundary {N k : ℕ} (h : N = k + 1)
   have _hboundary : IntervalIntegrable (fun t => orderedSimplexIntegral k t (fun rest =>
       F (fun i => (Fin.cons t rest : Fin (k + 1) → ℝ) (Fin.cast h i)))) volume 0 β :=
     hi.congr (fun t _ => hv t)
-  rw [orderedSimplexIntegral_cast h, orderedSimplexIntegral_succ]
+  rw [orderedSimplexIntegral_cast h, orderedSimplexIntegral_succ k β
+    (fun τ => F (fun i => τ (Fin.cast h i))) _hboundary]
   exact intervalIntegral.integral_congr fun t _ => (hv t).symm
 
 private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n)
-    (β : ℝ) (f : (Fin 0 → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) :
+    (β : ℝ) (f : (Fin 0 → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) (hg : MeasurableLocallyBounded g) :
     orderedSimplexIntegral (0 + n) β (σ.integrand f g) =
       f Fin.elim0 * orderedSimplexIntegral n β g := by
   rw [orderedSimplexIntegral_cast (Nat.zero_add n) β (σ.integrand f g)]
@@ -163,10 +164,10 @@ private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n
       · apply congrArg g
         funext j
         exact congrArg τ (σ.strictMonoRight.fin_cast_apply (Nat.zero_add n) j)
-    _ = _ := orderedSimplexIntegral_smul n β _ g
+    _ = _ := orderedSimplexIntegral_smul n β _ g hg
 
 private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 0)
-    (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin 0 → ℝ) → ℂ) :
+    (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin 0 → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
     orderedSimplexIntegral (m + 0) β (σ.integrand f g) =
       orderedSimplexIntegral m β f * g Fin.elim0 := by
   rw [orderedSimplexIntegral_cast (Nat.add_zero m) β (σ.integrand f g)]
@@ -182,7 +183,7 @@ private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 
         exact congrArg τ (σ.strictMonoLeft.fin_cast_apply (Nat.add_zero m) i)
       · apply congrArg g
         exact Subsingleton.elim _ _
-    _ = _ := (orderedSimplexIntegral_smul m β _ f).trans (mul_comm _ _)
+    _ = _ := (orderedSimplexIntegral_smul m β _ f hf).trans (mul_comm _ _)
 
 /-- The finite sum of explicit binary-shuffle contributions equals the product of the two local
 ordered-simplex integrals under measurable local boundedness. -/
@@ -191,10 +192,10 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
       MeasurableLocallyBounded f → MeasurableLocallyBounded g →
       (∑ σ : SlotShuffle m n, orderedSimplexIntegral (m + n) β (σ.integrand f g)) =
         orderedSimplexIntegral m β f * orderedSimplexIntegral n β g
-  | 0, n, β, f, g, _hf, _hg => by
-      simp [orderedSimplexIntegral_zero_left, card_eq_choose]
-  | m + 1, 0, β, f, g, _hf, _hg => by
-      simp [orderedSimplexIntegral_zero_right, card_eq_choose]
+  | 0, n, β, f, g, _hf, hg => by
+      simp [fun σ => orderedSimplexIntegral_zero_left σ β f g hg, card_eq_choose]
+  | m + 1, 0, β, f, g, hf, _hg => by
+      simp [fun σ => orderedSimplexIntegral_zero_right σ β f g hf, card_eq_choose]
   | m + 1, n + 1, β, f, g, hf, hg => by
       rw [sum_succ_succ]
       have hleft := fun t : ℝ =>

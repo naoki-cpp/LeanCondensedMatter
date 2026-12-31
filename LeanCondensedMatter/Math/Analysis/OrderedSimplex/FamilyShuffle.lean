@@ -169,7 +169,8 @@ theorem FamilySlotShuffleTo.sum_integral_eq_mul_prod
       orderedSimplexIntegral total β (globalIntegrand shuffle)) =
       c * ∏ i, orderedSimplexIntegral (size i) β (localIntegrand i) := by
   subst total
-  simp_rw [hfactor, orderedSimplexIntegral_smul]
+  simp_rw [hfactor, fun σ : FamilySlotShuffle size =>
+    orderedSimplexIntegral_smul _ β c _ (σ.measurableLocallyBounded_ambientIntegrand localIntegrand hlocal)]
   rw [← Finset.mul_sum, FamilySlotShuffle.sum_integral_eq_prod size β localIntegrand hlocal]
 
 open Classical in
