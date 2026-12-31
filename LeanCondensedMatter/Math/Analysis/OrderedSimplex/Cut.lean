@@ -268,7 +268,8 @@ private theorem orderedSimplexCutIntegral_lowerMask_eq_twoCut
           apply integral_congr_Ioo_of_le hdβ
           intro t ht
           have hcount (a : ℕ) : a + 1 = k + 1 + m ↔ a = k + m := by omega
-          simpa only [aboveCutCount_cons, ite_eq_left (hcd.trans_lt ht.1), hcount] using
+          simpa only [aboveCutCount_cons, ite_eq_left (hcd.trans_lt ht.1), hcount,
+            orderedSimplexCutIntegral, orderedSimplexTwoCutIntegral] using
             ih k ht.1.le _ (hf.finCons t)
 
 /-- Restricting the full simplex to prescribed upper and middle
@@ -283,7 +284,8 @@ theorem orderedSimplexIntegral_twoCut_eq (n k m : ℕ) {c d β : ℝ}
         if orderedSimplexAboveCutCount c σ = k + m then f σ else 0
       else 0) = orderedSimplexTwoCutIntegral n k m c d β f := by
   rw [orderedSimplexIntegral_cut_eq n k (hc.trans hcd) hdβ _
-    (measurableLocallyBounded_mask hf ((measurable_aboveCutCount c) (measurableSet_singleton (k + m))))]
+    (measurableLocallyBounded_mask hf (p := fun σ => orderedSimplexAboveCutCount c σ = k + m)
+      ((measurable_aboveCutCount c) (measurableSet_singleton (k + m))))]
   exact orderedSimplexCutIntegral_lowerMask_eq_twoCut n k m hc hcd hdβ f hf
 
 /-- A two-cut piecewise integrand can be integrated using the branch
