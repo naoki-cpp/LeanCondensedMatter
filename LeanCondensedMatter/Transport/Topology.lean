@@ -685,6 +685,7 @@ def occupiedTransitionDet (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] 
     (x y : ℝ × ℝ) : ℂ :=
   LinearMap.det ((V x * U y * p + (1 - p) : H →L[ℂ] H) : H →ₗ[ℂ] H)
 
+omit [FiniteDimensional ℂ H] in
 theorem occupiedTransitionDet_mul
     (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
     (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
