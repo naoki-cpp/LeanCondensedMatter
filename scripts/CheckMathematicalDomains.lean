@@ -501,6 +501,8 @@ private partial def specializeWitness (p : Expr) : MetaM Expr := do
     then some d else none) | return p
   specializeWitness (body.instantiate1 d.toExpr)
 
+private theorem closedRay {a x : ℝ} (h : x ∈ Set.Ioi a) : x ∈ Set.Ici a := Set.Ioi_subset_Ici_self h
+
 -- A family on an unordered closed interval also certifies both endpoints,
 -- irrespective of their order. Do not infer membership in an open interval.
 private def membership (g : MVarId) : MetaM Unit := do
@@ -510,7 +512,7 @@ private def membership (g : MVarId) : MetaM Unit := do
     unless t.isAppOfArity `Membership.mem 5 do failure
     let s := t.appFn!.appArg!
     let rules := if s.isAppOf `Set.uIcc then #[``Set.left_mem_uIcc, ``Set.right_mem_uIcc]
-      else if s.isAppOf `Set.Ici then #[``Set.self_mem_Ici, ``Set.Ioi_subset_Ici_self]
+      else if s.isAppOf `Set.Ici then #[``Set.self_mem_Ici, ``closedRay]
       else #[]
     let saved ← saveState
     for r in rules do
@@ -1087,8 +1089,13 @@ private theorem natTail : ∀ᶠ n : ℕ in Filter.atTop, n ≠ 0 :=
 private theorem realTail : ∀ᶠ x : ℝ in Filter.atTop, x ≠ 0 ∧ 0 < x :=
   (Filter.eventually_gt_atTop _).mono fun _ h => ⟨h.ne', h⟩
 
-private theorem eventuallyIn {α : Type*} {s : Set α} {l : Filter α} (h : s ∈ l) :
-    ∀ᶠ x in l, x ∈ s := h
+private theorem withinMembership {α : Type*} [TopologicalSpace α] (a : α) (s : Set α) :
+    ∀ᶠ x in nhdsWithin a s, x ∈ s := self_mem_nhdsWithin
+
+open MeasureTheory in
+private theorem restrictedMembership {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) (s : Set α) (hs : MeasurableSet s) :
+    ∀ᶠ x in ae (μ.restrict s), x ∈ s := ae_restrict_mem hs
 
 private theorem eventuallyClosedRay (a : ℝ) :
     ∀ᶠ x in Filter.atTop, x ∈ Set.Ici a :=
@@ -1180,26 +1187,26 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
   for thm in #[``natTail, ``realTail, ``nonnegativeAtTop, ``negTail, ``posTail, ``pairedPositive] do
     body ← bind body (← inferType (mkConst thm))
   -- Prove set membership on the actual filter, including measurability for restrictions.
-  let restricted := src.isAppOf `MeasureTheory.ae &&
-    src.appArg!.isAppOf `MeasureTheory.Measure.restrict
-  if restricted || src.isAppOf `nhdsWithin then
-    let s := if restricted then src.appArg!.appArg! else src.appArg!
+  if src.isAppOf `nhdsWithin then
+    if let some pf ← observing? (mkAppM ``withinMembership #[src.appFn!.appArg!, src.appArg!]) then
+      body ← bind body (← inferType pf)
+  if src.isAppOf `MeasureTheory.ae && src.appArg!.isAppOf `MeasureTheory.Measure.restrict then
+    let μ := src.appArg!.appFn!.appArg!
+    let s := src.appArg!.appArg!
     let result ← observing? do
-      let g := (← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``Membership.mem #[s, src])).mvarId!
-      let rule := if restricted then ``MeasureTheory.ae_restrict_mem else ``self_mem_nhdsWithin
-      for sub in ← g.applyConst rule do
-        try sub.assumption
-        catch _ =>
-          let thm ← match s.getAppFn.constName with
-            | `Set.Ioi => pure ``measurableSet_Ioi
-            | `Set.Ici => pure ``measurableSet_Ici
-            | `Set.Icc => pure ``measurableSet_Icc
-            | `Set.Ioc => pure ``measurableSet_Ioc
-            | `Set.Ico => pure ``measurableSet_Ico
-            | `Set.Ioo => pure ``measurableSet_Ioo
-            | _ => failure
-          unless (← sub.applyConst thm).isEmpty do failure
-      let pf ← mkAppM ``eventuallyIn #[← instantiateMVars (mkMVar g)]
+      let g := (← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``MeasurableSet #[s])).mvarId!
+      try g.assumption
+      catch _ =>
+        let thm ← match s.getAppFn.constName with
+          | `Set.Ioi => pure ``measurableSet_Ioi
+          | `Set.Ici => pure ``measurableSet_Ici
+          | `Set.Icc => pure ``measurableSet_Icc
+          | `Set.Ioc => pure ``measurableSet_Ioc
+          | `Set.Ico => pure ``measurableSet_Ico
+          | `Set.Ioo => pure ``measurableSet_Ioo
+          | _ => failure
+        unless (← g.applyConst thm).isEmpty do failure
+      let pf ← mkAppM ``restrictedMembership #[μ, s, ← instantiateMVars (mkMVar g)]
       checkWithKernel pf
       inferType pf
     if let some t := result then body ← bind body t
