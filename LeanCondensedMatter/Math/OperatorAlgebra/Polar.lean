@@ -176,8 +176,9 @@ theorem exists_local_squareRoot :
   have hd : HasFDerivAt f (ContinuousLinearEquiv.refl ℝ A : A →L[ℝ] A) 0 := by
     have hi := hasFDerivAt_id (𝕜 := ℝ) (0 : A)
     convert hi.add (hi.mul' hi) using 1
-    ext x
-    simp
+    · rfl
+    · ext x
+      simp
   let g := hf.localInverse hd (by simp)
   have h0 : f 0 = 0 := by simp [f]
   have hg0 : g 0 = 0 := by
@@ -185,7 +186,9 @@ theorem exists_local_squareRoot :
   have hg : ContDiffAt ℝ ⊤ g 0 := by
     simpa only [h0] using hf.to_localInverse hd (by simp)
   let t : A → A := fun a => (4 : ℝ)⁻¹ • (a - 1)
-  have ht : ContDiff ℝ ⊤ t := contDiff_const.smul (contDiff_id.sub contDiff_const)
+  have ht : ContDiff ℝ ⊤ t := by
+    unfold t
+    fun_prop
   have ht1 : t 1 = 0 := by simp [t]
   let r := fun a => g (t a)
   let R := fun a => 1 + r a + r a
@@ -252,5 +255,85 @@ theorem exists_local_squareRoot :
       nlinarith [mul_lt_mul_of_pos_right hn (norm_pos_iff.mpr hne)]
     have hcomm : Commute (r a) b := sub_eq_zero.mp hc0
     exact ((Commute.one_left b).add_left hcomm).add_left hcomm
+
+
+/-- For close orthogonal projections the polar factor of their overlap is
+a smooth unitary intertwiner. The same function works along the diagonal. -/
+theorem exists_local_projection_transport :
+    ∃ W : A × A → A, ∀ p : A, IsStarProjection p →
+      W (p, p) = 1 ∧ ∀ᶠ z in 𝓝 (p, p),
+        ContDiffAt ℝ ⊤ W z ∧ (IsStarProjection z.1 → IsStarProjection z.2 →
+          star (W z) * W z = 1 ∧ W z * star (W z) = 1 ∧ z.2 * W z = W z * z.1) := by
+  obtain ⟨R, hr, hnear⟩ := exists_local_squareRoot (A := A)
+  let S (z : A × A) := z.2 * z.1 + (1 - z.2) * (1 - z.1)
+  let D (z : A × A) := 1 - (z.2 - z.1) * (z.2 - z.1)
+  have hS : ContDiff ℝ ⊤ S := (contDiff_snd.mul contDiff_fst).add
+    ((contDiff_const.sub contDiff_snd).mul (contDiff_const.sub contDiff_fst))
+  have hD : ContDiff ℝ ⊤ D := contDiff_const.sub
+    ((contDiff_snd.sub contDiff_fst).mul (contDiff_snd.sub contDiff_fst))
+  refine ⟨fun z => S z * Ring.inverse (R (D z)), fun p hp => ?_⟩
+  have hpp : p * p = p := hp.isIdempotentElem
+  have hdiag : D (p, p) = 1 := by simp [D]
+  constructor
+  · rw [hdiag, hr, Ring.inverse_one, mul_one]
+    simp only [S, hpp, sub_mul, mul_sub, one_mul, mul_one]
+    abel
+  have ht : Tendsto D (𝓝 (p, p)) (𝓝 1) := hdiag ▸ hD.continuous.tendsto (p, p)
+  filter_upwards [ht.eventually hnear] with z hz
+  obtain ⟨hreg, hu, hsq, hsa, hc⟩ := hz
+  have hi : ContDiffAt ℝ ⊤ Ring.inverse (R (D z)) := contDiffAt_ringInverse ℝ hu.unit
+  refine ⟨hS.contDiffAt.mul (hi.comp z (hreg.comp z hD.contDiffAt)), fun ha hb => ?_⟩
+  have haa : z.1 * z.1 = z.1 := ha.isIdempotentElem
+  have hbb : z.2 * z.2 = z.2 := hb.isIdempotentElem
+  have ha' (x : A) : z.1 * (z.1 * x) = z.1 * x := by rw [← mul_assoc, haa]
+  have hb' (x : A) : z.2 * (z.2 * x) = z.2 * x := by rw [← mul_assoc, hbb]
+  have hstar : IsSelfAdjoint (D z) := by
+    simp [IsSelfAdjoint, D, ha.star_eq, hb.star_eq]
+  have hleft : star (S z) * S z = D z := by
+    simp only [S, D, star_add, star_mul, star_sub, star_one, ha.star_eq, hb.star_eq,
+      sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+    abel
+  have hright : S z * star (S z) = D z := by
+    simp only [S, D, star_add, star_mul, star_sub, star_one, ha.star_eq, hb.star_eq,
+      sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+    abel
+  have hcomm : Commute (D z) z.1 := by
+    show D z * z.1 = z.1 * D z
+    simp only [D, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+    abel
+  have hscomm : Commute (D z) (S z) := by
+    show D z * S z = S z * D z
+    calc
+      _ = S z * star (S z) * S z := by rw [hright]
+      _ = _ := by rw [mul_assoc, hleft]
+  let B := Ring.inverse (R (D z))
+  have hl : B * R (D z) = 1 := by
+    change Ring.inverse (hu.unit : A) * (hu.unit : A) = 1
+    rw [Ring.inverse_unit]
+    exact hu.unit.inv_val
+  have hr' : R (D z) * B = 1 := by
+    change (hu.unit : A) * Ring.inverse (hu.unit : A) = 1
+    rw [Ring.inverse_unit]
+    exact hu.unit.val_inv
+  have hs : star B = B := by
+    have h := congrArg star hl
+    rw [star_mul, (hsa hstar).star_eq, star_one] at h
+    exact hu.mul_right_inj.mp (h.trans hr'.symm)
+  have hbc (b : A) (h : Commute (D z) b) : B * b = b * B := by
+    apply hu.mul_right_inj.mp
+    rw [← mul_assoc, hr', one_mul, ← mul_assoc, (hc b h).eq, mul_assoc, hr', mul_one]
+  have hq : B * D z * B = 1 := by rw [← hsq, ← mul_assoc, hl, one_mul, hr']
+  change star (S z * B) * (S z * B) = 1 ∧ S z * B * star (S z * B) = 1 ∧
+    z.2 * (S z * B) = S z * B * z.1
+  rw [star_mul, hs]
+  have hmove : z.2 * S z = S z * z.1 := by
+    simp only [S, sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+    abel
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← mul_assoc, mul_assoc B (star (S z)), hleft, hq]
+  · have hh := congrArg star (hbc _ hscomm)
+    rw [star_mul, star_mul, hs] at hh
+    rw [← hbc _ hscomm, ← hh, ← mul_assoc, mul_assoc B (S z), hright, hq]
+  · rw [← mul_assoc, hmove, mul_assoc, mul_assoc, hbc _ hcomm]
 
 end LocalSquareRoot
