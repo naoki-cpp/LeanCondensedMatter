@@ -559,6 +559,8 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
 
 -- Each unresolved premise is checked recursively, and the final term must pass the kernel.
 private def arithmeticRules (target : Expr) : Array Name := Id.run do
+  if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
+    return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
@@ -975,6 +977,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     order := order.push `localWitness
     if !proofs.isEmpty then order := order.push `witness
   order := order ++ indexed
+  -- Expose one named scalar definition at a time. The recursive search
+  -- uses the same hypotheses and decreasing fuel as for arithmetic rules.
+  if indexed.isEmpty && target.isAppOfArity `Ne 3 && numeral? target.appArg! == some 0 &&
+      (ty.isConstOf `Real || ty.isConstOf `Complex) then
+    if let some idx := bound.bind env.const2ModIdx.get? then
+      if env.header.moduleNames[idx.toNat]!.getRoot == `LeanCondensedMatter then
+        order := order.push `unfoldScalar
   if isRoot && lambda then order := order.push `continuousIntegral
   if (interval || target.isAppOf `MeasureTheory.Integrable) &&
       (target.find? (·.isAppOf `Finset.sum)).isSome then order := order.push `integralSum
@@ -993,13 +1002,6 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   if fuel ≥ 7 && lambda && target.getAppArgs[3]!.bindingBody!.isAppOf `HMul.hMul then
     order := order ++ #[`IntervalIntegrable.mul_continuousOn, `IntervalIntegrable.continuousOn_mul]
   if isRoot && analytic then order := order.push `unfoldWitness
-  -- Expose one named scalar definition at a time. The recursive search
-  -- uses the same hypotheses and decreasing fuel as for arithmetic rules.
-  if target.isAppOfArity `Ne 3 && numeral? target.appArg! == some 0 &&
-      (ty.isConstOf `Real || ty.isConstOf `Complex) then
-    if let some idx := bound.bind env.const2ModIdx.get? then
-      if env.header.moduleNames[idx.toNat]!.getRoot == `LeanCondensedMatter then
-        order := order.push `unfoldScalar
   let discharge (t : Expr) : MetaM (Option Expr) := do
     if t.hasMVar || fuel ≤ 2 then return none
     evidence t lemmas (fuel - 2) #[] facts
