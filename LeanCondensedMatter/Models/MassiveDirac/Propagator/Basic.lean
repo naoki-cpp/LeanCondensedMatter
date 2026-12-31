@@ -131,6 +131,7 @@ theorem hamiltonianOperator_eq_pauli (v m px py : ℝ) :
           (((m : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ := by
   unfold hamiltonianOperator hamiltonian
   rw [InternalSpace.pauliCombination_eq_components, map_add, map_add, map_smul, map_smul, map_smul]
+  rfl
 
 /-- Transporting `H₀² = E² I` to `DiracHilbert` gives the bounded-operator square identity used by
 the closed resolvent form. -/
