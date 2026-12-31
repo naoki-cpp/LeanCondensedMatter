@@ -64,10 +64,11 @@ private theorem translated_diff (s z K : ℝ) (hs : 4 ≤ s) (hz : 0 ≤ z) (hz'
     have ht' : 0 < t := by linarith
     rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg ht'.le, ← one_div]
     exact (div_le_div_iff₀ ht' hs').2 (by linarith)
-  have hd (t : ℝ) (ht : s / 2 ≤ t) : DifferentiableAt ℝ (translatedPair z) t :=
+  have hd (t : ℝ) (ht : t ∈ Set.Ici (s / 2)) : DifferentiableAt ℝ (translatedPair z) t := by
+    change s / 2 ≤ t at ht
     have _ht := ht_ne t ht
     have _htz := ht_ne (t + z) (by linarith)
-    (translated_deriv z t (by linarith) (by linarith)).differentiableAt
+    exact (translated_deriv z t (by linarith) (by linarith)).differentiableAt
   have he := (convex_Ici (s / 2)).norm_image_sub_le_of_norm_deriv_le
     (f := translatedPair z) (C := K / s * (4 / s)) hd
     (by

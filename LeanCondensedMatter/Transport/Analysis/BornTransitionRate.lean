@@ -60,17 +60,17 @@ theorem tendsto_integral_regularizedBornRate
       regularizedBornRate hbar η hhbar.ne' gap (weight gap))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds ((2 * Real.pi / hbar) * weight 0)) := by
   have horder : -radius ≤ radius := neg_le_self hradius.le
-  have hw (γ : ℝ) (hγ : 0 < γ) : IntervalIntegrable
+  have hw (γ : ℝ) : IntervalIntegrable
       (fun gap => Lorentzian.spectralKernel gap γ * weight gap) volume (-radius) radius :=
-    ((Lorentzian.continuous_spectralKernel_fixed_broadening γ hγ.ne').continuousOn.mul
-      hweight).intervalIntegrable_of_Icc horder
-  have hscaled (η : ℝ) (hη : 0 < η) : IntervalIntegrable
+    (Lorentzian.intervalIntegrable_spectralKernel _ _ γ).mul_continuousOn
+      (by rwa [Set.uIcc_of_le horder])
+  have hscaled (η : ℝ) : IntervalIntegrable
       (fun gap => Lorentzian.spectralKernel gap (hbar * η) * weight gap) volume (-radius) radius :=
-    hw _ (mul_pos hhbar hη)
+    hw _
   have _hi (η : ℝ) (hη : 0 < η) : IntervalIntegrable
       (fun gap => regularizedBornRate hbar η hhbar.ne' gap (weight gap)) volume (-radius) radius := by
     simp_rw [regularizedBornRate_eq_energyWidth _ _ _ _ hhbar hη, mul_assoc]
-    exact (hscaled η hη).const_mul _
+    exact (hscaled η).const_mul _
   have h := Lorentzian.tendsto_integral_spectralKernel_mul_rclike (fun p => weight p.1)
     radius hradius
     ⟨1, by norm_num, hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)⟩
@@ -81,7 +81,10 @@ theorem tendsto_integral_regularizedBornRate
   rw [show (2 * Real.pi / hbar) * weight 0 =
     (2 / hbar) * (Real.pi * weight 0) by ring]
   refine ((h.comp hwidth).const_mul (2 / hbar)).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with η hη
+  refine (show ∀ᶠ η : ℝ in nhdsWithin 0 (Set.Ioi 0), 0 < η from self_mem_nhdsWithin).mono ?_
+  intro η hη
+  dsimp only
+  have _hscaled := (hscaled η).const_mul (2 / hbar)
   rw [Function.comp_apply, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro gap _
@@ -145,18 +148,30 @@ theorem tendsto_radial_integral_regularizedBornRate
       ((continuousOn_const.mul (hinverse.continuousOn.pow _)).div
         (hslope.comp hinverse.continuousOn (fun x _ => hmem x)) (fun x _ => hn x))).mul
           (hweight.comp hinverse.continuousOn (fun x _ => hmem x))
+  have hFcont (η : ℝ) (hη : 0 < η) : ContinuousOn
+      (fun x => regularizedBornRate hbar η hhbar.ne' x (density x)) (Set.Icc (-radius) radius) :=
+    (continuousOn_const.mul ((Lorentzian.continuous_spectralKernel_fixed_broadening η
+      hη.ne').comp (continuous_id.div_const hbar)).continuousOn).mul hdensity
+  have _hFint (η : ℝ) (hη : 0 < η) :=
+    (hFcont η hη).intervalIntegrable_of_Icc (μ := volume) (neg_le_self hradius.le)
   have hlimit := tendsto_integral_regularizedBornRate hbar radius hhbar hradius density hdensity
   have hzero : inverse 0 = pF := honShell ▸ hinverseLeft pF hpF
   have _hp := (hslopePos pF hpF).ne'
   rw [radialDensityOfStates, abs_of_pos (hslopePos pF hpF), ← hzero]
   apply hlimit.congr'
-  filter_upwards [self_mem_nhdsWithin] with η hη
+  refine (show ∀ᶠ η : ℝ in nhdsWithin 0 (Set.Ioi 0), 0 < η from self_mem_nhdsWithin).mono ?_
+  intro η hη
+  dsimp only
   let F : ℝ → ℝ := fun x => regularizedBornRate hbar η hhbar.ne' x (density x)
-  have hF : ContinuousOn F (Set.Icc (-radius) radius) := by
-    dsimp only [F, regularizedBornRate]
-    exact (continuousOn_const.mul
-      ((Lorentzian.continuous_spectralKernel_fixed_broadening η
-        (ne_of_gt hη)).comp (continuous_id.div_const hbar)).continuousOn).mul hdensity
+  have hF : ContinuousOn F (Set.Icc (-radius) radius) := hFcont η hη
+  have _hcomp := ((hF.comp hc hgap).mul hslope).intervalIntegrable_of_Icc (μ := volume) hab
+  have _himage : IntervalIntegrable F volume (gap a) (gap b) := by
+    rw [hleft, hright]
+    exact _hFint η hη
+  have _hleft : IntervalIntegrable F volume (gap a) radius := by
+    rw [hleft]
+    exact _hFint η hη
+  have _hproduct : IntervalIntegrable (fun x => F (gap x) * slope x) volume a b := _hcomp
   have hsub := intervalIntegral.integral_comp_mul_deriv'
     (a := a) (b := b) (f := gap) (f' := slope) (g := F)
     (fun p hp => hderiv p (by simpa only [Set.uIcc_of_le hab] using hp))

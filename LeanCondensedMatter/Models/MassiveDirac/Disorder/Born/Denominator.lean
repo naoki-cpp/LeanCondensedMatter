@@ -65,7 +65,9 @@ private theorem pauliGreenDenominatorOfRegulator_radial_norm_eq_sqrt
         ((probeEnergy ^ 2 - regulator ^ 2 - m ^ 2 - v ^ 2 * p ^ 2) ^ 2 +
           (2 * probeEnergy * regulator) ^ 2) := by
   have _hn := Complex.normSq_nonneg (pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)
-  rw [Complex.norm_def, Complex.normSq_apply, pauliGreenDenominatorOfRegulator_radial_re,
+  rw [Complex.norm_def]
+  congr 1
+  rw [Complex.normSq_apply, pauliGreenDenominatorOfRegulator_radial_re,
     pauliGreenDenominatorOfRegulator_radial_im, ← sq, ← sq]
 
 /-- Physical-side radial real part, retained for broadening-limit consumers. -/

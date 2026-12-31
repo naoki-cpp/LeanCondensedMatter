@@ -156,8 +156,11 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor_
     (v m probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
       v m probeEnergy broadening 0 hbar pMax = 1 := by
-  simp [finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor,
-    finiteCutoffContinuumBornDysonCurrentRungVector, longitudinalLadderFactor]
+  have hzero : finiteCutoffContinuumBornDysonCurrentRungVector
+      v m probeEnergy broadening 0 hbar pMax 0 = 0 := by
+    simp [finiteCutoffContinuumBornDysonCurrentRungVector]
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor, hzero]
+  simp [longitudinalLadderFactor]
 
 end
 

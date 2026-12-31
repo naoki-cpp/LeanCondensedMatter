@@ -136,9 +136,13 @@ theorem continuumAngularGreenIntegralOfRegulator_eq
     simp_rw [Finsupp.fourierSum_quadratic]
     fun_prop
   have _hfourier := hc.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+  have hpolar : Continuous (fun θ : ℝ =>
+      even + (Real.cos θ : ℂ) • xPart + (Real.sin θ : ℂ) • yPart) := by fun_prop
+  have _hp := hpolar.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   unfold continuumAngularGreenIntegralOfRegulator
   simp_rw [pauliGreenOperatorOfRegulator_polar_eq v m p _ probeEnergy regulator hregulator]
-  simpa [harmonics, Finsupp.fourierSum_quadratic, even] using harmonics.integral_fourierSum AngularHarmonics.zero_mem_quadraticModes
+  simpa [harmonics, Finsupp.fourierSum_quadratic, even, -Complex.ofReal_cos, -Complex.ofReal_sin]
+    using harmonics.integral_fourierSum AngularHarmonics.zero_mem_quadraticModes
 
 end
 

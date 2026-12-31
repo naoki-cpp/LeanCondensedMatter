@@ -89,7 +89,8 @@ theorem norm_iterate_affine_sub_inverse_one_sub_le
   rw [show step^[n] dressed = dressed from hfixed.iterate _, NNReal.coe_pow] at hiter
   rw [← dist_eq_norm]
   exact hiter.trans
-    ((mul_le_mul_of_nonneg_left hzero (pow_nonneg K.2 _)).trans_eq (by ring))
+    ((mul_le_mul_of_nonneg_left hzero (pow_nonneg K.2 _)).trans_eq (by
+      rw [← mul_div_assoc, div_mul_eq_mul_div]))
 
 /-- Under strict norm contraction, affine iterates starting from zero converge
 to the inverse-defined solution. No completeness hypothesis is needed. -/

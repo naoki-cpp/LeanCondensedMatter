@@ -177,18 +177,18 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_targetCentered
     intro x hx
     change e - radius ≤ e + x ∧ e + x ≤ e + radius
     exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  have _hscalar (Γ : ℝ) (hΓ : 0 < Γ) (y z : ℝ) (u v : ℂ) :
+  have _hscalar (Γ : ℝ) (y z : ℝ) (u v : ℂ) :
       IntervalIntegrable (fun x => (f (e + x) : ℂ) *
         scalarBastinBandPairContribution y z (e + x) Γ u v)
         MeasureTheory.volume (-radius) radius :=
     (occupation_offset hr hf).mul_continuousOn
-      ((continuous_scalarBastinBandPairContribution_energy _ _ _ _ _ hΓ.ne').comp
+      ((continuous_scalarBastinBandPairContribution_fixed_width _ _ _ _ _).comp
         (continuous_const.add continuous_id)).continuousOn
-  have _hi (Γ : ℝ) (hΓ : 0 < Γ) (a : TwoBand) : IntervalIntegrable
+  have _hi (Γ : ℝ) (a : TwoBand) : IntervalIntegrable
       (fun x => (f (e+x) : ℂ) * hallPair params a px py Γ (e+x))
       MeasureTheory.volume (-radius) radius :=
     (occupation_offset hr hf).mul_continuousOn
-      ((continuous_scalarBastinBandPairContribution_energy _ _ _ _ _ hΓ.ne').comp
+      ((continuous_scalarBastinBandPairContribution_fixed_width _ _ _ _ _).comp
         (continuous_const.add continuous_id)).continuousOn
   have _hj (Γ : ℝ) (hΓ : 0 < Γ) (a : TwoBand) :=
     hallPair_integrable params a px py (e-radius) (e+radius) Γ f hΓ (by linarith) hf
@@ -205,7 +205,7 @@ theorem tendsto_antisymmetricCleanBastinPointResponse_targetCentered
   rw [hallBlock_gap params b px py hE] at ht
   rw [show ∀ z : ℝ, 2 * Real.pi * -z = -2 * Real.pi * z by intro z; ring] at ht
   simp only [Function.comp_def, Complex.zero_re] at hs
-  have _hpos (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) := _hi Γ Γ.property a
+  have _hpos (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) := _hi Γ a
   have _hpos' (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) := _hj Γ Γ.property a
   have ha (Γ : Set.Ioi (0 : ℝ)) (a : TwoBand) : (∫ x in -radius..radius,
       (f (e + x) : ℂ) * hallPair params a px py Γ (e+x)) =

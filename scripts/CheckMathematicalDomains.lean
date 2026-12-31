@@ -243,6 +243,15 @@ private theorem sqMass {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E
     Integrable (fun x => ‖f x‖ ^ 2) μ :=
   hf.integrable_norm_pow (by decide)
 
+-- The operator norm is scoped. Specialize while that instance is available
+-- so proof search checks the same norm and measure as the MemLp hypothesis.
+open MeasureTheory in
+open scoped Matrix.Norms.Operator in
+private theorem sqMatrixMass {α ι : Type*} [MeasurableSpace α] [Fintype ι]
+    {μ : Measure α} {f : α → Matrix ι ι ℂ} (hf : MemLp f 2 μ) :
+    Integrable (fun x => ‖f x‖ ^ 2) μ :=
+  sqMass hf
+
 open MeasureTheory in
 private theorem sqMassReal {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     {μ : Measure α} {f : α → E} (hf : MemLp f 2 μ) :
@@ -987,7 +996,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         `ContinuousOn.intervalIntegrable_of_Icc, `ContinuousOn.intervalIntegrable]
     else if target.isAppOf `MeasureTheory.Integrable then
       #[`CompactlySupportedContinuousMap.integrable, `MeasureTheory.L2.integrable_inner, `MeasureTheory.integrable_const, `MeasureTheory.integrable_zero,
-        ``sqMass, ``sqMassReal, `MeasureTheory.Integrable.norm, `MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
+        ``sqMass, ``sqMatrixMass, ``sqMassReal, `MeasureTheory.Integrable.norm, `MeasureTheory.Integrable.add, `MeasureTheory.Integrable.sub,
         `MeasureTheory.Integrable.const_mul, `MeasureTheory.Integrable.mul_const,
         `MeasureTheory.Integrable.smul, `MeasureTheory.Integrable.neg, `MeasureTheory.Integrable.ofReal,
         `Continuous.integrable_of_hasCompactSupport]
@@ -1586,17 +1595,26 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
     let f ← onSet a[2]! s
     let g ← onSet a[3]! s
     return some ((a.set! 2 f).set! 3 g)
-  -- Both functions in a continuous-on congruence are used on its set.
-  if op == `ContinuousOn.congr then
+  -- These congruences compare functions only on their common domain.
+  -- Match the EqOn premise to the set in the conclusion. Measures and
+  -- proof arguments stay in the surrounding scope.
+  if #[`ContinuousOn.congr, `MeasureTheory.IntegrableOn.congr_fun,
+      `MeasureTheory.setIntegral_congr_fun].contains op then
     let t ← inferType e
-    if t.isAppOf `ContinuousOn then
+    let s? := if t.isAppOf `ContinuousOn then some t.appArg!
+      else if t.isAppOfArity `MeasureTheory.IntegrableOn 8 then some t.appFn!.appArg!
+      else if t.isAppOfArity `Eq 3 && t.appArg!.isAppOfArity `MeasureTheory.integral 7 &&
+          t.appArg!.appFn!.appArg!.isAppOf `MeasureTheory.Measure.restrict then
+        some t.appArg!.appFn!.appArg!.appArg!
+      else none
+    if let some s := s? then
       let mut a := e.getAppArgs
       for h in a do
         let eq ← inferType h
-        unless eq.isAppOf `Set.EqOn && eq.appArg! == t.appArg! do continue
+        unless eq.isAppOf `Set.EqOn && eq.appArg! == s do continue
         let fs := #[eq.appFn!.appArg!, eq.appFn!.appFn!.appArg!]
         for i in [:a.size] do
-          if fs.contains a[i]! then a := a.set! i (← onSet a[i]! t.appArg!)
+          if fs.contains a[i]! then a := a.set! i (← onSet a[i]! s)
         return some a
   -- In a dominated integrability proof, restrict the function in the
   -- conclusion to the actual measure. The majorant has its own obligations.
@@ -2527,6 +2545,14 @@ private def l2Guard (f : ℝ → ℝ) : Prop :=
 open MeasureTheory in
 private def wrongL2Guard (f g : ℝ → ℝ) : Prop :=
   MemLp g 2 volume ∧ Real.sqrt (∫ x, ‖f x‖ ^ 2) ≤ 1
+open MeasureTheory in
+open scoped Matrix.Norms.Operator in
+private def matrixL2Guard {ι : Type*} [Fintype ι] (f : ℝ → Matrix ι ι ℂ) (μ : Measure ℝ) : Prop :=
+  MemLp f 2 μ ∧ Real.sqrt (∫ x, ‖f x‖ ^ 2 ∂μ) ≤ 1
+open MeasureTheory in
+open scoped Matrix.Norms.Operator in
+private def wrongMatrixL2Guard {ι : Type*} [Fintype ι] (f : ℝ → Matrix ι ι ℂ) (μ ν : Measure ℝ) : Prop :=
+  MemLp f 2 μ ∧ Real.sqrt (∫ x, ‖f x‖ ^ 2 ∂ν) ≤ 1
 private noncomputable def remaining (m n : ℕ) (_h : n ≤ m) :=
   Real.sqrt ((m : ℝ) - n)
 private noncomputable def beyond (m n : ℕ) (_h : m ≤ n) :=
@@ -2595,6 +2621,22 @@ private theorem projectIntegral (f : ℝ → ℝ) (μ : Measure ℝ)
 open MeasureTheory in
 private theorem projectWrongMeasure (f : ℝ → ℝ) (μ ν : Measure ℝ)
     (h : Integrable f μ ∧ (∫ x, f x ∂ν) = 0) : Integrable f μ := h.1
+open MeasureTheory in
+private theorem wrongRestrictedIntegral (f g : ℝ → ℝ) (a b : ℝ)
+    (_h : ∀ x ∈ Set.Ioi b, g x ≠ 0) (hf : IntegrableOn f (Set.Ioi a))
+    (he : Set.EqOn f (fun x => (g x)⁻¹) (Set.Ioi a)) :
+    IntegrableOn (fun x => (g x)⁻¹) (Set.Ioi a) ∧
+      (∫ x in Set.Ioi a, f x) = ∫ x in Set.Ioi a, (g x)⁻¹ := by
+  have hi := hf.congr_fun he measurableSet_Ioi
+  exact ⟨hi, setIntegral_congr_fun measurableSet_Ioi he⟩
+open MeasureTheory in
+private theorem restrictedIntegral (f g : ℝ → ℝ) (a : ℝ)
+    (_h : ∀ x ∈ Set.Ioi a, g x ≠ 0) (hf : IntegrableOn f (Set.Ioi a))
+    (he : Set.EqOn f (fun x => (g x)⁻¹) (Set.Ioi a)) :
+    IntegrableOn (fun x => (g x)⁻¹) (Set.Ioi a) ∧
+      (∫ x in Set.Ioi a, f x) = ∫ x in Set.Ioi a, (g x)⁻¹ := by
+  have hi := hf.congr_fun he measurableSet_Ioi
+  exact ⟨hi, setIntegral_congr_fun measurableSet_Ioi he⟩
 private theorem orderedWindow (a b : ℝ) (hab : a ≤ b) (f : ℝ → ℝ)
     (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) :
     (∫ x in a..b, (f x)⁻¹) = ∫ x in Set.Ioc a b, (f x)⁻¹ :=
@@ -2697,6 +2739,7 @@ run_cmd do
       (``eventualIntegral, true), (``wrongIntegralFilter, false), (``undefinedIntegrand, false),
       (``restrictedFamily, true), (``otherRestriction, false),
       (``remaining, true), (``beyond, false),
+      (``matrixL2Guard, true), (``wrongMatrixL2Guard, false),
       (``l2Guard, true), (``wrongL2Guard, false), (``gapRoot, true), (``wrongGapRoot, false),
       (``positiveCoordinate, true), (``wrongCoordinate, false), (``mappedLimit, true), (``mappedZero, false),
       (``cauchyDiv, true), (``otherCauchy, false),
@@ -2744,6 +2787,7 @@ run_cmd do
       (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``normWindow, true), (``wrongNormWindow, false),
       (``projectIntegral, true), (``projectWrongMeasure, false),
+      (``restrictedIntegral, true), (``wrongRestrictedIntegral, false),
       (``orderedWindow, true), (``wrongOrderedWindow, false),
       (``singletonWindow, true), (``otherSingleton, false),
       (``productOnWindow, true), (``productWithoutBound, false),

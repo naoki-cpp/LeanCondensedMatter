@@ -104,13 +104,20 @@ private theorem radialPV_split {f : ℝ → ℂ} (hf : Continuous f) (hf' : Diff
     hf.continuousOn).intervalIntegrable_of_Icc (μ := volume) (by linarith)
   have _hir := ((continuousOn_radialResolventWeight (away_ne (by linarith) hd hr)).mul
     hf.continuousOn).intervalIntegrable_of_Icc (μ := volume) (by linarith)
-  have _hic := hi (1-δ) (1+δ) (by linarith) (by linarith)
+  have hleft := hi 0 (1-δ) le_rfl (by linarith)
+  have hrest := hi (1-δ) L (by linarith) (by linarith)
+  have hcenter := hi (1-δ) (1+δ) (by linarith) (by linarith)
+  have hright := hi (1+δ) L (by linarith) (by linarith)
   have _hlog : 0 < L ^ 2 - 1 := by nlinarith
   have _hminus : 0 < 2 - δ := by linarith
   have _hplus : 0 < 2 + δ := by positivity
   have _hml : 0 < δ * (2 - δ) := mul_pos hd (by linarith)
   have _hmr : 0 < δ * (2 + δ) := by positivity
   have _hl : 0 < 1 - (1 - δ)^2 := by nlinarith
+  have _hleftEnd : 0 < 1 * (1 - (1 - δ)^2) := by nlinarith
+  have _hrightEnd : 0 < -1 * (1 - (1 + δ)^2) := by nlinarith
+  have _hfar : 0 < -1 * (1 - L^2) := by nlinarith
+  have _hfarNeg : 0 < -(1 - L^2) := by nlinarith
   have _hr : 0 < -(1 - (1 + δ)^2) := by nlinarith
   have he : Real.log ((2 - δ) / (2 + δ)) =
       Real.log (1 - (1-δ)^2) - Real.log (-(1 - (1+δ)^2)) := by
@@ -119,9 +126,7 @@ private theorem radialPV_split {f : ℝ → ℂ} (hf : Continuous f) (hf' : Diff
       Real.log_div (by linarith) (by linarith)]
     ring
   rw [radialPV, ← intervalIntegral.integral_add_adjacent_intervals
-    (hi 0 (1-δ) le_rfl (by linarith)) (hi _ L (by linarith) (by linarith)),
-    ← intervalIntegral.integral_add_adjacent_intervals
-      (hi (1-δ) (1+δ) (by linarith) (by linarith)) (hi _ L (by linarith) (by linarith)),
+    hleft hrest, ← intervalIntegral.integral_add_adjacent_intervals hcenter hright,
     integral_away hf hf' le_rfl (by linarith) hd hl 1 (by
       intro x hx
       nlinarith [hx.1, hx.2]),
@@ -281,7 +286,8 @@ private theorem tendsto_boundary :
     ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add hl hr)) hm))
     hlog)) (norm_nonneg _) hK.le).trans ?_
   unfold B C
-  rw [Real.log_div hmδ.ne' hpδ.ne', abs_of_pos hd, min_eq_left hd']
+  have hδ : min |δ| (1 / 2) = δ := by rw [abs_of_pos hd, min_eq_left hd']
+  rw [Real.log_div hmδ.ne' hpδ.ne', hδ]
   apply le_of_eq
   ring
 

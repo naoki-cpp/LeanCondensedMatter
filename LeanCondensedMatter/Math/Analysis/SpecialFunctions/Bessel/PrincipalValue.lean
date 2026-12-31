@@ -184,6 +184,8 @@ theorem integral_radialPV_comm (L R : ℝ) {S : ℝ} (hL : 1 < L) (hR : S ≤ R)
       (Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioc_subset_Icc_self)
   have hF (x : ℝ) : Continuous fun s => F s x := hc.comp (continuous_id.prodMk continuous_const)
   have _hiF (x : ℝ) := (hF x).intervalIntegrable (μ := volume) S R
+  have hsetF (x : ℝ) : Integrable (fun s => F s x) (volume.restrict (Set.Ioc S R)) :=
+    (_hiF x).1
   have _hU (s : ℝ) : Integrable (shellRemainder (F s)) (volume.restrict (Set.Ioc 0 L)) :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hn).mp (h s)
   have _hV (x : ℝ) : Integrable (fun s => shellRemainder (F s) x)
@@ -203,23 +205,42 @@ theorem integral_radialPV_comm (L R : ℝ) {S : ℝ} (hL : 1 < L) (hR : S ≤ R)
     filter_upwards [ae_restrict_mem measurableSet_Ioc,
       ae_restrict_of_ae ((volume : Measure ℝ).ae_ne 1)] with x hx hn'
     have _hg := radial_gap_ne hx.1.le hn'
+    have hdiff : Integrable (fun s => F s x - F s 1) (volume.restrict (Set.Ioc S R)) :=
+      (hsetF x).sub (hsetF 1)
+    have hnum := hdiff.const_mul (x : ℂ)
+    have _hquot := hnum.div_const (1 - (x : ℂ)^2)
     simp only [shellRemainder_eq _ hx.1.le hn', intervalIntegral.integral_of_le hR]
-    rw [integral_div, integral_const_mul, integral_sub
-      ((hF x).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self)
-      ((hF 1).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self)]
+    rw [integral_div, integral_const_mul, integral_sub (hsetF x) (hsetF 1)]
+  have _hlog : 0 < L ^ 2 - 1 := by nlinarith
+  have hconst := (hsetF 1).const_mul ((Real.log (L ^ 2 - 1) : ℂ) / 2)
+  have hsub : Integrable (fun s =>
+      (∫ x in Set.Ioc 0 L, shellRemainder (F s) x) - (Real.log (L ^ 2 - 1) : ℂ) / 2 * F s 1)
+      (volume.restrict (Set.Ioc S R)) := hleft.sub hconst
   have houter : IntervalIntegrable (fun s => radialPV L (F s) hL (h s)) volume S R := by
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hR]
     simp only [radialPV, intervalIntegral.integral_of_le hn]
-    exact hleft.sub (((hF 1).const_mul _).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self)
-  refine ⟨houter, (intervalIntegrable_iff_integrableOn_Ioc_of_le hn).mpr
-    (hright.congr he), ?_⟩
+    exact hsub
+  have hrow := hright.congr he
+  have hirow : IntervalIntegrable
+      (shellRemainder (fun x => ∫ s in S..R, F s x)) volume 0 L :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hn).mpr hrow
+  refine ⟨houter, hirow, ?_⟩
+  simp only [intervalIntegral.integral_of_le hR] at he
+  have hsetRow := hright.congr he
+  have _hsetPV : IntervalIntegrable
+      (shellRemainder (fun x => ∫ s in Set.Ioc S R, F s x)) volume 0 L :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hn).mpr hsetRow
+  have _houter : IntervalIntegrable (fun s =>
+      (∫ x in (0 : ℝ)..L, shellRemainder (F s) x) - (Real.log (L ^ 2 - 1) : ℂ) / 2 * F s 1)
+      volume S R := houter
+  have _houterSet : IntervalIntegrable (fun s =>
+      (∫ x in Set.Ioc 0 L, shellRemainder (F s) x) - (Real.log (L ^ 2 - 1) : ℂ) / 2 * F s 1)
+      volume S R := (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).mpr hsub
   unfold radialPV
   simp only [intervalIntegral.integral_of_le hR, intervalIntegral.integral_of_le hn]
-  rw [integral_sub hleft (((hF 1).const_mul _).integrableOn_Icc.mono_set
-    Set.Ioc_subset_Icc_self), integral_const_mul]
+  rw [integral_sub hleft hconst, integral_const_mul]
   have hswap : (∫ s in Set.Ioc S R, ∫ x in Set.Ioc 0 L, shellRemainder (F s) x) =
       ∫ x in Set.Ioc 0 L, ∫ s in Set.Ioc S R, shellRemainder (F s) x := integral_integral_swap hi
-  simp only [intervalIntegral.integral_of_le hR] at he
   rw [hswap, integral_congr_ae he]
 
 end

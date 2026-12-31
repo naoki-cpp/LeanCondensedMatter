@@ -188,10 +188,15 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
     rw [inPlanePauliOperator_eq_toEuclideanCLM]
     simp [Matrix.cons_val_zero, Matrix.cons_val_one]
   have hc := continuous_continuumBornPauliXSandwich v m p probeEnergy disorderStrength hbar hd
+  have _horig := hc.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+  simp_rw [fun side θ => continuumBornPauliGreenOperator_polar_eq
+    side v m p θ probeEnergy disorderStrength hbar hd] at hc
+  have _hpolar := hc.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+  rw [hbare] at hc
+  have _hi := hc.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   unfold continuumBornAngularRetardedAdvancedPauliXIntegral
   simp_rw [fun side θ => continuumBornPauliGreenOperator_polar_eq
-    side v m p θ probeEnergy disorderStrength hbar hd, hbare] at hc ⊢
-  have _hi := hc.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+    side v m p θ probeEnergy disorderStrength hbar hd, hbare]
   rw [integral_polarPauliOperator_inPlane_sandwich]
   simp [continuumBornRetardedAdvancedPauliXAngularCoefficient,
     inPlanePauliOperator_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -412,6 +417,11 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
   have _hq := continuous_continuumBornRARadialQuotient hwidth
   have _hc := continuous_continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
     0 hwidth
+  have _hi := _hc.intervalIntegrable (μ := volume) 0 pMax
+  unfold continuumBornRetardedAdvancedPauliXCurrentRungRadialIntegrandReal
+    continuumBornRetardedAdvancedPauliXAngularNumerator at _hc
+  simp only [Matrix.cons_val_zero] at _hc
+  have _hclosed := _hc.intervalIntegrable (μ := volume) 0 pMax
   let A : ℝ :=
     (1 - continuumBornDampingScale v disorderStrength hbar ^ 2) *
       (probeEnergy ^ 2 - m ^ 2)
@@ -450,24 +460,16 @@ theorem finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_
     simpa [A, B, continuumBornRADenominatorProduct,
       continuumBornRADenominatorCenter, mul_comm] using hradial]
   unfold continuumBornRetardedAdvancedCurrentRungArctanPhase
-  dsimp [A, B]
-  rw [show
-      (v ^ 2 * pMax ^ 2 -
-          (1 - continuumBornDampingScale v disorderStrength hbar ^ 2) *
-            (probeEnergy ^ 2 - m ^ 2)) /
-          continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar =
-        -(((probeEnergy ^ 2 - m ^ 2) *
-              (1 - continuumBornDampingScale v disorderStrength hbar ^ 2) -
-            v ^ 2 * pMax ^ 2) /
-          continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar) by
-    ring]
-  rw [Real.arctan_neg]
-  unfold continuumBornRADenominatorCenter
+  simp only [continuumBornRADenominatorCenter, zero_pow (by decide : 2 ≠ 0), mul_zero, sub_zero]
+  rw [show (v ^ 2 * pMax ^ 2 - A) / B = -((A - v ^ 2 * pMax ^ 2) / B) by
+    rw [← neg_div, neg_sub], Real.arctan_neg]
+  generalize Real.arctan ((A - v ^ 2 * pMax ^ 2) / B) = θ
+  generalize Real.arctan (A / B) = φ
   rw [continuumBornDisorderMeasurePrefactor_eq_dampingScale
     v disorderStrength hbar hv hhbar]
-  unfold continuumBornRADenominatorWidth
+  dsimp [B, continuumBornRADenominatorWidth]
   field_simp [hv, hhbar, hgamma, hsum, Real.pi_ne_zero]
-  ring_nf
+  ring
 
 theorem sq_add_sq_ne_zero_of_metallic {m E : ℝ} (h : |m| < E) : E ^ 2 + m ^ 2 ≠ 0 :=
   (add_pos_of_pos_of_nonneg (sq_pos_of_pos ((abs_nonneg m).trans_lt h)) (sq_nonneg m)).ne'

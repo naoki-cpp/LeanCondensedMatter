@@ -42,6 +42,8 @@ private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
         v m probeEnergy disorderStrength hbar pMax 0 *
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
         1 0 v m probeEnergy disorderStrength hbar pMax := by
+  have _hweight := (continuousOn_bornDysonBoundaryRadialWeight v m probeEnergy disorderStrength hbar
+    pMax hden).intervalIntegrable (μ := volume)
   simp only [finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
     fun i => finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral
       i 0 v m probeEnergy disorderStrength hbar pMax hden]

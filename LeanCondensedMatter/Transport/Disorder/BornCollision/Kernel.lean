@@ -130,6 +130,12 @@ private theorem finiteTimeRegularizedBornCollisionIntegral_eq_average
     ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos η t A =
       ((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average (fun ω =>
         ∫ τ in (0 : ℝ)..t, ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ) := by
+  have havg : IntervalIntegrable (fun τ => ensemble.average (fun ω =>
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) volume 0 t := by
+    simp_rw [ensemble.average_configurationBornCollisionKernel_eq]
+    exact ensemble.intervalIntegrable_regularizedBornCollisionKernel hbar hbar_pos η A t
+  have _hsum := havg
+  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply] at _hsum
   unfold finiteTimeRegularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
   congr 1
@@ -165,6 +171,14 @@ theorem regularizedBornCollisionIntegral_eq_integral_kernel
     ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A =
       ((1 / hbar ^ 2 : ℝ) : ℂ) •
         ∫ τ in Set.Ioi (0 : ℝ), ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ := by
+  have havg : Integrable (fun τ => ensemble.average (fun ω =>
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) (volume.restrict (Set.Ioi 0)) := by
+    simp_rw [ensemble.average_configurationBornCollisionKernel_eq]
+    exact ensemble.integrable_regularizedBornCollisionKernel hbar hbar_pos η hη A
+  have _hsum : Integrable (fun τ => ∑ ω, (ensemble.law.weights ω : ℂ) •
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)
+      (volume.restrict (Set.Ioi 0)) := by
+    simpa only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply] using havg
   unfold regularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
   congr 1
@@ -272,8 +286,18 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
   change c • (c • ensemble.average _) =
     -(((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average _)
   rw [smul_smul, hc, ← neg_smul]
-  simp only [configurationBornCollisionKernel, Function.comp_apply, backwardHeisenbergLaplaceIntegrand,
-    Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_smul]
+  have heq (ω : Ω) (τ : ℝ) :
+      ensemble.configurationBornCollisionKernel hbar hbar_pos 0 ω A τ =
+      ⁅(ensemble.impurityPotential ω).1, (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆ := by
+    simp only [configurationBornCollisionKernel, Function.comp_apply, backwardHeisenbergLaplaceIntegrand,
+      Complex.ofReal_zero, neg_zero, zero_mul, Complex.exp_zero, one_smul]
+    rfl
+  have hk (ω : Ω) : Continuous (fun τ : ℝ =>
+      ⁅(ensemble.impurityPotential ω).1, (⁅E (-τ) (ensemble.impurityPotential ω).1, A⁆)⁆) := by
+    simp_rw [← heq]
+    exact ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos 0 ω A
+  have _hkint (ω : Ω) := (hk ω).intervalIntegrable (μ := volume) 0 t
+  simp_rw [heq]
   have hpoint (ω : Ω) :
       ⁅(ensemble.impurityPotential ω).1, E (-t) (∫ s in (0 : ℝ)..t,
         E s ⁅(ensemble.impurityPotential ω).1, E (t - s) A⁆)⁆ =
@@ -294,11 +318,17 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
         ((continuous_heisenbergEvolution system A).comp (continuous_const.sub continuous_id))
     have hi : IntervalIntegrable f MeasureTheory.volume 0 t :=
       hf.intervalIntegrable 0 t
+    have _hmap : IntervalIntegrable (fun x => ⁅V, E (-t) (f x)⁆) volume 0 t := by
+      simp_rw [← hL, ← hC]
+      exact ((C.comp L).continuous.comp hf).intervalIntegrable 0 t
     have hmap := ((C.comp L).intervalIntegral_comp_comm hi).symm
     simp only [ContinuousLinearMap.comp_apply, hL, hC] at hmap
     change ⁅V, E (-t) (∫ s in (0 : ℝ)..t, f s)⁆ = _
     rw [hmap]
     let k : ℝ → Op := fun τ => ⁅V, (⁅E (-τ) V, A⁆)⁆
+    have _hint : IntervalIntegrable k volume 0 t := (hk ω).intervalIntegrable 0 t
+    have _hrev : IntervalIntegrable (fun s => k (t - s)) volume 0 t :=
+      ((hk ω).comp (continuous_const.sub continuous_id)).intervalIntegrable 0 t
     calc
       _ = ∫ s in (0 : ℝ)..t, k (t - s) := by
         apply intervalIntegral.integral_congr

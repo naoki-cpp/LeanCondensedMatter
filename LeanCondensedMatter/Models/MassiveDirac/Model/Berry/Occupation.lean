@@ -142,10 +142,14 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_lower_eq
     zeroTemperatureOccupiedBandBerryWeightCutoff .lower m εF Λ =
       energyShellBerryWeight .lower m |m| Λ (or_iff_not_imp_right.mpr abs_pos.mpr)
         (hmF.trans hFΛ) := by
+  have _hi := intervalIntegrable_occupiedBerryDensity .lower m εF Λ (hmF.trans hFΛ)
+  have _hr := intervalIntegrable_radialBerryEnergyDensity .lower m |m| Λ
+    (or_iff_not_imp_right.mpr abs_pos.mpr) (hmF.trans hFΛ)
   by_cases hm : m = 0
-  · simp [zeroTemperatureOccupiedBandBerryWeightCutoff,
-      zeroTemperatureOccupiedRadialBerryEnergyDensity, energyShellBerryWeight,
-      radialBerryEnergyDensity, hm]
+  · have hzero (ε : ℝ) : radialBerryEnergyDensity .lower m ε = 0 := by
+      rw [radialBerryEnergyDensity, hm, mul_zero, zero_div, neg_zero, zero_mul]
+    simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_left (hmF.trans hFΛ),
+      zeroTemperatureOccupiedRadialBerryEnergyDensity, energyShellBerryWeight, hzero, mul_zero]
   · have hmAbsPos : 0 < |m| := abs_pos.mpr hm
     have hmΛ : |m| ≤ Λ := hmF.trans hFΛ
     simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_left hmΛ, energyShellBerryWeight]
@@ -166,14 +170,24 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq
     (m εF Λ : ℝ) (hmF : |m| ≤ εF) (hFΛ : εF ≤ Λ) :
     zeroTemperatureOccupiedBandBerryWeightCutoff .upper m εF Λ =
       energyShellBerryWeight .upper m |m| εF (or_iff_not_imp_right.mpr abs_pos.mpr) hmF := by
+  have _hi := intervalIntegrable_occupiedBerryDensity .upper m εF Λ (hmF.trans hFΛ)
+  have _hr := intervalIntegrable_radialBerryEnergyDensity .upper m |m| εF
+    (or_iff_not_imp_right.mpr abs_pos.mpr) hmF
+  have hΛ := intervalIntegrable_radialBerryEnergyDensity .upper m |m| Λ
+    (or_iff_not_imp_right.mpr abs_pos.mpr) (hmF.trans hFΛ)
+  have _hcut : IntervalIntegrable (fun ε => if ε < εF then radialBerryEnergyDensity .upper m ε else 0)
+      volume |m| Λ := by
+    apply _hi.congr
+    intro ε _
+    simp only [zeroTemperatureOccupiedRadialBerryEnergyDensity, bandSign, one_mul,
+      zeroTemperatureOccupation, ite_mul, zero_mul]
   simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_left (hmF.trans hFΛ), energyShellBerryWeight]
   simpa only [zeroTemperatureOccupiedRadialBerryEnergyDensity,
     bandSign, one_mul, zeroTemperatureOccupation, ite_mul, zero_mul,
     Set.indicator, Set.mem_Iio] using
     (MeasureTheory.integral_indicator_Iio (μ := volume)
       (fun ε => radialBerryEnergyDensity .upper m ε) hmF hFΛ
-      (intervalIntegrable_radialBerryEnergyDensity .upper m |m| Λ
-        (or_iff_not_imp_right.mpr abs_pos.mpr) (hmF.trans hFΛ)))
+      hΛ)
 
 /-- Metallic Berry weight, including the vanishing massless endpoint. -/
 def metallicBerryWeightUV (m εF : ℝ) : ℝ :=

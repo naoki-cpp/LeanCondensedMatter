@@ -235,7 +235,7 @@ theorem tendsto_integral_gaussianCrossedTraceKernel_of_window_tail
   intro ε hε
   let C := k * (Fintype.card ι : ℝ) * M
   have hC : 0 ≤ C := by dsimp [C]; positivity
-  have _hc : C + 1 ≠ 0 := by positivity
+  have hc : C + 1 ≠ 0 := by positivity
   let δ := ε / (C + 1)
   have hδ : 0 < δ := by dsimp [δ]; positivity
   obtain ⟨n, hn⟩ := htail δ hδ
@@ -245,13 +245,13 @@ theorem tendsto_integral_gaussianCrossedTraceKernel_of_window_tail
   refine (norm_gaussianCrossedTraceTensor_le d (G u) (A u) (J u) r 0 1).trans ?_
   change k * (Fintype.card ι : ℝ) * (‖J u 0 r‖ * ‖J u 1 (t r)‖) *
     (‖G u (-r)‖ * ‖S u r‖) ≤ _
-  have heq : δ * (C + 1) = ε := div_mul_cancel₀ _ (by linarith : C + 1 ≠ 0)
-  have hsmall : δ * C ≤ ε := by linarith
+  have hsmall : δ * C ≤ ε :=
+    (mul_le_mul_of_nonneg_left (lt_add_one C).le hδ.le).trans_eq (div_mul_cancel₀ _ hc)
   calc
     _ ≤ k * (Fintype.card ι : ℝ) * (δ * M) * (‖G u (-r)‖ * ‖S u r‖) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
         (mul_le_mul hr.1 hr.2 (norm_nonneg _) hδ.le) (by positivity)) (by positivity)
-    _ = (δ * C) * (‖G u (-r)‖ * ‖S u r‖) := by dsimp [C]; ring
+    _ = (δ * C) * (‖G u (-r)‖ * ‖S u r‖) := by dsimp [C]; ac_rfl
     _ ≤ _ := mul_le_mul_of_nonneg_right hsmall (by positivity)
 
 end

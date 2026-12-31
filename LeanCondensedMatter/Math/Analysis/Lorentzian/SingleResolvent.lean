@@ -59,6 +59,7 @@ private theorem radialSingleResolvent_bound
   let L := fun p : ℝ => (z.re - v ^ 2 * p ^ 2) ^ 2 + δ ^ 2
   have hL (p : ℝ) : 0 < L p := by dsimp [L]; positivity
   have hDc : Continuous D := by unfold D; fun_prop
+  have _hn (p : ℝ) : 0 ≤ Complex.normSq (D p) := Complex.normSq_nonneg _
   have hAc : Continuous fun p : ℝ => p / Complex.normSq (D p) :=
     continuous_id.div (Complex.continuous_normSq.comp hDc) (fun p => (Complex.normSq_pos.mpr (hz p)).ne')
   have hBc : Continuous fun p : ℝ => p / L p :=
@@ -85,7 +86,7 @@ private theorem radialSingleResolvent_bound
     rw [Complex.normSq_eq_norm_sq]
     dsimp [a, b, c, L]
     simp only [div_eq_mul_inv, mul_inv_rev] at hh ⊢
-    convert hh using 1 <;> ring
+    simpa only [mul_add, mul_assoc, mul_left_comm, mul_comm] using hh
   rw [intervalIntegral.integral_add
       (f := fun p => a * (p / Complex.normSq (D p)) + b * (p / L p)) (g := fun p => c * p)
       ((hAc.const_mul a).add (hBc.const_mul b) |>.intervalIntegrable 0 P)
@@ -112,20 +113,28 @@ theorem tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell
     (hz : ∀ᶠ q in l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0)
     (hM : l.IsBoundedUnder (· ≤ ·) fun q => w q *
       (∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))) :
+    have _hi : ∀ᶠ q in l, IntervalIntegrable (fun p : ℝ =>
+        p / ‖z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖) MeasureTheory.volume 0 P := by
+      refine hz.mono ?_
+      intro q hq
+      exact (continuous_id.div (by fun_prop) (fun p => norm_ne_zero_iff.mpr (hq p))).intervalIntegrable _ _
     Tendsto (fun q => √(w q) * ∫ p in (0 : ℝ)..P, p / ‖z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖)
       l (nhds 0) := by
+  intro hi
   obtain ⟨C, hC⟩ := hM
   change ∀ᶠ q in l, w q * (∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) ≤ C at hC
-  let t := fun q => √(√(√(w q)))
+  let t := fun q => √(√(√|w q|))
   have hw0 := tendsto_nhdsWithin_iff.mp hw
-  have ht : Tendsto t l (nhds 0) := by simpa only [t, Real.sqrt_zero] using hw0.1.sqrt.sqrt.sqrt
+  have ht : Tendsto t l (nhds 0) := by simpa only [t, abs_zero, Real.sqrt_zero] using hw0.1.abs.sqrt.sqrt.sqrt
   have hu := ((ht.mul_const C).add (ht.mul_const (Real.pi / (2 * v ^ 2)))).add
     ((ht.pow 2).mul_const (P ^ 2 / 2))
   have hu0 : Tendsto (fun q => t q * C + t q * (Real.pi / (2 * v ^ 2)) +
       (t q) ^ 2 * (P ^ 2 / 2)) l (nhds 0) := by simpa using hu
   apply squeeze_zero' _ _ hu0
-  · refine hz.mono ?_
-    intro q hzq
+  · refine (hw0.2.and hz).mono ?_
+    intro q hq
+    have _hw : 0 < w q := hq.1
+    have _hz := hq.2
     exact mul_nonneg (Real.sqrt_nonneg _) (intervalIntegral.integral_nonneg hP fun p hp =>
       div_nonneg hp.1 (norm_nonneg _))
   · refine hC.mp ?_
@@ -136,7 +145,9 @@ theorem tendsto_sqrt_mul_radialSingleResolvent_of_bounded_shell
     intro hCq
     have hwq : 0 < w q := hq
     have htq : 0 < t q := by dsimp [t]; positivity
-    have ht2 : (t q) ^ 2 = √(√(w q)) := Real.sq_sqrt (Real.sqrt_nonneg _)
+    have ht2 : (t q) ^ 2 = √(√(w q)) := by
+      dsimp only [t]
+      rw [abs_of_pos hwq, Real.sq_sqrt (Real.sqrt_nonneg _)]
     have ht4 : √(w q) / (t q) ^ 2 = (t q) ^ 2 := by
       rw [div_eq_iff (pow_ne_zero 2 htq.ne'), ht2, ← sq]
       exact (Real.sq_sqrt (Real.sqrt_nonneg _)).symm

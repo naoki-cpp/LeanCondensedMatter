@@ -121,6 +121,12 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
     rw [boundaryRAProduct_eq v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar hmetal hcutoff]
     exact Complex.ofReal_ne_zero.mpr (ne_of_gt (add_pos_of_nonneg_of_pos
       (sq_nonneg _) (sq_pos_of_pos hw)))
+  have _hweight := (continuousOn_bornDysonBoundaryRadialWeight v m probeEnergy disorderStrength hbar
+    pMax hden).intervalIntegrable (μ := volume)
+  have _hD (p : ℝ) :
+      (boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
+        boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2 ≠ 0 :=
+    (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hw)).ne'
   have _hc : Continuous (fun p : ℝ =>
       p / ((boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
         boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)) := by
@@ -130,16 +136,18 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
     exact Continuous.div (f := fun p : ℝ => p) (g := fun p : ℝ =>
       (boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
         boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2) continuous_id hD
-      (fun p => ne_of_gt (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hw)))
+      _hD
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral
     output 0 v m probeEnergy disorderStrength hbar pMax hden]
   congr 1
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_ofReal]
   apply intervalIntegral.integral_congr
-  intro p _
+  intro p hp
+  have _hn := hden p hp
+  have _hcD := Complex.ofReal_ne_zero.mpr (_hD p)
   simp only [boundaryRAProduct_eq v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar hmetal hcutoff,
     Complex.ofReal_mul, Complex.ofReal_inv, div_eq_mul_inv]
-  ring
+  ac_rfl
 
 /-- The physical retarded Born-Dyson spectral shell has a **positive**
 imaginary width approaching zero from above, and a real center converging
@@ -282,13 +290,20 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
   have hscaledQ := (tendsto_const_nhds (x := 2 * Real.pi)).mul hQ
   have _hQevent := hscaledQ.eventually_ne hdenNe
   have hscaleClosed := hscaledQ.inv₀ hdenNe
+  have hwidthPos : ∀ᶠ w in l, 0 < width w := hwidth.eventually self_mem_nhdsWithin
+  have _hwidthNe : ∀ᶠ w in l, 2 * v ^ 2 * width w ≠ 0 :=
+    hwidthPos.mono fun _ hw => mul_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero 2 hvelocity)) hw.ne'
   have hscale :
       Tendsto (fun disorderStrength =>
         scale disorderStrength * (2 * v ^ 2 * width disorderStrength)⁻¹) l
         (nhds ((2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))⁻¹)) := by
     apply Tendsto.congr' ?_ hscaleClosed
-    filter_upwards [self_mem_nhdsWithin,
-      hQ.eventually (Ioi_mem_nhds hsum)] with disorderStrength hdisorder hQPos
+    have hw : ∀ᶠ w : ℝ in l, 0 < w := self_mem_nhdsWithin
+    refine ((hw.and (hQ.eventually (Ioi_mem_nhds hsum))).and _hwidthNe).mono ?_
+    intro disorderStrength h
+    have hdisorder := h.1.1
+    have hQPos := h.1.2
+    have _hne := h.2
     have hgammaNe : continuumBornDampingScale v disorderStrength hbar ≠ 0 := by
       unfold continuumBornDampingScale
       exact div_ne_zero (ne_of_gt hdisorder)
@@ -420,6 +435,10 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
       star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, ← hs]
     exact Complex.mul_conj _
+  have hn (p : ℝ) : (Complex.normSq (D p) : ℂ) ≠ 0 := by
+    rw [← hd]
+    exact finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+      v m p E η W hbar P hη hW hP
   unfold finiteCutoffContinuumBornDysonCurrentRungVector
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
     0 0 v m E η W hbar P hη hW hP]
@@ -433,7 +452,8 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
       0 0 v m p E η W hbar P (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
         v m p E η W hbar P hη hW hP), hd]
-  dsimp [D]
+  have _hn := hn p
+  dsimp [D] at _hn ⊢
   push_cast
   ring
 

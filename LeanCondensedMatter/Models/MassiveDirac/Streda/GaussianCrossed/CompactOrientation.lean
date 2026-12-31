@@ -166,13 +166,17 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
     (J q .advanced 0) (J q .retarded 1) (J q .advanced 1) r q.1 hW a b t hX hY
     (fun x i j => hG i j x hW) (fun x i j => hA i j x hW)
 
-private theorem intervalIntegrable_polar_angle {f : (Fin 2 → ℝ) → ℂ}
+/-- A continuous displacement integrand is integrable on each angular slice,
+including the polar Jacobian. -/
+theorem intervalIntegrable_polar_angle {f : (Fin 2 → ℝ) → ℂ}
     (hf : Continuous f) (ρ : ℝ) :
     IntervalIntegrable (fun θ => (ρ : ℂ) * f (polarPoint2D ρ θ)) volume 0 (2 * Real.pi) :=
   ((hf.comp (continuous_polarPoint2D (continuous_const (y := ρ)) continuous_id)).const_mul
     (ρ : ℂ)).intervalIntegrable _ _
 
-private theorem intervalIntegrable_polar_radius {f : (Fin 2 → ℝ) → ℂ}
+/-- The angular integral of a continuous displacement integrand is integrable
+over each finite radius interval. -/
+theorem intervalIntegrable_polar_radius {f : (Fin 2 → ℝ) → ℂ}
     (hf : Continuous f) (R : ℝ) :
     IntervalIntegrable (fun ρ => ∫ θ in (0 : ℝ)..2 * Real.pi,
       (ρ : ℂ) * f (polarPoint2D ρ θ)) volume 0 R := by
@@ -198,7 +202,9 @@ private theorem disk_le (f : (Fin 2 → ℝ) → ℂ) (R c : ℝ) (hR : 0 ≤ R)
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hρ.1.le]
   exact mul_le_mul hρ.2 (h _) (norm_nonneg _) hR
 
-private theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l : Filter Q}
+/-- Uniform convergence to zero controls the polar integral on every fixed disk
+once the integrands are eventually continuous. -/
+theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l : Filter Q}
     {f : Q → (Fin 2 → ℝ) → ℂ} {R : ℝ} (hR : 0 ≤ R)
     (hu : TendstoUniformly f (fun _ => 0) l) (hf : ∀ᶠ q in l, Continuous (f q)) :
     Tendsto (fun q => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,

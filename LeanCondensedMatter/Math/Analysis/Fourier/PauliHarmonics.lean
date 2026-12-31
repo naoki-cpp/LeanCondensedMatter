@@ -86,7 +86,9 @@ theorem integral_trace_polarPauliOperator_inPlane_sandwich
     simpa only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
       using _hL
   convert L.intervalIntegral_comp_comm hrungIntegrable using 1
-  · simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
+  · apply intervalIntegral.integral_congr
+    intro θ _
+    simp only [L, rung, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', mul_assoc]
   · dsimp only [rung]
     rw [integral_polarPauliOperator_inPlane_sandwich]
     exact (trace_inPlanePauliOperator measured q

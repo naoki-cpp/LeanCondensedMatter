@@ -113,8 +113,7 @@ theorem tendsto_hallMomentumTerms
       apply (hscaled.comp hval).mono_right
       apply le_of_eq
       apply congrArg nhds
-      push_cast
-      ring)
+      norm_cast)
     refine Eventually.of_forall fun W => ?_
     have hdisorderC : (W.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (show 0 < W.1 from W.2).ne'
     dsimp [Function.comp_def, q, measure, weightedMomentumMeasurePrefactor]
@@ -148,8 +147,7 @@ theorem tendsto_hallMomentumTerms
       apply (hscaled.comp hval).mono_right
       apply le_of_eq
       apply congrArg nhds
-      push_cast
-      ring)
+      norm_cast)
     refine Eventually.of_forall fun W => ?_
     have hdisorderC : (W.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (show 0 < W.1 from W.2).ne'
     dsimp [Function.comp_def, q, measure, weightedMomentumMeasurePrefactor]

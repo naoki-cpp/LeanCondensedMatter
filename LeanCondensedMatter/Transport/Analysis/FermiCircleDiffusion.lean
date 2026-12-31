@@ -93,36 +93,41 @@ theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs 
       (∀ θ, s * g θ + b * Real.cos θ * f θ - circleCollision (fun _ => r) g θ = 0) := by
   let a := s + r
   let K := circleStreamingMoment a b (add_pos hs hr)
-  let M := uniformCircleDensityResponse r s b hr hs
+  generalize hMdef : uniformCircleDensityResponse r s b hr hs = M
   have ha : 0 < a := add_pos hs hr
   have hK : 0 ≤ K := le_trans (by positivity) (circleStreamingMoment_bounds a b ha).1
   have hden : s + r * b ^ 2 * K ≠ 0 :=
     (add_pos_of_pos_of_nonneg hs (mul_nonneg (mul_nonneg hr.le (sq_nonneg _)) hK)).ne'
-  have hM : M * (s + r * b ^ 2 * K) = 1 - b ^ 2 * K :=
-    (div_mul_cancel₀ _ hden)
-  let d := fun θ : ℝ => a ^ 2 + b ^ 2 * Real.cos θ ^ 2
+  have hM : M * (s + r * b ^ 2 * K) = 1 - b ^ 2 * K := by
+    rw [← hMdef]
+    exact div_mul_cancel₀ _ hden
+  set d := fun θ : ℝ => a ^ 2 + b ^ 2 * Real.cos θ ^ 2 with hdef
+  clear_value d
   let f := fun θ => (1 + r * M) * (a / d θ)
   let g := fun θ => (1 + r * M) * (-b * Real.cos θ / d θ)
-  have hd : ∀ θ, d θ ≠ 0 := fun θ => (shellDen_pos a b θ ha).ne'
-  have df : Continuous d := by dsimp [d]; fun_prop
-  have hf : Continuous f := continuous_const.mul (continuous_const.div df hd)
-  have hg : Continuous g := continuous_const.mul ((by fun_prop : Continuous
-    (fun θ => -b * Real.cos θ)).div df hd)
+  have hd : ∀ θ, d θ ≠ 0 := by
+    rw [hdef]
+    exact fun θ => (shellDen_pos a b θ ha).ne'
+  have df : Continuous d := by rw [hdef]; fun_prop
+  have hf : Continuous f := ((continuous_const (y := a)).div df hd).const_mul _
+  have hg : Continuous g := ((by fun_prop : Continuous
+    (fun θ => -b * Real.cos θ)).div df hd).const_mul _
   have pf : Function.Periodic f (2 * Real.pi) := fun θ => by
-    simp [f, d, Real.cos_add_two_pi]
+    simp [f, hdef, Real.cos_add_two_pi]
   have pg : Function.Periodic g (2 * Real.pi) := fun θ => by
-    simp [g, d, Real.cos_add_two_pi]
+    simp [g, hdef, Real.cos_add_two_pi]
   have mf : (⨍ θ in (0 : ℝ)..(2 * Real.pi), f θ) = M := by
     rw [show f = (fun θ => ((1 + r * M) / a) *
         (1 - b ^ 2 * (Real.cos θ ^ 2 / d θ))) by
       funext θ
-      dsimp [f, d]
-      field_simp [hd θ, ha.ne']
+      simp only [f, hdef]
+      field_simp [(shellDen_pos a b θ ha).ne', ha.ne']
       ring]
     rw [average_const_mul, setAverage_fun_sub (f := fun _ => (1 : ℝ))
       (g := fun θ => b ^ 2 * (Real.cos θ ^ 2 / d θ)) continuous_const.integrableOn_uIoc
       ((Continuous.div (by fun_prop) df hd).intervalIntegrable 0 (2 * Real.pi) |>.const_mul (b ^ 2)).def',
       intervalAverage_const Real.two_pi_pos.ne, average_const_mul]
+    rw [hdef]
     change (1 + r * M) / a * (1 - b ^ 2 * K) = M
     field_simp [ha.ne']
     dsimp [a]
@@ -130,26 +135,24 @@ theorem uniformCircleDensityResponse_realization (r s b : ℝ) (hr : 0 < r) (hs 
   have mg : (⨍ θ in (0 : ℝ)..(2 * Real.pi), g θ) = 0 := by
     have htrans := pg.intervalAverage_comp_add_right hg Real.two_pi_pos.ne Real.pi
     have hneg (θ : ℝ) : g (θ + Real.pi) = (-1) * g θ := by
-      simp only [g, d, Real.cos_add_pi, neg_sq]
-      ring
+      have hdπ : d (θ + Real.pi) = d θ := by simp [hdef, Real.cos_add_pi]
+      simp only [g, hdπ, Real.cos_add_pi, mul_neg, neg_div, neg_one_mul]
     simp_rw [hneg] at htrans
     rw [average_const_mul] at htrans
     linarith
   refine ⟨f, g, hf, hg, pf, pg, mf, mg, ?_, ?_⟩
   · intro θ
     rw [circleCollision_uniform r f hf pf, mf]
-    dsimp [f, g, d]
-    have hd' := hd θ
-    dsimp [d] at hd'
-    field_simp [hd']
+    dsimp [f, g]
+    field_simp [hd θ]
+    rw [hdef]
     dsimp [a]
     ring
   · intro θ
     rw [circleCollision_uniform r g hg pg, mg]
-    dsimp [f, g, d]
-    have hd' := hd θ
-    dsimp [d] at hd'
-    field_simp [hd']
+    dsimp [f, g]
+    field_simp [hd θ]
+    rw [hdef]
     dsimp [a]
     ring
 

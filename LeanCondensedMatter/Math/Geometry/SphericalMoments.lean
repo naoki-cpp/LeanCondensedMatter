@@ -151,6 +151,7 @@ theorem integral_dotProduct_sphericalMomentum_mul (x y : Fin 3 → ℝ) (r θ : 
         ((x 1 * y 2 + x 2 * y 1) * s * c) * Real.sin φ + x 2 * y 2 * c ^ 2 := by
     simp [dotProduct, Fin.sum_univ_three, sphericalMomentum, s, c]
     ring
+  have _hexp := _hi.congr (fun φ _ => h φ)
   simp_rw [h]
   simp (disch := exact Continuous.intervalIntegrable (by fun_prop) _ _) only
     [intervalIntegral.integral_add, intervalIntegral.integral_const_mul,
@@ -259,6 +260,7 @@ theorem sphericalAverage_evenQuarticPolynomial (r a b c d e f : ℝ) :
           (f * W) * Real.sin φ ^ 2 := by
       simp [evenQuarticPolynomial, sphericalMomentum, U, V, W]
       ring
+    have _hexp := (_hi θ).congr (fun φ _ => hpoint φ)
     simp_rw [hpoint]
     repeat' rw [intervalIntegral.integral_add
       (Continuous.intervalIntegrable (by fun_prop) _ _)
@@ -269,6 +271,7 @@ theorem sphericalAverage_evenQuarticPolynomial (r a b c d e f : ℝ) :
     simp [integral_cos_sq, integral_sin_sq]
     dsimp [U, V, W]
     ring
+  have _hout := _ho.congr (fun θ _ => hφ θ)
   unfold sphericalAverage latitudeIntegral
   simp_rw [hφ]
   repeat' rw [intervalIntegral.integral_add

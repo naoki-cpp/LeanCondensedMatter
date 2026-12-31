@@ -332,8 +332,9 @@ theorem tendsto_integral_besselPair_remainder (R : ℝ) (hR : 0 < R) :
       (cg.intervalIntegrable _ _)
       ((continuous_const.mul (v.comp (continuous_const.mul continuous_id))).intervalIntegrable _ _)
     have hf : F 0 = 0 := by simp [F, Complex.besselJ_zero]
+    have _hneg : IntervalIntegrable (fun s => -(G s * J₀ (L * s))) volume 0 R := (_hG L).neg
     rw [h]
-    simp [hf, intervalIntegral.integral_neg]
+    simp only [hf, zero_mul, add_zero, mul_neg, intervalIntegral.integral_neg, sub_neg_eq_add]
   have hi : Tendsto (fun L : ℝ => ∫ s in (0 : ℝ)..R, G s * J₀ (L * s)) atTop
       (𝓝 (∫ _ in (0 : ℝ)..R, (0 : ℂ))) := by
     apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun t => ‖G t‖)
@@ -347,7 +348,8 @@ theorem tendsto_integral_besselPair_remainder (R : ℝ) (hR : 0 < R) :
       rw [Set.uIoc_of_le hR.le] at ht
       simpa using (tendsto_scaled_besselJ_zero ht.1).const_mul (G t)
   apply Tendsto.congr' (Eventually.of_forall fun L => (he L).symm)
-  simpa using (((tendsto_scaled_besselJ_zero hR).neg.const_mul (F R)).add hi)
+  simpa only [neg_zero, mul_zero, intervalIntegral.integral_zero, add_zero] using
+    (((tendsto_scaled_besselJ_zero hR).neg.const_mul (F R)).add hi)
 
 end
 end BesselRadialMoments

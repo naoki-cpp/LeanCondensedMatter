@@ -771,18 +771,24 @@ private theorem mSineCircle_transition_density (m r t : ℝ) (hr : 0 < r) (hr' :
     exact (mul_le_of_le_one_right hr.le (abs_sin_le_one t)).trans_lt hr'
   obtain ⟨hc₁, hc₂⟩ := abs_lt.mp hc
   obtain ⟨hs₁, hs₂⟩ := abs_lt.mp hs
+  have hcpos : 0 < 1 - r ^ 2 * cos t ^ 2 := by
+    rw [← mul_pow]
+    exact sub_pos.mpr (by simpa using sq_lt_sq' hc₁ hc₂)
+  have hspos : 0 < 1 - r ^ 2 * sin t ^ 2 := by
+    rw [← mul_pow]
+    exact sub_pos.mpr (by simpa using sq_lt_sq' hs₁ hs₂)
   have _hc : √(1 - r ^ 2 * cos t ^ 2) ≠ 0 := by
-    rw [← mul_pow]
-    exact (Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hc₁ hc₂))).ne'
+    exact (Real.sqrt_pos.2 hcpos).ne'
   have _hs : √(1 - r ^ 2 * sin t ^ 2) ≠ 0 := by
-    rw [← mul_pow]
-    exact (Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hs₁ hs₂))).ne'
+    exact (Real.sqrt_pos.2 hspos).ne'
   have hxc : sin (mSineCircle r t).1 = r * cos t := by
     simp [mSineCircle, sin_pi_sub, sin_arcsin hc₁.le hc₂.le]
   have hys : sin (mSineCircle r t).2 = r * sin t := by
     simp [mSineCircle, sin_pi_sub, sin_arcsin hs₁.le hs₂.le]
-  have hcs : 0 < √(1 - (r * cos t) ^ 2) := Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hc₁ hc₂))
-  have hss : 0 < √(1 - (r * sin t) ^ 2) := Real.sqrt_pos.2 (sub_pos.mpr (by simpa using sq_lt_sq' hs₁ hs₂))
+  have hc' : 0 < 1 - (r * cos t) ^ 2 := by rwa [mul_pow]
+  have hs' : 0 < 1 - (r * sin t) ^ 2 := by rwa [mul_pow]
+  have hcs := Real.sqrt_pos.2 hc'
+  have hss := Real.sqrt_pos.2 hs'
   have hcosx : cos (mSineCircle r t).1 = -√(1 - (r * cos t) ^ 2) := by
     simp [mSineCircle, cos_pi_sub, cos_arcsin]
   have hcosy : cos (mSineCircle r t).2 = -√(1 - (r * sin t) ^ 2) := by

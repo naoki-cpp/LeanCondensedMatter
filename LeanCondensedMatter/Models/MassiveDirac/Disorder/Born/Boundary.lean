@@ -284,13 +284,21 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero
       side v m probeEnergy pMax hvelocity hmetal hcutoff]
     have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
     have hprobeEnergy : probeEnergy ≠ 0 := ne_of_gt hprobe
+    have _hn : ∀ᶠ x : ℝ in nhdsWithin 0 (Set.Ioi 0), ∀ p : ℝ,
+        0 < ‖pauliGreenDenominator side v m p 0 probeEnergy x‖ := by
+      filter_upwards [self_mem_nhdsWithin] with x hx p
+      exact norm_pos_iff.mpr (pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy
+        (side.regulator x) (side.regulator_ne_zero (show 0 < x from hx).ne'))
     have hlog (p : ℝ) (hp : 0 < ‖pauliGreenDenominator side v m p 0 probeEnergy 0‖) :=
       (tendsto_pauliGreenDenominator_radial_broadening_zero
         side v m probeEnergy p).norm.log hp.ne'
     have hdiff := (hlog pMax _hp).sub (hlog 0 _h0)
     refine (hdiff.const_mul (-(((2 : ℝ) * v ^ 2)⁻¹))).congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
-    have hbroadening_ne : broadening ≠ 0 := ne_of_gt hbroadening
+    refine (_hn.and (self_mem_nhdsWithin : ∀ᶠ x : ℝ in nhdsWithin 0 (Set.Ioi 0),
+      x ∈ Set.Ioi 0)).mono ?_
+    intro broadening hbroadening
+    have _hnorm := hbroadening.1
+    have hbroadening_ne : broadening ≠ 0 := ne_of_gt hbroadening.2
     exact (finiteCutoffContinuumBornDenominatorIntegral_re_eq
       side v m probeEnergy broadening pMax hvelocity hprobeEnergy hbroadening_ne).symm
   have him :

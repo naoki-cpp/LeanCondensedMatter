@@ -95,10 +95,10 @@ theorem spectralProfile_decay :
     field_simp
     linarith [Real.sin_sq_le_one (x / 2)]
   have hinv : Tendsto (fun x : ℝ => ‖x⁻¹‖) (cobounded ℝ) (𝓝 0) := by
-    simpa using (Filter.tendsto_inv₀_cobounded (α := ℝ)).norm
+    simpa only [norm_zero] using (Filter.tendsto_inv₀_cobounded (α := ℝ)).norm
   exact squeeze_zero'
     (Eventually.of_forall fun x => mul_nonneg (norm_nonneg x) (spectralProfile_nonneg x))
-    hbound (by simpa using hinv.const_mul (2 / Real.pi))
+    hbound (by simpa only [mul_zero] using hinv.const_mul (2 / Real.pi))
 
 open FourierTransform in
 /-- Plancherel for the unit time window gives unit mass in angular frequency. -/
@@ -162,12 +162,15 @@ theorem tendsto_scaled_spectralProfile
       (fun time : ℝ => ∫ energy : ℝ,
         (time * spectralProfile (time * energy)) * density energy)
       atTop (𝓝 (density 0)) := by
+  have hprofile : Continuous spectralProfile := by
+    have htime : Continuous (fun x : ℝ => ‖timeIntegral x 1‖ ^ 2) := by
+      simp only [norm_timeIntegral_sq]
+      exact continuous_const.mul ((Real.continuous_sinc.comp (by fun_prop)).pow 2)
+    exact htime.div_const (2 * Real.pi)
   have hscaled (t : ℝ) : Integrable
       (fun x : ℝ => t * spectralProfile (t * x) * density x) := by
-    have hcont : Continuous (fun x : ℝ => t * spectralProfile (t * x)) := by
-      simp only [spectralProfile, norm_timeIntegral_sq]
-      exact continuous_const.mul ((continuous_const.mul
-        ((Real.continuous_sinc.comp (by fun_prop)).pow 2)).div_const (2 * Real.pi))
+    have hcont : Continuous (fun x : ℝ => t * spectralProfile (t * x)) :=
+      (hprofile.comp (continuous_id.const_mul t)).const_mul t
     apply hDensity.bdd_mul (c := ‖t‖ * (1 / (2 * Real.pi))) hcont.aestronglyMeasurable
     refine Eventually.of_forall fun x => ?_
     rw [norm_mul, Real.norm_eq_abs (spectralProfile _), abs_of_nonneg (spectralProfile_nonneg _)]

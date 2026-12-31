@@ -66,7 +66,8 @@ theorem tendsto_hallComponent
     unfold bastinStredaConductivityNormalization
       bastinStredaTraceConductivityPrefactor
       momentumMeasurePrefactor
-    push_cast
+    rw [← Complex.ofReal_mul]
+    apply congrArg Complex.ofReal
     field_simp [hhbarNe, hden, Real.pi_ne_zero]
     ring
   have hnormalized :=

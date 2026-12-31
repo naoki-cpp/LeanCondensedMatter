@@ -323,6 +323,8 @@ theorem spectralResolvent_eq_integral_boundedEvolution
     (spectralParameter side energy broadening) side.sign (by cases side <;> simpa using hη)
   cases side with
   | retarded =>
+    have _hr := LinearPMap.integrableOn_exp_smul_boundedEvolution_Ioi hamiltonian hself
+      (spectralParameterOfRegulator energy broadening) (by simpa using hη)
     have _hret := LinearPMap.integrableOn_exp_smul_boundedEvolution_Ioi hamiltonian hself
       (spectralParameter .retarded energy broadening) (by simpa using hη)
     simpa only [spectralResolvent, SpectralSide.sign_retarded, Complex.ofReal_one, mul_one, one_mul] using

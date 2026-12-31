@@ -173,6 +173,8 @@ private theorem tendsto_finiteConductivityTableRegularDC
     rw [Complex.div_ofReal_re]
     simp only [N, FiniteLehmannTable.transitionNumerator, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
       Complex.I_re, Complex.I_im]
+    simp only [div_eq_mul_inv]
+    generalize (d mn ^ 2)⁻¹ = w
     ring
   rw [heq] at hreal
   simpa only [finiteConductivityTableRegularDC, N, d, Function.comp_def] using hreal

@@ -116,6 +116,10 @@ theorem integral_continuous_swap (f : ℝ → ℝ → ℂ) (hc : Continuous (Fun
       (volume.restrict (Set.Ioc 0 L)) := hi.integral_prod_left
   have _hright : Integrable (fun s => ∫ x in Set.Ioc 0 L, f x s)
       (volume.restrict (Set.Ioc 0 R)) := hi.integral_prod_right
+  have _hxSet : IntervalIntegrable (fun x => ∫ s in Set.Ioc 0 R, f x s) volume 0 L :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hL).mpr _hleft
+  have _hsSet : IntervalIntegrable (fun s => ∫ x in Set.Ioc 0 L, f x s) volume 0 R :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).mpr _hright
   simp only [intervalIntegral.integral_of_le hL, intervalIntegral.integral_of_le hR]
   exact integral_integral_swap hi
 

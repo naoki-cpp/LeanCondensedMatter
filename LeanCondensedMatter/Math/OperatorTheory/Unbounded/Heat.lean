@@ -409,12 +409,14 @@ theorem continuousWithinAt_heatOperator_zero_iff
   · intro hz
     let R := lowerResolvent A hA ha hn
     have hR0 : 0 ≤ R := ContinuousLinearMap.nonneg_iff_isPositive.mpr (lowerResolvent_isPositive hA ha hn)
+    have hne (r : spectrum ℝ R) : (r : ℝ) ≠ 0 := fun h => hz (h ▸ r.2)
+    have hne' (z : ℝ × spectrum ℝ R) : (z.2 : ℝ) ≠ 0 := hne _
     let f : C(ℝ × spectrum ℝ R, ℝ) :=
       ⟨fun z => Real.exp (-z.1 * (a + (z.2 : ℝ)⁻¹)), by
         have hr : Continuous (fun z : ℝ × spectrum ℝ R => (z.2 : ℝ)) :=
           continuous_subtype_val.comp continuous_snd
         exact Real.continuous_exp.comp (continuous_fst.neg.mul (continuous_const.add
-          (hr.inv₀ fun z hz' => hz (hz' ▸ z.2.2))))⟩
+          (hr.inv₀ hne')))⟩
     have hc : Continuous (fun t => cfcHom hR0.isSelfAdjoint (f.curry t)) :=
       (cfcHom_continuous hR0.isSelfAdjoint).comp f.curry.continuous
     refine hc.continuousAt.continuousWithinAt.congr (fun t ht => ?_) ?_

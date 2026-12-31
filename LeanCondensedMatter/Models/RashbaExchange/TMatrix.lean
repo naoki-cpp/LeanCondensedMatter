@@ -63,27 +63,42 @@ private theorem angular_integrable (H : HamiltonianParameters) (z : ℂ) (S : Pa
   (continuous_polar_dyson_entry H z S (fun _ => p) id continuous_const continuous_id
     hreg i j).intervalIntegrable _ _
 
-/-- The radial integrand is continuous on the actual closed cutoff interval.
-No hypothesis about singularities outside the disk is required. -/
+-- The angular inverse is assumed regular only for physical momenta. Project
+-- the radius to that closed interval when extending the integrand to ℝ.
+private def cutoffRadius (P p : ℝ) : ℝ :=
+  Set.projIcc (min 0 P) (max 0 P) min_le_max p
+
+private theorem cutoffRadius_mem (P p : ℝ) : cutoffRadius P p ∈ Set.uIcc 0 P :=
+  (Set.projIcc (min 0 P) (max 0 P) min_le_max p).property
+
+private theorem cutoffRadius_eq {P p : ℝ} (hp : p ∈ Set.uIcc 0 P) : cutoffRadius P p = p :=
+  congrArg Subtype.val (Set.projIcc_of_mem min_le_max hp)
+
+private def radialDysonEntry (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix) (P : ℝ)
+    (hreg : ∀ p ∈ Set.uIcc 0 P, ∀ θ : ℝ,
+      IsUnit (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S))
+    (i j : Fin 2) (p : ℝ) : ℂ :=
+  have _ha := angular_integrable H z S _ (hreg _ (cutoffRadius_mem P p)) i j
+  (p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi),
+    (z • (1 : PauliMatrix) - hamiltonian H (cutoffRadius P p * Real.cos θ)
+      (cutoffRadius P p * Real.sin θ) - S)⁻¹ i j
+
 private theorem radial_integrable (H : HamiltonianParameters) (z : ℂ) (S : PauliMatrix) (P : ℝ)
     (hreg : ∀ p ∈ Set.uIcc 0 P, ∀ θ : ℝ,
       IsUnit (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S))
     (i j : Fin 2) :
-    have _ha := fun p hp => angular_integrable H z S p (hreg p hp) i j
-    IntervalIntegrable (fun p : ℝ => (p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      (z • (1 : PauliMatrix) - hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)⁻¹ i j)
-      MeasureTheory.volume 0 P := by
-  intro ha
-  apply ContinuousOn.intervalIntegrable
-  rw [continuousOn_iff_continuous_domRestrict]
-  have _hs (p : Set.uIcc 0 P) := ha p p.property
-  exact (Complex.continuous_ofReal.comp continuous_subtype_val).mul
+    IntervalIntegrable (radialDysonEntry H z S P hreg i j) MeasureTheory.volume 0 P := by
+  have hc : Continuous (cutoffRadius P) := continuous_subtype_val.comp continuous_projIcc
+  have _ha (p : ℝ) := angular_integrable H z S _ (hreg _ (cutoffRadius_mem P p)) i j
+  have _hr (p : ℝ) := hreg _ (cutoffRadius_mem P p)
+  apply Continuous.intervalIntegrable
+  exact Complex.continuous_ofReal.mul
     (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      (f := fun (p : Set.uIcc 0 P) θ => (z • (1 : PauliMatrix) -
-        hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)⁻¹ i j)
-      (continuous_polar_dyson_entry H z S (fun q : Set.uIcc 0 P × ℝ => q.1)
-        Prod.snd (continuous_subtype_val.comp continuous_fst) continuous_snd
-        (fun q => hreg q.1 q.1.property q.2) i j) _ _)
+      (f := fun (p : ℝ) θ => (z • (1 : PauliMatrix) - hamiltonian H
+        (cutoffRadius P p * Real.cos θ) (cutoffRadius P p * Real.sin θ) - S)⁻¹ i j)
+      (continuous_polar_dyson_entry H z S (fun q : ℝ × ℝ => cutoffRadius P q.1)
+        Prod.snd (hc.comp continuous_fst) continuous_snd
+        (fun q => hreg _ (cutoffRadius_mem P q.1) q.2) i j) _ _)
 
 /-- Zero-field Dyson loop with a supplied momentum-independent self-energy.
 The angular integral and radial Jacobian implement (A4); the inverse is physical
@@ -92,13 +107,9 @@ def localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (selfEnergy : PauliMa
     (hbar cutoff : ℝ) [NeZero hbar]
     (hreg : ∀ p ∈ Set.uIcc 0 cutoff, ∀ θ : ℝ, IsUnit (z • (1 : PauliMatrix) -
       hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - selfEnergy)) : PauliMatrix := fun i j =>
-  have _ha := fun p hp => angular_integrable H z selfEnergy p (hreg p hp) i j
   have _hr := radial_integrable H z selfEnergy cutoff hreg i j
   (momentumMeasurePrefactor hbar : ℂ) *
-    ∫ p in (0 : ℝ)..cutoff, (p : ℂ) *
-      ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (z • (1 : PauliMatrix) -
-          hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - selfEnergy)⁻¹ i j
+    ∫ p in (0 : ℝ)..cutoff, radialDysonEntry H z selfEnergy cutoff hreg i j p
 
 /-- The adjoint of the dressed propagator at fixed physical momentum.
 No axial ansatz is needed for this identity. -/
@@ -134,51 +145,31 @@ theorem star_localGreenMatrix (H : HamiltonianParameters) (z : ℂ) (S : PauliMa
       localGreenMatrix H (star z) (star S) hbar cutoff (star_regular H z S cutoff hreg) := by
   funext i j
   have hs := star_regular H z S cutoff hreg
-  have _ha := fun p hp => angular_integrable H z S p (hreg p hp) j i
-  have _hb := fun p hp => angular_integrable H (star z) (star S) p (hs p hp) i j
   have _hr := radial_integrable H z S cutoff hreg j i
-  have _ht := radial_integrable H (star z) (star S) cutoff hs i j
-  have hentry (px py : ℝ) (h : IsUnit (z • (1 : PauliMatrix) - hamiltonian H px py - S)) :
-      star ((z • (1 : PauliMatrix) - hamiltonian H px py - S)⁻¹ j i) =
-        (star z • (1 : PauliMatrix) - hamiltonian H px py - star S)⁻¹ i j := by
-    rw [← Matrix.star_apply, star_dysonGreenMatrix H z S px py h]
-  simp only [Complex.star_def] at hentry
-  have _hs (p : ℝ) (hp : p ∈ Set.uIcc 0 cutoff) :
-      IntervalIntegrable (fun θ => ((starRingEnd ℂ) z • (1 : PauliMatrix) -
-        hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - star S)⁻¹ i j)
-        MeasureTheory.volume 0 (2 * Real.pi) := _hb p hp
-  have _hr' : IntervalIntegrable (fun p : ℝ => (p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      ((starRingEnd ℂ) z • (1 : PauliMatrix) -
-        hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - star S)⁻¹ i j)
-      MeasureTheory.volume 0 cutoff := _ht
-  have hθ (p : ℝ) (hp : p ∈ Set.uIcc 0 cutoff) : IntervalIntegrable (fun θ =>
-      (starRingEnd ℂ) ((z • (1 : PauliMatrix) -
-        hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)⁻¹ j i))
-      MeasureTheory.volume 0 (2 * Real.pi) := by
-    apply (_hb p hp).congr
-    intro θ _
-    exact (hentry _ _ (hreg p hp θ)).symm
-  have _hconj : IntervalIntegrable (fun p : ℝ => (p : ℂ) * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      (starRingEnd ℂ) ((z • (1 : PauliMatrix) -
-        hamiltonian H (p * Real.cos θ) (p * Real.sin θ) - S)⁻¹ j i))
-      MeasureTheory.volume 0 cutoff := by
-    apply _ht.congr
-    intro p hp
-    dsimp only
-    apply congrArg ((p : ℂ) * ·)
-    apply intervalIntegral.integral_congr
-    intro θ _
-    exact (hentry _ _ (hreg p (Set.Ioc_subset_Icc_self hp) θ)).symm
+  have ht := radial_integrable H (star z) (star S) cutoff hs i j
+  have hentry (p : ℝ) : (starRingEnd ℂ) (radialDysonEntry H z S cutoff hreg j i p) =
+      radialDysonEntry H (star z) (star S) cutoff hs i j p := by
+    have hp := cutoffRadius_mem cutoff p
+    have _ha := angular_integrable H z S _ (hreg _ hp) j i
+    have hb := angular_integrable H (star z) (star S) _ (hs _ hp) i j
+    have hθ (θ : ℝ) : (starRingEnd ℂ) ((z • (1 : PauliMatrix) - hamiltonian H
+        (cutoffRadius cutoff p * Real.cos θ) (cutoffRadius cutoff p * Real.sin θ) - S)⁻¹ j i) =
+        (star z • (1 : PauliMatrix) - hamiltonian H (cutoffRadius cutoff p * Real.cos θ)
+          (cutoffRadius cutoff p * Real.sin θ) - star S)⁻¹ i j := by
+      rw [← Complex.star_def, ← Matrix.star_apply, star_dysonGreenMatrix H z S _ _ (hreg _ hp θ)]
+    have _hc : IntervalIntegrable (fun θ => (starRingEnd ℂ) ((z • (1 : PauliMatrix) -
+        hamiltonian H (cutoffRadius cutoff p * Real.cos θ)
+          (cutoffRadius cutoff p * Real.sin θ) - S)⁻¹ j i))
+        MeasureTheory.volume 0 (2 * Real.pi) := hb.congr (fun θ _ => (hθ θ).symm)
+    simp only [radialDysonEntry, map_mul, Complex.conj_ofReal, ← intervalIntegral.intervalIntegral_conj, hθ]
+  have _hstar : IntervalIntegrable (fun p => (starRingEnd ℂ) (radialDysonEntry H z S cutoff hreg j i p))
+      MeasureTheory.volume 0 cutoff := ht.congr (fun p _ => (hentry p).symm)
   rw [Matrix.star_apply]
-  simp only [localGreenMatrix, Complex.star_def, map_mul, Complex.conj_ofReal,
-    ← intervalIntegral.intervalIntegral_conj]
-  apply congrArg ((momentumMeasurePrefactor hbar : ℂ) * ·)
-  apply intervalIntegral.integral_congr
-  intro p hp
-  apply congrArg ((p : ℂ) * ·)
-  apply intervalIntegral.integral_congr
-  intro θ _
-  exact hentry _ _ (hreg p hp θ)
+  unfold localGreenMatrix
+  dsimp only
+  conv_lhs => rw [Complex.star_def, map_mul, Complex.conj_ofReal, ← intervalIntegral.intervalIntegral_conj]
+  exact congrArg ((momentumMeasurePrefactor hbar : ℂ) * ·)
+    (intervalIntegral.integral_congr (fun p _ => hentry p))
 
 private theorem polar_dyson (H : HamiltonianParameters) (z s₀ sz : ℂ) (p θ : ℝ) :
     let a := z - ((p ^ 2 / (2 * H.effectiveMass) : ℝ) : ℂ) - s₀
@@ -327,8 +318,10 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
         apply congrArg ((momentumMeasurePrefactor hbar : ℂ) * ·)
         apply intervalIntegral.integral_congr
         intro p hp
-        dsimp only [S]
-        rw [angular_dyson H z s₀ sz p i j (hd p hp)]
+        have _hreg := hM _ (cutoffRadius_mem cutoff p)
+        have _hproj := angular_integrable H z S _ _hreg i j
+        dsimp only [radialDysonEntry, S]
+        rw [cutoffRadius_eq hp, angular_dyson H z s₀ sz p i j (hd p hp)]
         generalize (d p)⁻¹ = t
         ring
       _ = _ := by
@@ -353,11 +346,12 @@ theorem selfConsistentTMatrix_iff (H : HamiltonianParameters)
         (n * (u : ℂ) * α / D) • (1 : PauliMatrix) +
           (n * (u : ℂ) * β / D) • pauliZ := by
     have _hu : IsUnit (α • (1 : PauliMatrix) - β • pauliZ) := hshift ▸ h
+    have hdet : α ^ 2 - 0 ^ 2 - 0 ^ 2 - β ^ 2 ≠ 0 := by simpa [D, α, β] using hD
     rw [scalarImpuritySelfEnergy, scalarImpurityTMatrix, ← Ring.inverse_of_isUnit h,
       ← Matrix.nonsing_inv_eq_ringInverse, hshift, Matrix.inv_eq_right_inv (by
-        simpa [D, α, β] using pauliShiftMatrix_mul_closedInverse α 0 0 β
-          (by simpa [D, α, β] using hD))]
+        simpa [D, α, β] using pauliShiftMatrix_mul_closedInverse α 0 0 β hdet)]
     simp only [div_eq_mul_inv]
+    generalize D⁻¹ = w
     module
   constructor
   · rintro ⟨h, heq⟩

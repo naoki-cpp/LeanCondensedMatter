@@ -142,6 +142,9 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
       (atTop.curry (atTop.curry (atBot.curry atBot))) (𝓝 0) := by
   letI : NeZero v := ⟨hv⟩
   intro G J
+  have hfull (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
+      IntegrableOn (fun x => gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)
+        (momentumDisk q.1) := integrableOn_fullCrossed d v m E ℏ q
   let side (i : Fin 2) : SpectralSide := if i = 0 then .advanced else .retarded
   let c := ((bastinStredaTraceConductivityPrefactor ℏ * (e * v) ^ 2 : ℝ) : ℂ)
   apply (tendsto_const_nhds (x := (0 : ℂ))).curry_nhds
@@ -153,16 +156,33 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
     tendsto_Ici_atTop.mp tendsto_id
   filter_upwards [(htop.comp hc).eventually_gt_atTop (E ^ 2 - m ^ 2)] with P hcut
   have hP : 0 ≤ P.val := P.property
-  have hd := tendsto_integral_weightedCrossedDressingError d side v m E ℏ P R
-    hv hh.ne' hP hR hmetal hcut
-  have ho := tendsto_integral_weightedCrossedOrientationError d v m E ℏ P R
-    hv hh.ne' hP hR hmetal hcut
+  have hDressing (q : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
+    continuous_weightedCrossedDressingError d side v m E q.2 q.1 ℏ P
+      (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le hP
+  have hOrientation (q : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
+    continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P
+      (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le hP
+  have _hrD (q : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
+    intervalIntegrable_polar_radius (hDressing q) R
+  have _hrO (q : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
+    intervalIntegrable_polar_radius (hOrientation q) R
+  have hd := tendsto_integral_polar_of_tendstoUniformly_zero (l := atBot.curry atBot)
+    (f := fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+      weightedCrossedDressingError d side v m E q.2 q.1 ℏ P) hR
+    (Metric.tendstoUniformly_iff.mpr fun ε hε => tendsto_positive_regulators.eventually
+      (Metric.tendstoUniformly_iff.mp (tendstoUniformly_weightedCrossedDressingError
+        d side v m E ℏ P hv hh.ne' hP hmetal hcut) ε hε)) (Eventually.of_forall hDressing)
+  have ho := tendsto_integral_polar_of_tendstoUniformly_zero (l := atBot.curry atBot)
+    (f := fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+      weightedCrossedOrientationError d v m E q.2 q.1 ℏ P) hR
+    (Metric.tendstoUniformly_iff.mpr fun ε hε => tendsto_positive_regulators.eventually
+      (Metric.tendstoUniformly_iff.mp (tendstoUniformly_weightedCrossedOrientationError
+        d v m E ℏ P hv hh.ne' hP hmetal hcut) ε hε)) (Eventually.of_forall hOrientation)
   have h := (hd.add ho).const_mul c
   rw [add_zero, mul_zero] at h
-  apply (h.comp tendsto_positive_regulators).congr
+  apply h.congr
   intro q
   have hq : 0 < q.1.val ∧ 0 < q.2.val := ⟨q.1.property, q.2.property⟩
-  simp only [Function.comp_apply]
   let z := (R, P, q)
   let K (i : Fin 2) := bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
   let A := gaussianCrossedTraceKernel d (G z .retarded) (G z .advanced) (J z)
@@ -197,12 +217,20 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
   have hO : Continuous (weightedCrossedOrientationError d v m E q.2 q.1 ℏ P) := by
     rw [eqO]
     exact (hB.sub hC).const_mul _
+  have _haC := intervalIntegrable_polar_angle hC
+  have _hrC := intervalIntegrable_polar_radius hC R
+  have ha : IntegrableOn A (momentumDisk R) := hfull z
+  have hb := hB.continuousOn.integrableOn_compact (μ := volume) (isCompact_momentumDisk R)
+  have hc := hC.continuousOn.integrableOn_compact (μ := volume) (isCompact_momentumDisk R)
+  have _hab := ha.sub hb
+  have _hbc := hb.sub hc
+  have _hd := hD.continuousOn.integrableOn_compact (μ := volume) (isCompact_momentumDisk R)
+  have _ho := hO.continuousOn.integrableOn_compact (μ := volume) (isCompact_momentumDisk R)
+  have _hw := (ha.sub hb).const_mul ((q.1.val : ℂ) ^ 2)
+  have _hu := (hb.sub hc).const_mul ((q.1.val : ℂ) ^ 2)
   rw [← integral_momentumDisk_eq_polar R hR _ hD, ← integral_momentumDisk_eq_polar R hR _ hO,
     eqD, eqO, integral_const_mul, integral_const_mul,
-    integral_sub (integrableOn_fullCrossed d v m E ℏ z)
-      (hB.continuousOn.integrableOn_compact (isCompact_momentumDisk R)),
-    integral_sub (hB.continuousOn.integrableOn_compact (isCompact_momentumDisk R))
-      (hC.continuousOn.integrableOn_compact (isCompact_momentumDisk R)),
+    integral_sub ha hb, integral_sub hb hc,
     integral_momentumDisk_eq_polar R hR C hC]
   change c * _ = c * ((q.1.val : ℂ) ^ 2 * ∫ x in momentumDisk R, A x) -
     c * (((q.1.val ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,

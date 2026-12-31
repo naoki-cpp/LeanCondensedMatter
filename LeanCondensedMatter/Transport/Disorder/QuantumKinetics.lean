@@ -213,6 +213,13 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
     dsimp only [A, B, g]
     simp only [lie_sub, smul_sub]
     abel
+  have _hF := ensemble.intervalIntegrable_evolved_impurity_source system c ω (X ω) g
+    (hcont ω) hg t₀ t
+  have _hAB := (continuous_heisenbergEvolution_of_continuous system (fun s => A s + B s)
+    (hA.add hB)).intervalIntegrable (μ := volume) t₀ t
+  have hEA := (continuous_heisenbergEvolution_of_continuous system A hA).intervalIntegrable (μ := volume) t₀ t
+  have hEB := (continuous_heisenbergEvolution_of_continuous system B hB).intervalIntegrable (μ := volume) t₀ t
+  have _hsum := hEA.add hEB
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
     hcentered hbar hbar_pos X hX ω t₀ t
   change heisenbergEvolution (freePropagatorGroup system) t (g ω t) =
@@ -221,9 +228,7 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
         (c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
           ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) at h
   simp_rw [hsplit, map_add] at h
-  rw [intervalIntegral.integral_add
-    ((continuous_heisenbergEvolution_of_continuous system A hA).intervalIntegrable t₀ t)
-    ((continuous_heisenbergEvolution_of_continuous system B hB).intervalIntegrable t₀ t)] at h
+  rw [intervalIntegral.integral_add hEA hEB] at h
   simpa only [← add_assoc] using h
 
 /-- Exact finite-time decomposition of the mean equation in the
@@ -242,6 +247,15 @@ theorem hasDerivAt_average_eq_born_add_remainder
     let g := fun ξ s => X ξ s - m s
     let c : ℂ := -(Complex.I / (hbar : ℂ))
     let E := heisenbergEvolution (freePropagatorGroup system)
+    have hcont : ∀ ξ, Continuous (X ξ) :=
+      fun ξ => continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
+    have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X hcont
+    have _hborn (ω : Ω) : IntervalIntegrable
+        (fun s => E s ⁅(ensemble.impurityPotential ω).1, m s⁆) volume t₀ t :=
+      (continuous_heisenbergEvolution_of_continuous system _
+        ((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp hm)).intervalIntegrable t₀ t
+    have _hrem (ω : Ω) := ensemble.intervalIntegrable_evolved_impurity_source system c ω (g ω) g
+      ((hcont ω).sub hm) (fun ξ => (hcont ξ).sub hm) t₀ t
     let initial := fun ω => E (t₀ - t) (g ω t₀)
     let born := fun ω => E (-t) (∫ s in t₀..t, E s
       ⁅(ensemble.impurityPotential ω).1, m s⁆)
@@ -253,20 +267,29 @@ theorem hasDerivAt_average_eq_born_add_remainder
         c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, initial ω⁆) +
         c • (c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, born ω⁆)) +
         c • ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, remainder ω⁆)) t := by
-  intro system m g c E initial born remainder
+  intro system m g c E _hcont _hm hborn _hrem initial born remainder
   have hsplit (ω : Ω) : g ω t = initial ω + c • born ω + remainder ω := by
+    have _hscaled : IntervalIntegrable (fun s =>
+        c • E s ⁅(ensemble.impurityPotential ω).1, m s⁆) volume t₀ t := (hborn ω).smul c
+    have _hfirst : IntervalIntegrable (fun s =>
+        E s (c • ⁅(ensemble.impurityPotential ω).1, m s⁆)) volume t₀ t := by
+      simp_rw [map_smul]
+      exact _hscaled
+    have hbornIntegral : (∫ s in t₀..t, E s (c • ⁅(ensemble.impurityPotential ω).1, m s⁆)) =
+        c • (∫ s in t₀..t, E s ⁅(ensemble.impurityPotential ω).1, m s⁆) := by
+      simp_rw [map_smul]
+      rw [intervalIntegral.integral_smul]
     have h := ensemble.fluctuation_interactionPicture_eq_born_add_remainder
       hcentered hbar hbar_pos X hX ω t₀ t
     change E t (g ω t) = E t₀ (g ω t₀) +
       (∫ s in t₀..t, E s (c • ⁅(ensemble.impurityPotential ω).1, m s⁆)) +
       ∫ s in t₀..t, E s (c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
         ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) at h
-    simp_rw [map_smul] at h
-    rw [intervalIntegral.integral_smul] at h
+    rw [hbornIntegral] at h
     have he := congrArg (E (-t)) h
-    simp only [map_add, map_smul, E, heisenbergEvolution_heisenbergEvolution,
-      add_neg_cancel, heisenbergEvolution_zero] at he
-    simpa only [initial, born, remainder, E, sub_eq_add_neg, map_smul] using he
+    rw [map_add, map_add, map_smul] at he
+    simp only [E, heisenbergEvolution_heisenbergEvolution, add_neg_cancel, heisenbergEvolution_zero] at he
+    simpa only [initial, born, remainder, E, sub_eq_add_neg t₀ t] using he
   have hd := ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar hbar_pos.ne' X t (hX t)
   change HasDerivAt m (c • (⁅ensemble.baseHamiltonian.1, m t⁆ +
     ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, g ω t⁆))) t at hd

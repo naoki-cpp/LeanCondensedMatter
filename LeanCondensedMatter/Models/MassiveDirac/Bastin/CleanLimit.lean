@@ -67,10 +67,15 @@ theorem zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq
     zeroTemperatureOccupiedCleanInterbandBastinPairCutoff e m fermiEnergy Λ =
       (-2 * Real.pi * e ^ 2) *
         zeroTemperatureOccupiedBerryWeightCutoff m fermiEnergy Λ := by
-  by_cases hΛ : |m| ≤ Λ <;> simp only [hΛ, dite_true, dite_false, Finset.sum_const_zero, mul_zero,
-    zeroTemperatureOccupiedCleanInterbandBastinPairCutoff,
-    zeroTemperatureOccupiedBerryWeightCutoff, zeroTemperatureOccupiedBandBerryWeightCutoff,
-    intervalIntegral.integral_const_mul, Finset.mul_sum]
+  unfold zeroTemperatureOccupiedCleanInterbandBastinPairCutoff zeroTemperatureOccupiedBerryWeightCutoff
+  by_cases hΛ : |m| ≤ Λ
+  · rw [dite_eq_left hΛ, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro band _
+    have hi := intervalIntegrable_occupiedBerryDensity band m fermiEnergy Λ hΛ
+    have _hw := hi.const_mul (-2 * Real.pi * e ^ 2)
+    simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_left hΛ, intervalIntegral.integral_const_mul]
+  · simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_right hΛ, Finset.sum_const_zero, mul_zero]
 
 end
 

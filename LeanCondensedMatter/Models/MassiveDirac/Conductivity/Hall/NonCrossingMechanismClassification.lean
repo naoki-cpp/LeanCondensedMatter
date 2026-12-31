@@ -86,8 +86,11 @@ theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ) := by
     funext i
     fin_cases i <;>
-      simp [normalization, Matrix.cons_val_zero, Matrix.cons_val_one, bastinStredaConductivityNormalization,
-        bastinStredaTraceConductivityPrefactor, momentumMeasurePrefactor] <;>
+      simp only [show (⟨0, by decide⟩ : Fin 2) = 0 from rfl, show (⟨1, by decide⟩ : Fin 2) = 1 from rfl,
+        normalization, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+        bastinStredaConductivityNormalization, bastinStredaTraceConductivityPrefactor,
+        momentumMeasurePrefactor, ← Complex.ofReal_mul] <;>
+      apply congrArg Complex.ofReal <;>
       field_simp [hhbarNe, hden, Real.pi_ne_zero] <;> ring
   rw [htarget] at hnormalized
   exact hnormalized

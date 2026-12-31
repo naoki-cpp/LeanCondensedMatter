@@ -73,6 +73,11 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     hxyOpp]
   simp only [SpectralSide.regulator_retarded, SpectralSide.regulator_advanced]
   unfold radialInterbandCurrentAmplitude
+  simp only [Complex.ofReal_neg, neg_mul, ← sub_eq_add_neg]
+  generalize (((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
+    (broadening : ℂ) * Complex.I)⁻¹ = u
+  generalize (((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) -
+    (broadening : ℂ) * Complex.I)⁻¹ = w
   push_cast
   ring
 

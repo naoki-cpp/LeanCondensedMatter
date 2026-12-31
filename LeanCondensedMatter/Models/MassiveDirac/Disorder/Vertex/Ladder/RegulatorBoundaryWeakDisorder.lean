@@ -228,6 +228,9 @@ theorem tendsto_finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBo
     exact Complex.ofReal_ne_zero.mpr (show 0 < w from hw).ne'
   have hclosed := tendsto_inPlaneLadderSolvedVector_y_div hscale hslope hdet hdet0
   have _hk : 1 - (κ : ℂ) ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m probeEnergy hmetal
+  have _hκ : 1 - κ ≠ 0 := by
+    apply Complex.ofReal_ne_zero.mp
+    simpa only [Complex.ofReal_sub, Complex.ofReal_one] using _hk
   have hdetInv :
       ((1 - Matrix.planarRotationBlock targetRung).det)⁻¹ =
         (((2 * (probeEnergy ^ 2 + m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)) ^ 2 := by

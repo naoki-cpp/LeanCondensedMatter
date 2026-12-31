@@ -31,7 +31,8 @@ open Filter MeasureTheory Set
 open QuantumTheory.Transport
 open scoped Interval
 
-private theorem continuousOn_boundaryRadialWeight
+/-- The common radial weight is continuous on a pole-free integration interval. -/
+theorem continuousOn_bornDysonBoundaryRadialWeight
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hden : ∀ p ∈ [[(0 : ℝ), pMax]],
       finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
@@ -61,13 +62,22 @@ private theorem continuousOn_boundaryCurrentRung
     ContinuousOn (fun p =>
       finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
         i j v m p probeEnergy disorderStrength hbar pMax) [[(0 : ℝ), pMax]] := by
-  have hw := continuousOn_boundaryRadialWeight v m probeEnergy disorderStrength hbar pMax hden
-  refine (hw.mul (continuousOn_const (c :=
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
-      i j v m probeEnergy disorderStrength hbar pMax))).congr ?_
-  intro p hp
-  simp only [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary,
-    Pi.mul_apply, ite_eq_left (hden p hp), mul_assoc]
+  have hw := continuousOn_bornDysonBoundaryRadialWeight v m probeEnergy disorderStrength hbar pMax hden
+  have heq : Set.EqOn (fun p =>
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
+        i j v m p probeEnergy disorderStrength hbar pMax)
+      (fun p : ℝ =>
+      (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
+        ((2 * Real.pi : ℝ) : ℂ) *
+        (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+          v m p probeEnergy disorderStrength hbar pMax)⁻¹ *
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
+          i j v m probeEnergy disorderStrength hbar pMax) [[(0 : ℝ), pMax]] := by
+    intro p hp
+    simp only [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary,
+      ite_eq_left (hden p hp), mul_assoc]
+  refine ContinuousOn.congr ?_ heq
+  exact hw.mul continuousOn_const
 
 open scoped Classical in
 /-- The fixed-disorder boundary coefficient uses the radial integral when the whole
@@ -102,7 +112,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZero
             ((2 * Real.pi : ℝ) : ℂ) *
             (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
               v m p probeEnergy disorderStrength hbar pMax)⁻¹ := by
-  have hi := (continuousOn_boundaryRadialWeight
+  have hi := (continuousOn_bornDysonBoundaryRadialWeight
     v m probeEnergy disorderStrength hbar pMax hden).intervalIntegrable (μ := volume)
   have _hi := hi.const_mul
     (finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
