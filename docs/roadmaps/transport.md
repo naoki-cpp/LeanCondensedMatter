@@ -124,23 +124,14 @@ internal moment but not with continuum angular momentum.
 
 - **Internal orbitals.** In the [two-site model](../../LeanCondensedMatter/Models/OrbitalTransport/TwoSite.lean),
   both site projectors commute with the internal moment, and hopping conserves
-  that moment in total. The fixed Fock channel uses the projected outgoing bond
-  transport of orbital moment in its measured slot and of unit charge in its
-  source slot. For a coordinate equal to
-  one at site zero and zero at site one, the orbital displacement derivative
-  is the crystal-field torque **minus** the conventional outgoing flux.
-  The negative transpose law concerns the one-particle Gibbs **displacement**
-  responses, not the [fixed bond-flux channel](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean)
-  on the full fermionic Fock space.
-- **Orbital sign selection rule.** The unitary `diag(1,−1,1,−1)` in the
-  two-site orbital basis preserves the orbital-diagonal hopping and the charge
-  source but negates the outgoing orbital flux. Its existing exterior lift
-  gives zero mixed retarded kernel at every pair of times in any invariant
-  Fock state, including the Gibbs state. The fixed-observable contact is zero
-  by construction. Separately, the one-particle Gibbs displacement-force
-  coefficients vanish with their actual induced contacts at positive switching
-  rate. The negative Onsager transpose alone does not imply either zero;
-  orbital-mixing hopping need not respect this selection rule.
+  that moment in total. For a coordinate equal to one at site zero and zero at
+  site one, the orbital displacement derivative is the crystal-field torque
+  **minus** the conventional outgoing flux. The negative transpose law concerns
+  the one-particle Gibbs displacement responses.
+- **Orbital sign selection rule.** For orbital-diagonal hopping, the one-particle
+  Gibbs displacement-force coefficients vanish with their induced contacts at
+  positive switching rate. The negative Onsager transpose alone does not imply
+  this cancellation. Orbital-mixing hopping need not respect the symmetry.
 - **Continuum angular momentum.** The [rotation generator](../../LeanCondensedMatter/QuantumTheory/Dynamics/OrbitDerivative.lean)
   has [Cartesian form `L_z = X P_y − Y P_x`](../../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/OrbitalRotation.lean). For this expression
   and a multiplication localizer `M = N(df)` commuting with both positions on a common

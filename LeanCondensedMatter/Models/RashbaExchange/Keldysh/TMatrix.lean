@@ -5,6 +5,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Model
 import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Transport.Resolvent.Basic

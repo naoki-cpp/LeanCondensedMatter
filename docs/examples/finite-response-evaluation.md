@@ -61,14 +61,6 @@ model operators H, A, B (or H, J, C)
   -> exact scalar value
 ```
 
-The two-site dimer validation is the first electrical example: its operator-derived energies,
-current matrix elements, and contact expectation feed the finite conductivity table, which evaluates
-exactly to `1/5` at `ℏ = 1`, `ω = 0`, `η = 1`, and unit volume, as proved by
-[`twoSiteDimerGroundState_conductivity_zero_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimerLehmann.lean).
-The separate gapped benchmark has value `16/145` at the same response parameters,
-proved by [`twoSiteGappedBenchmark_conductivity_zero_one`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Validation/GappedTwoSiteDimer.lean).
-These values use different Hamiltonians and spectral tables.
-
 ## Exact versus numerical layers
 
 The public boundary above remains in theorem-level `ℝ` and `ℂ`. It contains no `Float`, numerical

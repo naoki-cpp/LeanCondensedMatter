@@ -197,9 +197,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.regularizedBastinOperatorIntegrand_neg_neg` — canonical
   bilinearity/sign symmetry of the generic finite-broadening Bastin operator kernel under
   simultaneous reversal of both current vertices.
-- `SecondQuantization.Fermionic.Validation.twoLevel_zeroCurrent_streda_sum_zero` — concrete
-  two-level zero-current validation endpoint for the pointwise Bastin/Středa decomposition; it is
-  intentionally retained as a symbolic sanity check rather than proof infrastructure.
 - `QuantumTheory.Transport.retardedAdvancedLadderCLM_apply` — canonical
   evaluation rule identifying the bundled retarded-advanced ladder action with the physical
   covariance insertion `C₂(Gᴿ Γ Gᴬ)`; it is the stable simplification boundary for the ladder API.
@@ -263,10 +260,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport` — finite-order
   support/reachability theorem for Dyson coefficients, independently useful beyond the continuity
   proof that currently retains it.
-- `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_excited_eigenvector` — explicit
-  upper-energy eigenvector theorem for the public two-site gapped validation benchmark.
-- `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_ground_eigenvector` — explicit
-  lower-energy eigenvector theorem for the public two-site gapped validation benchmark.
 - `SecondQuantization.Common.continuous_matrixCoeff_interactionPicture_mul_dysonCoeff` — continuity of
   the coefficientwise Dyson integrand on arbitrary configuration types via finite reachable support.
 - `Combinatorics.Pairing.insertFirstPair_eraseZeroPair` — canonical erase/insert round-trip law:
@@ -818,22 +811,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.completedQuarticVertexOperator_algebraicCore` — Identifies the ordered product of four unbounded ladder maps on the finite-support core with its algebraic vertex.
 - `SecondQuantization.Bosonic.completedQuarticVertexOperator_denseDomain` — Establishes density on the exact iterated composition domain of an individual quartic vertex without assuming bounded ladders.
 - `SecondQuantization.Common.dysonEvolution_eq_ordered_exp` — Identifies interaction-picture evolution with the ordered free and interacting exponentials for every nonnegative imaginary time, before thermal cancellation.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerBondContact_zero_charge` — The zero-charge simp rule eliminates the Peierls contact on the dimer even with nonzero hopping.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerBondCurrent_zero_charge` — The zero-charge simp rule eliminates dimer current independently of hopping strength.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerContact_zero_hopping` — With hopping absent the dimer contact normalizes to zero without taking a frequency limit.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_selfAdjoint` — The oriented unit-charge bond defines a self-adjoint observable on the full dimer Fock space.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerCurrent_zero_hopping` — The dimer current normalizes to zero when hopping is switched off.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_eq_hoppingAmplitudes` — The two matrix units of the bounded Hamiltonian recover the corresponding hopping amplitudes.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerHamiltonian_one_apply_antibonding` — Determines the positive-energy eigenvalue of the symmetric one-particle dimer state independently of the scalar spectral table.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerHopping_isHermitian` — Hermitian one-particle amplitudes certify the conjugate hopping convention for arbitrary complex hopping.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerTable_contact_from_operator` — Identifies the occupied conductivity-table contact with the action of the full-Fock Peierls contact on the bonding state.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerTable_current_one_zero_from_operator` — Fixes the reverse current transition coefficient from the occupied bonding state to the antibonding state in the Lehmann table.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerTable_current_zero_one_from_operator` — Fixes the forward current transition coefficient from the antibonding state to the bonding state in the Lehmann table.
-- `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmarkTable_contact_from_operator` — Identifies the gapped conductivity table contact with the normalized ground-state Peierls expectation of −4/5.
-- `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmarkTable_current_one_zero_from_operator` — The entry `(1,0)` is −i, with the excited-state bra and ground-state ket. The two eigenvectors each have squared norm 5, giving the same factor 1/5 as for `(0,1)`.
-- `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmarkTable_current_zero_one_from_operator` — The entry `(0,1)` is +i, with the ground-state bra and excited-state ket. The matrix element is divided by 5 because each eigenvector contributes a normalization factor of 1/√5.
-- `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_conductivity_zero_one` — Provides the exact gapped finite-conductivity benchmark of 16/145 at zero frequency and unit broadening.
-- `SecondQuantization.Fermionic.Validation.twoSiteGappedBenchmark_lehmannResponse_zero_one` — Separates the exact gapped Lehmann response of 20/29 from contact and volume normalization at unit broadening.
 - `SecondQuantization.Fermionic.bilinearObservableTimedEventProduct_eq_four_ladders` — Expands both full bilinear kernels into four ordered elementary fields at the operator level before applying an expectation.
 - `SecondQuantization.Fermionic.completedExterior_map_denseRange` — A dense linear one-particle realization gives Hilbert-space density of the image of finite exterior expressions in completed Fock space. No source norm is needed, and no operator graph-norm core is asserted.
 - `SecondQuantization.Fermionic.completedFockUnitaryGroup_apply_continuous` — Norm continuity of each fixed-vector orbit of the one-particle representation implies the same for every Fock vector orbit. The representation need not be a one-parameter group, and operator-norm continuity is not assumed.
@@ -1057,7 +1034,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.diagonalEvolution_comp_neg` — Right-inverse simp rule for diagonal imaginary-time evolution: E(τ) E(−τ) = 1 for every real τ, with E(−τ) acting first.
 - `SecondQuantization.Common.diagonalEvolution_neg_comp` — Left-inverse simp rule for diagonal imaginary-time evolution: E(−τ) E(τ) = 1 for every real τ, with E(τ) acting first.
 - `SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore` — For finite nonempty configurations and arbitrary real β, the algebraic Gibbs expectation equals the completed bounded-operator expectation when the latter operator extends the former on the algebraic finite-support core. This is not an infinite-mode truncation result.
-- `SecondQuantization.Common.finiteGibbsExpectation_four_point` — The normalized four-point contraction formula needs exchange relations only for the leading field and allows any complex exchange factor squaring to one.
 - `SecondQuantization.Common.finiteGibbsExpectation_peel_indexed` — The indexed Gibbs peel applies to arbitrary tail lengths without assuming exchange relations among the tail operators or a statistics-specific sign.
 - `SecondQuantization.Common.heisenbergEvolve_diagonalOperator` — Every basis-diagonal observable is fixed by imaginary-time conjugation independently of energy degeneracies.
 - `SecondQuantization.Common.heisenbergEvolve_add` — Successive algebraic imaginary-time conjugations of any operator add their real times, including negative times. This is the time-translation law used by the continuous Dyson interaction picture, not a claim about bounded evolution on completed Fock space.
@@ -1098,7 +1074,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondCurrent_zero` — The algebraic derivative of the finite-Fock Peierls current is the single-link contact term, distinct from both the derivative of the Hamiltonian and the directional current correlator.
 - `SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero` — Identifies the negative source derivative on a single link with the continuity-derived bounded Fock current at zero source, before spatial summation or frequency response.
 - `SecondQuantization.Fermionic.Transport.tendsto_integral_neg_deriv_fermiDiracOccupation_RA` — At fixed positive broadening in finite dimension, an integrable retarded–advanced trace kernel localizes to its chemical-potential value as β tends to infinity; no simultaneous zero-width or Fermi-sea truncation is asserted.
-- `SecondQuantization.Fermionic.Validation.twoSiteDimerGroundState_conductivity_frequency` — The unit-hopping dimer gives a closed finite-rate electrical conductivity at nonzero switching rate, combining the Lehmann term, Peierls contact and electric-field normalization.
 - `SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate` — The field sum is odd for the mod-two particle-number grading although its two terms shift integer particle number in opposite directions.
 - `SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero` — For a self-adjoint one-particle generator and a supplied invariant subspace in its domain, the lifted Stone orbit of an embedded finite exterior expression has derivative −i dΓ(T) at zero. This determines the restricted generator action without asserting a maximal domain or an operator core.
 - `SecondQuantization.Fermionic.completedFockHamiltonianOn_apply` — The actual restricted Stone generator acts by the existing algebraic dΓ on any realized finite exterior expression, not merely on number-basis states.
@@ -1198,8 +1173,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `AddMonoidHom.map_connectedCorrelation` — States the ordered law of total covariance for an additive outer average: averaging the inner connected products differs from connecting the averaged functions by the covariance of their one-point values. Neither averaging map needs to preserve products, and the products need not commute.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le` — Controls the centered configuration resolvent fluctuation by its first Dyson insertion up to a uniform second-order error `2 |γ|⁻³ M²` at fixed nonzero regulator. This concerns each configuration rather than the averaged Born self-energy.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.regularizedBornTransitionRate_pos_iff` — Precisely identifies the support of the positive-width Born transition rate by a nonzero impurity matrix element in some positive-probability configuration. Nonnegativity alone does not give that support criterion.
-- `QuantumTheory.Transport.scalarImpurityTMatrix_sub_series_isBigO` — Provides a fixed-loop weak-scattering expansion through any finite order, with an asymptotic remainder one power higher. It is not a density expansion or an estimate uniform in a self-consistently varying Green loop.
-- `QuantumTheory.Transport.scalarImpurityTMatrix_sub` — Gives the ordered two-loop difference identity in a possibly noncommutative algebra with unit shifts. The algebra works for complex strength; the optical-theorem specialization separately requires real strength and conjugate spectral data.
+- `QuantumTheory.scalarImpurityTMatrix_sub_series_isBigO` — Provides a fixed-loop weak-scattering expansion through any finite order, with an asymptotic remainder one power higher. It is not a density expansion or an estimate uniform in a self-consistently varying Green loop.
+- `QuantumTheory.scalarImpurityTMatrix_sub` — Gives the ordered two-loop difference identity in a possibly noncommutative algebra with unit shifts. The algebra works for complex strength; the optical-theorem specialization separately requires real strength and conjugate spectral data.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_sub_firstOrder` — Identifies the exact remainder after retaining the transverse rung once at fixed longitudinal coefficient. The longitudinal denominator and shifted-ladder determinant must both be nonzero; no Neumann-series convergence is asserted.
 - `ConservationLaw.FluxBalanceLaw.source_factorsThrough_iff_evolution` — Characterizes when the source is constant on the fibers of the test differential by the same property of the total evolution. It is the obstruction to absorbing a source into intrinsic flux, not a linear extension theorem on the whole flux space.
 - `ContinuousLinearMap.IsTraceClass.hasSum_abs_eigenvalues` — Identifies the trace norm of a self-adjoint trace-class operator with the absolute sum of its nonzero eigenvalues counted with multiplicity, distinct from the signed trace.

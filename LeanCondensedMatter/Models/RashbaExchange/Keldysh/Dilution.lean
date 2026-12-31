@@ -6,7 +6,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
-import LeanCondensedMatter.Transport.Disorder.TMatrix
+import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
 import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.FinCases

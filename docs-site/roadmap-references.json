@@ -746,7 +746,6 @@
     "orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff",
     "HasFDerivAt.hasLineDerivAt",
     "Models.OrbitalTransport.TwoSite",
-    "SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
     "QuantumTheory.Dynamics.OrbitDerivative",
     "QuantumMechanics.SingleParticle.Continuum.OrbitalRotation",
     "Math.Analysis.ConservationLaw.SymmetricLocalizationAlgebra",
