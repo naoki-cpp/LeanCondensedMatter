@@ -250,6 +250,11 @@ private theorem rawTwoNe {K : Type*} [Field K] [NeZero (2 : K)] :
   change ((2 : ℕ) : K) ≠ 0
   simpa using (NeZero.ne (2 : K))
 
+private theorem rawNegOneNe {K : Type*} [Field K] :
+    (Int.rawCast (Int.negOfNat 1) : K) ≠ 0 := by
+  change ((-1 : ℤ) : K) ≠ 0
+  simp
+
 private theorem positiveMemberNe {x : ℝ} (h : x ∈ Set.Ioi (0 : ℝ)) : x ≠ 0 :=
   (show 0 < x from h).ne'
 
@@ -322,6 +327,8 @@ private theorem neOfIm {z : ℂ} (h : z.im ≠ 0) : z ≠ 0 :=
 private theorem neOfRe {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
   ne_of_apply_ne Complex.re (by simpa using h)
 
+private theorem starAsConj (z : ℂ) : star z = starRingEnd ℂ z := rfl
+
 -- Normalize only projections and neutral elements. Leave the residual real
 -- nonvanishing condition to the same scoped search as an explicit real goal.
 private def componentContext : MetaM Simp.Context := do
@@ -329,7 +336,7 @@ private def componentContext : MetaM Simp.Context := do
   for n in #[``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
       ``Complex.mul_re, ``Complex.mul_im, ``Complex.neg_re, ``Complex.neg_im,
       ``Complex.ofReal_re, ``Complex.ofReal_im, ``Complex.I_re, ``Complex.I_im,
-      ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
+      ``starAsConj, ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
       ``sub_zero, ``mul_zero, ``zero_mul, ``one_mul, ``mul_one, ``neg_zero] do
     thms ← thms.addConst n
   Simp.mkContext (simpTheorems := #[thms]) (congrTheorems := ← getSimpCongrTheorems)
@@ -400,7 +407,7 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
   | `Norm.norm => #[``norm_ne_zero_iff]
   | `Real.sqrt => #[``sqrtNe]
   | `Nat.rawCast => #[`normNum, ``rawTwoNe, ``rawNe]
-  | `Int.rawCast => #[`normNum]
+  | `Int.rawCast => #[``rawNegOneNe]
   | `Inv.inv => #[`inv_ne_zero]
   | `Neg.neg => #[``neg_ne_zero]
   | `Mathlib.Tactic.FieldSimp.NF.eval => #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
