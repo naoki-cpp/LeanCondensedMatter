@@ -189,10 +189,9 @@ theorem hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace [Nonempty Config]
     (by simpa using sub_nonneg.mpr (horder.trans hβ)) h0
   have hAB := hasFPowerSeriesAt_dysonInsertionTrace energy V [(β - τ, A), (τ - τ', B)]
     (by
-        rw [List.forall_mem_cons, List.forall_mem_cons]
-        exact ⟨sub_nonneg.mpr hβ, sub_nonneg.mpr horder, by simp⟩) h0
-  simp only [List.foldr_cons, List.foldr_nil, ← mul_assoc] at hAB
-  simp only [analyticConnectedTwoInsertionTrace, ← mul_assoc]
+      rw [List.forall_mem_cons, List.forall_mem_cons]
+      exact ⟨sub_nonneg.mpr hβ, sub_nonneg.mpr horder, by simp⟩) h0
+  simp only [List.foldr_cons, List.foldr_nil, ← mul_assoc _ (_ * B) _] at hAB
   have hF0 := analyticDysonPartitionFunction_zero_ne_zero energy β V
   obtain ⟨ha, ea⟩ := PowerSeries.hasFPowerSeriesAt_coeff_iff.mp
     (hasFPowerSeriesAt_normalizedTrace hA hF hF0)
