@@ -259,7 +259,7 @@ theorem clean_zeroMomentum_yCurrent_orientation_defect
       (-4 * (m : ℂ) * η) • InternalSpace.pauliX := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [N, spectralParameterOfRegulator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, pauliX, pauliY, pauliZ,
+      simp [N, spectralParameterOfRegulator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
         Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;> simp [Complex.I_sq]
   dsimp only
   rw [hG, hG]
@@ -916,19 +916,19 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax = retarded
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp only [InternalSpace.pauliZ, InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
+      simp only [InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
         Matrix.neg_apply, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul] <;>
       simp [polarPauliInPlaneHarmonics, InternalSpace.pauliX,
         InternalSpace.pauliY, InternalSpace.pauliZ]
   ext i j
-  simp only [Matrix.neg_apply, InternalSpace.pauliZ, InternalSpace.pauliZ, Matrix.mul_apply,
+  simp only [Matrix.neg_apply, InternalSpace.pauliZ, Matrix.mul_apply,
     Fin.sum_univ_two,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral]
   change (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     polarIntegral pMax (fun p => kernel (-radius) p i j) = _
   simp_rw [hkernel]
   fin_cases i <;> fin_cases j <;>
-    simp only [InternalSpace.pauliZ, InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
+    simp only [InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
       Matrix.neg_apply] <;>
     simp [kernel]
 

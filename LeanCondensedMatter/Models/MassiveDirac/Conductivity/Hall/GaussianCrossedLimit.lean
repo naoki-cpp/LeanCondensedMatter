@@ -272,7 +272,7 @@ private theorem radialTrace_x (r : ℝ) (E m g h z t a u w : ℂ) :
     4 * Complex.I * E * m * a * w * (r * (g * t - h * z)) := by
   simp only [radialTrace, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Matrix.mul_apply,
     Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  simp [InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+  simp [InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
   ring
 
 open BesselRadialMoments BesselHypergeometric
@@ -445,7 +445,7 @@ private theorem radialTrace_psi (r : ℝ) (A : InternalSpace.PauliMatrix) (E m g
       Y * (InternalSpace.pauliZ * G * InternalSpace.pauliZ) * G * (-(InternalSpace.pauliZ * X * InternalSpace.pauliZ))) = t := by
     simp only [G, X, Y, t, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Matrix.mul_apply,
       Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.neg_apply, smul_eq_mul]
-    simp [InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+    simp [InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
     ring
   rw [← he]
   rfl

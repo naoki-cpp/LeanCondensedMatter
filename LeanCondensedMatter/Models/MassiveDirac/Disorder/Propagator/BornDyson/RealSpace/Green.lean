@@ -217,8 +217,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq
     simp [finiteCutoffContinuumBornDysonAngularGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialPauliData,
-      InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, InternalSpace.pauliX, InternalSpace.pauliY,
-      InternalSpace.pauliZ, sub_eq_add_neg]
+      InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, sub_eq_add_neg]
 
 /-- The finite-cutoff Born-Dyson Green matrix is the SO(2) spinor conjugate
 of its canonical one-dimensional radial Green matrix. This follows from

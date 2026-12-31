@@ -46,8 +46,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_det
         side v m px py probeEnergy broadening disorderStrength hbar pMax := by
   rw [Matrix.det_fin_two]
   simp [finiteCutoffContinuumBornDysonShiftMatrix,
-    finiteCutoffContinuumBornDysonDenominator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ,
-    InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+    finiteCutoffContinuumBornDysonDenominator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
   ring_nf
   rw [Complex.I_sq]
   ring

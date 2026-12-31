@@ -358,7 +358,7 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius
   have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [InternalSpace.pauliZ, InternalSpace.pauliZ, Matrix.mul_apply,
+    simp only [InternalSpace.pauliZ, Matrix.mul_apply,
       Fin.sum_univ_two,
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix,
       finiteCutoffContinuumBornDysonRadialGreenEntryKernel, harg,
