@@ -2,6 +2,7 @@ module
 
 import Mathlib.Algebra.Star.BigOperators
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -302,7 +303,7 @@ theorem Matrix.hasDerivAt_det_of_eq_one {ι : Type*} [Fintype ι] [DecidableEq �
     (fun (σ : Equiv.Perm ι) _ => (hprod σ).const_mul ((Equiv.Perm.sign σ : ℤ) : ℂ))
   rw [Finset.sum_eq_single (1 : Equiv.Perm ι) (fun σ _ hn => by rw [hzero σ hn, mul_zero])
     (by simp)] at hs
-  simpa [Matrix.det_apply', d, h, Matrix.trace] using hs
+  simpa [Matrix.det_apply', d, h, Matrix.one_apply, Matrix.trace] using hs
 
 /-- Jacobi's determinant derivative for an operator path at a point with
 a supplied two-sided inverse. -/
