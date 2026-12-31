@@ -63,7 +63,7 @@ def continuumBornPauliGreenScalarCoefficient
 
 /-- Direction-indexed Pauli-vector coefficient of the Born-dressed propagator. -/
 def continuumBornPauliGreenPauliCoefficient
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (_hden : continuumBornPauliGreenDenominator side v m px py probeEnergy disorderStrength hbar ≠ 0) : ℂ :=
   (continuumBornPauliGreenDenominator

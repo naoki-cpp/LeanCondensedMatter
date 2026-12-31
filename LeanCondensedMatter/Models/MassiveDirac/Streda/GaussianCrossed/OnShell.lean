@@ -19,15 +19,15 @@ open scoped Matrix.Norms.Operator Topology
 
 /-- The disorder-weighted radial Fourier current on the clean shell, with
 momentum energy `b = v p_F` and dimensionless separation `s = p_F r / ℏ`. -/
-def onShellRadialCurrent (m E b s : ℝ) (_hE : 0 < E) (i : Fin 2) : Matrix2 :=
+def onShellRadialCurrent (m E b s : ℝ) (_hE : 0 < E) (i : Fin 2) : InternalSpace.PauliMatrix :=
   let J (n : ℕ) := Complex.besselJ n (s : ℂ)
   let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
   if i = 0 then
-    (2 * Complex.I * b * E * J 1 / D) • (1 : Matrix2) +
-    ((b : ℂ) ^ 2 * (J 0 - J 2) / D) • sigmaX +
-    (2 * Complex.I * b * m * J 1 / D) • sigmaZ
+    (2 * Complex.I * b * E * J 1 / D) • (1 : InternalSpace.PauliMatrix) +
+    ((b : ℂ) ^ 2 * (J 0 - J 2) / D) • InternalSpace.pauliX +
+    (2 * Complex.I * b * m * J 1 / D) • InternalSpace.pauliZ
   else
-    ((b : ℂ) ^ 2 * (J 0 + J 2) / D) • sigmaY
+    ((b : ℂ) ^ 2 * (J 0 + J 2) / D) • InternalSpace.pauliY
 
 private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^ 2 - m ^ 2) :
     let N := polarPauliMatrix E b m
@@ -35,10 +35,10 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
       (N θ * inPlanePauli i * N θ) j k) =
       ((2 * Real.pi : ℝ) : ℂ) *
       (if i = 0 then
-        ((2 * Complex.I * b * E * Complex.besselJ 1 s) • (1 : Matrix2) +
-        ((b : ℂ) ^ 2 * (Complex.besselJ 0 s - Complex.besselJ 2 s)) • sigmaX +
-        (2 * Complex.I * b * m * Complex.besselJ 1 s) • sigmaZ)
-      else ((b : ℂ) ^ 2 * (Complex.besselJ 0 s + Complex.besselJ 2 s)) • sigmaY) j k := by
+        ((2 * Complex.I * b * E * Complex.besselJ 1 s) • (1 : InternalSpace.PauliMatrix) +
+        ((b : ℂ) ^ 2 * (Complex.besselJ 0 s - Complex.besselJ 2 s)) • InternalSpace.pauliX +
+        (2 * Complex.I * b * m * Complex.besselJ 1 s) • InternalSpace.pauliZ)
+      else ((b : ℂ) ^ 2 * (Complex.besselJ 0 s + Complex.besselJ 2 s)) • InternalSpace.pauliY) j k := by
   intro N
   have hN : Continuous N := by unfold N polarPauliMatrix; fun_prop
   have _hi : IntervalIntegrable (fun θ => polarFourierRadialPhase s θ *
@@ -65,7 +65,7 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
     simp [polarFourierAngularKernel_eq_besselJ, Complex.I_sq,
       a, H, c, e, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply,
       Matrix.entryLinearMap_apply, polarPauliInPlaneHarmonics, pauliSandwichInPlaneCoefficients,
-      ← pow_two, hm, Matrix.add_apply, Matrix.smul_apply, sigmaX, sigmaY, sigmaZ] <;> ring
+      ← pow_two, hm, Matrix.add_apply, Matrix.smul_apply, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ] <;> ring
 
 /-- Both Cartesian source currents at fixed signed radius, including their first and
 second angular harmonics. The two limits are ordered at fixed metallic cutoff. -/
@@ -113,10 +113,10 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
   intro j
   apply tendsto_pi_nhds.mpr
   intro k
-  have hn (θ : ℝ) : (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
-      (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY) =
+  have hn (θ : ℝ) : (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
+      (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY) =
       N θ := by
-    simp only [N, polarPauliMatrix, b, sigmaX, sigmaY, sigmaZ, Complex.ofReal_mul]
+    simp only [N, polarPauliMatrix, b, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, Complex.ofReal_mul]
     module
   have hph (θ : ℝ) : Complex.exp (Complex.I *
       ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) =
@@ -124,7 +124,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     rw [dotProduct_polarPoint2D, sub_zero, polarFourierRadialPhase, mul_div_right_comm]
   have hN : Continuous N := by unfold N polarPauliMatrix; fun_prop
   have hphase := continuous_polarFourierRadialPhase (continuous_const (y := s)) continuous_id
-  have hi (M : Matrix2) : IntervalIntegrable (fun θ => polarFourierRadialPhase s θ *
+  have hi (M : InternalSpace.PauliMatrix) : IntervalIntegrable (fun θ => polarFourierRadialPhase s θ *
       (N θ * M * N θ) j k) volume 0 (2 * Real.pi) :=
     (hphase.mul (((hN.mul (continuous_const (y := M))).mul hN).matrix_elem j k)).intervalIntegrable _ _
   have _hi := hi (inPlanePauli i)
@@ -132,11 +132,11 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
   have _hscaled := _hi.const_mul (1 - κ)⁻¹
   have _hshell : IntervalIntegrable (fun θ =>
       Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) *
-      (((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY)) *
+      (((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)) *
         ((1 - κ)⁻¹ • inPlanePauli i) *
-        ((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY))) j k)
+        ((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY))) j k)
       volume 0 (2 * Real.pi) := by
     simp_rw [hph, hn]
     exact _hκ
@@ -156,11 +156,11 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
       κ from rfl] at ht
   have entry (θ : ℝ) :
       Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) *
-      (((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY)) *
+      (((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)) *
         ((1 - κ)⁻¹ • inPlanePauli i) *
-        ((E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p * Real.sin θ : ℝ) : ℂ) • sigmaY))) j k =
+        ((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
+          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY))) j k =
       (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
     rw [hph, hn, heq]
   simp_rw [entry] at ht

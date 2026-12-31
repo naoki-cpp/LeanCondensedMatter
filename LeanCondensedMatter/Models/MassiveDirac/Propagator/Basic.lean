@@ -85,7 +85,7 @@ def pauliGreenScalarCoefficientOfRegulator
 
 /-- Direction-indexed Pauli-vector coefficient at a nonzero signed regulator. -/
 def pauliGreenPauliCoefficientOfRegulator
-    (axis : PauliAxis)
+    (axis : InternalSpace.PauliAxis)
     (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) : ℂ :=
   have _hden := pauliGreenDenominatorOfRegulator_ne_zero v m px py probeEnergy regulator hregulator
   (pauliGreenDenominatorOfRegulator v m px py probeEnergy regulator)⁻¹ *
@@ -99,7 +99,7 @@ def pauliGreenScalarCoefficient
 
 /-- Physical-side direction-indexed Pauli-vector coefficient. -/
 def pauliGreenPauliCoefficient
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m px py probeEnergy broadening : ℝ) (hbroadening : broadening ≠ 0) : ℂ :=
   pauliGreenPauliCoefficientOfRegulator axis
     v m px py probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening)
@@ -109,11 +109,11 @@ noncomputable def pauliGreenOperatorOfRegulator
     (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) : DiracHilbert →L[ℂ] DiracHilbert :=
   pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator hregulator • 1 +
     pauliGreenPauliCoefficientOfRegulator .x v m px py probeEnergy regulator hregulator •
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX +
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliX +
     pauliGreenPauliCoefficientOfRegulator .y v m px py probeEnergy regulator hregulator •
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY +
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliY +
     pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator hregulator •
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ
 
 /-- Physical-side specialization of the Pauli-basis Green operator. -/
 noncomputable def pauliGreenOperator
@@ -126,11 +126,11 @@ noncomputable def pauliGreenOperator
 representative. -/
 theorem hamiltonianOperator_eq_pauli (v m px py : ℝ) :
     hamiltonianOperator v m px py =
-      (((v * px : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX +
-        (((v * py : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY +
-          (((m : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+      (((v * px : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliX +
+        (((v * py : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliY +
+          (((m : ℝ) : ℂ)) • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ := by
   unfold hamiltonianOperator hamiltonian
-  rw [map_add, map_add, map_smul, map_smul, map_smul]
+  rw [InternalSpace.pauliCombination_eq_components, map_add, map_add, map_smul, map_smul, map_smul]
 
 /-- Transporting `H₀² = E² I` to `DiracHilbert` gives the bounded-operator square identity used by
 the closed resolvent form. -/
@@ -189,7 +189,7 @@ private theorem spectralShift_mul_pauliGreenOperatorOfRegulator
     rw [hdenEq]
     exact pauliGreenDenominatorOfRegulator_ne_zero
       v m px py probeEnergy regulator hregulator
-  have hmatrix := congrArg (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
+  have hmatrix := congrArg (Matrix.toEuclideanCLM : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
     (InternalSpace.pauliShiftMatrix_mul_closedInverse
       (spectralParameterOfRegulator probeEnergy regulator)
       (((v * px : ℝ) : ℂ)) (((v * py : ℝ) : ℂ)) (((m : ℝ) : ℂ)) hden)

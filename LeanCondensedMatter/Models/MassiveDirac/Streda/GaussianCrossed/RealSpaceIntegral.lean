@@ -56,8 +56,8 @@ open scoped Interval
 
 /-- The crossed trace of continuous Green and current blocks is continuous in displacement. -/
 theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
-    (G : SpectralSide → (Fin 2 → ℝ) → Matrix2)
-    (J : Fin 2 → (Fin 2 → ℝ) → Matrix2)
+    (G : SpectralSide → (Fin 2 → ℝ) → InternalSpace.PauliMatrix)
+    (J : Fin 2 → (Fin 2 → ℝ) → InternalSpace.PauliMatrix)
     (hG : ∀ side, Continuous (G side)) (hJ : ∀ source, Continuous (J source)) :
     Continuous (gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J) := by
   have hRn := (hG .retarded).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r)
@@ -85,7 +85,7 @@ theorem continuous_bornDysonRealSpaceGreen
 
 /-- An ordered finite-cutoff current Fourier block is continuous in displacement. -/
 theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
-    (side : SpectralSide) (V : Matrix2) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
+    (side : SpectralSide) (V : InternalSpace.PauliMatrix) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
     Continuous (finiteCutoffContinuumBornDysonFourierVertex side V v m μ η g hbar pMax) := by
   let f (s : SpectralSide) (p : Fin 2 → ℝ) :=
@@ -109,7 +109,7 @@ theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
       diagram v m μ η g hbar pMax) := by
   let G (side : SpectralSide) :=
     finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
-  let V (source : Fin 2) : Matrix2 :=
+  let V (source : Fin 2) : InternalSpace.PauliMatrix :=
     finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m μ η g hbar pMax • inPlanePauli source
   let J (source : Fin 2) :=
     finiteCutoffContinuumBornDysonFourierVertex .advanced (V source) v m μ η g hbar pMax
@@ -181,13 +181,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymme
     (diagram : GaussianCrossedDiagram)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ) :
-    let greenR : ℝ → Matrix2 := fun ρ =>
+    let greenR : ℝ → InternalSpace.PauliMatrix := fun ρ =>
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         .retarded v m probeEnergy broadening disorderStrength hbar pMax ρ
-    let greenA : ℝ → Matrix2 := fun ρ =>
+    let greenA : ℝ → InternalSpace.PauliMatrix := fun ρ =>
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         .advanced v m probeEnergy broadening disorderStrength hbar pMax ρ
-    let current : Fin 2 → ℝ → Matrix2 := fun source ρ =>
+    let current : Fin 2 → ℝ → InternalSpace.PauliMatrix := fun source ρ =>
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
         source v m probeEnergy broadening disorderStrength hbar pMax ρ
     finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
@@ -352,16 +352,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         (polarPoint2D radius angle) = (R * tensor * Rᵀ) 0 1 := by
   let U := inPlaneSpinRotation angle
   let Ui := inPlaneSpinRotation (-angle)
-  let greenR : ℝ → Matrix2 := fun ρ =>
+  let greenR : ℝ → InternalSpace.PauliMatrix := fun ρ =>
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
       .retarded v m probeEnergy broadening disorderStrength hbar pMax ρ
-  let greenA : ℝ → Matrix2 := fun ρ =>
+  let greenA : ℝ → InternalSpace.PauliMatrix := fun ρ =>
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
       .advanced v m probeEnergy broadening disorderStrength hbar pMax ρ
-  let current : Fin 2 → ℝ → Matrix2 := fun source ρ =>
+  let current : Fin 2 → ℝ → InternalSpace.PauliMatrix := fun source ρ =>
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
       source v m probeEnergy broadening disorderStrength hbar pMax ρ
-  let rotated : Fin 2 → ℝ → Matrix2 := fun source ρ =>
+  let rotated : Fin 2 → ℝ → InternalSpace.PauliMatrix := fun source ρ =>
     if source = 0 then
       (((Real.cos angle : ℝ) : ℂ)) • current 0 ρ -
         (((Real.sin angle : ℝ) : ℂ)) • current 1 ρ

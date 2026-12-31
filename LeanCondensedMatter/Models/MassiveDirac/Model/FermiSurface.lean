@@ -147,7 +147,7 @@ private theorem upperBandProjectorOverlap_eq
   simp only [one_smul, one_mul] at htrace
   rw [htrace]
   rw [InternalSpace.dotProduct_pauliAxis]
-  simp [diracPauliCoefficients]
+  simp [diracPauliCoefficients, InternalSpace.pauliAxisComponent]
   field_simp [hp, hq]
 
 /-- The Dirac factor Δ(θ) of [Ado et al., Eqs. (11)–(13)](https://arxiv.org/pdf/1710.09354#page=3),

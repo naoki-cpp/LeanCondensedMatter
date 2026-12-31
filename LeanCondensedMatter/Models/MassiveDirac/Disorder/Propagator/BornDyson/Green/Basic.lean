@@ -168,7 +168,7 @@ noncomputable def finiteCutoffContinuumBornDysonScalarCoefficient
 
 /-- Direction-indexed Pauli-vector coefficient of the finite-`η` Born-Dyson propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonPauliCoefficient
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   bornDysonReciprocal (finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax) *
@@ -181,15 +181,15 @@ noncomputable def finiteCutoffContinuumBornDysonPauliCoefficient
 /-- Matrix form of the finite-`η` Born-Dyson propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonGreenMatrix
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Matrix2 :=
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : InternalSpace.PauliMatrix :=
   finiteCutoffContinuumBornDysonScalarCoefficient
-      side v m px py probeEnergy broadening disorderStrength hbar pMax • (1 : Matrix2) +
+      side v m px py probeEnergy broadening disorderStrength hbar pMax • (1 : InternalSpace.PauliMatrix) +
     finiteCutoffContinuumBornDysonPauliCoefficient .x
-      side v m px py probeEnergy broadening disorderStrength hbar pMax • sigmaX +
+      side v m px py probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliX +
     finiteCutoffContinuumBornDysonPauliCoefficient .y
-      side v m px py probeEnergy broadening disorderStrength hbar pMax • sigmaY +
+      side v m px py probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliY +
     finiteCutoffContinuumBornDysonPauliCoefficient .z
-      side v m px py probeEnergy broadening disorderStrength hbar pMax • sigmaZ
+      side v m px py probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliZ
 
 /-- The extension at a pole is the zero matrix, independently of the numerator. -/
 theorem finiteCutoffContinuumBornDysonGreenMatrix_of_denominator_eq_zero
@@ -269,7 +269,7 @@ theorem finiteCutoffContinuumBornDysonGreenMatrix_polar_eq
         (finiteCutoffContinuumBornDysonPauliCoefficient .z
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax) θ := by
   apply (Matrix.toEuclideanCLM :
-    Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).injective
+    InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).injective
   simpa [finiteCutoffContinuumBornDysonGreenOperator, polarPauliOperator] using
     (finiteCutoffContinuumBornDysonGreenOperator_polar_eq
       side v m p θ probeEnergy broadening disorderStrength hbar pMax)

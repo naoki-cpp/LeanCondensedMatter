@@ -27,7 +27,7 @@ noncomputable section
 
 namespace QuantumTheory.Models.MassiveDirac
 
-private theorem crossed_rowNorm_le {A : Matrix2} {c : ℝ} (hc : 0 ≤ c)
+private theorem crossed_rowNorm_le {A : InternalSpace.PauliMatrix} {c : ℝ} (hc : 0 ≤ c)
     (hA : ∀ i j, ‖A i j‖ ≤ c) : ‖A‖ ≤ 2 * c := by
   rw [Matrix.linfty_opNorm_def]
   let d : ℝ≥0 := ⟨2 * c, by positivity⟩
@@ -38,7 +38,7 @@ private theorem crossed_rowNorm_le {A : Matrix2} {c : ℝ} (hc : 0 ≤ c)
     change ‖A i 0‖ + ‖A i 1‖ ≤ 2 * c
     linarith [hA i 0, hA i 1])
 
-private theorem crossed_rowNorm_sq_le (A : Matrix2) :
+private theorem crossed_rowNorm_sq_le (A : InternalSpace.PauliMatrix) :
     ‖A‖ ^ 2 ≤ 2 * ∑ i : Fin 2, ∑ j : Fin 2, ‖A i j‖ ^ 2 := by
   let S : ℝ := 2 * ∑ i : Fin 2, ∑ j : Fin 2, ‖A i j‖ ^ 2
   have hS : 0 ≤ S := by dsimp [S]; positivity
@@ -64,7 +64,7 @@ private theorem crossed_rowNorm_sq_le (A : Matrix2) :
     _ = S := Real.sq_sqrt hS
 
 private theorem crossed_memLp_and_mass_of_entries
-    {S : Type*} [MeasurableSpace S] (μ : Measure S) (G : S → Matrix2)
+    {S : Type*} [MeasurableSpace S] (μ : Measure S) (G : S → InternalSpace.PauliMatrix)
     (hG : AEStronglyMeasurable G μ)
     (hi : ∀ i j, Integrable (fun r => ‖G r i j‖ ^ 2) μ) :
     ∃ _hi : Integrable (fun r => ‖G r‖ ^ 2) μ, MemLp G 2 μ ∧
@@ -115,9 +115,9 @@ private theorem crossed_eventually_pos :
   exact (h.prod_mk h).filter_mono curry_le_prod
 
 private theorem crossed_aestronglyMeasurable_of_continuous
-    {f : (Fin 2 → ℝ) → Matrix2} (hf : Continuous f) :
+    {f : (Fin 2 → ℝ) → InternalSpace.PauliMatrix} (hf : Continuous f) :
     AEStronglyMeasurable f volume := by
-  letI : TopologicalSpace.PseudoMetrizableSpace Matrix2 :=
+  letI : TopologicalSpace.PseudoMetrizableSpace InternalSpace.PauliMatrix :=
     inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (Fin 2 → Fin 2 → ℂ))
   exact hf.aestronglyMeasurable
 
@@ -259,7 +259,7 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
   let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P
   let V (q : ℝ × ℝ) i := F q • InternalSpace.inPlanePauli i
   let J (q : ℝ × ℝ) s i := finiteCutoffContinuumBornDysonFourierVertex s (V q i) v m E q.2 q.1 ℏ P
-  let H (q : ℝ × ℝ) : Fin 2 → (Fin 2 → ℝ) → Matrix2 :=
+  let H (q : ℝ × ℝ) : Fin 2 → (Fin 2 → ℝ) → InternalSpace.PauliMatrix :=
     ![(fun x => (q.1 : ℂ) • J q .advanced 0 x),
       (fun x => J q .retarded 1 x - J q .advanced 1 x)]
   let K q := gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (H q)
@@ -525,7 +525,7 @@ private theorem crossed_cartesian_eq_polar (x : Fin 2 → ℝ) :
 /-- The clean hard-cutoff Green matrix in the same Cartesian coordinates as the Fourier phase. -/
 def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ)
     [_hv_ne : NeZero v] [_hbar_ne : NeZero ℏ] (P : ℝ)
-    (hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2)) (x : Fin 2 → ℝ) : Matrix2 :=
+    (hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2)) (x : Fin 2 → ℝ) : InternalSpace.PauliMatrix :=
   let z := Complex.measurableEquivPi.symm x
   InternalSpace.inPlaneSpinRotation z.arg *
     finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P hshell ‖z‖ *
@@ -536,10 +536,10 @@ private def onShellMomentum (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) : �
     (div_pos (sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self _)))) (sq_pos_of_ne_zero hv)).le
   Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
 
-private def onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) (θ : ℝ) : Matrix2 :=
+private def onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) (θ : ℝ) : InternalSpace.PauliMatrix :=
   let p₀ := onShellMomentum v m E hv hmetal
-  (E : ℂ) • (1 : Matrix2) + (m : ℂ) • sigmaZ +
-    (((v * p₀ * Real.cos θ : ℝ) : ℂ) • sigmaX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • sigmaY)
+  (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
+    (((v * p₀ * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)
 
 private def onShellFourierPhase (v m E ℏ : ℝ) (hv : v ≠ 0) (_hh : ℏ ≠ 0)
     (hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
@@ -563,7 +563,7 @@ private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) (hv : v ≠ 0) 
   fun_prop
 
 private theorem continuous_onShellCurrentEntry (v m E ℏ : ℝ)
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (V : Matrix2) (i j : Fin 2) :
+    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (V : InternalSpace.PauliMatrix) (i j : Fin 2) :
     let N := onShellSpinor v m E hv hmetal
     Continuous (fun x : (Fin 2 → ℝ) × ℝ =>
       onShellFourierPhase v m E ℏ hv hh hmetal x.1 x.2 * (N x.2 * V * N x.2) i j) := by
@@ -577,13 +577,13 @@ private theorem continuous_onShellCurrentEntry (v m E ℏ : ℝ)
 /-- The common RA and AR angular mean of the on-shell weighted current. The shell mass
 and the clean diagonal ladder factor are already included. -/
 def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
-    (hmetal : |m| < E) (s : Fin 2) (r : Fin 2 → ℝ) : Matrix2 :=
+    (hmetal : |m| < E) (s : Fin 2) (r : Fin 2 → ℝ) : InternalSpace.PauliMatrix :=
   let N := onShellSpinor v m E hv hmetal
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
-  let V : Matrix2 := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
+  let V : InternalSpace.PauliMatrix := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
   fun i j =>
     have hc := continuous_onShellCurrentEntry v m E ℏ hv hh hmetal V i j
     have _hi : IntervalIntegrable (fun θ =>
@@ -604,7 +604,7 @@ private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ)
     m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
-  let V : Matrix2 := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
+  let V : InternalSpace.PauliMatrix := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
   let A (r : Fin 2 → ℝ) (θ : ℝ) :=
     onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j
   have hA : Continuous (Function.uncurry A) :=
@@ -616,14 +616,14 @@ private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ)
   exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (μ := volume) hA 0 (2 * Real.pi)).const_mul _
 
-local instance : SecondCountableTopology Matrix2 :=
+local instance : SecondCountableTopology InternalSpace.PauliMatrix :=
   (inferInstance : SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
 /-- Borel measurability for the local matrix norm used in the crossed integrals. -/
-local instance : MeasurableSpace Matrix2 := borel Matrix2
-local instance : BorelSpace Matrix2 := ⟨rfl⟩
-local instance : MeasurableMul₂ Matrix2 :=
+local instance : MeasurableSpace InternalSpace.PauliMatrix := borel InternalSpace.PauliMatrix
+local instance : BorelSpace InternalSpace.PauliMatrix := ⟨rfl⟩
+local instance : MeasurableMul₂ InternalSpace.PauliMatrix :=
   ⟨(continuous_fst.matrix_mul continuous_snd :
-    Continuous (fun p : Matrix2 × Matrix2 => p.1 * p.2)).measurable⟩
+    Continuous (fun p : InternalSpace.PauliMatrix × InternalSpace.PauliMatrix => p.1 * p.2)).measurable⟩
 
 private theorem measurable_bornDysonCleanFourierGreen
     (s : SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
@@ -761,7 +761,7 @@ private theorem eventually_norm_weightedFullCurrent_onPlane
     |>.trans_eq (one_mul _)
 
 private theorem norm_crossed_kernel_disk_le (d : GaussianCrossedDiagram)
-    (G A : (Fin 2 → ℝ) → Matrix2) (J : Fin 2 → (Fin 2 → ℝ) → Matrix2)
+    (G A : (Fin 2 → ℝ) → InternalSpace.PauliMatrix) (J : Fin 2 → (Fin 2 → ℝ) → InternalSpace.PauliMatrix)
     (x : Fin 2 → ℝ) (B L : ℝ) (hB : 0 ≤ B) (hL : 0 ≤ L)
     (hG : ‖G x‖ ≤ B) (hGn : ‖G (-x)‖ ≤ B) (hAn : ‖A (-x)‖ ≤ B)
     (hJ : ‖J 0 x‖ ≤ L) (hJy : ‖J 1 x‖ ≤ L) (hJyn : ‖J 1 (-x)‖ ≤ L) :
@@ -815,7 +815,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
     measurable_bornDysonCleanFourierGreen s v m E ℏ P hv hh hP hmetal hcut
   have hmK (i : Fin 2) : Measurable (K i) :=
     (continuous_bornDysonOnShellFourierCurrent v m E ℏ hv hh hmetal i).measurable
-  have ht : Continuous (Matrix.trace : Matrix2 → ℂ) := continuous_id.matrix_trace
+  have ht : Continuous (Matrix.trace : InternalSpace.PauliMatrix → ℂ) := continuous_id.matrix_trace
   have hmf : Measurable f := by
     cases d with
     | x => exact ht.measurable.comp ((((hmK 0).mul ((hmC .retarded).comp measurable_neg)).mul (hmK 1)).mul

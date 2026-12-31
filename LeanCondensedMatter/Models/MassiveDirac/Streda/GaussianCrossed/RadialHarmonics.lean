@@ -219,7 +219,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
         .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius =
       -finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .x 1 v m probeEnergy broadening disorderStrength hbar pMax radius := by
-  have _hc (axis : PauliAxis) (source : Fin 2) := continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+  have _hc (axis : InternalSpace.PauliAxis) (source : Fin 2) := continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
     axis source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   rw [
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
@@ -305,7 +305,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
             (polarFourierAngularKernel 2 (p * radius / hbar) *
               ((advanced p).x * (retarded p).x * factor))) := by
   intro factor advanced retarded jxx jyy hi hi0 hi2
-  have hkernel (axis : PauliAxis) (source : Fin 2) :=
+  have hkernel (axis : InternalSpace.PauliAxis) (source : Fin 2) :=
     (continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
       axis source v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax).intervalIntegrable (μ := volume) 0 pMax
