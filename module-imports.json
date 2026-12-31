@@ -8529,7 +8529,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
-      "externalImportCount": 15
+      "externalImportCount": 17
     },
     {
       "name": "LeanCondensedMatter.Transport",

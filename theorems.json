@@ -40492,7 +40492,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator"
+      "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
     ],
     "dependencies": [
       "ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM"
@@ -40501,7 +40501,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator"
+      "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -61063,7 +61063,7 @@
       "InternalSpace.trace_inPlanePauliOperator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
+      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
@@ -61091,7 +61091,7 @@
       "InternalSpace.trace_inPlanePauliOperator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
+      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
@@ -61592,7 +61592,6 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
     "dependencies": [
@@ -61603,10 +61602,9 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix",
       "QuantumTheory.Models.RashbaExchange.selfConsistentTMatrix_iff",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
       "_private.LeanCondensedMatter.Models.RashbaExchange.TMatrix.0.QuantumTheory.Models.RashbaExchange.polar_dyson"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -69116,11 +69114,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": true,
     "reviewQueues": [
-      "directWrapper"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The simp rule evaluates a finite matrix on a coordinate vector directly, without introducing the matrix of the associated linear map.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearMap.ofFiniteMatrix_single_one",
     "module": "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
@@ -131660,14 +131658,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal",
-      "directWrapper",
-      "crossModuleWrapper"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The interaction-picture composition law holds for arbitrary time order and exposes the physical coupling through the two-time propagator.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.LinearResponse.timeDependentInteractionPropagatorFrom_mul",
     "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent",
@@ -137955,9 +137950,7 @@
       "QuantumTheory.Models.MassiveDirac.trace_bandProjector",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface.0.QuantumTheory.Models.MassiveDirac.upperBandProjectorOverlap_eq"
     ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -138897,7 +138890,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m E η hbar pMax : ℝ) [inst : NeZero hbar],\n  η ≠ 0 →\n    0 ≤ pMax →\n      have G := fun s =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax;\n      have D := fun s =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax;\n      G QuantumTheory.Transport.SpectralSide.retarded * QuantumTheory.Models.MassiveDirac.sigmaY *\n            G QuantumTheory.Transport.SpectralSide.advanced -\n          G QuantumTheory.Transport.SpectralSide.advanced * QuantumTheory.Models.MassiveDirac.sigmaY *\n            G QuantumTheory.Transport.SpectralSide.retarded =\n        ((D QuantumTheory.Transport.SpectralSide.retarded)⁻¹ * (D QuantumTheory.Transport.SpectralSide.advanced)⁻¹ *\n            (-4 * ↑m * ↑η)) •\n          QuantumTheory.Models.MassiveDirac.sigmaX",
+    "statement": "∀ (v m E η hbar pMax : ℝ) [inst : NeZero hbar],\n  η ≠ 0 →\n    0 ≤ pMax →\n      have G := fun s =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax;\n      have D := fun s =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax;\n      G QuantumTheory.Transport.SpectralSide.retarded * InternalSpace.pauliY *\n            G QuantumTheory.Transport.SpectralSide.advanced -\n          G QuantumTheory.Transport.SpectralSide.advanced * InternalSpace.pauliY *\n            G QuantumTheory.Transport.SpectralSide.retarded =\n        ((D QuantumTheory.Transport.SpectralSide.retarded)⁻¹ * (D QuantumTheory.Transport.SpectralSide.advanced)⁻¹ *\n            (-4 * ↑m * ↑η)) •\n          InternalSpace.pauliX",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139389,7 +139382,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (s t : QuantumTheory.Transport.SpectralSide) (V : QuantumTheory.Models.MassiveDirac.Matrix2) (v m E η W hbar P : ℝ)\n  [inst : NeZero hbar] (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun u p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix u v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        Continuous (Function.uncurry fun p θ => (G s p θ * V * G t p θ) i j)",
+    "statement": "∀ (s t : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (v m E η W hbar P : ℝ)\n  [inst : NeZero hbar] (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun u p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix u v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        Continuous (Function.uncurry fun p θ => (G s p θ * V * G t p θ) i j)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139701,7 +139694,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (v m probeEnergy regulator : ℝ)\n  (hregulator : regulator ≠ 0),\n  Continuous\n    (QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator channel v m probeEnergy regulator\n      hregulator)",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (v m probeEnergy regulator : ℝ)\n  (hregulator : regulator ≠ 0),\n  Continuous\n    (QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator channel v m probeEnergy regulator\n      hregulator)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -139846,7 +139839,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G : QuantumTheory.Transport.SpectralSide → (Fin 2 → ℝ) → QuantumTheory.Models.MassiveDirac.Matrix2)\n  (J : Fin 2 → (Fin 2 → ℝ) → QuantumTheory.Models.MassiveDirac.Matrix2),\n  (∀ (side : QuantumTheory.Transport.SpectralSide), Continuous (G side)) →\n    (∀ (source : Fin 2), Continuous (J source)) →\n      Continuous\n        (QuantumTheory.Transport.gaussianCrossedTraceKernel diagram (G QuantumTheory.Transport.SpectralSide.retarded)\n          (G QuantumTheory.Transport.SpectralSide.advanced) J)",
+    "statement": "∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G : QuantumTheory.Transport.SpectralSide → (Fin 2 → ℝ) → InternalSpace.PauliMatrix)\n  (J : Fin 2 → (Fin 2 → ℝ) → InternalSpace.PauliMatrix),\n  (∀ (side : QuantumTheory.Transport.SpectralSide), Continuous (G side)) →\n    (∀ (source : Fin 2), Continuous (J source)) →\n      Continuous\n        (QuantumTheory.Transport.gaussianCrossedTraceKernel diagram (G QuantumTheory.Transport.SpectralSide.retarded)\n          (G QuantumTheory.Transport.SpectralSide.advanced) J)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140249,7 +140242,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (V : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m μ η g hbar pMax : ℝ) [inst : NeZero hbar],\n  η ≠ 0 →\n    0 ≤ g →\n      0 ≤ pMax →\n        Continuous\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side V v m μ η g hbar pMax)",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (v m μ η g hbar pMax : ℝ)\n  [inst : NeZero hbar],\n  η ≠ 0 →\n    0 ≤ g →\n      0 ≤ pMax →\n        Continuous\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side V v m μ η g hbar pMax)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140439,7 +140432,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [inst : NeZero hbar] (pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        Continuous fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel axis\n            source v m probeEnergy broadening disorderStrength hbar pMax radius p",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar] (pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        Continuous fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel axis\n            source v m probeEnergy broadening disorderStrength hbar pMax radius p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -140822,7 +140815,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        Continuous fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient axis side v m p 0 probeEnergy\n            broadening disorderStrength hbar pMax",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        Continuous fun p =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonPauliCoefficient axis side v m p 0 probeEnergy\n            broadening disorderStrength hbar pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144502,7 +144495,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (v m E η W hbar P : ℝ) [inst : NeZero hbar] (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      hbar ≠ 0 →\n        0 ≤ P →\n          W *\n              ∫ (r : Fin 2 → ℝ),\n                ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P\n                      r i j‖ ^\n                  2 ≤\n            (‖QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +\n                  |v| * P * (‖QuantumTheory.Models.MassiveDirac.sigmaX‖ + ‖QuantumTheory.Models.MassiveDirac.sigmaY‖)) ^\n                2 *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W hbar P",
+    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (v m E η W hbar P : ℝ) [inst : NeZero hbar] (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      hbar ≠ 0 →\n        0 ≤ P →\n          W *\n              ∫ (r : Fin 2 → ℝ),\n                ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar P\n                      r i j‖ ^\n                  2 ≤\n            (‖QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +\n                  |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)) ^\n                2 *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W hbar P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144943,6 +144936,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.energy_metallicFermiRadius",
+      "QuantumTheory.Models.MassiveDirac.lowerBand_isFilled_of_pos_fermiEnergy",
       "QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le",
       "QuantumTheory.Models.MassiveDirac.strictMonoOn_energy_radial",
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap"
@@ -144952,11 +144946,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.energy_metallicFermiRadius",
+      "QuantumTheory.Models.MassiveDirac.lowerBand_isFilled_of_pos_fermiEnergy",
       "QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le",
       "QuantumTheory.Models.MassiveDirac.strictMonoOn_energy_radial",
       "QuantumTheory.Models.MassiveDirac.two_mul_abs_mass_le_abs_interbandEnergyGap"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145530,7 +145525,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    ℏ ≠ 0 →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            ∃ C,\n              ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                ∀ (s : QuantumTheory.Transport.SpectralSide) (V : QuantumTheory.Models.MassiveDirac.Matrix2)\n                  (r : Fin 2 → ℝ) (i j : Fin 2),\n                  ‖↑q.1 *\n                        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s V v m E q.2 q.1\n                          ℏ P r i j‖ ≤\n                    C * ‖V‖",
+    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    ℏ ≠ 0 →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            ∃ C,\n              ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                ∀ (s : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ)\n                  (i j : Fin 2),\n                  ‖↑q.1 *\n                        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s V v m E q.2 q.1\n                          ℏ P r i j‖ ≤\n                    C * ‖V‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145859,7 +145854,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P a : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ P →\n        0 ≤ a →\n          |m| < E →\n            E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n              v ^ 2 * a ^ 2 < E ^ 2 - m ^ 2 →\n                have l := nhdsWithin 0 (Set.Ioi 0);\n                have G := fun q s p θ =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n                    (p * Real.sin θ) E q.2 q.1 hbar P;\n                ∃ C,\n                  ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                    ∀ (s : QuantumTheory.Transport.SpectralSide) (V : QuantumTheory.Models.MassiveDirac.Matrix2)\n                      (r : Fin 2 → ℝ) (i j : Fin 2),\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar a\n                            (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) r‖ ≤\n                        C * ‖V‖",
+    "statement": "∀ (v m E hbar P a : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    hbar ≠ 0 →\n      0 ≤ P →\n        0 ≤ a →\n          |m| < E →\n            E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n              v ^ 2 * a ^ 2 < E ^ 2 - m ^ 2 →\n                have l := nhdsWithin 0 (Set.Ioi 0);\n                have G := fun q s p θ =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n                    (p * Real.sin θ) E q.2 q.1 hbar P;\n                ∃ C,\n                  ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                    ∀ (s : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ)\n                      (i j : Fin 2),\n                      ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar a\n                            (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) r‖ ≤\n                        C * ‖V‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147602,7 +147597,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (V : QuantumTheory.Models.MassiveDirac.Matrix2) (v m E η W hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax : ℝ) (r : Fin 2 → ℝ),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side.opposite V v m E η W hbar\n            pMax r =\n          Matrix.transpose\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side (Matrix.transpose V) v m\n              E η W hbar pMax ![r 0, -r 1])",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (v m E η W hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax : ℝ) (r : Fin 2 → ℝ),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side.opposite V v m E η W hbar\n            pMax r =\n          Matrix.transpose\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side (Matrix.transpose V) v m\n              E η W hbar pMax ![r 0, -r 1])",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147691,7 +147686,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (c : ℂ) (V : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ) (r : Fin 2 → ℝ),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side (c • V) v m E η W hbar pMax\n            r =\n          c • QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side V v m E η W hbar pMax r",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (c : ℂ) (V : InternalSpace.PauliMatrix) (v m E η W hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax : ℝ) (r : Fin 2 → ℝ),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side (c • V) v m E η W hbar pMax\n            r =\n          c • QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex side V v m E η W hbar pMax r",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147776,7 +147771,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (U V : QuantumTheory.Models.MassiveDirac.Matrix2) (v m E η W ℏ P : ℝ)\n  [inst : NeZero ℏ] (r : Fin 2 → ℝ),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s (U - V) v m E η W ℏ P r =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s U v m E η W ℏ P r -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s V v m E η W ℏ P r",
+    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (U V : InternalSpace.PauliMatrix) (v m E η W ℏ P : ℝ) [inst : NeZero ℏ]\n  (r : Fin 2 → ℝ),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s (U - V) v m E η W ℏ P r =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s U v m E η W ℏ P r -\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s V v m E η W ℏ P r",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147863,7 +147858,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [inst : NeZero hbar] (hhbar : hbar ≠ 0)\n  (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy broadening\n        disorderStrength hbar pMax *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent component\n        source v m probeEnergy broadening disorderStrength hbar pMax radius =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component source\n        v m probeEnergy broadening disorderStrength hbar pMax *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment v m probeEnergy\n        broadening disorderStrength hbar pMax radius hhbar hbroadening hdisorder hpMax",
+    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [inst : NeZero hbar] (hhbar : hbar ≠ 0)\n  (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy broadening\n        disorderStrength hbar pMax *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent component\n        source v m probeEnergy broadening disorderStrength hbar pMax radius =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component source\n        v m probeEnergy broadening disorderStrength hbar pMax *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment v m probeEnergy\n        broadening disorderStrength hbar pMax radius hhbar hbroadening hdisorder hpMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -147962,7 +147957,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [inst : NeZero hbar] (hhbar : hbar ≠ 0),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        Complex.I *\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy\n                broadening disorderStrength hbar pMax *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent\n                component source v m probeEnergy broadening disorderStrength hbar pMax radius) =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑hbar *\n              (deriv\n                  (fun r =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                      QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar\n                      pMax r)\n                  radius -\n                deriv\n                  (fun r =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                      QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar\n                      pMax r)\n                  radius))",
+    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [inst : NeZero hbar] (hhbar : hbar ≠ 0),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        Complex.I *\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy\n                broadening disorderStrength hbar pMax *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent\n                component source v m probeEnergy broadening disorderStrength hbar pMax radius) =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑hbar *\n              (deriv\n                  (fun r =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                      QuantumTheory.Transport.SpectralSide.retarded v m probeEnergy broadening disorderStrength hbar\n                      pMax r)\n                  radius -\n                deriv\n                  (fun r =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n                      QuantumTheory.Transport.SpectralSide.advanced v m probeEnergy broadening disorderStrength hbar\n                      pMax r)\n                  radius))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -148055,7 +148050,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.CrossedFirstHarmonicComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) [inst : NeZero hbar] (_hhbar : hbar ≠ 0),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have dR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel component\n              source v m probeEnergy broadening disorderStrength hbar pMax radius p =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑p ^ 2 * PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) * (dR⁻¹ - dA⁻¹))",
+    "statement": "∀ (component : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) [inst : NeZero hbar] (_hhbar : hbar ≠ 0),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        have dR :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        have dA :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n            QuantumTheory.Transport.SpectralSide.advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax;\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRACenterDifference v m probeEnergy broadening\n              disorderStrength hbar pMax *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel component\n              source v m probeEnergy broadening disorderStrength hbar pMax radius p =\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight component\n              source v m probeEnergy broadening disorderStrength hbar pMax *\n            (↑p ^ 2 * PolarRadialKernels.polarFourierAngularKernel 1 (p * radius / hbar) * (dR⁻¹ - dA⁻¹))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -149782,7 +149777,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ),\n  InternalSpace.pauliVectorCoefficient\n      (fun i j =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel source v\n          m probeEnergy broadening disorderStrength hbar pMax radius p i j)\n      axis =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel axis source\n      v m probeEnergy broadening disorderStrength hbar pMax radius p",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax radius p : ℝ),\n  InternalSpace.pauliVectorCoefficient\n      (fun i j =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel source v\n          m probeEnergy broadening disorderStrength hbar pMax radius p i j)\n      axis =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel axis source\n      v m probeEnergy broadening disorderStrength hbar pMax radius p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -150212,7 +150207,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (source : Fin 2)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            axis source v m probeEnergy broadening disorderStrength hbar pMax radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n                axis source v m probeEnergy broadening disorderStrength hbar pMax radius p",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            axis source v m probeEnergy broadening disorderStrength hbar pMax radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n                axis source v m probeEnergy broadening disorderStrength hbar pMax radius p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -151698,7 +151693,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock source v m\n      probeEnergy broadening disorderStrength hbar pMax (-radius) =\n    -(QuantumTheory.Models.MassiveDirac.sigmaZ *\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock\n            source v m probeEnergy broadening disorderStrength hbar pMax radius *\n        QuantumTheory.Models.MassiveDirac.sigmaZ)",
+    "statement": "∀ (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock source v m\n      probeEnergy broadening disorderStrength hbar pMax (-radius) =\n    -(InternalSpace.pauliZ *\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock\n            source v m probeEnergy broadening disorderStrength hbar pMax radius *\n        InternalSpace.pauliZ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154315,7 +154310,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ),\n  InternalSpace.pauliVectorCoefficient\n      (fun i j =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel side v m probeEnergy\n          broadening disorderStrength hbar pMax radius p i j)\n      axis =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliKernel axis side v m probeEnergy\n      broadening disorderStrength hbar pMax radius p",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ),\n  InternalSpace.pauliVectorCoefficient\n      (fun i j =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel side v m probeEnergy\n          broadening disorderStrength hbar pMax radius p i j)\n      axis =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliKernel axis side v m probeEnergy\n      broadening disorderStrength hbar pMax radius p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -154376,7 +154371,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient axis side v m\n            probeEnergy broadening disorderStrength hbar pMax radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliKernel axis side v m\n                probeEnergy broadening disorderStrength hbar pMax radius p",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient axis side v m\n            probeEnergy broadening disorderStrength hbar pMax radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliKernel axis side v m\n                probeEnergy broadening disorderStrength hbar pMax radius p",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -155503,7 +155498,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m probeEnergy\n      broadening disorderStrength hbar pMax (-radius) =\n    QuantumTheory.Models.MassiveDirac.sigmaZ *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m probeEnergy\n          broadening disorderStrength hbar pMax radius *\n      QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m probeEnergy\n      broadening disorderStrength hbar pMax (-radius) =\n    InternalSpace.pauliZ *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m probeEnergy\n          broadening disorderStrength hbar pMax radius *\n      InternalSpace.pauliZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158110,7 +158105,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy regulator pMax : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornGreenIntegralOfRegulator v m probeEnergy regulator pMax\n      hregulator =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator pMax hregulator •\n        1 +\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator pMax hregulator •\n        Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m probeEnergy regulator pMax : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornGreenIntegralOfRegulator v m probeEnergy regulator pMax\n      hregulator =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n          QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar v m probeEnergy regulator pMax hregulator •\n        1 +\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator\n          QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z v m probeEnergy regulator pMax hregulator •\n        Matrix.toEuclideanCLM InternalSpace.pauliZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158173,7 +158168,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening pMax : ℝ) (hbroadening : broadening ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator channel v m probeEnergy\n      (side.regulator broadening) pMax ⋯",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening pMax : ℝ) (hbroadening : broadening ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax =\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegralOfRegulator channel v m probeEnergy\n      (side.regulator broadening) pMax ⋯",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158240,7 +158235,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax =\n    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral side v m probeEnergy broadening\n        pMax",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening pMax : ℝ),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax =\n    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral side v m probeEnergy broadening\n        pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158535,7 +158530,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) [inst : NeZero hbar] (hvelocity : v ≠ 0)\n  (hmF : |m| ≤ fermiEnergy),\n  fermiEnergy ≠ 0 →\n    broadening ≠ 0 →\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection v m fermiEnergy\n          broadening disorderStrength hbar pMax hvelocity hmF =\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar QuantumTheory.Transport.SpectralSide.retarded\n            v m fermiEnergy broadening disorderStrength hbar pMax +\n          ↑(m / fermiEnergy) *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n              QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z QuantumTheory.Transport.SpectralSide.retarded v\n              m fermiEnergy broadening disorderStrength hbar pMax",
+    "statement": "∀ (v m fermiEnergy broadening disorderStrength hbar pMax : ℝ) [inst : NeZero hbar] (hvelocity : v ≠ 0)\n  (hmF : |m| ≤ fermiEnergy),\n  fermiEnergy ≠ 0 →\n    broadening ≠ 0 →\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection v m fermiEnergy\n          broadening disorderStrength hbar pMax hvelocity hmF =\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar\n            QuantumTheory.Transport.SpectralSide.retarded v m fermiEnergy broadening disorderStrength hbar pMax +\n          ↑(m / fermiEnergy) *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n              QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z QuantumTheory.Transport.SpectralSide.retarded v\n              m fermiEnergy broadening disorderStrength hbar pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158640,7 +158635,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m probeEnergy\n      broadening disorderStrength hbar pMax =\n    ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n        QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral side v m probeEnergy broadening\n        pMax",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m probeEnergy\n      broadening disorderStrength hbar pMax =\n    ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n        QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegral side v m probeEnergy broadening\n        pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158701,7 +158696,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening ≠\n            0 →\n          ¬∃ limit,\n              Filter.Tendsto\n                (fun pMax =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n                    probeEnergy broadening disorderStrength hbar pMax)\n                Filter.atTop (nhds limit)",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening ≠\n            0 →\n          ¬∃ limit,\n              Filter.Tendsto\n                (fun pMax =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n                    probeEnergy broadening disorderStrength hbar pMax)\n                Filter.atTop (nhds limit)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158790,7 +158785,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  [inst : NeZero hbar],\n  ↑m *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n        QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side v m probeEnergy broadening disorderStrength\n        hbar pMax =\n    QuantumTheory.Transport.spectralParameter side probeEnergy broadening *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n        QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side v m probeEnergy broadening disorderStrength hbar\n        pMax",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  [inst : NeZero hbar],\n  ↑m *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n        QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar side v m probeEnergy broadening disorderStrength\n        hbar pMax =\n    QuantumTheory.Transport.spectralParameter side probeEnergy broadening *\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n        QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side v m probeEnergy broadening disorderStrength hbar\n        pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158851,7 +158846,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  [inst : NeZero hbar],\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n      QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side v 0 probeEnergy broadening disorderStrength hbar\n      pMax =\n    0",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  [inst : NeZero hbar],\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n      QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side v 0 probeEnergy broadening disorderStrength hbar\n      pMax =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158912,7 +158907,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening hbar pMax : ℝ) [inst : NeZero hbar],\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m probeEnergy\n      broadening 0 hbar pMax =\n    0",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening hbar pMax : ℝ) [inst : NeZero hbar],\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m probeEnergy\n      broadening 0 hbar pMax =\n    0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159070,7 +159065,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  [inst : NeZero hbar],\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m probeEnergy broadening\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side v m probeEnergy broadening\n            disorderStrength hbar pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side v m probeEnergy broadening disorderStrength\n            hbar pMax •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax : ℝ)\n  [inst : NeZero hbar],\n  broadening ≠ 0 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy side v m probeEnergy broadening\n        disorderStrength hbar pMax =\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar side v m probeEnergy broadening\n            disorderStrength hbar pMax •\n          1 +\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n            QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side v m probeEnergy broadening disorderStrength\n            hbar pMax •\n          Matrix.toEuclideanCLM InternalSpace.pauliZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161171,7 +161166,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py =\n    ↑(v * px) • Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaX +\n        ↑(v * py) • Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaY +\n      ↑m • Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py =\n    ↑(v * px) • Matrix.toEuclideanCLM InternalSpace.pauliX + ↑(v * py) • Matrix.toEuclideanCLM InternalSpace.pauliY +\n      ↑m • Matrix.toEuclideanCLM InternalSpace.pauliZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161196,18 +161191,18 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator_eq_matrix",
-      "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm"
     ],
-    "dependencies": [],
+    "dependencies": [
+      "InternalSpace.pauliCombination_eq_components"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator_eq_matrix",
-      "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161352,7 +161347,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
+    "terminal": false,
     "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py *\n      QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py =\n    ↑(QuantumTheory.Models.MassiveDirac.energySq v m px py) • 1",
     "standardAxioms": [
       "Classical.choice",
@@ -161362,11 +161357,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -161379,76 +161374,18 @@
     "docString": "Transporting `H₀² = E² I` to `DiracHilbert` gives the bounded-operator square identity used by\nthe closed resolvent form.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
+    ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v m px py : ℝ),\n  QuantumTheory.Models.MassiveDirac.hamiltonian v m px py =\n    InternalSpace.pauliCombination (QuantumTheory.Models.MassiveDirac.diracPauliCoefficients v m px py)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The clean Hamiltonian is the Pauli synthesis `d(p) · σ`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_isHermitian",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteGridFockConductivity_quenched_sub_BornLadder",
-      "_private.LeanCondensedMatter.Models.Comparison.RashbaDirac.0.QuantumTheory.Models.RashbaExchange.spinHamiltonian_eq_dirac",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
-    ],
-    "dependencies": [
-      "InternalSpace.pauliCombination_eq_components"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.bandProjector_eq_pauliCombination",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_isHermitian",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_bandProjector",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteGridFockConductivity_quenched_sub_BornLadder",
-      "_private.LeanCondensedMatter.Models.Comparison.RashbaDirac.0.QuantumTheory.Models.RashbaExchange.spinHamiltonian_eq_dirac",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral.BerryPointwise.0.QuantumTheory.Models.MassiveDirac.exists_bandEigenbasis"
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
     ],
-    "compiledConsumerCount": 7,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161492,8 +161429,7 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint"
     ],
     "dependencies": [
-      "InternalSpace.pauliCombination_ofReal_isHermitian",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination"
+      "InternalSpace.pauliCombination_ofReal_isHermitian"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161556,7 +161492,6 @@
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_mul_bandProjectorOperator"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_mul_self",
       "QuantumTheory.TwoBand.projectorCoefficient_eq",
       "QuantumTheory.TwoBand.shifted_mul_quadraticProjector"
@@ -161612,8 +161547,7 @@
     ],
     "dependencies": [
       "InternalSpace.dotProduct_pauliAxis",
-      "InternalSpace.pauliCombination_mul_self",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination"
+      "InternalSpace.pauliCombination_mul_self"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161756,7 +161690,7 @@
   },
   {
     "terminal": false,
-    "statement": "BorelSpace QuantumTheory.Models.MassiveDirac.Matrix2",
+    "statement": "BorelSpace InternalSpace.PauliMatrix",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161772,7 +161706,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.instBorelSpaceMatrix2",
+    "name": "QuantumTheory.Models.MassiveDirac.instBorelSpacePauliMatrix",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail",
     "hypotheses": [],
     "externalAxioms": [],
@@ -161780,7 +161714,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂Matrix2",
+      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix",
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_weightedBornDysonCrossed_ordered",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.measurable_bornDysonCleanFourierGreen"
     ],
@@ -161788,7 +161722,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂Matrix2",
+      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix",
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_weightedBornDysonCrossed_ordered",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.measurable_bornDysonCleanFourierGreen"
     ],
@@ -161808,7 +161742,7 @@
   },
   {
     "terminal": false,
-    "statement": "MeasurableMul₂ QuantumTheory.Models.MassiveDirac.Matrix2",
+    "statement": "MeasurableMul₂ InternalSpace.PauliMatrix",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -161824,7 +161758,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂Matrix2",
+    "name": "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail",
     "hypotheses": [],
     "externalAxioms": [],
@@ -161836,8 +161770,8 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.measurable_bornDysonCleanFourierGreen"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.instBorelSpaceMatrix2",
-      "QuantumTheory.Models.MassiveDirac.instSecondCountableTopologyMatrix2"
+      "QuantumTheory.Models.MassiveDirac.instBorelSpacePauliMatrix",
+      "QuantumTheory.Models.MassiveDirac.instSecondCountableTopologyPauliMatrix"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161982,7 +161916,7 @@
   },
   {
     "terminal": false,
-    "statement": "SecondCountableTopology QuantumTheory.Models.MassiveDirac.Matrix2",
+    "statement": "SecondCountableTopology InternalSpace.PauliMatrix",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162001,7 +161935,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.instSecondCountableTopologyMatrix2",
+    "name": "QuantumTheory.Models.MassiveDirac.instSecondCountableTopologyPauliMatrix",
     "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail",
     "hypotheses": [],
     "externalAxioms": [],
@@ -162009,13 +161943,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂Matrix2"
+      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂Matrix2"
+      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -162556,7 +162490,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [inst : NeZero hbar],\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        IntervalIntegrable\n          (fun p =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliKernel axis side v m\n              probeEnergy broadening disorderStrength hbar pMax radius p)\n          MeasureTheory.volume 0 pMax",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [inst : NeZero hbar],\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        IntervalIntegrable\n          (fun p =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliKernel axis side v m\n              probeEnergy broadening disorderStrength hbar pMax radius p)\n          MeasureTheory.volume 0 pMax",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163368,7 +163302,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m px py probeEnergy regulator\n      hregulator =\n    QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator\n          hregulator •\n        1 +\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n          probeEnergy regulator hregulator •\n        Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m px py probeEnergy regulator\n      hregulator =\n    QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator\n          hregulator •\n        1 +\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n          probeEnergy regulator hregulator •\n        Matrix.toEuclideanCLM InternalSpace.pauliZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163941,7 +163875,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m fermiEnergy : ℝ),\n  0 < fermiEnergy →\n    QuantumTheory.IsFilledBand (QuantumTheory.Models.MassiveDirac.bandEnergyOnMomentum v m) fermiEnergy\n      QuantumTheory.TwoBand.lower",
+    "statement": "∀ (v m fermiEnergy : ℝ),\n  0 < fermiEnergy →\n    QuantumTheory.IsFilledBand (fun band p => QuantumTheory.Models.MassiveDirac.bandEnergy band v m p.1 p.2) fermiEnergy\n      QuantumTheory.TwoBand.lower",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -163978,7 +163912,8 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.bandEnergy_lower"
+      "QuantumTheory.Models.MassiveDirac.bandEnergy_lower",
+      "QuantumTheory.Models.MassiveDirac.energy_nonneg"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -164787,7 +164722,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E η W hbar P : ℝ) [inst : NeZero hbar] (V : QuantumTheory.Models.MassiveDirac.Matrix2) (r : Fin 2 → ℝ)\n  (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun s p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have A :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n            QuantumTheory.Transport.SpectralSide.advanced v m E η W hbar P;\n        have R :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n            QuantumTheory.Transport.SpectralSide.retarded v m E η W hbar P;\n        ‖↑W *\n              QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n                (fun p θ =>\n                  (G QuantumTheory.Transport.SpectralSide.retarded p θ * V *\n                        G QuantumTheory.Transport.SpectralSide.advanced p θ -\n                      G QuantumTheory.Transport.SpectralSide.advanced p θ * V *\n                        G QuantumTheory.Transport.SpectralSide.retarded p θ)\n                    i j)\n                r‖ ≤\n          2 * ‖R - A‖ * ‖V‖ *\n              (‖A‖ +\n                |v| * P * (‖QuantumTheory.Models.MassiveDirac.sigmaX‖ + ‖QuantumTheory.Models.MassiveDirac.sigmaY‖)) *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W hbar P",
+    "statement": "∀ (v m E η W hbar P : ℝ) [inst : NeZero hbar] (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ) (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun s p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have A :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n            QuantumTheory.Transport.SpectralSide.advanced v m E η W hbar P;\n        have R :=\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n            QuantumTheory.Transport.SpectralSide.retarded v m E η W hbar P;\n        ‖↑W *\n              QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n                (fun p θ =>\n                  (G QuantumTheory.Transport.SpectralSide.retarded p θ * V *\n                        G QuantumTheory.Transport.SpectralSide.advanced p θ -\n                      G QuantumTheory.Transport.SpectralSide.advanced p θ * V *\n                        G QuantumTheory.Transport.SpectralSide.retarded p θ)\n                    i j)\n                r‖ ≤\n          2 * ‖R - A‖ * ‖V‖ * (‖A‖ + |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)) *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W hbar P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165111,10 +165046,10 @@
       "QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator_polar",
       "QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator_neg_momentum",
       "QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator_polar",
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.0.QuantumTheory.Models.MassiveDirac.continuumBornRadialDenominatorIntegrandOfRegulator_eq",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.energy_sq",
@@ -165137,10 +165072,10 @@
       "QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator",
       "QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator_neg_momentum",
       "QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator_polar",
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.SelfEnergy.0.QuantumTheory.Models.MassiveDirac.continuumBornRadialDenominatorIntegrandOfRegulator_eq",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.TMatrix.BornDysonLoop.0.QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius"
     ],
     "compiledConsumerCount": 18,
     "axioms": [
@@ -165368,7 +165303,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m px py probeEnergy regulator hregulator +\n      QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (-px) (-py) probeEnergy regulator hregulator =\n    2 •\n      (QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator\n            hregulator •\n          1 +\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n            probeEnergy regulator hregulator •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ)",
+    "statement": "∀ (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m px py probeEnergy regulator hregulator +\n      QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (-px) (-py) probeEnergy regulator hregulator =\n    2 •\n      (QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator\n            hregulator •\n          1 +\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m px py\n            probeEnergy regulator hregulator •\n          Matrix.toEuclideanCLM InternalSpace.pauliZ)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165438,17 +165373,12 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": true,
-    "singleConsumerChain": [
-      "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
-    ],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "retainedReaudit",
-      "consumerChain"
+      "retainedReaudit"
     ],
     "retainedRationale": "canonical closed numerator/denominator form of the arbitrary-regulator Massive Dirac Green operator.",
     "retainedNeedsReview": true,
@@ -165471,7 +165401,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
@@ -165480,7 +165410,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -165498,7 +165428,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ) probeEnergy\n      regulator hregulator =\n    QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator\n          hregulator +\n        ↑(Real.cos θ) •\n          QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n              probeEnergy regulator hregulator •\n            Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaX +\n      ↑(Real.sin θ) •\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n            probeEnergy regulator hregulator •\n          Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaY",
+    "statement": "∀ (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ) probeEnergy\n      regulator hregulator =\n    QuantumTheory.Models.MassiveDirac.inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator\n          hregulator +\n        ↑(Real.cos θ) •\n          QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n              probeEnergy regulator hregulator •\n            Matrix.toEuclideanCLM InternalSpace.pauliX +\n      ↑(Real.sin θ) •\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n            probeEnergy regulator hregulator •\n          Matrix.toEuclideanCLM InternalSpace.pauliY",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165561,7 +165491,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (v m px py probeEnergy regulator : ℝ)\n  (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator axis v m (-px) (-py) probeEnergy regulator\n      hregulator =\n    ↑(QuantumTheory.Models.MassiveDirac.pauliAxisMomentumInversionSign axis) *\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator axis v m px py probeEnergy regulator\n        hregulator",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator axis v m (-px) (-py) probeEnergy regulator\n      hregulator =\n    ↑(QuantumTheory.Models.MassiveDirac.pauliAxisMomentumInversionSign axis) *\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator axis v m px py probeEnergy regulator\n        hregulator",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -165629,7 +165559,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (axis : QuantumTheory.Models.MassiveDirac.PauliAxis) (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator axis v m (p * Real.cos θ) (p * Real.sin θ)\n      probeEnergy regulator hregulator =\n    match axis with\n    | InternalSpace.PauliAxis.x =>\n      ↑(Real.cos θ) *\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n          probeEnergy regulator hregulator\n    | InternalSpace.PauliAxis.y =>\n      ↑(Real.sin θ) *\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n          probeEnergy regulator hregulator\n    | InternalSpace.PauliAxis.z =>\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m p 0\n        probeEnergy regulator hregulator",
+    "statement": "∀ (axis : InternalSpace.PauliAxis) (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator axis v m (p * Real.cos θ) (p * Real.sin θ)\n      probeEnergy regulator hregulator =\n    match axis with\n    | InternalSpace.PauliAxis.x =>\n      ↑(Real.cos θ) *\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n          probeEnergy regulator hregulator\n    | InternalSpace.PauliAxis.y =>\n      ↑(Real.sin θ) *\n        QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.x v m p 0\n          probeEnergy regulator hregulator\n    | InternalSpace.PauliAxis.z =>\n      QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficientOfRegulator InternalSpace.PauliAxis.z v m p 0\n        probeEnergy regulator hregulator",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167077,9 +167007,11 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
-      "QuantumTheory.Transport.spectralParameterOfRegulator_im",
-      "QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator"
+      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_mul_self",
+      "QuantumTheory.Models.MassiveDirac.pauliGreenDenominatorOfRegulator_ne_zero",
+      "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm",
+      "QuantumTheory.Transport.resolvent_spectralParameterOfRegulator_mul_spectralShift",
+      "QuantumTheory.spectralShift_mul_inverse_of_mul_self_eq_smul_one"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -169384,7 +169316,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have J := fun s =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue s v m E P;\n        have d :=\n          ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n            (J QuantumTheory.Transport.SpectralSide.retarded - J QuantumTheory.Transport.SpectralSide.advanced);\n        Filter.Tendsto\n          (fun q =>\n            (↑q.1)⁻¹ •\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                  QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P -\n                QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                  QuantumTheory.Transport.SpectralSide.advanced v m E q.2 q.1 hbar P))\n          (l.curry l) (nhds ((-d * ↑E) • 1 + (d * ↑m) • QuantumTheory.Models.MassiveDirac.sigmaZ))",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have J := fun s =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue s v m E P;\n        have d :=\n          ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n            (J QuantumTheory.Transport.SpectralSide.retarded - J QuantumTheory.Transport.SpectralSide.advanced);\n        Filter.Tendsto\n          (fun q =>\n            (↑q.1)⁻¹ •\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                  QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P -\n                QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                  QuantumTheory.Transport.SpectralSide.advanced v m E q.2 q.1 hbar P))\n          (l.curry l) (nhds ((-d * ↑E) • 1 + (d * ↑m) • InternalSpace.pauliZ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -171973,7 +171905,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side m probeEnergy broadening ≠\n            0 →\n          Filter.Tendsto\n            (fun pMax =>\n              ((QuantumTheory.Transport.spectralParameter side probeEnergy broadening -\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy side v m probeEnergy\n                      broadening disorderStrength hbar pMax) /\n                  (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                      QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side m probeEnergy broadening)).re)\n            Filter.atTop Filter.atBot",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar side m probeEnergy broadening ≠\n            0 →\n          Filter.Tendsto\n            (fun pMax =>\n              ((QuantumTheory.Transport.spectralParameter side probeEnergy broadening -\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy side v m probeEnergy\n                      broadening disorderStrength hbar pMax) /\n                  (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                      QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar side m probeEnergy\n                      broadening)).re)\n            Filter.atTop Filter.atBot",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172151,7 +172083,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side m probeEnergy broadening ≠\n            0 →\n          Filter.Tendsto\n            (fun pMax =>\n              ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass side v m probeEnergy broadening\n                      disorderStrength hbar pMax -\n                    ↑m) /\n                  (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                      QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side m probeEnergy broadening)).re)\n            Filter.atTop Filter.atBot",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side m probeEnergy broadening ≠\n            0 →\n          Filter.Tendsto\n            (fun pMax =>\n              ((QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass side v m probeEnergy broadening\n                      disorderStrength hbar pMax -\n                    ↑m) /\n                  (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                      QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side m probeEnergy broadening)).re)\n            Filter.atTop Filter.atBot",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172240,7 +172172,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy pMax : ℝ),\n  v ≠ 0 →\n    |m| < probeEnergy →\n      probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n        Filter.Tendsto\n          (fun broadening =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening\n              pMax)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy 0 *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue side v m\n                probeEnergy pMax))",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy pMax : ℝ),\n  v ≠ 0 →\n    |m| < probeEnergy →\n      probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n        Filter.Tendsto\n          (fun broadening =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening\n              pMax)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy 0 *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue side v m\n                probeEnergy pMax))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172687,7 +172619,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < probeEnergy →\n      probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n        Filter.Tendsto\n          (fun broadening =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n              probeEnergy broadening disorderStrength hbar pMax)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              (QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy 0 *\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue side v m\n                  probeEnergy pMax)))",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < probeEnergy →\n      probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n        Filter.Tendsto\n          (fun broadening =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n              probeEnergy broadening disorderStrength hbar pMax)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              (QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy 0 *\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue side v m\n                  probeEnergy pMax)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172774,7 +172706,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < probeEnergy →\n      probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n        Filter.Tendsto\n          (fun broadening =>\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n                probeEnergy broadening disorderStrength hbar pMax).im)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar *\n              ((match channel with\n                | QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar => probeEnergy\n                | QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z => m) *\n                (-(2 * v ^ 2)⁻¹ * (side.sign * Real.pi)))))",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy disorderStrength hbar pMax : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < probeEnergy →\n      probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2 →\n        Filter.Tendsto\n          (fun broadening =>\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n                probeEnergy broadening disorderStrength hbar pMax).im)\n          (nhdsWithin 0 (Set.Ioi 0))\n          (nhds\n            (disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar *\n              ((match channel with\n                | QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar => probeEnergy\n                | QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z => m) *\n                (-(2 * v ^ 2)⁻¹ * (side.sign * Real.pi)))))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172866,7 +172798,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening ≠\n            0 →\n          Filter.Tendsto\n            (fun pMax =>\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n                    probeEnergy broadening disorderStrength hbar pMax /\n                  (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy\n                      broadening)).re)\n            Filter.atTop Filter.atBot",
+    "statement": "∀ (channel : QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent) (side : QuantumTheory.Transport.SpectralSide)\n  (v m probeEnergy broadening disorderStrength hbar : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n              QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy broadening ≠\n            0 →\n          Filter.Tendsto\n            (fun pMax =>\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient channel side v m\n                    probeEnergy broadening disorderStrength hbar pMax /\n                  (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                    QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight channel side m probeEnergy\n                      broadening)).re)\n            Filter.atTop Filter.atBot",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -172971,7 +172903,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        0 < disorderStrength →\n          0 < hbar →\n            Filter.Tendsto\n              (fun pMax =>\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n                      QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side v m probeEnergy broadening\n                      disorderStrength hbar pMax /\n                    (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                      QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                        QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side m probeEnergy\n                        broadening)).re)\n              Filter.atTop Filter.atBot",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    probeEnergy ≠ 0 →\n      broadening ≠ 0 →\n        0 < disorderStrength →\n          0 < hbar →\n            Filter.Tendsto\n              (fun pMax =>\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n                      QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar side v m probeEnergy broadening\n                      disorderStrength hbar pMax /\n                    (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                      QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                        QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar side m probeEnergy\n                        broadening)).re)\n              Filter.atTop Filter.atBot",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173069,7 +173001,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    m ≠ 0 →\n      probeEnergy ≠ 0 →\n        broadening ≠ 0 →\n          0 < disorderStrength →\n            0 < hbar →\n              Filter.Tendsto\n                (fun pMax =>\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n                        QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side v m probeEnergy broadening\n                        disorderStrength hbar pMax /\n                      (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                        QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side m probeEnergy broadening)).re)\n                Filter.atTop Filter.atBot",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  v ≠ 0 →\n    m ≠ 0 →\n      probeEnergy ≠ 0 →\n        broadening ≠ 0 →\n          0 < disorderStrength →\n            0 < hbar →\n              Filter.Tendsto\n                (fun pMax =>\n                  (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient\n                        QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side v m probeEnergy broadening\n                        disorderStrength hbar pMax /\n                      (↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n                        QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n                          QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side m probeEnergy broadening)).re)\n                Filter.atTop Filter.atBot",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173385,7 +173317,6 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteGridHamiltonian_isSelfAdjoint",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteGridFockConductivity_quenched_sub_bastin",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.norm_retardedAdvancedCorrection_le",
       "QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_conjStarAlgEquiv",
@@ -173643,7 +173574,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m μ η g ℏ P rMax : ℝ) [inst : NeZero ℏ],\n  η ≠ 0 →\n    0 ≤ g →\n      ∀ (hℏ : 0 < ℏ),\n        0 ≤ P →\n          0 ≤ rMax →\n            have G := fun s =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P;\n            have T :=\n              QuantumTheory.Transport.gaussianCrossedTraceKernel d (G QuantumTheory.Transport.SpectralSide.retarded)\n                (G QuantumTheory.Transport.SpectralSide.advanced) fun axis =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex\n                  (if axis = 0 then QuantumTheory.Transport.SpectralSide.advanced\n                  else QuantumTheory.Transport.SpectralSide.retarded)\n                  (if axis = 0 then Vx else Vy) v m μ η g ℏ P;\n            ∃ S,\n              (∀ᶠ (M : ℕ) in Filter.atTop,\n                  Filter.Tendsto\n                    (QuantumTheory.Models.MassiveDirac.finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax\n                      hℏ M)\n                    Filter.atTop (nhds (S M))) ∧\n                Filter.Tendsto S Filter.atTop\n                  (nhds\n                    (↑(g ^ 2) *\n                      ∫ (ρ : ℝ) in 0..rMax, ∫ (θ : ℝ) in 0..2 * Real.pi, ↑ρ * T (PolarRadialKernels.polarPoint2D ρ θ)))",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ)\n  [inst : NeZero ℏ],\n  η ≠ 0 →\n    0 ≤ g →\n      ∀ (hℏ : 0 < ℏ),\n        0 ≤ P →\n          0 ≤ rMax →\n            have G := fun s =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P;\n            have T :=\n              QuantumTheory.Transport.gaussianCrossedTraceKernel d (G QuantumTheory.Transport.SpectralSide.retarded)\n                (G QuantumTheory.Transport.SpectralSide.advanced) fun axis =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex\n                  (if axis = 0 then QuantumTheory.Transport.SpectralSide.advanced\n                  else QuantumTheory.Transport.SpectralSide.retarded)\n                  (if axis = 0 then Vx else Vy) v m μ η g ℏ P;\n            ∃ S,\n              (∀ᶠ (M : ℕ) in Filter.atTop,\n                  Filter.Tendsto\n                    (QuantumTheory.Models.MassiveDirac.finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax\n                      hℏ M)\n                    Filter.atTop (nhds (S M))) ∧\n                Filter.Tendsto S Filter.atTop\n                  (nhds\n                    (↑(g ^ 2) *\n                      ∫ (ρ : ℝ) in 0..rMax, ∫ (θ : ℝ) in 0..2 * Real.pi, ↑ρ * T (PolarRadialKernels.polarPoint2D ρ θ)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174015,7 +173946,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m μ η g hbar pMax rMax : ℝ) [inst : NeZero hbar],\n  η ≠ 0 →\n    0 ≤ g →\n      0 ≤ pMax →\n        0 ≤ rMax →\n          have G := fun side =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar\n              pMax;\n          have K :=\n            QuantumTheory.Transport.gaussianCrossedTraceKernel diagram (G QuantumTheory.Transport.SpectralSide.retarded)\n              (G QuantumTheory.Transport.SpectralSide.advanced) fun axis =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex\n                (if axis = 0 then QuantumTheory.Transport.SpectralSide.advanced\n                else QuantumTheory.Transport.SpectralSide.retarded)\n                (if axis = 0 then Vx else Vy) v m μ η g hbar pMax;\n          Filter.Tendsto (fun n => ↑(g ^ 2) * ((∑' (r : ↑(DiskGrid.cutoffMomentumGrid rMax n)), K ↑r) / ↑n ^ 2))\n            Filter.atTop\n            (nhds\n              (↑(g ^ 2) *\n                ∫ (ρ : ℝ) in 0..rMax, ∫ (θ : ℝ) in 0..2 * Real.pi, ↑ρ * K (PolarRadialKernels.polarPoint2D ρ θ)))",
+    "statement": "∀ (diagram : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix)\n  (v m μ η g hbar pMax rMax : ℝ) [inst : NeZero hbar],\n  η ≠ 0 →\n    0 ≤ g →\n      0 ≤ pMax →\n        0 ≤ rMax →\n          have G := fun side =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar\n              pMax;\n          have K :=\n            QuantumTheory.Transport.gaussianCrossedTraceKernel diagram (G QuantumTheory.Transport.SpectralSide.retarded)\n              (G QuantumTheory.Transport.SpectralSide.advanced) fun axis =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex\n                (if axis = 0 then QuantumTheory.Transport.SpectralSide.advanced\n                else QuantumTheory.Transport.SpectralSide.retarded)\n                (if axis = 0 then Vx else Vy) v m μ η g hbar pMax;\n          Filter.Tendsto (fun n => ↑(g ^ 2) * ((∑' (r : ↑(DiskGrid.cutoffMomentumGrid rMax n)), K ↑r) / ↑n ^ 2))\n            Filter.atTop\n            (nhds\n              (↑(g ^ 2) *\n                ∫ (ρ : ℝ) in 0..rMax, ∫ (θ : ℝ) in 0..2 * Real.pi, ↑ρ * K (PolarRadialKernels.polarPoint2D ρ θ)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174649,8 +174580,8 @@
       "QuantumTheory.Models.MassiveDirac.continuous_bornDysonRealSpaceGreen",
       "QuantumTheory.Models.MassiveDirac.continuous_crossedTrace",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonFourierVertex",
-      "QuantumTheory.Models.MassiveDirac.instBorelSpaceMatrix2",
-      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂Matrix2",
+      "QuantumTheory.Models.MassiveDirac.instBorelSpacePauliMatrix",
+      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.continuous_bornDysonOnShellFourierCurrent",
@@ -175878,7 +175809,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s i j : Fin 2) (t : QuantumTheory.Transport.SpectralSide) (r : Fin 2 → ℝ),\n  v ≠ 0 →\n    ℏ ≠ 0 →\n      0 ≤ P →\n        ∀ (hmetal : |m| < E),\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have G := fun q side p θ =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n                (p * Real.sin θ) E q.2 q.1 ℏ P;\n            have V := fun q =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1\n                  ℏ P •\n                InternalSpace.inPlanePauli s;\n            have p₀ := √((E ^ 2 - m ^ 2) / v ^ 2);\n            have S := fun θ =>\n              ↑E • 1 + ↑m • QuantumTheory.Models.MassiveDirac.sigmaZ +\n                (↑(v * p₀ * Real.cos θ) • QuantumTheory.Models.MassiveDirac.sigmaX +\n                  ↑(v * p₀ * Real.sin θ) • QuantumTheory.Models.MassiveDirac.sigmaY);\n            have κ :=\n              ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m E ⋯);\n            Filter.Tendsto\n              (fun q =>\n                ↑q.1 *\n                  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P\n                    (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r)\n              (l.curry l)\n              (nhds\n                (↑((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi)) *\n                  ∫ (θ : ℝ) in 0..2 * Real.pi,\n                    Complex.exp (Complex.I * ↑(PolarRadialKernels.polarPoint2D p₀ θ ⬝ᵥ r / ℏ)) *\n                      (S θ * (1 - κ)⁻¹ • InternalSpace.inPlanePauli s * S θ) i j))",
+    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s i j : Fin 2) (t : QuantumTheory.Transport.SpectralSide) (r : Fin 2 → ℝ),\n  v ≠ 0 →\n    ℏ ≠ 0 →\n      0 ≤ P →\n        ∀ (hmetal : |m| < E),\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have G := fun q side p θ =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n                (p * Real.sin θ) E q.2 q.1 ℏ P;\n            have V := fun q =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1\n                  ℏ P •\n                InternalSpace.inPlanePauli s;\n            have p₀ := √((E ^ 2 - m ^ 2) / v ^ 2);\n            have S := fun θ =>\n              ↑E • 1 + ↑m • InternalSpace.pauliZ +\n                (↑(v * p₀ * Real.cos θ) • InternalSpace.pauliX + ↑(v * p₀ * Real.sin θ) • InternalSpace.pauliY);\n            have κ :=\n              ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m E ⋯);\n            Filter.Tendsto\n              (fun q =>\n                ↑q.1 *\n                  QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P\n                    (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r)\n              (l.curry l)\n              (nhds\n                (↑((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi)) *\n                  ∫ (θ : ℝ) in 0..2 * Real.pi,\n                    Complex.exp (Complex.I * ↑(PolarRadialKernels.polarPoint2D p₀ θ ⬝ᵥ r / ℏ)) *\n                      (S θ * (1 - κ)⁻¹ • InternalSpace.inPlanePauli s * S θ) i j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -196384,66 +196315,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (band : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params μ ν band band.oppositeBand px py =\n    ↑(params.signedCharge ^ 2) *\n      Algebra.projectorBlockTrace Matrix.trace\n        (QuantumTheory.Models.RashbaExchange.bandProjector params.toHamiltonianParameters band.oppositeBand px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params.toHamiltonianParameters μ px py)\n        (QuantumTheory.Models.RashbaExchange.bandProjector params.toHamiltonianParameters band px py)\n        (QuantumTheory.Models.RashbaExchange.velocityOperator params.toHamiltonianParameters ν px py)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
-      "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature",
-      "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "directWrapper",
-      "crossModuleWrapper",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
-    "module": "LeanCondensedMatter.Models.RashbaExchange.Bastin.Berry",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "An opposite-band ordered current block is `q²` times the gauge-independent velocity\nforce-matrix numerator.",
-    "directWrapperTargetModule": "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-    "directWrapperOf": "ContinuousLinearMap.projectorBlockTrace_toEuclideanCLM_smul",
-    "dependents": [
-      "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
-    ],
-    "dependencies": [
-      "ContinuousLinearMap.projectorBlockTrace_toEuclideanCLM_smul"
-    ],
-    "crossModuleDirectWrapper": true,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (params : QuantumTheory.Models.RashbaExchange.Parameters) (μ ν : Fin 2) (s t : QuantumTheory.TwoBand) (px py : ℝ),\n  QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params μ ν s t px py =\n    QuantumTheory.Models.RashbaExchange.currentBandBlockTrace params ν μ t s px py",
     "standardAxioms": [
       "Classical.choice",
@@ -200231,7 +200102,7 @@
       "QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature"
     ],
     "dependencies": [
-      "QuantumTheory.Models.RashbaExchange.currentBandBlockTrace_interband_eq_chargeSq_forceMatrixTraceNumerator",
+      "ContinuousLinearMap.projectorBlockTrace_toEuclideanCLM_smul",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.RashbaExchange.interbandEnergyGap_ne_zero"
     ],
@@ -214017,8 +213888,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergy_eq_ofRegulator",
       "QuantumTheory.Models.MassiveDirac.matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq",
       "QuantumTheory.Models.MassiveDirac.pauliGreenOperator",
-      "QuantumTheory.Models.MassiveDirac.pauliGreenPauliCoefficient",
-      "QuantumTheory.Models.MassiveDirac.pauliGreenScalarCoefficient",
       "QuantumTheory.Models.MassiveDirac.quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator",
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornSelfEnergy",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero",
@@ -214040,7 +213909,7 @@
       "_private.LeanCondensedMatter.Transport.Keldysh.0.QuantumTheory.Transport.Keldysh.LinearField.occupied_clean",
       "_private.LeanCondensedMatter.Transport.Streda.InterbandPole.0.QuantumTheory.Transport.spectralParameter_ne_zero_of_gap_or_width"
     ],
-    "compiledConsumerCount": 35,
+    "compiledConsumerCount": 33,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -215766,6 +215635,126 @@
     ],
     "externalAxioms": [],
     "docString": "Directional derivatives of a smooth orthogonal-projector family remain\nself-adjoint. This follows by differentiating the pointwise identity `P⋆ = P` over the real\nmomentum space.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {H : Type u_2} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [inst_3 : FiniteDimensional ℂ H] {Lstar : Submodule ℤ (ℝ × ℝ)}\n  (P : QuantumTheory.Transport.Topology.PeriodicBlochProjector Lstar) {F : Set (ℝ × ℝ)}\n  (hi : MeasureTheory.IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F MeasureTheory.volume)\n  (α β a b : ℝ → ℝ),\n  (∀ t ∈ Set.uIcc 0 1, HasDerivAt α (a t) t) →\n    (∀ t ∈ Set.uIcc 0 1, HasDerivAt β (b t) t) →\n      IntervalIntegrable a MeasureTheory.volume 0 1 →\n        IntervalIntegrable b MeasureTheory.volume 0 1 →\n          Complex.exp (↑(α 1) * Complex.I) * Complex.exp (↑(β 0) * Complex.I) =\n              Complex.exp (↑(α 0) * Complex.I) * Complex.exp (↑(β 1) * Complex.I) →\n            -∫ (k : ℝ × ℝ) in F, P.berryCurvature k (1, 0) (0, 1) = (∫ (t : ℝ) in 0..1, a t) - ∫ (t : ℝ) in 0..1, b t →\n              ∃ n, P.chernIntegral F hi = ↑n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.Topology.PeriodicBlochProjector.exists_int_chernIntegral_of_edge_phases",
+    "module": "LeanCondensedMatter.Transport.Topology",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Transport.Topology.3236260539._hygCtx._hyg.22",
+        "index": 3,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Transport.Topology.3236260539._hygCtx._hyg.25",
+        "index": 4,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hi",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hα",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 15,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 16,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcorner",
+        "index": 17,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hflux",
+        "index": 18,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Reduction of integrality to the boundary formula on a cut cell.\nThe two determinant transition phases are lifted along the edges parametrized\nby the unit interval. Their products agree at the corner. The signed flux\nidentity is an explicit Stokes hypothesis, still to be derived from a frame\non the cell. No periodic frame or integer lift is assumed.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -226814,6 +226803,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift"
@@ -226825,11 +226815,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.two_two_site_pairings_eq_terms_with_residuals",
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.configurationGreenOfRegulator_isSelfEnergy",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator",
       "QuantumTheory.Transport.spectralResolvent_mul_spectralShift"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -227796,7 +227787,6 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
@@ -227815,7 +227805,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative",
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_exactSelfEnergyOfRegulator_apply_averagedGreen",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply",
       "QuantumTheory.Transport.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
@@ -227829,7 +227818,7 @@
       "QuantumTheory.Transport.spectralResolvent_eq_integral_boundedEvolution",
       "SecondQuantization.Fermionic.Validation.twoLevel_scalarCurrent_spectralTraceSum_one_one"
     ],
-    "compiledConsumerCount": 14,
+    "compiledConsumerCount": 13,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -242066,7 +242055,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum",
       "QuantumTheory.im_inner_self_resolvent_apply"
     ],
@@ -242074,11 +242062,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator",
       "QuantumTheory.Transport.spectralParameterOfRegulator_not_mem_spectrum",
       "QuantumTheory.im_inner_self_resolvent_apply"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -243399,6 +243386,74 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {𝕜 : Type u_1} {A : Type u_2} [inst : Field 𝕜] [inst_1 : Ring A] [inst_2 : Algebra 𝕜 A] (H : A) (z s : 𝕜),\n  H * H = s • 1 → z ^ 2 - s ≠ 0 → ((algebraMap 𝕜 A) z - H) * (z ^ 2 - s)⁻¹ • ((algebraMap 𝕜 A) z + H) = 1",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.spectralShift_mul_inverse_of_mul_self_eq_smul_one",
+    "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hH",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hne",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "When the square of an algebra element is scalar, the opposite shift gives a\nright inverse after division by the scalar difference of squares.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -258360,12 +258415,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "directWrapper",
-      "crossModuleWrapper"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The finite Gibbs pairing formula states the thermal and exchange hypotheses in terms of observables so callers need no abstract pairing recursion.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pairing",
     "module": "LeanCondensedMatter.SecondQuantization.Common.Thermal.BlochDeDominicis.GibbsExpectation.Recursion",
@@ -299673,13 +299727,11 @@
     "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "singleConsumer",
-      "directWrapper",
-      "crossModuleWrapper"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The zero-time simp rule normalizes fermionic evolution without unfolding the diagonal energy action on occupation states.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "SecondQuantization.Fermionic.imaginaryTimeEvolve_zero",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.ImaginaryTimeEvolution",
@@ -332015,9 +332067,7 @@
       "QuantumTheory.Models.RashbaExchange.bandProjector_eq_dirac",
       "QuantumTheory.Models.RashbaExchange.hamiltonian_eq_parabolic_add_dirac"
     ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination"
-    ],
+    "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
@@ -335038,7 +335088,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (r : ℝ) (A : QuantumTheory.Models.MassiveDirac.Matrix2) (E m g z a u w : ℂ),\n  have t := 8 * Complex.I * E * m * g * w * (a * z - g * u);\n  QuantumTheory.Models.MassiveDirac.radialTrace✝ QuantumTheory.Transport.GaussianCrossedDiagram.psi r\n      ((E * g) • 1 + z • QuantumTheory.Models.MassiveDirac.sigmaX + (m * g) • QuantumTheory.Models.MassiveDirac.sigmaZ)\n      A\n      ((a * E) • 1 + u • QuantumTheory.Models.MassiveDirac.sigmaX + (a * m) • QuantumTheory.Models.MassiveDirac.sigmaZ)\n      (w • QuantumTheory.Models.MassiveDirac.sigmaY) =\n    ↑r * ((t + (starRingEnd ℂ) t) / 2)",
+    "statement": "∀ (r : ℝ) (A : InternalSpace.PauliMatrix) (E m g z a u w : ℂ),\n  have t := 8 * Complex.I * E * m * g * w * (a * z - g * u);\n  QuantumTheory.Models.MassiveDirac.radialTrace✝ QuantumTheory.Transport.GaussianCrossedDiagram.psi r\n      ((E * g) • 1 + z • InternalSpace.pauliX + (m * g) • InternalSpace.pauliZ) A\n      ((a * E) • 1 + u • InternalSpace.pauliX + (a * m) • InternalSpace.pauliZ) (w • InternalSpace.pauliY) =\n    ↑r * ((t + (starRingEnd ℂ) t) / 2)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -335095,7 +335145,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (r : ℝ) (E m g h z t a u w : ℂ),\n  QuantumTheory.Models.MassiveDirac.radialTrace✝ QuantumTheory.Transport.GaussianCrossedDiagram.x r\n      ((E * g) • 1 + z • QuantumTheory.Models.MassiveDirac.sigmaX + (m * g) • QuantumTheory.Models.MassiveDirac.sigmaZ)\n      ((E * h) • 1 + t • QuantumTheory.Models.MassiveDirac.sigmaX + (m * h) • QuantumTheory.Models.MassiveDirac.sigmaZ)\n      ((a * E) • 1 + u • QuantumTheory.Models.MassiveDirac.sigmaX + (a * m) • QuantumTheory.Models.MassiveDirac.sigmaZ)\n      (w • QuantumTheory.Models.MassiveDirac.sigmaY) =\n    4 * Complex.I * E * m * a * w * (↑r * (g * t - h * z))",
+    "statement": "∀ (r : ℝ) (E m g h z t a u w : ℂ),\n  QuantumTheory.Models.MassiveDirac.radialTrace✝ QuantumTheory.Transport.GaussianCrossedDiagram.x r\n      ((E * g) • 1 + z • InternalSpace.pauliX + (m * g) • InternalSpace.pauliZ)\n      ((E * h) • 1 + t • InternalSpace.pauliX + (m * h) • InternalSpace.pauliZ)\n      ((a * E) • 1 + u • InternalSpace.pauliX + (a * m) • InternalSpace.pauliZ) (w • InternalSpace.pauliY) =\n    4 * Complex.I * E * m * a * w * (↑r * (g * t - h * z))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -336500,7 +336550,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator hregulator =\n    fun p =>\n    QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy regulator hregulator p •\n        1 +\n      QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy regulator hregulator p •\n        Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaZ",
+    "statement": "∀ (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  QuantumTheory.Models.MassiveDirac.continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator hregulator =\n    fun p =>\n    QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar v m probeEnergy regulator hregulator p •\n        1 +\n      QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n          QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z v m probeEnergy regulator hregulator p •\n        Matrix.toEuclideanCLM InternalSpace.pauliZ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -336623,7 +336673,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  m ≠ 0 →\n    0 < disorderStrength →\n      0 < hbar →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n            QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n              QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z side m probeEnergy broadening ≠\n          0",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  m ≠ 0 →\n    0 < disorderStrength →\n      0 < hbar →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n            QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n              QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z side m probeEnergy broadening ≠\n          0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -336708,7 +336758,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  broadening ≠ 0 →\n    0 < disorderStrength →\n      0 < hbar →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n            QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n              QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar side m probeEnergy broadening ≠\n          0",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ)\n  [inst : NeZero hbar],\n  broadening ≠ 0 →\n    0 < disorderStrength →\n      0 < hbar →\n        ↑(disorderStrength * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n            QuantumTheory.Models.MassiveDirac.bornSelfEnergyChannelWeight\n              QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar side m probeEnergy broadening ≠\n          0",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -339842,7 +339892,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening hbar : ℝ) [_hbar_ne : NeZero hbar]\n  (pMax p : ℝ) (i j : Fin 2) (hbroadening : broadening ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel side v m probeEnergy broadening\n      0 hbar pMax 0 p i j =\n    ↑(2 * Real.pi) *\n      (QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n              QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.scalar v m probeEnergy (side.regulator broadening)\n              ⋯ p •\n            1 +\n          QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n              QuantumTheory.Models.MassiveDirac.BornSelfEnergyChannel.z v m probeEnergy (side.regulator broadening) ⋯\n              p •\n            QuantumTheory.Models.MassiveDirac.sigmaZ)\n        i j",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening hbar : ℝ) [_hbar_ne : NeZero hbar]\n  (pMax p : ℝ) (i j : Fin 2) (hbroadening : broadening ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel side v m probeEnergy broadening\n      0 hbar pMax 0 p i j =\n    ↑(2 * Real.pi) *\n      (QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n              QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.scalar v m probeEnergy\n              (side.regulator broadening) ⋯ p •\n            1 +\n          QuantumTheory.Models.MassiveDirac.continuumBornRadialIntegrandOfRegulator\n              QuantumTheory.Models.MassiveDirac.DiagonalPauliComponent.z v m probeEnergy (side.regulator broadening) ⋯\n              p •\n            InternalSpace.pauliZ)\n        i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -340523,7 +340573,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m p probeEnergy disorderStrength hbar : ℝ) [inst : NeZero v] [inst_1 : NeZero hbar]\n  (hd :\n    QuantumTheory.Models.MassiveDirac.continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0),\n  Continuous fun θ =>\n    QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenOperator✝ QuantumTheory.Transport.SpectralSide.retarded v m\n          p θ probeEnergy disorderStrength hbar hd *\n        Matrix.toEuclideanCLM QuantumTheory.Models.MassiveDirac.sigmaX *\n      QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenOperator✝ QuantumTheory.Transport.SpectralSide.advanced v\n        m p θ probeEnergy disorderStrength hbar hd",
+    "statement": "∀ (v m p probeEnergy disorderStrength hbar : ℝ) [inst : NeZero v] [inst_1 : NeZero hbar]\n  (hd :\n    QuantumTheory.Models.MassiveDirac.continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0),\n  Continuous fun θ =>\n    QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenOperator✝ QuantumTheory.Transport.SpectralSide.retarded v m\n          p θ probeEnergy disorderStrength hbar hd *\n        Matrix.toEuclideanCLM InternalSpace.pauliX *\n      QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenOperator✝ QuantumTheory.Transport.SpectralSide.advanced v\n        m p θ probeEnergy disorderStrength hbar hd",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -342936,8 +342986,7 @@
       "OrthogonalIdempotents.exists_orthonormalBasis_rankOne",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_completeOrthogonalIdempotents",
       "QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint",
-      "QuantumTheory.Models.MassiveDirac.hamiltonian_eq_pauliCombination"
+      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_isSelfAdjoint"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -342946,70 +342995,6 @@
       "QuantumTheory.Models.MassiveDirac.pointwiseEigenbasisData"
     ],
     "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0),\n  ((algebraMap ℂ (QuantumTheory.Models.MassiveDirac.DiracHilbert →L[ℂ] QuantumTheory.Models.MassiveDirac.DiracHilbert))\n          (QuantumTheory.Transport.spectralParameterOfRegulator probeEnergy regulator) -\n        QuantumTheory.Models.MassiveDirac.hamiltonianOperator v m px py) *\n      QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator v m px py probeEnergy regulator hregulator =\n    1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic.0.QuantumTheory.Models.MassiveDirac.spectralShift_mul_pauliGreenOperatorOfRegulator",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hregulator",
-        "index": 6,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
-    ],
-    "dependencies": [
-      "InternalSpace.pauliShiftMatrix_mul_closedInverse",
-      "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
-      "QuantumTheory.Models.MassiveDirac.pauliGreenDenominatorOfRegulator_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator"
-    ],
-    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -343940,7 +343925,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (A B : QuantumTheory.Models.MassiveDirac.Matrix2) {a b : ℝ},\n  (∀ (i j : Fin 2), ‖A i j‖ ≤ a) → (∀ (i j : Fin 2), ‖B i j‖ ≤ b) → ∀ (i j : Fin 2), ‖(A * B) i j‖ ≤ 2 * a * b",
+    "statement": "∀ (A B : InternalSpace.PauliMatrix) {a b : ℝ},\n  (∀ (i j : Fin 2), ‖A i j‖ ≤ a) → (∀ (i j : Fin 2), ‖B i j‖ ≤ b) → ∀ (i j : Fin 2), ‖(A * B) i j‖ ≤ 2 * a * b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344012,7 +343997,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A X Y : R → QuantumTheory.Models.MassiveDirac.Matrix2) (r : R) (a b t : ℝ),\n  (∀ (r : R) (i j : Fin 2), ‖X r i j‖ ≤ a) →\n    (∀ (r : R) (i j : Fin 2), ‖Y r i j‖ ≤ b) →\n      (∀ (r : R) (i j : Fin 2), ‖G r i j‖ ≤ t) →\n        (∀ (r : R) (i j : Fin 2), ‖A r i j‖ ≤ t) →\n          ‖QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![X, Y] r‖ ≤ 32 * a * b * t ^ 2",
+    "statement": "∀ {R : Type u_1} [inst : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A X Y : R → InternalSpace.PauliMatrix) (r : R) (a b t : ℝ),\n  (∀ (r : R) (i j : Fin 2), ‖X r i j‖ ≤ a) →\n    (∀ (r : R) (i j : Fin 2), ‖Y r i j‖ ≤ b) →\n      (∀ (r : R) (i j : Fin 2), ‖G r i j‖ ≤ t) →\n        (∀ (r : R) (i j : Fin 2), ‖A r i j‖ ≤ t) →\n          ‖QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![X, Y] r‖ ≤ 32 * a * b * t ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344147,7 +344132,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A X Y Z : R → QuantumTheory.Models.MassiveDirac.Matrix2) (r : R) (W : ℝ),\n  0 ≤ W →\n    ∀ (a b t : ℝ),\n      (∀ (r : R) (i j : Fin 2), ‖↑W * X r i j‖ ≤ a) →\n        (∀ (r : R) (i j : Fin 2), ‖Y r i j - Z r i j‖ ≤ b) →\n          (∀ (r : R) (i j : Fin 2), ‖↑√W * G r i j‖ ≤ t) →\n            (∀ (r : R) (i j : Fin 2), ‖↑√W * A r i j‖ ≤ t) →\n              ‖↑W ^ 2 *\n                    (QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![X, Y] r -\n                      QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![X, Z] r)‖ ≤\n                32 * a * b * t ^ 2",
+    "statement": "∀ {R : Type u_1} [inst : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A X Y Z : R → InternalSpace.PauliMatrix) (r : R) (W : ℝ),\n  0 ≤ W →\n    ∀ (a b t : ℝ),\n      (∀ (r : R) (i j : Fin 2), ‖↑W * X r i j‖ ≤ a) →\n        (∀ (r : R) (i j : Fin 2), ‖Y r i j - Z r i j‖ ≤ b) →\n          (∀ (r : R) (i j : Fin 2), ‖↑√W * G r i j‖ ≤ t) →\n            (∀ (r : R) (i j : Fin 2), ‖↑√W * A r i j‖ ≤ t) →\n              ‖↑W ^ 2 *\n                    (QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![X, Y] r -\n                      QuantumTheory.Transport.gaussianCrossedTraceKernel d G A ![X, Z] r)‖ ≤\n                32 * a * b * t ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344300,7 +344285,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (A B C D : QuantumTheory.Models.MassiveDirac.Matrix2) {a b c d : ℝ},\n  (∀ (i j : Fin 2), ‖A i j‖ ≤ a) →\n    (∀ (i j : Fin 2), ‖B i j‖ ≤ b) →\n      (∀ (i j : Fin 2), ‖C i j‖ ≤ c) → (∀ (i j : Fin 2), ‖D i j‖ ≤ d) → ‖(A * B * C * D).trace‖ ≤ 16 * a * b * c * d",
+    "statement": "∀ (A B C D : InternalSpace.PauliMatrix) {a b c d : ℝ},\n  (∀ (i j : Fin 2), ‖A i j‖ ≤ a) →\n    (∀ (i j : Fin 2), ‖B i j‖ ≤ b) →\n      (∀ (i j : Fin 2), ‖C i j‖ ≤ c) → (∀ (i j : Fin 2), ‖D i j‖ ≤ d) → ‖(A * B * C * D).trace‖ ≤ 16 * a * b * c * d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344722,7 +344707,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P a ε : ℝ) [inst : NeZero ℏ],\n  0 < a →\n    a ≤ P →\n      0 < ℏ →\n        0 < ε →\n          have G := fun η W t p θ =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix t v m (p * Real.cos θ)\n              (p * Real.sin θ) E η W ℏ P;\n          have N := fun η W t =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator t v m E η W ℏ P;\n          have c := |v| * P * (‖QuantumTheory.Models.MassiveDirac.sigmaX‖ + ‖QuantumTheory.Models.MassiveDirac.sigmaY‖);\n          ∀ᶠ (R : ℝ) in Filter.atTop,\n            ∀ (η W θ : ℝ) (t : QuantumTheory.Transport.SpectralSide) (s i j : Fin 2) (α : ℂ),\n              η ≠ 0 →\n                0 ≤ W →\n                  have V := α • InternalSpace.inPlanePauli s;\n                  have f := fun p φ => (G η W t p φ * V * G η W t.opposite p φ) i j;\n                  ‖↑W *\n                        (QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                            (PolarRadialKernels.polarPoint2D R θ) -\n                          QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                            (PolarRadialKernels.polarPoint2D R θ))‖ ≤\n                    ε *\n                        ((‖N η W QuantumTheory.Transport.SpectralSide.retarded‖ + c) * ‖V‖ *\n                          (‖N η W QuantumTheory.Transport.SpectralSide.advanced‖ + c)) *\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W ℏ P",
+    "statement": "∀ (v m E ℏ P a ε : ℝ) [inst : NeZero ℏ],\n  0 < a →\n    a ≤ P →\n      0 < ℏ →\n        0 < ε →\n          have G := fun η W t p θ =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix t v m (p * Real.cos θ)\n              (p * Real.sin θ) E η W ℏ P;\n          have N := fun η W t =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator t v m E η W ℏ P;\n          have c := |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖);\n          ∀ᶠ (R : ℝ) in Filter.atTop,\n            ∀ (η W θ : ℝ) (t : QuantumTheory.Transport.SpectralSide) (s i j : Fin 2) (α : ℂ),\n              η ≠ 0 →\n                0 ≤ W →\n                  have V := α • InternalSpace.inPlanePauli s;\n                  have f := fun p φ => (G η W t p φ * V * G η W t.opposite p φ) i j;\n                  ‖↑W *\n                        (QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P f\n                            (PolarRadialKernels.polarPoint2D R θ) -\n                          QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ a f\n                            (PolarRadialKernels.polarPoint2D R θ))‖ ≤\n                    ε *\n                        ((‖N η W QuantumTheory.Transport.SpectralSide.retarded‖ + c) * ‖V‖ *\n                          (‖N η W QuantumTheory.Transport.SpectralSide.advanced‖ + c)) *\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W ℏ P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -345233,7 +345218,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E η W hbar P p θ : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide)\n  (V : QuantumTheory.Models.MassiveDirac.Matrix2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix t v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have N := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator t v m E η W hbar P;\n        have D := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator t v m p 0 E η W hbar P;\n        have S := QuantumTheory.Models.MassiveDirac.momentumSpinorPart✝ v p θ;\n        G s * V * G s.opposite =\n          (↑(Complex.normSq (D QuantumTheory.Transport.SpectralSide.retarded)))⁻¹ • ((N s + S) * V * (N s.opposite + S))",
+    "statement": "∀ (v m E η W hbar P p θ : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide)\n  (V : InternalSpace.PauliMatrix),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix t v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have N := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator t v m E η W hbar P;\n        have D := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator t v m p 0 E η W hbar P;\n        have S := QuantumTheory.Models.MassiveDirac.momentumSpinorPart✝ v p θ;\n        G s * V * G s.opposite =\n          (↑(Complex.normSq (D QuantumTheory.Transport.SpectralSide.retarded)))⁻¹ • ((N s + S) * V * (N s.opposite + S))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -345491,7 +345476,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v p θ P : ℝ),\n  p ∈ Set.Icc 0 P →\n    ‖QuantumTheory.Models.MassiveDirac.momentumSpinorPart✝ v p θ‖ ≤\n      |v| * P * (‖QuantumTheory.Models.MassiveDirac.sigmaX‖ + ‖QuantumTheory.Models.MassiveDirac.sigmaY‖)",
+    "statement": "∀ (v p θ P : ℝ),\n  p ∈ Set.Icc 0 P →\n    ‖QuantumTheory.Models.MassiveDirac.momentumSpinorPart✝ v p θ‖ ≤\n      |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -345556,7 +345541,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (v m E η W hbar P p θ : ℝ) [inst : NeZero hbar] (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        p ∈ Set.Icc 0 P →\n          ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n                (p * Real.sin θ) E η W hbar P i j‖ ≤\n            (‖QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +\n                |v| * P * (‖QuantumTheory.Models.MassiveDirac.sigmaX‖ + ‖QuantumTheory.Models.MassiveDirac.sigmaY‖)) /\n              ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m p 0 E η W hbar P‖",
+    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (v m E η W hbar P p θ : ℝ) [inst : NeZero hbar] (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        p ∈ Set.Icc 0 P →\n          ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n                (p * Real.sin θ) E η W hbar P i j‖ ≤\n            (‖QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P‖ +\n                |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖)) /\n              ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m p 0 E η W hbar P‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -345652,7 +345637,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (N : QuantumTheory.Transport.SpectralSide → QuantumTheory.Models.MassiveDirac.Matrix2)\n  (s : QuantumTheory.Transport.SpectralSide) (V S : QuantumTheory.Models.MassiveDirac.Matrix2) (d c : ℝ) (i j : Fin 2),\n  0 < d →\n    ‖S‖ ≤ c →\n      ‖((↑d)⁻¹ • ((N s + S) * V * (N s.opposite + S))) i j‖ ≤\n        (‖N QuantumTheory.Transport.SpectralSide.retarded‖ + c) * ‖V‖ *\n            (‖N QuantumTheory.Transport.SpectralSide.advanced‖ + c) /\n          d",
+    "statement": "∀ (N : QuantumTheory.Transport.SpectralSide → InternalSpace.PauliMatrix) (s : QuantumTheory.Transport.SpectralSide)\n  (V S : InternalSpace.PauliMatrix) (d c : ℝ) (i j : Fin 2),\n  0 < d →\n    ‖S‖ ≤ c →\n      ‖((↑d)⁻¹ • ((N s + S) * V * (N s.opposite + S))) i j‖ ≤\n        (‖N QuantumTheory.Transport.SpectralSide.retarded‖ + c) * ‖V‖ *\n            (‖N QuantumTheory.Transport.SpectralSide.advanced‖ + c) /\n          d",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -345721,7 +345706,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E η W hbar P : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide)\n  (V : QuantumTheory.Models.MassiveDirac.Matrix2) (r : Fin 2 → ℝ) (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun t p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix t v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have N := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator t v m E η W hbar P;\n        have c := |v| * P * (‖QuantumTheory.Models.MassiveDirac.sigmaX‖ + ‖QuantumTheory.Models.MassiveDirac.sigmaY‖);\n        ‖↑W *\n              QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n                (fun p θ => (G s p θ * V * G s.opposite p θ) i j) r‖ ≤\n          (‖N QuantumTheory.Transport.SpectralSide.retarded‖ + c) * ‖V‖ *\n              (‖N QuantumTheory.Transport.SpectralSide.advanced‖ + c) *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W hbar P",
+    "statement": "∀ (v m E η W hbar P : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix)\n  (r : Fin 2 → ℝ) (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun t p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix t v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have N := fun t =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator t v m E η W hbar P;\n        have c := |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖);\n        ‖↑W *\n              QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n                (fun p θ => (G s p θ * V * G s.opposite p θ) i j) r‖ ≤\n          (‖N QuantumTheory.Transport.SpectralSide.retarded‖ + c) * ‖V‖ *\n              (‖N QuantumTheory.Transport.SpectralSide.advanced‖ + c) *\n            QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E η W hbar P",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -345979,7 +345964,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E η W hbar P : ℝ) [inst : NeZero hbar] (V : QuantumTheory.Models.MassiveDirac.Matrix2) (r : Fin 2 → ℝ)\n  (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun s p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have k := fun s t p θ => (G s p θ * V * G t p θ) i j;\n        QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n            (fun p θ =>\n              k QuantumTheory.Transport.SpectralSide.retarded QuantumTheory.Transport.SpectralSide.advanced p θ -\n                k QuantumTheory.Transport.SpectralSide.advanced QuantumTheory.Transport.SpectralSide.retarded p θ)\n            r =\n          QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n              (k QuantumTheory.Transport.SpectralSide.retarded QuantumTheory.Transport.SpectralSide.advanced) r -\n            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n              (k QuantumTheory.Transport.SpectralSide.advanced QuantumTheory.Transport.SpectralSide.retarded) r",
+    "statement": "∀ (v m E η W hbar P : ℝ) [inst : NeZero hbar] (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ) (i j : Fin 2),\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        have G := fun s p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n            (p * Real.sin θ) E η W hbar P;\n        have k := fun s t p θ => (G s p θ * V * G t p θ) i j;\n        QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n            (fun p θ =>\n              k QuantumTheory.Transport.SpectralSide.retarded QuantumTheory.Transport.SpectralSide.advanced p θ -\n                k QuantumTheory.Transport.SpectralSide.advanced QuantumTheory.Transport.SpectralSide.retarded p θ)\n            r =\n          QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n              (k QuantumTheory.Transport.SpectralSide.retarded QuantumTheory.Transport.SpectralSide.advanced) r -\n            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n              (k QuantumTheory.Transport.SpectralSide.advanced QuantumTheory.Transport.SpectralSide.retarded) r",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -346065,7 +346050,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m μ η g ℏ P : ℝ) [inst : NeZero ℏ],\n  η ≠ 0 → 0 ≤ g → 0 ≤ P → Continuous (QuantumTheory.Models.MassiveDirac.mixedBornDysonTrace✝ d Vx Vy v m μ η g ℏ P)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P : ℝ)\n  [inst : NeZero ℏ],\n  η ≠ 0 → 0 ≤ g → 0 ≤ P → Continuous (QuantumTheory.Models.MassiveDirac.mixedBornDysonTrace✝ d Vx Vy v m μ η g ℏ P)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -346218,7 +346203,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (v m μ η g ℏ P rMax : ℝ) [inst : NeZero ℏ],\n  η ≠ 0 →\n    0 ≤ g →\n      ∀ (hℏ : 0 < ℏ),\n        0 ≤ P →\n          ∀ (M : ℕ),\n            2 * P < ↑(M + 1) →\n              have c := 2 * Real.pi * ℏ;\n              have a := c / ↑(M + 1);\n              Filter.Tendsto\n                (QuantumTheory.Models.MassiveDirac.finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ\n                  M)\n                Filter.atTop\n                (nhds\n                  (↑(g ^ 2) * ↑a ^ 2 *\n                    ∑' (q : ↑(DiskGrid.cutoffMomentumGrid (rMax / c) (M + 1))),\n                      QuantumTheory.Models.MassiveDirac.mixedBornDysonTrace✝ d Vx Vy v m μ η g ℏ P (c • ↑q)))",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ)\n  [inst : NeZero ℏ],\n  η ≠ 0 →\n    0 ≤ g →\n      ∀ (hℏ : 0 < ℏ),\n        0 ≤ P →\n          ∀ (M : ℕ),\n            2 * P < ↑(M + 1) →\n              have c := 2 * Real.pi * ℏ;\n              have a := c / ↑(M + 1);\n              Filter.Tendsto\n                (QuantumTheory.Models.MassiveDirac.finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ\n                  M)\n                Filter.atTop\n                (nhds\n                  (↑(g ^ 2) * ↑a ^ 2 *\n                    ∑' (q : ↑(DiskGrid.cutoffMomentumGrid (rMax / c) (M + 1))),\n                      QuantumTheory.Models.MassiveDirac.mixedBornDysonTrace✝ d Vx Vy v m μ η g ℏ P (c • ↑q)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -346471,7 +346456,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (m E b s : ℝ) (i j k : Fin 2),\n  b ^ 2 = E ^ 2 - m ^ 2 →\n    have N := InternalSpace.polarPauliMatrix ↑E ↑b ↑m;\n    ∫ (θ : ℝ) in 0..2 * Real.pi,\n        PolarRadialKernels.polarFourierRadialPhase s θ * (N θ * InternalSpace.inPlanePauli i * N θ) j k =\n      ↑(2 * Real.pi) *\n        (if i = 0 then\n            (2 * Complex.I * ↑b * ↑E * Complex.besselJ 1 ↑s) • 1 +\n                (↑b ^ 2 * (Complex.besselJ 0 ↑s - Complex.besselJ 2 ↑s)) • QuantumTheory.Models.MassiveDirac.sigmaX +\n              (2 * Complex.I * ↑b * ↑m * Complex.besselJ 1 ↑s) • QuantumTheory.Models.MassiveDirac.sigmaZ\n          else (↑b ^ 2 * (Complex.besselJ 0 ↑s + Complex.besselJ 2 ↑s)) • QuantumTheory.Models.MassiveDirac.sigmaY)\n          j k",
+    "statement": "∀ (m E b s : ℝ) (i j k : Fin 2),\n  b ^ 2 = E ^ 2 - m ^ 2 →\n    have N := InternalSpace.polarPauliMatrix ↑E ↑b ↑m;\n    ∫ (θ : ℝ) in 0..2 * Real.pi,\n        PolarRadialKernels.polarFourierRadialPhase s θ * (N θ * InternalSpace.inPlanePauli i * N θ) j k =\n      ↑(2 * Real.pi) *\n        (if i = 0 then\n            (2 * Complex.I * ↑b * ↑E * Complex.besselJ 1 ↑s) • 1 +\n                (↑b ^ 2 * (Complex.besselJ 0 ↑s - Complex.besselJ 2 ↑s)) • InternalSpace.pauliX +\n              (2 * Complex.I * ↑b * ↑m * Complex.besselJ 1 ↑s) • InternalSpace.pauliZ\n          else (↑b ^ 2 * (Complex.besselJ 0 ↑s + Complex.besselJ 2 ↑s)) • InternalSpace.pauliY)\n          j k",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -346633,7 +346618,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (V : QuantumTheory.Models.MassiveDirac.Matrix2)\n  (i j : Fin 2),\n  have N := QuantumTheory.Models.MassiveDirac.onShellSpinor✝ v m E hv hmetal;\n  Continuous fun x =>\n    QuantumTheory.Models.MassiveDirac.onShellFourierPhase✝ v m E ℏ hv hh hmetal x.1 x.2 * (N x.2 * V * N x.2) i j",
+    "statement": "∀ (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (V : InternalSpace.PauliMatrix) (i j : Fin 2),\n  have N := QuantumTheory.Models.MassiveDirac.onShellSpinor✝ v m E hv hmetal;\n  Continuous fun x =>\n    QuantumTheory.Models.MassiveDirac.onShellFourierPhase✝ v m E ℏ hv hh hmetal x.1 x.2 * (N x.2 * V * N x.2) i j",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -346852,7 +346837,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {f : (Fin 2 → ℝ) → QuantumTheory.Models.MassiveDirac.Matrix2},\n  Continuous f → MeasureTheory.AEStronglyMeasurable f MeasureTheory.volume",
+    "statement": "∀ {f : (Fin 2 → ℝ) → InternalSpace.PauliMatrix},\n  Continuous f → MeasureTheory.AEStronglyMeasurable f MeasureTheory.volume",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -347140,7 +347125,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {S : Type u_1} [inst : MeasurableSpace S] (μ : MeasureTheory.Measure S)\n  (G : S → QuantumTheory.Models.MassiveDirac.Matrix2),\n  MeasureTheory.AEStronglyMeasurable G μ →\n    (∀ (i j : Fin 2), MeasureTheory.Integrable (fun r => ‖G r i j‖ ^ 2) μ) →\n      ∃ (_ : MeasureTheory.Integrable (fun r => ‖G r‖ ^ 2) μ),\n        MeasureTheory.MemLp G 2 μ ∧ ∫ (r : S), ‖G r‖ ^ 2 ∂μ ≤ 2 * ∑ i, ∑ j, ∫ (r : S), ‖G r i j‖ ^ 2 ∂μ",
+    "statement": "∀ {S : Type u_1} [inst : MeasurableSpace S] (μ : MeasureTheory.Measure S) (G : S → InternalSpace.PauliMatrix),\n  MeasureTheory.AEStronglyMeasurable G μ →\n    (∀ (i j : Fin 2), MeasureTheory.Integrable (fun r => ‖G r i j‖ ^ 2) μ) →\n      ∃ (_ : MeasureTheory.Integrable (fun r => ‖G r‖ ^ 2) μ),\n        MeasureTheory.MemLp G 2 μ ∧ ∫ (r : S), ‖G r‖ ^ 2 ∂μ ≤ 2 * ∑ i, ∑ j, ∫ (r : S), ‖G r i j‖ ^ 2 ∂μ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -347418,7 +347403,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : QuantumTheory.Models.MassiveDirac.Matrix2} {c : ℝ}, 0 ≤ c → (∀ (i j : Fin 2), ‖A i j‖ ≤ c) → ‖A‖ ≤ 2 * c",
+    "statement": "∀ {A : InternalSpace.PauliMatrix} {c : ℝ}, 0 ≤ c → (∀ (i j : Fin 2), ‖A i j‖ ≤ c) → ‖A‖ ≤ 2 * c",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -347487,7 +347472,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (A : QuantumTheory.Models.MassiveDirac.Matrix2), ‖A‖ ^ 2 ≤ 2 * ∑ i, ∑ j, ‖A i j‖ ^ 2",
+    "statement": "∀ (A : InternalSpace.PauliMatrix), ‖A‖ ^ 2 ≤ 2 * ∑ i, ∑ j, ‖A i j‖ ^ 2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -348124,8 +348109,8 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.bounded_finiteCutoffBornDysonRadialGreen_ordered",
-      "QuantumTheory.Models.MassiveDirac.instBorelSpaceMatrix2",
-      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂Matrix2",
+      "QuantumTheory.Models.MassiveDirac.instBorelSpacePauliMatrix",
+      "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic"
     ],
     "crossModuleDirectWrapper": false,
@@ -348149,7 +348134,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (G A : (Fin 2 → ℝ) → QuantumTheory.Models.MassiveDirac.Matrix2)\n  (J : Fin 2 → (Fin 2 → ℝ) → QuantumTheory.Models.MassiveDirac.Matrix2) (x : Fin 2 → ℝ) (B L : ℝ),\n  0 ≤ B →\n    0 ≤ L →\n      ‖G x‖ ≤ B →\n        ‖G (-x)‖ ≤ B →\n          ‖A (-x)‖ ≤ B →\n            ‖J 0 x‖ ≤ L →\n              ‖J 1 x‖ ≤ L →\n                ‖J 1 (-x)‖ ≤ L → ‖QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J x‖ ≤ 4 * (L * L) * (B * B)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (G A : (Fin 2 → ℝ) → InternalSpace.PauliMatrix)\n  (J : Fin 2 → (Fin 2 → ℝ) → InternalSpace.PauliMatrix) (x : Fin 2 → ℝ) (B L : ℝ),\n  0 ≤ B →\n    0 ≤ L →\n      ‖G x‖ ≤ B →\n        ‖G (-x)‖ ≤ B →\n          ‖A (-x)‖ ≤ B →\n            ‖J 0 x‖ ≤ L →\n              ‖J 1 x‖ ≤ L →\n                ‖J 1 (-x)‖ ≤ L → ‖QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J x‖ ≤ 4 * (L * L) * (B * B)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -348894,7 +348879,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {R : Type u_1} [inst : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A : R → QuantumTheory.Models.MassiveDirac.Matrix2) (J : Fin 2 → R → QuantumTheory.Models.MassiveDirac.Matrix2)\n  (Y Z : R → QuantumTheory.Models.MassiveDirac.Matrix2) (r : R),\n  (∀ (ρ : R), Y ρ = Z ρ) →\n    QuantumTheory.Transport.gaussianCrossedTraceKernel d G A (fun s ρ => if s = 0 then J 0 ρ else Y ρ) r =\n      QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J r +\n        QuantumTheory.Transport.gaussianCrossedTraceKernel d G A (fun s ρ => if s = 0 then J 0 ρ else Z ρ - J 1 ρ) r",
+    "statement": "∀ {R : Type u_1} [inst : Neg R] (d : QuantumTheory.Transport.GaussianCrossedDiagram)\n  (G A : R → InternalSpace.PauliMatrix) (J : Fin 2 → R → InternalSpace.PauliMatrix)\n  (Y Z : R → InternalSpace.PauliMatrix) (r : R),\n  (∀ (ρ : R), Y ρ = Z ρ) →\n    QuantumTheory.Transport.gaussianCrossedTraceKernel d G A (fun s ρ => if s = 0 then J 0 ρ else Y ρ) r =\n      QuantumTheory.Transport.gaussianCrossedTraceKernel d G A J r +\n        QuantumTheory.Transport.gaussianCrossedTraceKernel d G A (fun s ρ => if s = 0 then J 0 ρ else Z ρ - J 1 ρ) r",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -349094,7 +349079,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (source : Fin 2) (factor : ℂ),\n  QuantumTheory.Models.MassiveDirac.gaussianCrossedCurrentCoefficientVector✝ source factor 0 •\n        QuantumTheory.Models.MassiveDirac.sigmaX +\n      QuantumTheory.Models.MassiveDirac.gaussianCrossedCurrentCoefficientVector✝ source factor 1 •\n        QuantumTheory.Models.MassiveDirac.sigmaY =\n    factor • InternalSpace.inPlanePauli source",
+    "statement": "∀ (source : Fin 2) (factor : ℂ),\n  QuantumTheory.Models.MassiveDirac.gaussianCrossedCurrentCoefficientVector✝ source factor 0 • InternalSpace.pauliX +\n      QuantumTheory.Models.MassiveDirac.gaussianCrossedCurrentCoefficientVector✝ source factor 1 •\n        InternalSpace.pauliY =\n    factor • InternalSpace.inPlanePauli source",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -380263,11 +380248,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "directWrapper"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Global continuity suffices for eigenvector evaluation in entropy, Gibbs state and spectral estimates without introducing the spectrum into each application.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "cfc_apply_eigenvector",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
