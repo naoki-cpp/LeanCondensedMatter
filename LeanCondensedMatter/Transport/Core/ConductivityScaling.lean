@@ -35,5 +35,19 @@ theorem ConductivityTensor.dimensionlessPair_eq_of_isPlanarIsotropic
   simp only [ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
     ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic σ h]
 
+/-- Convergence of the longitudinal and both transverse entries suffices for convergence
+in sheet units, including for anisotropic tensors. -/
+theorem ConductivityTensor.tendsto_dimensionlessPair
+    {α : Type*} {l : Filter α} (e hbar : ℝ) (he : e ≠ 0)
+    {σ : α → ConductivityTensor (Fin 2)} {τ : ConductivityTensor (Fin 2)}
+    (hxx : Filter.Tendsto (fun a => (σ a).component 0 0) l (nhds (τ.component 0 0)))
+    (hxy : Filter.Tendsto (fun a => (σ a).component 0 1) l (nhds (τ.component 0 1)))
+    (hyx : Filter.Tendsto (fun a => (σ a).component 1 0) l (nhds (τ.component 1 0))) :
+    Filter.Tendsto (fun a => (σ a).dimensionlessPair e hbar he) l
+      (nhds (τ.dimensionlessPair e hbar he)) := by
+  have h := (dimensionlessSheetConductivity e hbar he).continuous
+  exact ((h.tendsto _).comp hxx).prodMk_nhds
+    ((h.tendsto _).comp ((hxy.sub hyx).div_const (2 : ℂ)))
+
 end
 end QuantumTheory.Transport
