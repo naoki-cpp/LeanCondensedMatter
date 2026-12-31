@@ -38,7 +38,6 @@ open AngularHarmonics
 noncomputable section
 
 open MeasureTheory
-open QuantumTheory.Transport
 open scoped Interval
 
 /-- Components of the diagonal part of a Pauli expansion, in the basis `I, σ_z`. -/

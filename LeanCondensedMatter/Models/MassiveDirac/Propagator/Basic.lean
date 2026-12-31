@@ -28,7 +28,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
 
 /-- Cartesian denominator at arbitrary complex energy and mass. -/
 def massiveDiracDenominator (v px py : ℝ) (z M : ℂ) : ℂ :=

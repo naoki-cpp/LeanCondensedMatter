@@ -20,7 +20,6 @@ namespace QuantumTheory.Models.RashbaExchange
 noncomputable section
 
 open ContinuousLinearMap
-open QuantumTheory.Transport
 
 /-- Spectral projector for the specified band in the bounded-operator representation. -/
 noncomputable def bandProjectorOperator
