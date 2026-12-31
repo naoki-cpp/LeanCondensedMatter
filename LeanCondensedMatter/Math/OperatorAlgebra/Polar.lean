@@ -341,3 +341,69 @@ theorem exists_local_projection_transport :
   · rw [← mul_assoc, hmove, mul_assoc, mul_assoc, hbc _ hcomm]
 
 end LocalSquareRoot
+
+open scoped ContDiff
+open Filter Topology
+
+/-- Smooth unitary transport along a continuous homotopy of projections
+which is stationary off a compact set. The transport fixes every point
+where the entire homotopy is constant. -/
+theorem exists_unitary_of_projection_homotopy
+    {E A : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+    [StarRing A] [ContinuousStar A] [StarModule ℝ A]
+    (F : ℝ → E → A) (hf : Continuous (Function.uncurry F))
+    (hs : ∀ t, ContDiff ℝ ∞ (F t)) (hp : ∀ t x, IsStarProjection (F t x))
+    {K : Set E} (hk : IsCompact K) (hout : ∀ x ∉ K, ∀ t, F t x = F 0 x) :
+    ∃ U : E → A, ContDiff ℝ ∞ U ∧ ∀ x, star (U x) * U x = 1 ∧ U x * star (U x) = 1 ∧
+      F 1 x * U x = U x * F 0 x ∧ ((∀ t, F t x = F 0 x) → U x = 1) := by
+  obtain ⟨W, hw⟩ := exists_local_projection_transport (A := A)
+  let T (s t : ℝ) := ∃ U : E → A, ContDiff ℝ ∞ U ∧ ∀ x, star (U x) * U x = 1 ∧
+    U x * star (U x) = 1 ∧ F t x * U x = U x * F s x ∧
+      ((∀ r, F r x = F 0 x) → U x = 1)
+  have trans {r s t : ℝ} : T r s → T s t → T r t := by
+    rintro ⟨U, hu, hU⟩ ⟨V, hv, hV⟩
+    refine ⟨fun x => V x * U x, hv.mul hu, fun x => ?_⟩
+    obtain ⟨a, b, c, d⟩ := hU x
+    obtain ⟨e, f, g, h⟩ := hV x
+    rw [star_mul]
+    refine ⟨?_, ?_, ?_, fun he => by rw [d he, h he, one_mul]⟩
+    · rw [← mul_assoc, mul_assoc _ (star (V x)), e, mul_one, a]
+    · rw [← mul_assoc, mul_assoc _ (U x), b, mul_one, f]
+    · rw [← mul_assoc, g, mul_assoc, c, mul_assoc]
+  let good (a b : A) := ContDiffAt ℝ ⊤ W (a, b) ∧
+    (IsStarProjection a → IsStarProjection b → star (W (a, b)) * W (a, b) = 1 ∧
+      W (a, b) * star (W (a, b)) = 1 ∧ b * W (a, b) = W (a, b) * a)
+  have lift (s t : ℝ) (hg : ∀ x, good (F s x) (F t x)) : T s t := by
+    refine ⟨fun x => W (F s x, F t x), ?_, fun x => ?_⟩
+    · rw [contDiff_iff_contDiffAt]
+      intro x
+      exact ((hg x).1.of_le (show (∞ : WithTop ℕ∞) ≤ ⊤ from le_top)).comp x ((hs s).prodMk (hs t)).contDiffAt
+    · obtain ⟨a, b, c⟩ := (hg x).2 (hp s x) (hp t x)
+      refine ⟨a, b, c, fun he => ?_⟩
+      change W (F s x, F t x) = 1
+      rw [he s, he t]
+      exact (hw _ (hp 0 x)).1
+  have near (s : ℝ) : ∀ᶠ t in 𝓝 s, T s t ∧ T t s := by
+    have hloc : ∀ᶠ t in 𝓝 s, ∀ x ∈ K, good (F s x) (F t x) ∧ good (F t x) (F s x) := by
+      apply hk.eventually_forall_of_forall_eventually
+      intro x _
+      have h₁ := ((hs s).continuous.comp (continuous_snd : Continuous (fun z : ℝ × E => z.2))).prodMk hf
+      have h₂ := hf.prodMk ((hs s).continuous.comp (continuous_snd : Continuous (fun z : ℝ × E => z.2)))
+      exact ((h₁.tendsto (s, x)).eventually (hw _ (hp s x)).2).and
+        ((h₂.tendsto (s, x)).eventually (hw _ (hp s x)).2)
+    filter_upwards [hloc] with t ht
+    have hall (x : E) : good (F s x) (F t x) ∧ good (F t x) (F s x) := by
+      by_cases hx : x ∈ K
+      · exact ht x hx
+      rw [hout x hx s, hout x hx t]
+      exact ⟨(hw _ (hp 0 x)).2.self_of_nhds, (hw _ (hp 0 x)).2.self_of_nhds⟩
+    exact ⟨lift s t (fun x => (hall x).1), lift t s (fun x => (hall x).2)⟩
+  have hopen : IsOpen {t | T 0 t} :=
+    isOpen_iff_mem_nhds.mpr fun s hs' => (near s).mono fun _ ht => trans hs' ht.1
+  have hclosed : IsClosed {t | T 0 t} := by
+    rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+    exact fun s hs' => (near s).mono fun _ ht h => hs' (trans h ht.2)
+  have hzero : T 0 0 := (near 0).self_of_nhds.1
+  have hall := IsClopen.eq_univ (s := {t | T 0 t}) ⟨hclosed, hopen⟩ ⟨0, hzero⟩
+  exact show (1 : ℝ) ∈ {t | T 0 t} by rw [hall]; exact Set.mem_univ _
