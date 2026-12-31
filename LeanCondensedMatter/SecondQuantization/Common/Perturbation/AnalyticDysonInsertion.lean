@@ -550,7 +550,8 @@ private theorem countAbove_drop {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) (ha : S
         (show 0 < intervalIntegral.orderedSimplexAboveCutCount c σ from lt_of_lt_of_le (Nat.succ_pos k) hk)
       have he : intervalIntegral.orderedSimplexAboveCutCount c σ =
           intervalIntegral.orderedSimplexAboveCutCount c (fun i : Fin n => σ i.succ) + 1 := by
-        simp [intervalIntegral.orderedSimplexAboveCutCount, Fin.sum_univ_succ, ht, add_comm]
+        unfold intervalIntegral.orderedSimplexAboveCutCount
+        rw [Fin.sum_univ_succ, ite_eq_left ht, add_comm]
       rw [he] at hk ⊢
       rw [Nat.succ_sub_succ_eq_sub, List.ofFn_succ]
       exact ih _ (fun _ _ hij => ha (Fin.succ_lt_succ_iff.mpr hij)) (Nat.le_of_succ_le_succ hk)
@@ -621,7 +622,7 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
           (d - c, finiteContinuousOperatorAlgEquiv B)] c n := by
   refine integral_of_orderedProduct energy V
     [(β - d, finiteContinuousOperatorAlgEquiv A), (d - c, finiteContinuousOperatorAlgEquiv B)]
-    hc ?_ (by simp [add_assoc]) n f (s := {c, d})
+    hc ?_ (by simp) n f (s := {c, d})
     (Set.Countable.measure_zero (by simp) _) ?_
   · rw [List.forall_mem_cons, List.forall_mem_cons]
     exact ⟨sub_nonneg.mpr hdβ, sub_nonneg.mpr hcd, by simp⟩

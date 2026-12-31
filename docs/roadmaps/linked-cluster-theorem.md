@@ -53,8 +53,15 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
   `orderedSimplexCutIntegral_interactionPicture_trace` and
   `orderedSimplexTwoCutIntegral_interactionPicture_trace` identify the resulting
   operator products inside the trace without requiring ordered cuts.
+- **Arbitrary finite insertions.** `orderedSimplexIntegral_eq_dysonInsertionTraceCoeff`
+  identifies the integral of `dysonOrderedProduct` with each unnormalized trace
+  coefficient. Each insertion carries the nonnegative interval before it, and
+  the last interval follows the list. Their sum is the inverse temperature.
+  At each cut, the upper block contains only strictly later interaction times.
+  Equal-time insertions keep their list order. This applies to finite configurations
+  and does not derive signs for a permutation of charged fields.
 - **Full two-insertion integral.** For `0 ≤ c ≤ d ≤ β`,
-  `orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` sums the sectors for
+  `orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` specializes the list identity to
   intervals `β - d, d - c, c`. Each fixed branch is continuous. The integrand need only equal
   the free-weighted ordered trace at strictly decreasing interaction times in
   `(0, β)` outside `{c, d}`. The two insertions may coincide.
