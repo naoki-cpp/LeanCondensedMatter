@@ -1901,6 +1901,10 @@ private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name)
       if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
           ty.appFn!.appArg!.isAppOf `abs then
         return ← withFact `hNonzero (← mkAppM ``absLtNe #[x])
+      if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
+          ty.appFn!.appArg!.isAppOf `HPow.hPow && ty.appArg!.isAppOf `HPow.hPow then
+        if let some pf ← observing? (mkAppM ``neOfSqLtSq #[x]) then
+          return ← withFact `hNonzero pf
       -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
       if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
           ty.appArg!.getAppArgs[0]!.isConstOf `Real then
@@ -1955,6 +1959,7 @@ private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name)
       for goal in ← goals do
         let certified := (scope, true, goal)
         if (← seen.get).contains certified then continue
+        let result ← tryProof (evidence goal lemmas 8 proofs facts)
         let scalar := goal.isAppOf `Ne || goal.isAppOf `LE.le || goal.isAppOf `LT.lt ||
           goal.isAppOf `Dvd.dvd
         let α := goal.getAppArgs[0]?.getD (.sort .zero)
@@ -1988,7 +1993,6 @@ private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name)
               return method
           if direct.isSome then break
         stats.modify (·.push (direct.getD (if scalar then `scalarFallback else `otherFallback)))
-        let result ← tryProof (evidence goal lemmas 8 proofs facts)
         if direct.isNone then
           if let some pf := result.join then
             stats.modify fun a => pf.foldConsts a fun n acc =>
