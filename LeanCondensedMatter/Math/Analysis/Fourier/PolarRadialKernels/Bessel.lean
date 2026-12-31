@@ -234,7 +234,7 @@ theorem polarFourierZerothMoments_summable (z : ℝ) :
 
 /-- The coefficient of each even Fourier moment agrees with the corresponding
 coefficient in the zeroth Bessel series. -/
-theorem polarFourierZerothMoment_even_eq_bessel (z : ℝ) (n : ℕ) :
+private theorem polarFourierZerothMoment_even_eq_bessel (z : ℝ) (n : ℕ) :
     (Complex.I * (z : ℂ)) ^ (2 * n) / (Nat.factorial (2 * n) : ℂ) *
       (fullAngleCosineMoment (2 * n) : ℂ) =
       ((2 * Real.pi : ℝ) : ℂ) *

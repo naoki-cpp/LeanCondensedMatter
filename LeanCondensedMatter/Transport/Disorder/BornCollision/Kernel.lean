@@ -107,7 +107,7 @@ private theorem integrable_configurationBornCollisionKernel
       ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1)
 
 /-- The averaged collision kernel is integrable on each finite time window, even at zero rate. -/
-theorem intervalIntegrable_regularizedBornCollisionKernel
+private theorem intervalIntegrable_regularizedBornCollisionKernel
     (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) (t : ℝ) :
     IntervalIntegrable (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) volume 0 t := by
   have hc : Continuous (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) := by

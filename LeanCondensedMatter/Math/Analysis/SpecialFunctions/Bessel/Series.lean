@@ -62,7 +62,7 @@ theorem regularizedHGFunCoeff_index_shift (k n : ℕ) :
   simpa only [mul_comm] using mul_factorial_succ_reciprocal n (n + (k + 1))
 
 /-- Shifting the lower parameter multiplies the coefficient by the corresponding factorial step. -/
-theorem regularizedHGFunCoeff_parameter_shift (k n : ℕ) :
+private theorem regularizedHGFunCoeff_parameter_shift (k n : ℕ) :
     ((n + k + 1 : ℕ) : ℂ) * Complex.regularizedHGFunCoeff 0 {((k + 2 : ℕ) : ℂ)} n =
       Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} n := by
   rw [regularizedHGFunCoeff_zero_singleton_nat_add_one (k + 1) n,

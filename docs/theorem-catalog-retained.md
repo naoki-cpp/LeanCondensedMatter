@@ -36,6 +36,9 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumMechanics.SingleParticle.Continuum.intervalIntegrable_test_mul_rate` — For scalar continuity equations, continuity of the test function and integrability of the divergence suffice. This discharges the weighted integrability premise of the bilinear balance law across the weak formulations.
+- `RadialResolvent.radialDenominator_ne` — A nonreal spectral parameter supplies the pointwise nonvanishing hypothesis of the radial Fourier transform uniformly in momentum, including at zero velocity.
+
 - `LinearMap.ofFiniteMatrix_single_one` — The simp rule evaluates a finite matrix on a coordinate vector directly, without introducing the matrix of the associated linear map.
 - `QuantumTheory.LinearResponse.timeDependentInteractionPropagatorFrom_mul` — The interaction-picture composition law holds for arbitrary time order and exposes the physical coupling through the two-time propagator.
 - `SecondQuantization.Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pairing` — The finite Gibbs pairing formula states the thermal and exchange hypotheses in terms of observables so callers need no abstract pairing recursion.

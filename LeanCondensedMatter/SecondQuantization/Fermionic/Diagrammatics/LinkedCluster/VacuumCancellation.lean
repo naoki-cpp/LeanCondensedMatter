@@ -81,7 +81,7 @@ variable [LinearOrder Mode] [Fintype Mode]
 
 /-- On the ordered time chamber, the usual oriented vacuum integrand is the
 zero-external specialization of the general fixed-time Dyson amplitude. -/
-theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
+private theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
     {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) k)
     (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (σ : Fin k → ℝ) (hσ : StrictAnti σ) :
