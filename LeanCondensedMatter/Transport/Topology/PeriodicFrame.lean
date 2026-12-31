@@ -175,5 +175,76 @@ theorem chernIntegral_eq_zero_of_periodicFrame
   rw [hboundary]
   simp [hAface, hBface]
 
+/-- A unit frame periodic in y with one phase winding across the x seam
+has Chern integral +1 in the repository convention. -/
+theorem chernIntegral_eq_one_of_winding
+    (ψ : ℝ × ℝ → H) (hψ : ContDiff ℝ 2 ψ) (hnorm : ∀ k, ‖ψ k‖ = 1)
+    (hy : ∀ x, ψ (x, 1) = ψ (x, 0))
+    (hx : ∀ y : ℝ, ψ (1, y) = Complex.exp ((↑y : ℂ) * (2 * Real.pi * Complex.I)) • ψ (0, y))
+    (hQ : ∀ k, Q.projector k = rankOne ℂ (ψ k) (ψ k)) :
+    let hi : IntegrableOn (fun k => Q.berryCurvature k (1, 0) (0, 1))
+        (Icc (0, 0) (1, 1)) :=
+      (Q.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
+    Q.chernIntegral (Icc (0, 0) (1, 1)) hi = 1 := by
+  intro hi
+  let A := frameConnection ψ hψ (1, 0)
+  let B := frameConnection ψ hψ (0, 1)
+  have hA : ContDiff ℝ 1 A := frameConnection_contDiff ψ hψ _
+  have hB : ContDiff ℝ 1 B := frameConnection_contDiff ψ hψ _
+  have hd := hψ.differentiable (by norm_num)
+  have hAface (x : ℝ) : A (x, 1) = A (x, 0) := by
+    have hh (y : ℝ) : HasDerivAt (fun t => ψ (t, y)) (fderiv ℝ ψ (x, y) (1, 0)) x :=
+      (hd (x, y)).hasFDerivAt.comp_hasDerivAt x
+        ((hasDerivAt_id' x).prodMk (hasDerivAt_const x y))
+    have h := hh 1
+    rw [funext hy] at h
+    simp only [A, frameConnection, hy, h.unique (hh 0)]
+  have hBface (y : ℝ) : B (1, y) = B (0, y) - 2 * Real.pi := by
+    have hh (x : ℝ) : HasDerivAt (fun t => ψ (x, t)) (fderiv ℝ ψ (x, y) (0, 1)) y :=
+      (hd (x, y)).hasFDerivAt.comp_hasDerivAt y
+        ((hasDerivAt_const y x).prodMk (hasDerivAt_id' y))
+    let c : ℂ := 2 * Real.pi * Complex.I
+    let z := Complex.exp (y * c)
+    have hz : star z * z = 1 := by
+      change starRingEnd ℂ (Complex.exp (y * c)) * Complex.exp (y * c) = 1
+      rw [← Complex.exp_conj, ← Complex.exp_add]
+      simp [c, mul_assoc]
+    have h := hh 1
+    rw [funext hx] at h
+    have he := (((hasDerivAt_id' y).ofReal_comp.mul_const c).cexp).smul (hh 0)
+    have heq : fderiv ℝ ψ (1, y) (0, 1) =
+        z • fderiv ℝ ψ (0, y) (0, 1) + (z * c) • ψ (0, y) := by
+      simpa only [one_mul, Complex.ofReal_one, add_comm] using h.unique he
+    unfold B frameConnection
+    rw [heq, hx]
+    change -(⟪z • ψ (0, y), _⟫_ℂ).im = _
+    rw [inner_smul_left, inner_add_right, inner_smul_right, inner_smul_right,
+      inner_self_eq_norm_sq_to_K, hnorm, Complex.ofReal_one, one_pow, mul_one,
+      mul_add, ← mul_assoc, hz, one_mul, ← mul_assoc, hz, one_mul]
+    simp [c]
+    <;> ring
+  have ha := hA.differentiable one_ne_zero
+  have hb := hB.differentiable one_ne_zero
+  have he (k : ℝ × ℝ) : Q.berryCurvature k (1, 0) (0, 1) =
+      fderiv ℝ B k (1, 0) + (-fderiv ℝ A k) (0, 1) := by
+    rw [Q.berryCurvature_eq_frameCurl ψ hψ hnorm hQ]
+    rfl
+  have hj := integral_divergence_prod_Icc_of_hasFDerivAt_of_le B (fun k => -A k)
+    (fderiv ℝ B) (fun k => -fderiv ℝ A k) (0, 0) (1, 1) ⟨zero_le_one, zero_le_one⟩
+    hB.continuous.continuousOn hA.continuous.neg.continuousOn
+    (fun k _ => (hb k).hasFDerivAt) (fun k _ => (ha k).hasFDerivAt.neg)
+    (hi.congr_fun (fun {k} _ => he k) measurableSet_Icc)
+  unfold chernIntegral
+  simp_rw [he]
+  rw [hj]
+  have hbi := (hB.continuous.comp
+    (show Continuous (fun t : ℝ => ((0 : ℝ), t)) from continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
+  simp only [hAface, sub_self, zero_add, hBface]
+  rw [intervalIntegral.integral_sub (f := fun t => B (0, t)) hbi intervalIntegrable_const,
+    intervalIntegral.integral_const]
+  simp only [sub_zero, one_smul]
+  field_simp [Real.pi_ne_zero]
+  <;> ring
+
 end
 end QuantumTheory.Transport.Topology.PeriodicBlochProjector
