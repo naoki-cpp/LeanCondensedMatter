@@ -19,7 +19,7 @@ noncomputable section
 open QuantumTheory.Transport PolarRadialKernels MeasureTheory
 open scoped Interval
 
-variable (v : ℝ) (z M : ℂ) (hbar : ℝ) [NeZero hbar] (P : ℝ)
+variable (v : ℝ) (z M : ℂ) (hbar : ℝ) (P : ℝ)
     (hD : ∀ p : ℝ, massiveDiracDenominator v p 0 z M ≠ 0)
 
 include hD in
@@ -31,7 +31,7 @@ private theorem continuous_radialWeight :
   exact Complex.continuous_ofReal.mul (hc.inv₀ hD)
 
 include hD in
-private theorem radialGreen_integrable (r : ℝ) :
+private theorem radialGreen_integrable [NeZero hbar] (r : ℝ) :
     IntervalIntegrable (fun p : ℝ => (p : ℂ) * (massiveDiracDenominator v p 0 z M)⁻¹ *
       polarFourierAngularKernel 0 (p * r / hbar)) volume 0 P :=
   ((continuous_radialWeight v z M hD).mul
@@ -39,7 +39,7 @@ private theorem radialGreen_integrable (r : ℝ) :
       (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop))).intervalIntegrable (μ := volume) 0 P
 
 include hD in
-private theorem radialGreen_deriv_integrable (r : ℝ) :
+private theorem radialGreen_deriv_integrable [NeZero hbar] (r : ℝ) :
     IntervalIntegrable (fun p : ℝ => (p : ℂ) * (massiveDiracDenominator v p 0 z M)⁻¹ *
       (Complex.I * ((p / hbar : ℝ) : ℂ) * polarFourierAngularKernel 1 (p * r / hbar))) volume 0 P :=
   ((continuous_radialWeight v z M hD).mul
@@ -55,7 +55,7 @@ def radialGreenGenerator (v : ℝ) (z M : ℂ) (hbar : ℝ) [NeZero hbar] (P : �
     (p : ℂ) * (massiveDiracDenominator v p 0 z M)⁻¹ * polarFourierAngularKernel 0 (p * r / hbar)
 
 /-- Differentiation of the zeroth angular moment gives the first angular moment. -/
-theorem radialGreenGenerator_hasDerivAt (r : ℝ) :
+theorem radialGreenGenerator_hasDerivAt [NeZero hbar] (r : ℝ) :
     have _hi := radialGreen_deriv_integrable v z M hbar P hD r
     HasDerivAt (radialGreenGenerator v z M hbar P hD)
       ((momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..P,
