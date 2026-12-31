@@ -1,0 +1,1 @@
+{"QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor":"ℝ →\n  ℝ →\n    ℝ →\n      ℝ →\n        (broadening disorderStrength hbar pMax : ℝ) →\n          [NeZero hbar] →\n            broadening ≠ 0 → 0 ≤ disorderStrength → 0 ≤ pMax → QuantumTheory.Transport.ConductivityTensor (Fin 2)"}

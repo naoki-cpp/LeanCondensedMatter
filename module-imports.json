@@ -163,7 +163,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Calculus/AbsolutelyContinuous.lean",
       "imports": [],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
@@ -524,7 +524,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.IntegrationByParts",
         "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.Basic"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.ShellSubtraction",
@@ -1582,7 +1582,7 @@
       "name": "LeanCondensedMatter.Math.Geometry.PlanarRotation",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/PlanarRotation.lean",
       "imports": [],
-      "externalImportCount": 8
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
@@ -2525,7 +2525,7 @@
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Bastin.RadialPairUniformBound",
@@ -2659,7 +2659,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianWhiteNoise",
@@ -2981,7 +2981,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary",
@@ -3033,7 +3033,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Born.Rung",
@@ -3059,7 +3059,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.Transport.Core.ScatteringRate"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.CurrentVertex",
@@ -3204,6 +3204,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/ManyBody/FiniteBornLadder.lean",
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.ManyBody.FiniteGridResponse",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
         "LeanCondensedMatter.Transport.Disorder.Streda"
@@ -3443,10 +3444,11 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.LongitudinalSameSide",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/LongitudinalSameSide.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.Radial",
@@ -3476,9 +3478,10 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.RadialIntegrand",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/BornLadder/RadialIntegrand.lean",
       "imports": [
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
@@ -3564,6 +3567,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 0
@@ -3572,6 +3576,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/CurrentGradient.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace"
@@ -3593,9 +3598,12 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.DysonShift",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
         "LeanCondensedMatter.Transport.Analysis.CutoffPlancherel",
+        "LeanCondensedMatter.Transport.Analysis.PolarFourier",
         "LeanCondensedMatter.Transport.Analysis.PolarFourierShell"
       ],
       "externalImportCount": 10
@@ -3617,9 +3625,12 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/ExplicitMoments.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen",
+        "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.GreenGeneratorMinors",
@@ -3646,6 +3657,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent"
       ],
       "externalImportCount": 0
@@ -3658,6 +3670,7 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail",
         "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
@@ -3669,9 +3682,11 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/RadialHarmonics.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel",
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.RadialPauli",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RadialMoments",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
@@ -3698,8 +3713,10 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
+        "LeanCondensedMatter.Transport.Analysis.PolarFourier",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
       "externalImportCount": 0
@@ -3712,10 +3729,12 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation",
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace",
+        "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda",
@@ -3953,7 +3972,7 @@
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Models.Parabolic2DEG.SpinOrbitImpurity",
@@ -4028,7 +4047,7 @@
         "LeanCondensedMatter.QuantumTheory.TwoBand",
         "LeanCondensedMatter.Transport.Streda.InterbandIntegral"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
@@ -4366,7 +4385,7 @@
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.SpinCurrent",
@@ -4419,7 +4438,7 @@
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark",
@@ -4950,7 +4969,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Probability.Basic1D"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.SchwartzSchrodinger1D",
@@ -5350,6 +5369,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/Integrability.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching"
       ],
       "externalImportCount": 1
@@ -5507,7 +5527,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann",
@@ -5540,7 +5560,7 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability"
       ],
-      "externalImportCount": 3
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TimeDependent",
@@ -5655,7 +5675,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary",
         "LeanCondensedMatter.QuantumTheory.DensityOperator.Expectation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility"
       ],
       "externalImportCount": 2
@@ -7649,7 +7669,8 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse"
       ],
       "externalImportCount": 0
     },
@@ -7696,6 +7717,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
@@ -7875,7 +7897,7 @@
         "LeanCondensedMatter.Math.Analysis.Fourier.Character",
         "LeanCondensedMatter.Transport.Analysis.RelaxationTime"
       ],
-      "externalImportCount": 4
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion",
@@ -8320,6 +8342,7 @@
       "name": "LeanCondensedMatter.Transport.Resolvent.Basic",
       "sourceFile": "LeanCondensedMatter/Transport/Resolvent/Basic.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
         "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
         "LeanCondensedMatter.Math.OperatorTheory.Exponential",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
@@ -8453,6 +8476,7 @@
       "imports": [
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
+        "LeanCondensedMatter.Transport.Streda.InterbandPole",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
       "externalImportCount": 0
@@ -8511,7 +8535,7 @@
       "name": "LeanCondensedMatter.Transport",
       "sourceFile": "LeanCondensedMatter/Transport.lean",
       "imports": [
-        "LeanCondensedMatter.Transport.Analysis.FermiCircleDiffusion",
+        "LeanCondensedMatter.Transport.Analysis",
         "LeanCondensedMatter.Transport.Core",
         "LeanCondensedMatter.Transport.Disorder",
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
