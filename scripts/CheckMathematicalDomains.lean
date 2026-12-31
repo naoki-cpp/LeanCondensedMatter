@@ -547,6 +547,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
     return match x.getAppFn.constName with
       | `HSub.hSub => if x.appFn!.appArg!.isAppOf `Nat.cast then #[``remainingCastNonneg, `le_of_lt]
         else #[``sqGapStrict, ``sqGapOrdered, ``sqGapNonneg, ``sqGapAbove, `le_of_lt]
+      | `Max.max => #[`le_max_left, `le_max_right, `le_of_lt]
       | `HDiv.hDiv => #[`div_nonneg, `le_of_lt]
       | `MeasureTheory.integral => #[``sqIntegralNonneg, `MeasureTheory.integral_nonneg]
       | `HMul.hMul => #[`mul_nonneg, `le_of_lt]
@@ -2318,6 +2319,8 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def maxRoot (x : ℝ) := Real.sqrt (max 0 x)
+private noncomputable def maxLog (x : ℝ) := Real.log (max 0 x)
 private noncomputable def chainedLog (x y z : ℝ) (_h : 0 < x) (_h₁ : x ≤ y) (_h₂ : y ≤ z) :=
   Real.log z
 private noncomputable def cyclicLog (x y : ℝ) (_h : x ≤ y) (_h' : y ≤ x) := Real.log y
@@ -2612,6 +2615,7 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``maxRoot, true), (``maxLog, false),
       (``chainedLog, true), (``cyclicLog, false), (``expRatio, true), (``possibleExpZero, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
