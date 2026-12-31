@@ -35,51 +35,17 @@ namespace FixedCutoffMetallicBornRegime
 variable (p : FixedCutoffMetallicBornRegime) (e : ℝ) (he : e ≠ 0)
 
 /-- Normalized response at spectral width η and the fixed disorder strength in p. -/
-def finiteBroadeningPair (η : Set.Ioi (0 : ℝ)) : DimensionlessConductivityPair :=
+def finiteBroadeningPair (η : Set.Ioi (0 : ℝ)) : ℂ × ℂ :=
   ConductivityTensor.dimensionlessPair e p.hbar he
     (FiniteCutoffBornDyson.surfaceTensor
       e p.v p.m p.probeEnergy η.1 p.disorderStrength p.hbar p.pMax
         (show 0 < η.1 from η.2).ne' p.disorder_pos.le p.cutoff_nonneg)
 
 /-- Normalized zero-width boundary at nonzero disorder strength W. -/
-def zeroBroadeningPairAtDisorder (W : ℝ) (hW : W ≠ 0) : DimensionlessConductivityPair :=
+def zeroBroadeningPairAtDisorder (W : ℝ) (hW : W ≠ 0) : ℂ × ℂ :=
   ConductivityTensor.dimensionlessPair e p.hbar he
     (FiniteCutoffBornDyson.surfaceBoundary
       e p.v p.m p.probeEnergy W p.hbar p.pMax hW)
-
-/-- The longitudinal coordinate is the normalized xx entry. -/
-@[simp] theorem finiteBroadeningPair_sxx (η : Set.Ioi (0 : ℝ)) :
-    (p.finiteBroadeningPair e he η).sxx = dimensionlessSheetConductivity e p.hbar he
-      ((FiniteCutoffBornDyson.surfaceTensor
-        e p.v p.m p.probeEnergy η.1 p.disorderStrength p.hbar p.pMax
-        (show 0 < η.1 from η.2).ne' p.disorder_pos.le p.cutoff_nonneg).component 0 0) := rfl
-
-/-- Planar isotropy identifies the Hall projection with ordered xy. -/
-theorem finiteBroadeningPair_sxy (η : Set.Ioi (0 : ℝ)) :
-    (p.finiteBroadeningPair e he η).sxy = dimensionlessSheetConductivity e p.hbar he
-      ((FiniteCutoffBornDyson.surfaceTensor
-        e p.v p.m p.probeEnergy η.1 p.disorderStrength p.hbar p.pMax
-        (show 0 < η.1 from η.2).ne' p.disorder_pos.le p.cutoff_nonneg).component 0 1) := by
-  unfold finiteBroadeningPair ConductivityTensor.dimensionlessPair
-  rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
-    _ (FiniteCutoffBornDyson.surfaceTensor_isPlanarIsotropic
-      e p.v p.m p.probeEnergy η.1 p.disorderStrength p.hbar p.pMax
-        (show 0 < η.1 from η.2).ne' p.disorder_pos.le p.cutoff_nonneg)]
-
-/-- The longitudinal boundary is the normalized xx entry at W. -/
-@[simp] theorem zeroBroadeningPairAtDisorder_sxx (W : ℝ) (hW : W ≠ 0) :
-    (p.zeroBroadeningPairAtDisorder e he W hW).sxx = dimensionlessSheetConductivity e p.hbar he
-      ((FiniteCutoffBornDyson.surfaceBoundary
-        e p.v p.m p.probeEnergy W p.hbar p.pMax hW).component 0 0) := rfl
-
-/-- The Hall boundary has the same xy orientation as the finite-width response. -/
-theorem zeroBroadeningPairAtDisorder_sxy (W : ℝ) (hW : W ≠ 0) :
-    (p.zeroBroadeningPairAtDisorder e he W hW).sxy = dimensionlessSheetConductivity e p.hbar he
-      ((FiniteCutoffBornDyson.surfaceBoundary
-        e p.v p.m p.probeEnergy W p.hbar p.pMax hW).component 0 1) := by
-  unfold zeroBroadeningPairAtDisorder ConductivityTensor.dimensionlessPair
-  rw [ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic
-    _ (by constructor <;> simp [FiniteCutoffBornDyson.surfaceBoundary])]
 
 /-- At fixed positive disorder the two normalized coordinates converge as η → 0⁺. -/
 theorem tendsto_zeroBroadening
@@ -87,14 +53,22 @@ theorem tendsto_zeroBroadening
       p.v p.m p.probeEnergy p.disorderStrength p.hbar p.pMax < 1)
     (hdet : finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary
       p.v p.m p.probeEnergy p.disorderStrength p.hbar p.pMax ≠ 0) :
-    let b := p.zeroBroadeningPairAtDisorder e he p.disorderStrength p.disorder_pos.ne'
-    Tendsto (fun η => ((p.finiteBroadeningPair e he η).sxx, (p.finiteBroadeningPair e he η).sxy))
-      atBot (nhds (b.sxx, b.sxy)) := by
-  dsimp only
+    Tendsto (p.finiteBroadeningPair e he) atBot
+      (nhds (p.zeroBroadeningPairAtDisorder e he p.disorderStrength p.disorder_pos.ne')) := by
   have entry (j : Fin 2) := ((dimensionlessSheetConductivity e p.hbar he).continuous.tendsto _).comp
     (FiniteCutoffBornDyson.tendsto_surfaceTensor_component
       0 j e p hrenorm hdet)
-  simp only [finiteBroadeningPair_sxy, zeroBroadeningPairAtDisorder_sxy]
+  have finite (η : Set.Ioi (0 : ℝ)) :=
+    ConductivityTensor.dimensionlessPair_eq_of_isPlanarIsotropic e p.hbar he _
+      (FiniteCutoffBornDyson.surfaceTensor_isPlanarIsotropic
+        e p.v p.m p.probeEnergy η.1 p.disorderStrength p.hbar p.pMax
+        (show 0 < η.1 from η.2).ne' p.disorder_pos.le p.cutoff_nonneg)
+  have boundary := ConductivityTensor.dimensionlessPair_eq_of_isPlanarIsotropic e p.hbar he
+    (FiniteCutoffBornDyson.surfaceBoundary e p.v p.m p.probeEnergy p.disorderStrength
+      p.hbar p.pMax p.disorder_pos.ne')
+    (by constructor <;> simp [FiniteCutoffBornDyson.surfaceBoundary])
+  unfold finiteBroadeningPair zeroBroadeningPairAtDisorder
+  simp only [finite, boundary]
   exact (entry 0).prodMk_nhds (entry 1)
 
 /-- On the zero-width boundary, W scales only the longitudinal coordinate.
@@ -103,7 +77,7 @@ theorem tendsto_weakDisorder (hhbar : 0 < p.hbar) :
     let b := fun W : Set.Ioi (0 : ℝ) =>
       p.zeroBroadeningPairAtDisorder e he W.1 (show 0 < W.1 from W.2).ne'
     let unit := dimensionlessSheetConductivity e p.hbar he
-    Tendsto (fun W : Set.Ioi (0 : ℝ) => ((W.1 : ℂ) * (b W).sxx, (b W).sxy))
+    Tendsto (fun W : Set.Ioi (0 : ℝ) => ((W.1 : ℂ) * (b W).1, (b W).2))
       (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (unit ((e ^ 2 * p.hbar * p.v ^ 2 * (p.probeEnergy ^ 2 - p.m ^ 2) /
           (Real.pi * (p.probeEnergy ^ 2 + 3 * p.m ^ 2)) : ℝ) : ℂ),

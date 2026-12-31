@@ -106,7 +106,7 @@ projection in units of q²/h. The normalization can be fixed along a family. -/
 def sheet {q : ℝ} (hq : q ≠ 0) (r : Fin 2) : (Fin 2 → Fin 2 → ℂ) →ₗ[ℂ] ℂ where
   toFun f :=
     let p := (⟨f⟩ : ConductivityTensor (Fin 2)).dimensionlessPair q D.hbar hq
-    (D.density : ℂ) * (if r = 0 then p.sxx else p.sxy)
+    (D.density : ℂ) * (if r = 0 then p.1 else p.2)
   map_add' := by
     intro f g
     fin_cases r <;>

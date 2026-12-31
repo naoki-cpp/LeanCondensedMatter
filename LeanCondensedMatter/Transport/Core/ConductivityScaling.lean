@@ -20,18 +20,20 @@ suffices for this linear map. The physical unit uses positive ℏ. -/
 def dimensionlessSheetConductivity (e hbar : ℝ) (_he : e ≠ 0) : ℂ →L[ℂ] ℂ :=
   ((planckConstantFromReduced hbar / e ^ 2 : ℝ) : ℂ) • ContinuousLinearMap.id ℂ ℂ
 
-/-- Dimensionless longitudinal and antisymmetric Hall coordinates. -/
-structure DimensionlessConductivityPair where
-  /-- Longitudinal sheet conductivity in units of `e²/h`. -/
-  sxx : ℂ
-  /-- Antisymmetric Hall projection in units of `e²/h`. -/
-  sxy : ℂ
-
-/-- Extract `σxx` and `(σxy − σyx)/2`, not the unprojected off-diagonal entry. -/
+/-- Extract `σxx` and `(σxy − σyx)/2`, in that order. -/
 def ConductivityTensor.dimensionlessPair (e hbar : ℝ) (he : e ≠ 0) (σ : ConductivityTensor (Fin 2)) :
-    DimensionlessConductivityPair :=
+    ℂ × ℂ :=
   ⟨dimensionlessSheetConductivity e hbar he (σ.longitudinal 0),
     dimensionlessSheetConductivity e hbar he (σ.hallComponent 0 1)⟩
+
+/-- For planar isotropic transport the normalized pair is the first row in sheet units. -/
+theorem ConductivityTensor.dimensionlessPair_eq_of_isPlanarIsotropic
+    (e hbar : ℝ) (he : e ≠ 0) (σ : ConductivityTensor (Fin 2)) (h : σ.IsPlanarIsotropic) :
+    σ.dimensionlessPair e hbar he =
+      (dimensionlessSheetConductivity e hbar he (σ.component 0 0),
+       dimensionlessSheetConductivity e hbar he (σ.component 0 1)) := by
+  simp only [ConductivityTensor.dimensionlessPair, ConductivityTensor.longitudinal,
+    ConductivityTensor.hallComponent_zero_one_eq_of_isPlanarIsotropic σ h]
 
 end
 end QuantumTheory.Transport

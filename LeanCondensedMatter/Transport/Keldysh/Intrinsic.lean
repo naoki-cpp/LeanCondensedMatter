@@ -114,7 +114,7 @@ def hall (a μ q hbar P : ℝ) [NeZero hbar] (hq : q ≠ 0)
     (hI : R.SurfaceIntegrable μ P) (hII : R.SeaIntegrable a μ P) : ℝ :=
   let σ : ConductivityTensor (Fin 2) := ⟨fun i j =>
     R.sigmaI i j μ hbar P (hI i j) + R.sigmaII i j a μ hbar P (hII i j)⟩
-  (σ.dimensionlessPair q hbar hq).sxy.re
+  (σ.dimensionlessPair q hbar hq).2.re
 
 /-- A common bound on the two ordered sea corrections controls their
 antisymmetric combination in units of the conductance quantum. -/
