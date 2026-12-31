@@ -23,44 +23,25 @@ noncomputable section
 
 open QuantumTheory.Transport
 
-/-- A finite-cutoff massless Dirac propagator has no z-Pauli component
-for either causal side, even with scalar Born self-energy. -/
-@[simp] theorem finiteCutoffContinuumBornDysonPauliCoefficient_z_zero_mass
-    (side : SpectralSide)
-    (v px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonPauliCoefficient .z
-      side v 0 px py probeEnergy broadening disorderStrength hbar pMax = 0 := by
-  have _hD := finiteCutoffContinuumBornDysonDenominator_ne_zero
-    side v 0 px py probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-  simp [finiteCutoffContinuumBornDysonPauliCoefficient,
-    InternalSpace.pauliAxisComponent]
-
 /-- The source-x current's transverse Pauli-y radial kernel vanishes at
 zero mass. Its numerator contains a z-Pauli Green coefficient. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_y_zero_mass
     (v probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius p : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    (pMax radius p : ℝ) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
       .y 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius p = 0 := by
   simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    fun side => finiteCutoffContinuumBornDysonPauliCoefficient_z_zero_mass side v p 0 probeEnergy
-      broadening disorderStrength hbar pMax hbroadening hdisorder hpMax]
+    bornDysonRadialCoefficients]
 
 /-- The source-x current's z-Pauli radial kernel likewise vanishes at
 zero Dirac mass. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_z_zero_mass
     (v probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius p : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    (pMax radius p : ℝ) :
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
       .z 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius p = 0 := by
   simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    fun side => finiteCutoffContinuumBornDysonPauliCoefficient_z_zero_mass side v p 0 probeEnergy
-      broadening disorderStrength hbar pMax hbroadening hdisorder hpMax]
+    bornDysonRadialCoefficients]
 
 /-- The two vanishing pointwise current kernels also vanish *after* the
 full finite radial momentum integration. This uses finite-broadening
@@ -78,10 +59,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass
     rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       _ 0 v 0 probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax]
-    simp [fun p => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_y_zero_mass
-      v probeEnergy broadening disorderStrength hbar pMax radius p hbroadening hdisorder hpMax,
-      fun p => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_z_zero_mass
-        v probeEnergy broadening disorderStrength hbar pMax radius p hbroadening hdisorder hpMax]
+    simp
 
 /-- All three minors in the generator-factored finite-radius X amplitude
 vanish at zero Dirac mass. In particular the massless X kernel is zero

@@ -18,17 +18,6 @@ noncomputable section
 
 open QuantumTheory.Transport
 
-/-- Scalar and Pauli-vector coefficients of the Born-Dyson Green function at `(p, 0)`.
-The radial formulas use the x and z components since the y component vanishes. -/
-noncomputable def finiteCutoffContinuumBornDysonRadialPauliData
-    (side : SpectralSide)
-    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
-    ℂ × (InternalSpace.PauliAxis → ℂ) :=
-  (finiteCutoffContinuumBornDysonScalarCoefficient
-      side v m p 0 probeEnergy broadening disorderStrength hbar pMax,
-    fun axis => finiteCutoffContinuumBornDysonPauliCoefficient axis
-      side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-
 /-- At fixed finite broadening and cutoff, the radial RA scalar-minus-mass
 coefficient product has the common physical Dyson denominator wherever
 both spectral propagators are regular. -/
@@ -36,14 +25,10 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
       v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
-    finiteCutoffContinuumBornDysonScalarCoefficient
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax *
-      finiteCutoffContinuumBornDysonScalarCoefficient
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax -
-      finiteCutoffContinuumBornDysonPauliCoefficient .z
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax *
-      finiteCutoffContinuumBornDysonPauliCoefficient .z
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax =
+    (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).1 *
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).1 -
+      (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).2 .z *
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).2 .z =
       (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
         v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
         (finiteCutoffContinuumBornEffectiveEnergy
@@ -58,8 +43,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct] at hproduct
   have _hR := left_ne_zero_of_mul hproduct
   have _hA := right_ne_zero_of_mul hproduct
-  simp only [finiteCutoffContinuumBornDysonScalarCoefficient,
-    finiteCutoffContinuumBornDysonPauliCoefficient,
+  simp only [bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     diracGreenReciprocal_of_ne_zero _hR, diracGreenReciprocal_of_ne_zero _hA,
     InternalSpace.pauliAxisComponent,
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
@@ -72,10 +56,8 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
       v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
-    finiteCutoffContinuumBornDysonPauliCoefficient .x
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax *
-      finiteCutoffContinuumBornDysonPauliCoefficient .x
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax =
+    (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).2 .x *
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).2 .x =
       (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
         v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
         (((v * p : ℝ) : ℂ) ^ 2) := by
@@ -83,7 +65,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct] at hproduct
   have _hR := left_ne_zero_of_mul hproduct
   have _hA := right_ne_zero_of_mul hproduct
-  simp only [finiteCutoffContinuumBornDysonPauliCoefficient,
+  simp only [bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     diracGreenReciprocal_of_ne_zero _hR, diracGreenReciprocal_of_ne_zero _hA,
     InternalSpace.pauliAxisComponent,
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,

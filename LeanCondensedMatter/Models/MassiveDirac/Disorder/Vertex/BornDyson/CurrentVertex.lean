@@ -49,14 +49,10 @@ open scoped Interval
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Fin 2 → ℂ :=
   integratedPauliSandwichCoefficients
-    (finiteCutoffContinuumBornDysonScalarCoefficient
-      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-    (finiteCutoffContinuumBornDysonScalarCoefficient
-      .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-    (finiteCutoffContinuumBornDysonPauliCoefficient .z
-      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-    (finiteCutoffContinuumBornDysonPauliCoefficient .z
-      .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+    ((bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).1)
+    ((bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).1)
+    ((bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).2 .z)
+    ((bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).2 .z)
 
 /-- Entry `(i,j)` of the full-angle finite-`η` Born-Dyson retarded-advanced in-plane rung. -/
 def finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient
@@ -152,7 +148,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
   simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-    finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
+    bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     InternalSpace.pauliAxisComponent, diracGreenReciprocal_of_ne_zero hretarded,
     diracGreenReciprocal_of_ne_zero hadvanced, integratedPauliSandwich_scaled, mul_inv]
 

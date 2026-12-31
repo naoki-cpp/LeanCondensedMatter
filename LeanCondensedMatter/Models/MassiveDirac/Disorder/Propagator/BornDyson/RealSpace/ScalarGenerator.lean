@@ -242,8 +242,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
     side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   intro p
   dsimp [finiteCutoffContinuumBornDysonRadialGreenScalarKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    finiteCutoffContinuumBornDysonScalarCoefficient]
+    bornDysonRadialCoefficients, diracGreenPauliCoefficients]
   rw [diracGreenReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)]
   ring
@@ -268,8 +267,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_z_eq_generator
     side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   intro p
   dsimp [finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    finiteCutoffContinuumBornDysonPauliCoefficient,
+    bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     InternalSpace.pauliAxisComponent]
   rw [diracGreenReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)]
@@ -315,8 +313,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_gen
         side v m probeEnergy broadening disorderStrength hbar pMax radius p =
         alpha * d p := by
     dsimp [alpha, d, finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
-      finiteCutoffContinuumBornDysonRadialPauliData,
-      finiteCutoffContinuumBornDysonPauliCoefficient,
+      bornDysonRadialCoefficients, diracGreenPauliCoefficients,
       InternalSpace.pauliAxisComponent]
     rw [diracGreenReciprocal_of_ne_zero (_hD p), show (((v * p : ℝ) : ℂ)) =
       (((hbar * v : ℝ) : ℂ)) * ((p / hbar : ℝ) : ℂ) from (hratio p).symm]

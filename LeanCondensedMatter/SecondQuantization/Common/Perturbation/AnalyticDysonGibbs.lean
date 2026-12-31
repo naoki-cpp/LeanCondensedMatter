@@ -203,7 +203,7 @@ theorem hasFPowerSeriesAt_finiteComplexGibbsFunctional_affine_apply [Nonempty Co
     (energy : Config → ℝ) (V A : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     {β : ℝ} (hβ : 0 ≤ β) :
     let A' := finiteContinuousOperatorAlgEquiv A
-    let S := PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A' β 0) *
+    let S := PowerSeries.mk (dysonInsertionTraceCoeff energy V [(β, A')] 0) *
       (dysonTraceSeries energy β V)⁻¹
     HasFPowerSeriesAt (fun lam => finiteComplexGibbsFunctional (finiteHilbertOperatorAlgEquiv
       (Finsupp.diagonalOperator (fun c => (energy c : ℂ)) + lam • V)) β

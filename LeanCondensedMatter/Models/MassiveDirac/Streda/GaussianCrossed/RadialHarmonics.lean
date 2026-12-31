@@ -52,10 +52,10 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFour
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
   let advanced := fun p : ℝ =>
-    finiteCutoffContinuumBornDysonRadialPauliData
+    bornDysonRadialCoefficients
       .advanced v m p probeEnergy broadening disorderStrength hbar pMax
   let retarded := fun p : ℝ =>
-    finiteCutoffContinuumBornDysonRadialPauliData
+    bornDysonRadialCoefficients
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   have hs (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
     side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
@@ -99,10 +99,10 @@ private theorem intervalIntegrable_gaussianCrossed_first_harmonics
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let advanced := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .advanced v m p probeEnergy broadening disorderStrength hbar pMax
     let retarded := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .retarded v m p probeEnergy broadening disorderStrength hbar pMax
     IntervalIntegrable (fun p : ℝ => (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
       (((retarded p).1 * ((advanced p).2 .x) + (advanced p).1 * ((retarded p).2 .x)) * factor))) volume 0 pMax ∧
@@ -140,10 +140,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmoni
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let advanced := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .advanced v m p probeEnergy broadening disorderStrength hbar pMax
     let retarded := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .retarded v m p probeEnergy broadening disorderStrength hbar pMax
     have hi := intervalIntegrable_gaussianCrossed_first_harmonics
       v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
@@ -232,9 +232,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .x 1 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax]
-  simp_rw [
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_y_zero_eq_neg_x_one]
-  simp
+  rw [← mul_neg, ← intervalIntegral.integral_neg]
+  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel]
 
 /-- Integrability of the regulated isotropic and anisotropic diagonal channels. -/
 private theorem intervalIntegrable_gaussianCrossed_diagonal_harmonics
@@ -245,10 +247,10 @@ private theorem intervalIntegrable_gaussianCrossed_diagonal_harmonics
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let advanced := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .advanced v m p probeEnergy broadening disorderStrength hbar pMax
     let retarded := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .retarded v m p probeEnergy broadening disorderStrength hbar pMax
     IntervalIntegrable (fun p : ℝ => 2 * (p : ℂ) *
       (polarFourierAngularKernel 0 (p * radius / hbar) *
@@ -283,10 +285,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let advanced := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .advanced v m p probeEnergy broadening disorderStrength hbar pMax
     let retarded := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRadialPauliData
+      bornDysonRadialCoefficients
         .retarded v m p probeEnergy broadening disorderStrength hbar pMax
     let jxx := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
           .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -324,25 +326,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
       .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
   dsimp only [jxx, jyy]
-  constructor
-  · rw [
-      hxxEq, hyyEq,
-      ← mul_add, ← intervalIntegral.integral_add hxx hyy]
-    apply congrArg (fun z : ℂ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * z)
-    apply intervalIntegral.integral_congr
-    intro p _
-    exact
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_diagonal_harmonics
-        v m probeEnergy broadening disorderStrength hbar pMax radius p).1
-  · rw [
-      hxxEq, hyyEq,
-      ← mul_sub, ← intervalIntegral.integral_sub hxx hyy]
-    apply congrArg (fun z : ℂ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * z)
-    apply intervalIntegral.integral_congr
-    intro p _
-    exact
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_diagonal_harmonics
-        v m probeEnergy broadening disorderStrength hbar pMax radius p).2
+  rw [hxxEq, hyyEq, ← mul_add, ← mul_sub, ← intervalIntegral.integral_add hxx hyy,
+    ← intervalIntegral.integral_sub hxx hyy]
+  constructor <;>
+    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z) <;>
+    apply intervalIntegral.integral_congr <;>
+    intro p _ <;>
+    simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
+      factor, advanced, retarded] <;> ring
 
 /-- The two independent diagonal Gaussian-crossed current harmonics have a
 single finite-broadening RA Dyson denominator. Their K0 numerator is the
@@ -408,14 +399,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
-    dsimp only [finiteCutoffContinuumBornDysonRadialPauliData]
+    dsimp only
     rw [finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
       v m p probeEnergy broadening disorderStrength hbar pMax (hden p)]
   · rw [h.2]
     apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
-    dsimp only [finiteCutoffContinuumBornDysonRadialPauliData]
+    dsimp only
     rw [finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
       v m p probeEnergy broadening disorderStrength hbar pMax (hden p)]
 

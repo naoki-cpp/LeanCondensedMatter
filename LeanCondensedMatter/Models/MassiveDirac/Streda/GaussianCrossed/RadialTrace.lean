@@ -85,8 +85,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq
           (p : ℂ) ^ 2 *
             ((polarFourierAngularKernel 0 (p * (-radius) / hbar) -
               polarFourierAngularKernel 2 (p * (-radius) / hbar)) *
-              finiteCutoffContinuumBornDysonPauliCoefficient .x
-                side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+              (bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).2 .x)
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
         .x side v m probeEnergy broadening disorderStrength hbar pMax (-radius) =
       first * moment := by
@@ -100,8 +99,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
       .x side v m probeEnergy broadening disorderStrength hbar pMax (-radius)
       hbroadening hdisorder hpMax
-  dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData] at h
+  dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel] at h
   have _hdiff := intervalIntegrable_zerothSubSecondHarmonic hbar pMax (-radius)
     (hf.intervalIntegrable 0 pMax)
   rw [gaussianCrossedRadialFirstHarmonicIntegral_eq_difference hbar pMax (-radius) _ hf] at h
@@ -122,8 +120,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2
           (p : ℂ) ^ 2 *
             ((polarFourierAngularKernel 0 (p * (-radius) / hbar) -
               polarFourierAngularKernel 2 (p * (-radius) / hbar)) *
-              finiteCutoffContinuumBornDysonPauliCoefficient .x
-                side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+              (bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).2 .x)
     let first := Complex.I * ((((-radius) / hbar : ℝ) : ℂ)) / 2
     let rx := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
       .x .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
@@ -163,23 +160,17 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0
     let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m probeEnergy broadening disorderStrength hbar pMax
     let aA := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonScalarCoefficient
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).1
     let aR := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonScalarCoefficient
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).1
     let bA := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .x
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).2 .x
     let bR := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .x
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).2 .x
     let dA := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .z
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).2 .z
     let dR := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .z
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).2 .z
     have hs (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
       side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
     have hp (axis : InternalSpace.PauliAxis) (side : SpectralSide) :=
@@ -255,17 +246,13 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moment
     (hpMax : 0 ≤ pMax) :
     let prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ))
     let bR := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .x
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).2 .x
     let bA := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .x
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).2 .x
     let dR := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .z
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .retarded v m p probeEnergy broadening disorderStrength hbar pMax).2 .z
     let dA := fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .z
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      (bornDysonRadialCoefficients .advanced v m p probeEnergy broadening disorderStrength hbar pMax).2 .z
     let first := Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2
     have hp (axis : InternalSpace.PauliAxis) (side : SpectralSide) :=
       continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
@@ -314,8 +301,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moment
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
       .z side v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData] at hz
+  dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel] at hz
   simp only [neg_neg] at hx
   dsimp only at hx hz ⊢
   rw [hx .retarded, hx .advanced, hz .retarded, hz .advanced]

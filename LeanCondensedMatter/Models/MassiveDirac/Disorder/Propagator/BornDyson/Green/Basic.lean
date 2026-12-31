@@ -126,26 +126,13 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
     finiteCutoffContinuumBornDysonDenominator
       .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
 
-/-- Scalar Pauli coefficient of the finite-`η` Born-Dyson propagator candidate. -/
-noncomputable def finiteCutoffContinuumBornDysonScalarCoefficient
-    (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
-  diracGreenReciprocal (finiteCutoffContinuumBornDysonDenominator
-      side v m px py probeEnergy broadening disorderStrength hbar pMax) *
-    finiteCutoffContinuumBornEffectiveEnergy
-      side v m probeEnergy broadening disorderStrength hbar pMax
-
-/-- Direction-indexed Pauli-vector coefficient of the finite-`η` Born-Dyson propagator candidate. -/
-noncomputable def finiteCutoffContinuumBornDysonPauliCoefficient
-    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
-  diracGreenReciprocal (finiteCutoffContinuumBornDysonDenominator
-      side v m px py probeEnergy broadening disorderStrength hbar pMax) *
-    InternalSpace.pauliAxisComponent axis
-      (((v * px : ℝ) : ℂ))
-      (((v * py : ℝ) : ℂ))
-      (finiteCutoffContinuumBornEffectiveMass
-        side v m probeEnergy broadening disorderStrength hbar pMax)
+/-- Specialize the Dirac coefficients to the Born spectral data on the radial axis. -/
+def bornDysonRadialCoefficients (side : SpectralSide)
+    (v m p E η W hbar P : ℝ) [NeZero hbar] : ℂ × (InternalSpace.PauliAxis → ℂ) :=
+  diracGreenPauliCoefficients v p 0
+    (finiteCutoffContinuumBornEffectiveEnergy side v m E η W hbar P)
+    (finiteCutoffContinuumBornEffectiveMass side v m E η W hbar P)
+    (diracGreenReciprocal (finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar P))
 
 /-- Matrix form of the finite-`η` Born-Dyson propagator candidate. -/
 noncomputable def finiteCutoffContinuumBornDysonGreenMatrix
@@ -174,12 +161,9 @@ theorem finiteCutoffContinuumBornDysonGreenOperator_polar_eq
         side v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy broadening disorderStrength hbar pMax =
       polarPauliOperator
-        (finiteCutoffContinuumBornDysonScalarCoefficient
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-        (finiteCutoffContinuumBornDysonPauliCoefficient .x
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-        (finiteCutoffContinuumBornDysonPauliCoefficient .z
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax) θ := by
+        ((bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).1)
+        ((bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).2 .x)
+        ((bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).2 .z) θ := by
   exact massiveDiracGreenMatrix_polar_operator v p θ
     (finiteCutoffContinuumBornEffectiveEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax)
@@ -195,12 +179,9 @@ theorem finiteCutoffContinuumBornDysonGreenMatrix_polar_eq
         side v m (p * Real.cos θ) (p * Real.sin θ)
         probeEnergy broadening disorderStrength hbar pMax =
       polarPauliMatrix
-        (finiteCutoffContinuumBornDysonScalarCoefficient
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-        (finiteCutoffContinuumBornDysonPauliCoefficient .x
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-        (finiteCutoffContinuumBornDysonPauliCoefficient .z
-          side v m p 0 probeEnergy broadening disorderStrength hbar pMax) θ := by
+        ((bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).1)
+        ((bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).2 .x)
+        ((bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).2 .z) θ := by
   apply (Matrix.toEuclideanCLM :
     InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).injective
   simpa [finiteCutoffContinuumBornDysonGreenOperator, polarPauliOperator] using

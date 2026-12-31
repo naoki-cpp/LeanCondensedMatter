@@ -219,19 +219,12 @@ private theorem sqIntegralNonneg {α : Type*} [MeasurableSpace α] {μ : Measure
     0 ≤ ∫ x, f x ^ 2 ∂μ :=
   integral_nonneg fun _ => sq_nonneg _
 
-private theorem realLowerPos {a b : ℝ} (hab : a ≤ b) (ha : 0 < a) : 0 < b :=
-  ha.trans_le hab
+private theorem oneSubExpNe {x : ℝ} (hx : x ≠ 0) : 1 - Real.exp x ≠ 0 :=
+  sub_ne_zero.mpr fun h => hx (Real.exp_injective (h.symm.trans Real.exp_zero.symm))
 
-private theorem maxOneLowerPos {a b : ℝ} (h : max 1 a ≤ b) : 0 < b :=
-  zero_lt_one.trans_le ((le_max_left _ _).trans h)
-
-private theorem expLowerPos {u q : ℝ} (h : Real.exp u ≤ q) : 0 < q :=
-  (Real.exp_pos _).trans_le h
-
-private theorem thermalGapNe {β ε : ℝ} (h : 0 < β * ε) : 1 - Real.exp (-β * ε) ≠ 0 :=
-  sub_ne_zero.mpr (ne_of_gt <| Real.exp_lt_one_iff.mpr (by rwa [neg_mul, neg_lt_zero]))
-
-private theorem realPosNe {x : ℝ} (h : 0 < x) : x ≠ 0 := h.ne'
+private theorem negMulNe {x y : ℝ} (h : x * y ≠ 0) : -x * y ≠ 0 := by
+  rw [neg_mul]
+  exact neg_ne_zero.mpr h
 
 private theorem fourNe {K : Type*} [Field K] [NeZero (2 : K)] : (4 : K) ≠ 0 := by
   rw [show (4 : K) = (2 : K) ^ 2 by ring]
@@ -274,12 +267,6 @@ private theorem normSqNe {z : ℂ} (h : z ≠ 0) : Complex.normSq z ≠ 0 :=
 private theorem sqrtNe {x : ℝ} (h : 0 < x) : Real.sqrt x ≠ 0 :=
   (Real.sqrt_pos.mpr h).ne'
 
-private theorem sqAddNonneg {x y : ℝ} (hx : x ≠ 0) (hy : 0 ≤ y) :
-    x ^ 2 + y ≠ 0 := by positivity
-
-private theorem addSqNonneg {x y : ℝ} (hx : 0 ≤ x) (hy : y ≠ 0) :
-    x + y ^ 2 ≠ 0 := by positivity
-
 private theorem neOfSqLtSq {x y : ℝ} (h : y ^ 2 < x ^ 2) : x ≠ 0 := by
   intro hx
   rw [hx, zero_pow (by decide : 2 ≠ 0)] at h
@@ -290,32 +277,6 @@ private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
 
 private theorem exceedsNonneg {x y : ℝ} (h : ¬ x ≤ y) (hy : 0 ≤ y) : x ≠ 0 :=
   (hy.trans_lt (lt_of_not_ge h)).ne'
-
-private theorem complexSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast sqAddNonneg hx (sq_nonneg y)
-
-private theorem complexSqSumRight {x y : ℝ} (hy : y ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast addSqNonneg (sq_nonneg x) hy
-
-private theorem complexProductWidthNe {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (x : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2 ≠ 0 := by
-  simpa only [Complex.ofReal_mul] using complexSqSumRight (x := x) (mul_ne_zero ha hb)
-
--- Match complex numeral syntax directly, then prove positivity over the reals.
-private theorem complexWeightedSqSumLeft {x y : ℝ} {n : ℕ} [n.AtLeastTwo] (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + ofNat(n) * (y : ℂ) ^ 2 ≠ 0 := by
-  change (x : ℂ) ^ 2 + (n : ℂ) * (y : ℂ) ^ 2 ≠ 0
-  exact_mod_cast sqAddNonneg hx (mul_nonneg (Nat.cast_nonneg n) (sq_nonneg y))
-
-private theorem complexWeightedSqSumRightFactor {x y : ℝ} {n : ℕ} [n.AtLeastTwo] (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 * ofNat(n) ≠ 0 := by
-  rw [mul_comm]
-  exact complexWeightedSqSumLeft hx
-
-private theorem fourAddSqNe (x : ℝ) : 4 + (x : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast (show (4 : ℝ) + x ^ 2 ≠ 0 by positivity)
 
 private theorem separatedNe {f : ℝ → ℝ} {x a b δ : ℝ}
     (hx : x ∈ Set.Icc a b) (hs : ∀ p ∈ Set.Icc a b, δ ≤ |f p|) (hd : 0 < δ) : f x ≠ 0 :=
@@ -329,11 +290,16 @@ private theorem neOfRe {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
 
 private theorem starAsConj (z : ℂ) : star z = starRingEnd ℂ z := rfl
 
--- Normalize only projections and neutral elements. Leave the residual real
--- nonvanishing condition to the same scoped search as an explicit real goal.
+private theorem castProductPow (x y : ℝ) (n : ℕ) :
+    ((x : ℂ) * (y : ℂ)) ^ n = ((x * y : ℝ) : ℂ) ^ n := by rw [Complex.ofReal_mul]
+
+private theorem reCastPow (x : ℝ) (n : ℕ) : ((x : ℂ) ^ n).re = x ^ n := by
+  rw [← Complex.ofReal_pow, Complex.ofReal_re]
+
+-- Leave the residual real nonvanishing condition to the same scoped search as an explicit real goal.
 private def componentContext : MetaM Simp.Context := do
   let mut thms : SimpTheorems := {}
-  for n in #[``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
+  for n in #[``castProductPow, ``reCastPow, ``Complex.re_ofNat, ``Complex.im_ofNat, ``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
       ``Complex.mul_re, ``Complex.mul_im, ``Complex.neg_re, ``Complex.neg_im,
       ``Complex.ofReal_re, ``Complex.ofReal_im, ``Complex.I_re, ``Complex.I_im,
       ``starAsConj, ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
@@ -386,33 +352,31 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 private def nonzeroHeadRules (α x : Expr) : Array Name :=
   match x.getAppFn.constName with
   | `HAdd.hAdd =>
-    let sums := if α.isConstOf `Real then
-        #[``sqAddNonneg, ``addSqNonneg]
-      else if α.isConstOf `Complex then
-        #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft,
-          ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe, ``neOfIm, ``neOfRe]
-      else #[]
+    let sums := if α.isConstOf `Complex then #[``neOfRe, ``neOfIm] else #[]
     let sums := if numeral? x.appArg! == some 1 then sums.push ``castNatSuccNe else sums
     if α.isConstOf `Nat then sums.push `Nat.succ_ne_zero else sums
   | `HSub.hSub =>
     let diffs := if α.isConstOf `Complex then
         #[``realCastSubNe, ``neOfIm, ``neOfRe]
       else #[]
-    let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``thermalGapNe else diffs
+    let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``oneSubExpNe else diffs
     diffs ++ #[``sub_ne_zero, ``reversedDiffNe]
   | `Complex.im | `Complex.re => #[`component]
   | `Units.val => #[`Units.ne_zero]
   | `Star.star => #[``star_ne_zero]
   | `DFunLike.coe => #[``conjNe, ``normSqNe, ``algebraMapNe]
   | `Norm.norm => #[``norm_ne_zero_iff]
-  | `Real.sqrt => #[``sqrtNe]
+  -- A local strict bound can certify the root without expanding its radicand.
+  | `Real.sqrt => #[`ne_of_gt, ``sqrtNe]
   | `Nat.rawCast => #[`normNum, ``rawTwoNe, ``rawNe]
   | `Int.rawCast => #[``rawNegOneNe]
   | `Inv.inv => #[`inv_ne_zero]
   | `Neg.neg => #[``neg_ne_zero]
   | `Mathlib.Tactic.FieldSimp.NF.eval => #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
   | `OfNat.ofNat => #[`OfNat.ofNat_ne_zero, `one_ne_zero, `NeZero.ne]
-  | `HMul.hMul => #[`mul_ne_zero]
+  | `HMul.hMul =>
+    if α.isConstOf `Real && x.appFn!.appArg!.isAppOf `Neg.neg then #[``negMulNe, `mul_ne_zero]
+    else #[`mul_ne_zero]
   | `HPow.hPow => #[`pow_ne_zero]
   | `HDiv.hDiv => #[`div_ne_zero]
   | `Real.cauchy => #[``cauchyNe]
@@ -440,11 +404,19 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
     return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
+  -- A weak sign on both summands suffices for a weak bound. Strictness
+  -- needs one strict summand, on either side.
+  if (target.isAppOfArity `LE.le 4 || target.isAppOfArity `LT.lt 4) &&
+      target.getAppArgs[0]!.isConstOf `Real && numeral? target.appArg! == some 0 &&
+      target.appFn!.appArg!.isAppOf `HAdd.hAdd then
+    if target.isAppOf `LE.le then return #[``add_nonpos, `le_of_lt]
+    return #[``add_neg_of_neg_of_nonpos, ``add_neg_of_nonpos_of_neg]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
     return match x.getAppFn.constName with
       | `HSub.hSub => if x.appFn!.appArg!.isAppOf `Nat.cast then #[``remainingCastNonneg, `le_of_lt]
         else #[``sqGapStrict, ``sqGapOrdered, ``sqGapNonneg, ``sqGapAbove, `le_of_lt]
+      | `Max.max => #[`le_max_left, `le_max_right, `le_of_lt]
       | `HDiv.hDiv => #[`div_nonneg, `le_of_lt]
       | `MeasureTheory.integral => #[``sqIntegralNonneg, `MeasureTheory.integral_nonneg]
       | `HMul.hMul => #[`mul_nonneg, `le_of_lt]
@@ -460,7 +432,10 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
       | `Nat.cast => #[``castPos]
       | `HDiv.hDiv => #[`div_pos]
       | `HMul.hMul => #[`mul_pos]
+      | `HAdd.hAdd => #[``add_pos_of_nonneg_of_pos, ``add_pos_of_pos_of_nonneg]
+      | `HPow.hPow => #[`positivity, ``sq_pos_of_ne_zero]
       | `Norm.norm => #[``norm_pos_iff]
+      | `Max.max => #[`lt_max_of_lt_left, `lt_max_of_lt_right]
       | `Real.exp => #[`Real.exp_pos]
       | _ => #[]
   unless target.isAppOfArity `Ne 3 do return #[]
@@ -472,9 +447,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   let x := target.appFn!.appArg!.consumeMData
   let mut rs := nonzeroHeadRules α x
   if numeral? x == some 4 then rs := #[``fourNe] ++ rs
-  if α.isConstOf `Real then
-    rs := rs.push ``realPosNe
-    if x.isFVar then rs := rs.push ``squareOneNe
+  if α.isConstOf `Real && x.isFVar then rs := rs.push ``squareOneNe
   return rs ++ #[`ne_of_gt, `ne_of_lt]
 
 -- A proof often constructs the missing witness locally (for example, to
@@ -715,9 +688,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
   return facts
 
 private def basicRules (target ty : Expr) (isInteger : Bool) : Array Name :=
-  if target.isAppOfArity `LT.lt 4 && ty.isConstOf `Real && target.appArg!.isFVar then
-    #[``expLowerPos, ``maxOneLowerPos, ``realLowerPos]
-  else if target.isAppOf `Ne && ty.isConstOf `Real && target.appFn!.appArg!.isApp &&
+  if target.isAppOf `Ne && ty.isConstOf `Real && target.appFn!.appArg!.isApp &&
         target.appFn!.appArg!.appArg!.isFVar then #[``separatedNe]
   else match target.getAppFn.constName with
     | `Module.Finite =>
@@ -864,6 +835,11 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       (target.find? (·.isAppOf `Finset.sum)).isSome then order := order.push `integralSum
   if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
     order := order.push `normNum
+  if ty.isConstOf `Real && target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isAppOf `HAdd.hAdd then
+    order := order.push `positivity
+  if target.isAppOfArity `LT.lt 4 && ty.isConstOf `Real && target.appArg!.isFVar &&
+      numeral? target.appFn!.appArg! == some 0 then
+    order := order.push `positiveLowerBound
   order := order ++ basic ++ #[`instanceProof] ++ rules ++ referenced
   -- Expose one named scalar definition at a time. The recursive search
   -- uses the same hypotheses and decreasing fuel as for arithmetic rules.
@@ -892,6 +868,17 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       try
         let goal := (← mkFreshExprSyntheticOpaqueMVar target).mvarId!
         match rule with
+        | `positiveLowerBound =>
+          -- Reuse the same bounded search for every local a ≤ b, regardless of a's form.
+          for decl in ← getLCtx do
+            let t := decl.type.consumeMData
+            unless t.isAppOfArity `LE.le 4 && t.getAppArgs[0]!.isConstOf `Real &&
+                t.appArg!.consumeMData == target.appArg! do continue
+            let lower := t.appFn!.appArg!.consumeMData
+            if lower == target.appArg! || numeral? lower == some 0 then continue
+            let some h ← recurse (mkApp target.appFn! lower) | continue
+            goal.assign (← mkAppM ``lt_of_lt_of_le #[h, decl.toExpr])
+            break
         | `unfoldScalar =>
           let x := target.appFn!.appArg!
           let shifted := x.isAppOfArity `HSub.hSub 6
@@ -1102,10 +1089,13 @@ private theorem natTail : ∀ᶠ n : ℕ in Filter.atTop, n ≠ 0 :=
 private theorem realTail : ∀ᶠ x : ℝ in Filter.atTop, x ≠ 0 ∧ 0 < x :=
   (Filter.eventually_gt_atTop _).mono fun _ h => ⟨h.ne', h⟩
 
+private theorem withinMembership {α : Type*} [TopologicalSpace α] (a : α) (s : Set α) :
+    ∀ᶠ x in nhdsWithin a s, x ∈ s := self_mem_nhdsWithin
+
 open MeasureTheory in
-private theorem aeOpenRay (μ : Measure ℝ) (a : ℝ) :
-    ∀ᶠ x in ae (μ.restrict (Set.Ioi a)), x ∈ Set.Ioi a :=
-  ae_restrict_mem measurableSet_Ioi
+private theorem restrictedMembership {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) (s : Set α) (hs : MeasurableSet s) :
+    ∀ᶠ x in ae (μ.restrict s), x ∈ s := ae_restrict_mem hs
 
 private theorem eventuallyClosedRay (a : ℝ) :
     ∀ᶠ x in Filter.atTop, x ∈ Set.Ici a :=
@@ -1119,12 +1109,6 @@ private theorem negTail : ∀ᶠ x : ℝ in Filter.atBot, x ≠ 0 :=
 
 private theorem posTail : ∀ᶠ x : ℝ in nhdsWithin 0 (Set.Ioi 0), x ≠ 0 ∧ 0 < x :=
   Filter.Eventually.mono self_mem_nhdsWithin fun _ hx => ⟨(show (0 : ℝ) < _ from hx).ne', hx⟩
-
-private theorem realPunctured : ∀ᶠ x : ℝ in nhdsWithin 0 {(0 : ℝ)}ᶜ, x ≠ 0 :=
-  self_mem_nhdsWithin
-
-private theorem complexPunctured : ∀ᶠ x : ℂ in nhdsWithin 0 {(0 : ℂ)}ᶜ, x ≠ 0 :=
-  self_mem_nhdsWithin
 
 private theorem pairedPositive :
     ∀ᶠ q : ℝ × ℝ in (nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0)),
@@ -1154,7 +1138,7 @@ private partial def eventualFacts (p : Expr) : Array Expr :=
   -- The function in an eventual regularity proof may itself use division.
   -- Its domain is checked when visiting the premise and again in this binder.
   else if analyticResult p.getForallBody && (p.find? analyticBound).isNone then #[p]
-  else if (p.find? needsBound).isNone && (boundResult p || p.isAppOf `ite ||
+  else if (p.find? needsBound).isNone && (boundResult p || p.isAppOf `Membership.mem || p.isAppOf `ite ||
       p.isForall || p.isAppOf `Continuous || p.isAppOf `ContinuousOn ||
       p.isAppOf `Measurable || p.isAppOf `MeasureTheory.AEStronglyMeasurable ||
       p.isAppOf `Filter.Eventually ||
@@ -1193,25 +1177,39 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       mkLambdaFVars #[i] (mkApp a[3]! (mkApp a[4]! i).headBeta).headBeta
   let .lam n ty body bi := f | return fn
   if (body.find? needsBound).isNone then return fn
+  -- Every pointwise premise must come from the same source filter and domain.
+  let bind (body t : Expr) : MetaM Expr := do
+    unless t.isAppOfArity `Filter.Eventually 3 do return body
+    unless ← withReducibleAndInstances <| isDefEq src t.appArg! do return body
+    unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do return body
+    return (eventualFacts (tailAtPoint t)).foldr (bindFact `hEventually) body
   let mut body := body
-  for thm in #[``natTail, ``realTail, ``nonnegativeAtTop, ``negTail, ``posTail,
-      ``realPunctured, ``complexPunctured, ``pairedPositive] do
-    let t ← inferType (mkConst thm)
-    unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
-    unless ← isDefEq ty (← inferType t.appFn!.appArg!).bindingDomain! do continue
-    for fact in eventualFacts (tailAtPoint t) do
-      body := bindFact `hTail fact body
-  -- A restricted measure supports the pointwise estimate on its own ray.
-  if ty.isConstOf `Real && src.isAppOf `MeasureTheory.ae &&
-      src.appArg!.isAppOf `MeasureTheory.Measure.restrict then
+  for thm in #[``natTail, ``realTail, ``nonnegativeAtTop, ``negTail, ``posTail, ``pairedPositive] do
+    body ← bind body (← inferType (mkConst thm))
+  -- Prove set membership on the actual filter, including measurability for restrictions.
+  if src.isAppOf `nhdsWithin then
+    if let some pf ← observing? (mkAppM ``withinMembership #[src.appFn!.appArg!, src.appArg!]) then
+      body ← bind body (← inferType pf)
+  if src.isAppOf `MeasureTheory.ae && src.appArg!.isAppOf `MeasureTheory.Measure.restrict then
     let μ := src.appArg!.appFn!.appArg!
     let s := src.appArg!.appArg!
-    if s.isAppOf `Set.Ioi then
-      let pf := mkApp2 (mkConst ``aeOpenRay) μ s.appArg!
-      let t ← inferType pf
-      if ← withReducibleAndInstances <| isDefEq src t.appArg! then
-        checkWithKernel pf
-        body := bindFact `hRay (tailAtPoint t) body
+    let result ← observing? do
+      let g := (← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``MeasurableSet #[s])).mvarId!
+      try g.assumption
+      catch _ =>
+        let thm ← match s.getAppFn.constName with
+          | `Set.Ioi => pure ``measurableSet_Ioi
+          | `Set.Ici => pure ``measurableSet_Ici
+          | `Set.Icc => pure ``measurableSet_Icc
+          | `Set.Ioc => pure ``measurableSet_Ioc
+          | `Set.Ico => pure ``measurableSet_Ico
+          | `Set.Ioo => pure ``measurableSet_Ioo
+          | _ => failure
+        unless (← g.applyConst thm).isEmpty do failure
+      let pf ← mkAppM ``restrictedMembership #[μ, s, ← instantiateMVars (mkMVar g)]
+      checkWithKernel pf
+      inferType pf
+    if let some t := result then body ← bind body t
   -- At +∞ the upper endpoint eventually exceeds each fixed lower endpoint.
   -- A bound on a closed ray also applies eventually on this same filter.
   let atTop ← if ty.isConstOf `Real then
@@ -1229,12 +1227,10 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       unless window || ray do continue
       if ray then
         let t ← inferType (mkApp (mkConst ``eventuallyClosedRay) a)
-        body := bindFact `hRay (tailAtPoint t) body
+        body ← bind body t
       unless window do continue
       let pf ← mkAppM ``Filter.eventually_ge_atTop #[a]
-      let t ← inferType pf
-      unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
-      body := bindFact `hUpper (tailAtPoint t) body
+      body ← bind body (← inferType pf)
   -- Prepending binders in reverse preserves the order of the premises.
   -- A later integrability witness can depend on an earlier bound.
   for id in (← getLCtx).getFVarIds.reverse do
@@ -1243,9 +1239,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
     let t := decl.type.consumeMData
     -- An eventual premise only certifies values on its own filter.
     if t.isAppOfArity `Filter.Eventually 3 then
-      unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
-      unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
-      body := (eventualFacts (tailAtPoint t)).foldr (bindFact `hEventually) body
+      body ← bind body t
       continue
     unless t.isAppOfArity `Filter.Tendsto 5 do continue
     unless ← withReducibleAndInstances <| isDefEq src t.getAppArgs[3]! do continue
@@ -1256,7 +1250,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
         try
           let pf ← mkAppM ``matrixTail #[hyp, hd]
           checkWithKernel pf
-          body := bindFact `hUnit (tailAtPoint (← inferType pf)) body
+          body ← bind body (← inferType pf)
           break
         catch _ => pure ()
     unless t.getAppArgs[1]!.isConstOf `Real do continue
@@ -1265,22 +1259,9 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       let tail := mkConst rule
       unless ← withReducibleAndInstances <| isDefEq t.appArg! (← inferType tail).appArg! do continue
       let pf ← mkAppM ``Filter.Tendsto.eventually #[hyp, tail]
-      for fact in eventualFacts (tailAtPoint (← inferType pf)) do
-        body := bindFact `hWidth fact body
+      body ← bind body (← inferType pf)
       break
   return .lam n ty body bi
-
-private theorem ofUIoc {a b x : ℝ} (hx : x ∈ Set.uIoc a b) : x ∈ Set.uIcc a b :=
-  Set.uIoc_subset_uIcc hx
-
-private theorem ofIcc {a b x : ℝ} (hx : x ∈ Set.Icc a b) : x ∈ Set.uIcc a b :=
-  Set.Icc_subset_uIcc hx
-
-private theorem ofIoc {a b x : ℝ} (hx : x ∈ Set.Ioc a b) : x ∈ Set.Icc a b :=
-  Set.Ioc_subset_Icc_self hx
-
-private theorem ofIco {a b x : ℝ} (hx : x ∈ Set.Ico a b) : x ∈ Set.Icc a b :=
-  Set.Ico_subset_Icc_self hx
 
 -- Restrict only a function used as a summand or factor on the specified range.
 private def onRange (s fn : Expr) : MetaM Expr := do
@@ -1860,10 +1841,10 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       if ty.isAppOfArity `Membership.mem 5 && ty.getAppArgs[0]!.isConstOf `Real then
         let s := ty.appFn!.appArg!
         if s.isAppOf `Set.uIoc || s.isAppOf `Set.Icc then
-          let pf ← mkAppM (if s.isAppOf `Set.uIoc then ``ofUIoc else ``ofIcc) #[x]
+          let pf ← mkAppM (if s.isAppOf `Set.uIoc then ``Set.uIoc_subset_uIcc else ``Set.Icc_subset_uIcc) #[x]
           return ← withFact `hWindow pf
         if s.isAppOf `Set.Ioc || s.isAppOf `Set.Ico then
-          let pf ← mkAppM (if s.isAppOf `Set.Ioc then ``ofIoc else ``ofIco) #[x]
+          let pf ← mkAppM (if s.isAppOf `Set.Ioc then ``Set.Ioc_subset_Icc_self else ``Set.Ico_subset_Icc_self) #[x]
           return ← withFact `hClosed pf
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOf `Finpartition.parts) then
         return ← withFact `hCard (← mkAppM ``memberCardBound #[x])
@@ -2174,6 +2155,16 @@ private def restrictedRay (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a,
 open MeasureTheory in
 private def otherRestrictedRay (a b : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
   ∀ᵐ x ∂volume.restrict (Set.Ioi b), (f x)⁻¹ ≠ 0
+open MeasureTheory in
+private def restrictedWindow (a b : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) : Prop :=
+  ∀ᵐ x ∂volume.restrict (Set.Ioc a b), (f x)⁻¹ ≠ 0
+open MeasureTheory in
+private def wrongRestrictedWindow (a b c : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) : Prop :=
+  ∀ᵐ x ∂volume.restrict (Set.Ioc a c), (f x)⁻¹ ≠ 0
+private def withinSet (a : ℝ) (s : Set ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ s, f x ≠ 0) : Prop :=
+  Filter.Tendsto (fun x => (f x)⁻¹) (nhdsWithin a s) (nhds 0)
+private def wrongWithinSet (a : ℝ) (s t : Set ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ s, f x ≠ 0) : Prop :=
+  Filter.Tendsto (fun x => (f x)⁻¹) (nhdsWithin a t) (nhds 0)
 private def closedRayTail (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
   Filter.Tendsto (fun x => (f x)⁻¹) Filter.atTop (nhds 0)
 private def wrongRayTail (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
@@ -2219,10 +2210,23 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def positiveSum (x y z : ℝ) (_hx : 0 ≤ x) (_hy : 0 < y) (_hz : 0 ≤ z) :=
+  (x + (y + z))⁻¹
+private noncomputable def negativeSum (x y z : ℝ) (_hx : x < 0) (_hy : y ≤ 0) (_hz : z ≤ 0) :=
+  ((x + y) + z)⁻¹
+private noncomputable def weakSum (x y : ℝ) (_hx : 0 ≤ x) (_hy : 0 ≤ y) := (x + y)⁻¹
+private noncomputable def mixedSum (x y : ℝ) (_hx : x < 0) (_hy : 0 < y) := (x + y)⁻¹
 private noncomputable def rightOffset (x : ℝ) (z : ℂ) (_hz : z.im ≠ 0) := (z + (x : ℂ))⁻¹
 private noncomputable def rightOffsetBad (x : ℝ) (z : ℂ) (_hz : z.re ≠ 0) := (z + (x : ℂ))⁻¹
 private noncomputable def castAbsInv (x : ℝ) (_h : x ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
 private noncomputable def uncheckedCastAbsInv (x y : ℝ) (_h : y ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
+private noncomputable def maxRoot (x : ℝ) := Real.sqrt (max 0 x)
+private noncomputable def maxLog (x : ℝ) := Real.log (max 0 x)
+private noncomputable def chainedLog (x y z : ℝ) (_h : 0 < x) (_h₁ : x ≤ y) (_h₂ : y ≤ z) :=
+  Real.log z
+private noncomputable def cyclicLog (x y : ℝ) (_h : x ≤ y) (_h' : y ≤ x) := Real.log y
+private noncomputable def expRatio (x : ℝ) (_h : x ≠ 0) := (1 - Real.exp x)⁻¹
+private noncomputable def possibleExpZero (x : ℝ) (_h : 0 ≤ x) := (1 - Real.exp x)⁻¹
 private noncomputable def positiveLog (x : ℝ) (_h : 0 < x) := Real.log x
 private noncomputable def nonzeroLog (x : ℝ) (_h : x ≠ 0) := Real.log x
 private noncomputable def goodSum (f : ℕ → ℝ) (_h : Summable f) := ∑' i, f i
@@ -2468,6 +2472,8 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``restrictedWindow, true), (``wrongRestrictedWindow, false),
+      (``withinSet, true), (``wrongWithinSet, false),
       (``restrictedRay, true), (``otherRestrictedRay, false),
       (``closedRayTail, true), (``wrongRayTail, false),
       (``continuousWithinPositive, true), (``continuousOutsidePoint, false),
@@ -2518,8 +2524,11 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``positiveSum, true), (``negativeSum, true), (``weakSum, false), (``mixedSum, false),
       (``rightOffset, true), (``rightOffsetBad, false),
       (``castAbsInv, true), (``uncheckedCastAbsInv, false),
+      (``maxRoot, true), (``maxLog, false),
+      (``chainedLog, true), (``cyclicLog, false), (``expRatio, true), (``possibleExpZero, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
       (``detProduct, true), (``wrongDetProduct, false), (``invNorm, true),

@@ -206,9 +206,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
   simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    finiteCutoffContinuumBornDysonScalarCoefficient,
-    finiteCutoffContinuumBornDysonPauliCoefficient,
+    bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     InternalSpace.pauliAxisComponent]
   have hinv (s : SpectralSide) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
@@ -218,33 +216,33 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
   push_cast
   ring
 
-/-- At coincident sites the entire angular factor of the transverse Fourier current is
-`K₀(0)=2π`. The reversed y-current has the opposite x component, so this AR coefficient
-has the *same* sign as the RA transverse rung with source x. The single disorder-line
-factor is on the left; there is no division by `W` and no second angular measure. -/
-theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
-    (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
+/-- At coincident sites K₀(0) = 2π and K₂(0) = 0. The AR Fourier current with
+one disorder line is the transposed RA rung times the longitudinal dressing.
+The undivided identity also holds at zero disorder. -/
+theorem disorder_mul_gaussianCrossed_inPlaneCurrent_origin
+    (i j : Fin 2) (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
     (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-        .x 1 v m E η W hbar pMax 0 =
+        (InternalSpace.inPlanePauliAxis i) j v m E η W hbar pMax 0 =
       finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax *
-        finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax 1 := by
+        finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
+          j i v m E η W hbar pMax := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
-    .x 1 v m E η W hbar pMax 0 hη hW hP]
-  unfold finiteCutoffContinuumBornDysonCurrentRungVector
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
-    1 0 v m E η W hbar pMax hη hW hP]
+    (InternalSpace.inPlanePauliAxis i) j v m E η W hbar pMax 0 hη hW hP,
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
+      j i v m E η W hbar pMax hη hW hP]
   rw [← mul_assoc, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
-  simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-    weightedMomentumMeasurePrefactor, InternalSpace.integratedPauliSandwichCoefficients,
-    InternalSpace.pauliSandwichInPlaneCoefficients]
-  ring
+  have hk := gaussianCrossed_inPlaneKernel_eq_transpose_add_quadrupole i j v m E η W hbar pMax 0 p
+  dsimp only at hk ⊢
+  rw [hk]
+  fin_cases i <;> fin_cases j <;>
+    simp [bornDysonRadialCoefficients,
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
+      weightedMomentumMeasurePrefactor, InternalSpace.integratedPauliSandwichCoefficients] <;> ring
 
 /-- At the origin the x component of the reversed-minus-original y current is bounded
 in the *ordered* metallic limit: it tends to an explicit signed constant. Thus one power
@@ -322,9 +320,10 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     apply ((hf.const_mul (-2)).mul hy).congr'
     filter_upwards [self_mem_nhdsWithin] with η hη
     rw [hcoord]
-    have he := disorder_mul_gaussianCrossed_transverseCurrent_origin
+    have he := disorder_mul_gaussianCrossed_inPlaneCurrent_origin 0 1
       v m E η W hbar pMax (ne_of_gt hη) hWp.le hP
-    change (W : ℂ) * _ = longitudinalLadderFactor (R η W 0) * R η W 1 at he
+    change (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      .x 1 v m E η W hbar pMax 0 = longitudinalLadderFactor (R η W 0) * R η W 1 at he
     have hj := (eq_div_iff hWc).mpr ((mul_comm _ (W : ℂ)).trans he)
     rw [hj]
     ring
@@ -366,10 +365,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
   let factor : ℂ := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
   let advanced (p : ℝ) :=
-    finiteCutoffContinuumBornDysonRadialPauliData
+    bornDysonRadialCoefficients
       .advanced v m p probeEnergy broadening disorderStrength hbar pMax
   let retarded (p : ℝ) :=
-    finiteCutoffContinuumBornDysonRadialPauliData
+    bornDysonRadialCoefficients
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   have hx (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
     .x side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
@@ -400,9 +399,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
   have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
-  dsimp [factor, advanced, retarded, finiteCutoffContinuumBornDysonRadialPauliData,
-    finiteCutoffContinuumBornDysonScalarCoefficient,
-    finiteCutoffContinuumBornDysonPauliCoefficient,
+  dsimp [factor, advanced, retarded, bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     InternalSpace.pauliAxisComponent]
   have hinv (s : SpectralSide) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
@@ -1094,7 +1091,7 @@ private theorem greenMatrix_eq_split_numerator (s : SpectralSide) (v m E η W hb
         (finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P + momentumSpinorPart v p θ) := by
   rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
   simp only [InternalSpace.polarPauliMatrix, finiteCutoffBornDysonZeroMomentumNumerator, momentumSpinorPart,
-    finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
+    bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     diracGreenReciprocal_of_ne_zero _hd, InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
   module
 
@@ -1796,7 +1793,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
     funext p; dsimp only [k, d]; ring
   have hf : Continuous (Function.uncurry f) :=
     continuous_bornDyson_polar_sandwich t t.opposite V v m E η W ℏ P i j hη hW hP
-  let A (u : SpectralSide) (p : ℝ) := finiteCutoffContinuumBornDysonRadialPauliData u v m p E η W ℏ P
+  let A (u : SpectralSide) (p : ℝ) := bornDysonRadialCoefficients u v m p E η W ℏ P
   let w : Fin 2 → ℂ := fun direction => if direction = s then α else 0
   have hV : w 0 • InternalSpace.pauliX + w 1 • InternalSpace.pauliY = V := by
     fin_cases s <;> simp [w, V, InternalSpace.inPlanePauli, InternalSpace.inPlanePauliAxis, InternalSpace.pauliBasis]
@@ -1807,7 +1804,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
     dsimp only [f, G]
     rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq,
       finiteCutoffContinuumBornDysonGreenMatrix_polar_eq, ← hV, InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics]
-    simp [L, A, finiteCutoffContinuumBornDysonRadialPauliData,
+    simp [L, A, bornDysonRadialCoefficients,
       Finsupp.fourierSum_mapRange, Matrix.entryLinearMap_apply]
   have hdi : IntervalIntegrable (fun p => p * d p) volume a P := by
     rw [hkd]

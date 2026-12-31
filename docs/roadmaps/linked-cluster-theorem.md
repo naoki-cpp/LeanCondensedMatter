@@ -41,11 +41,9 @@ Tr(exp(-a H(λ)) A exp(-b H(λ)))
 Tr(exp(-a H(λ)) A exp(-b H(λ)) B exp(-c H(λ))).
 ```
 
-`hasSum_dysonOneInsertionTraceCoeff` and `hasSum_dysonTwoInsertionTraceCoeff` sum the
-ordered Cauchy convolutions for all complex couplings; `hasFPowerSeriesAt_dysonOneInsertionTrace`
-and `hasFPowerSeriesAt_dysonTwoInsertionTrace` give the Taylor series at zero.
-For zero, one or two insertions, the [scalar series bridge](../../LeanCondensedMatter/Math/Analysis/PowerSeries/AnalyticTaylor.lean)
-uses Mathlib's norm-summability criterion to prove infinite convergence radius.
+`hasFPowerSeriesAt_dysonInsertionTrace` gives the Taylor series at zero for any finite
+list of insertions, including both examples above. Its proof sums the ordered Cauchy
+convolutions for every complex coupling and uses absolute convergence at each step.
 Normalization instead uses `PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt` locally:
 nonempty finite configurations ensure `Q(0) ≠ 0`. For example, at `β = 1` the two-level
 Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = iπ`.

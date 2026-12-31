@@ -77,20 +77,32 @@ theorem massiveDiracShift_mul_greenMatrix (v px py : ℝ) (z M : ℂ)
   simpa only [add_assoc] using
     (pauliShiftMatrix_mul_closedInverse z ((v * px : ℝ) : ℂ) ((v * py : ℝ) : ℂ) M hn)
 
+/-- Pauli coefficients of the Dirac numerator with a common scalar factor.
+The Green function uses the reciprocal denominator, extended by zero at poles. -/
+def diracGreenPauliCoefficients (v px py : ℝ) (z M factor : ℂ) :
+    ℂ × (InternalSpace.PauliAxis → ℂ) :=
+  (factor * z, fun axis => factor * InternalSpace.pauliAxisComponent axis
+    ((v * px : ℝ) : ℂ) ((v * py : ℝ) : ℂ) M)
+
+@[simp] theorem diracGreenPauliCoefficients_zero_mass (v px py : ℝ) (z factor : ℂ) :
+    (diracGreenPauliCoefficients v px py z 0 factor).2 .z = 0 := by
+  simp [diracGreenPauliCoefficients, InternalSpace.pauliAxisComponent]
+
 open InternalSpace in
 /-- Polar coefficients for arbitrary complex energy and mass, including the zero extension. -/
 theorem massiveDiracGreenMatrix_polar_operator (v p θ : ℝ) (z M : ℂ) :
     Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
       (massiveDiracGreenMatrix v (p * Real.cos θ) (p * Real.sin θ) z M) =
-    let f := diracGreenReciprocal (massiveDiracDenominator v p 0 z M)
-    polarPauliOperator (f * z) (f * ((v * p : ℝ) : ℂ)) (f * M) θ := by
+    let c := diracGreenPauliCoefficients v p 0 z M (diracGreenReciprocal (massiveDiracDenominator v p 0 z M))
+    polarPauliOperator c.1 (c.2 .x) (c.2 .z) θ := by
   have hradial :
       (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 = p ^ 2 + 0 ^ 2 := by
     calc
       (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 =
           p ^ 2 * (Real.sin θ ^ 2 + Real.cos θ ^ 2) := by ring
       _ = p ^ 2 + 0 ^ 2 := by rw [Real.sin_sq_add_cos_sq]; ring
-  simpa only [massiveDiracGreenMatrix, massiveDiracDenominator, hradial, smul_add, smul_smul] using
+  simpa only [diracGreenPauliCoefficients, pauliAxisComponent, massiveDiracGreenMatrix,
+    massiveDiracDenominator, hradial, smul_add, smul_smul] using
     (toEuclideanCLM_eq_polarPauliOperator
       (diracGreenReciprocal (massiveDiracDenominator v p 0 z M)) z M v p θ)
 
