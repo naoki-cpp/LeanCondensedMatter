@@ -2,6 +2,8 @@ import LeanCondensedMatter.Transport.Topology
 import LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 set_option linter.style.header false
 
@@ -208,7 +210,7 @@ theorem chernIntegral_eq_one_of_winding
     have hz : star z * z = 1 := by
       change starRingEnd ℂ (Complex.exp (y * c)) * Complex.exp (y * c) = 1
       rw [← Complex.exp_conj, ← Complex.exp_add]
-      simp [c, mul_assoc]
+      norm_num [c, mul_assoc, map_ofNat]
     have h := hh 1
     rw [funext hx] at h
     have he := (((hasDerivAt_id' y).ofReal_comp.mul_const c).cexp).smul (hh 0)
@@ -218,9 +220,12 @@ theorem chernIntegral_eq_one_of_winding
     unfold B frameConnection
     rw [heq, hx]
     change -(⟪z • ψ (0, y), _⟫_ℂ).im = _
+    have hn : ⟪ψ (0, y), ψ (0, y)⟫_ℂ = 1 := by
+      rw [inner_self_eq_norm_sq_to_K, hnorm]
+      norm_num
+    change starRingEnd ℂ z * z = 1 at hz
     rw [inner_smul_left, inner_add_right, inner_smul_right, inner_smul_right,
-      inner_self_eq_norm_sq_to_K, hnorm, Complex.ofReal_one, one_pow, mul_one,
-      mul_add, ← mul_assoc, hz, one_mul, ← mul_assoc, hz, one_mul]
+      hn, mul_one, mul_add, ← mul_assoc, hz, one_mul, ← mul_assoc, hz, one_mul]
     simp [c]
     <;> ring
   have ha := hA.differentiable one_ne_zero
@@ -237,14 +242,200 @@ theorem chernIntegral_eq_one_of_winding
   unfold chernIntegral
   simp_rw [he]
   rw [hj]
-  have hbi := (hB.continuous.comp
-    (show Continuous (fun t : ℝ => ((0 : ℝ), t)) from continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
+  have hbi : IntervalIntegrable (fun t => B (0, t)) volume 0 1 :=
+    (hB.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
   simp only [hAface, sub_self, zero_add, hBface]
   rw [intervalIntegral.integral_sub (f := fun t => B (0, t)) hbi intervalIntegrable_const,
     intervalIntegral.integral_const]
   simp only [sub_zero, one_smul]
   field_simp [Real.pi_ne_zero]
   <;> ring
+
+namespace WindingModel
+
+open Real Filter _root_.Topology
+
+private def angle (x : ℝ) : ℝ :=
+  π / 2 * smoothTransition (1 / 2 + Real.cos (x * (2 * π)))
+
+private theorem angle_period (x : ℝ) : angle (x + 1) = angle x := by
+  simp only [angle, add_mul, one_mul, Real.cos_add_two_pi]
+
+private theorem angle_smooth : ContDiff ℝ ∞ angle := by
+  have hs : ContDiff ℝ ∞ smoothTransition := smoothTransition.contDiff
+  unfold angle
+  fun_prop
+
+private def phase (m : ℤ) (y : ℝ) : ℂ :=
+  Complex.exp ((m : ℂ) * (y : ℂ) * (2 * Real.pi * Complex.I))
+
+private theorem phase_norm (m : ℤ) (y : ℝ) : ‖phase m y‖ = 1 := by
+  simp [phase, Complex.norm_exp, Complex.mul_re, Complex.mul_im]
+
+private theorem phase_y (m : ℤ) (y : ℝ) : phase m (y + 1) = phase m y := by
+  unfold phase
+  push_cast
+  rw [mul_add, mul_one, add_mul, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+
+private theorem phase_x (m : ℤ) (y : ℝ) :
+    phase (m + 1) y = Complex.exp ((y : ℂ) * (2 * Real.pi * Complex.I)) * phase m y := by
+  unfold phase
+  push_cast
+  rw [add_mul, one_mul, add_mul, Complex.exp_add, mul_comm]
+
+private def mode (f : ℝ → ℝ) (c : ℝ) (k : ℝ × ℝ) : ℂ :=
+  (f k.1 : ℂ) * phase ⌊k.1 + c⌋ k.2
+
+private theorem mode_smooth (f : ℝ → ℝ) (c : ℝ) (hf : ContDiff ℝ ∞ f)
+    (hz : ∀ (x : ℝ) (m : ℤ), x + c = m → ∀ᶠ t in 𝓝 x, f t = 0) :
+    ContDiff ℝ ∞ (mode f c) := by
+  rw [contDiff_iff_contDiffAt]
+  intro k
+  let m := ⌊k.1 + c⌋
+  by_cases h : k.1 + c = m
+  · apply (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq
+    filter_upwards [(continuous_fst.tendsto k).eventually (hz k.1 m h)] with y hy
+    simp [mode, hy]
+  have hl : (m : ℝ) < k.1 + c := lt_of_le_of_ne (Int.floor_le _) (Ne.symm h)
+  have hu : k.1 + c < (m : ℝ) + 1 := Int.lt_floor_add_one _
+  have hc : ContDiff ℝ ∞ (fun y : ℝ × ℝ => (f y.1 : ℂ) * phase m y.2) := by
+    unfold phase
+    fun_prop
+  apply hc.contDiffAt.congr_of_eventuallyEq
+  have ht : Continuous (fun y : ℝ × ℝ => y.1 + c) := continuous_fst.add continuous_const
+  filter_upwards [(ht.tendsto k).eventually (Ioo_mem_nhds hl hu)] with y hy
+  unfold mode
+  rw [Int.floor_eq_iff.mpr ⟨hy.1.le, hy.2⟩]
+
+/-- Two overlapping amplitudes with phase changes confined to their
+zero plateaus. The lift is periodic along y and twisted along x. -/
+def frame (u v : H) (k : ℝ × ℝ) : H :=
+  mode (fun x => Real.cos (angle x)) 0 k • u +
+    mode (fun x => Real.sin (angle x)) (1/2) k • v
+
+omit [CompleteSpace H] [FiniteDimensional ℂ H] in
+theorem frame_smooth (u v : H) : ContDiff ℝ ∞ (frame u v) := by
+  have hc : Continuous (fun x : ℝ => 1 / 2 + Real.cos (x * (2 * π))) := by fun_prop
+  have h₁ : ContDiff ℝ ∞ (mode (fun x => Real.cos (angle x)) 0) := by
+    refine mode_smooth _ _ angle_smooth.cos ?_
+    intro x m hm
+    have h : 1 < 1 / 2 + Real.cos (x * (2 * π)) := by
+      rw [show x = (m : ℝ) by linarith, Real.cos_int_mul_two_pi]
+      norm_num
+    filter_upwards [(hc.tendsto x).eventually (lt_mem_nhds h)] with y hy
+    simp only [angle, smoothTransition.one_of_one_le (le_of_lt hy), mul_one, Real.cos_pi_div_two]
+  have h₂ : ContDiff ℝ ∞ (mode (fun x => Real.sin (angle x)) (1/2)) := by
+    refine mode_smooth _ _ angle_smooth.sin ?_
+    intro x m hm
+    have h : 1 / 2 + Real.cos (x * (2 * π)) < 0 := by
+      rw [show x * (2 * π) = (m : ℝ) * (2 * π) - π by rw [← hm]; ring,
+        Real.cos_int_mul_two_pi_sub_pi]
+      norm_num
+    filter_upwards [(hc.tendsto x).eventually (gt_mem_nhds h)] with y hy
+    simp only [angle, smoothTransition.zero_of_nonpos (le_of_lt hy), mul_zero, Real.sin_zero]
+  exact (h₁.smul contDiff_const).add (h₂.smul contDiff_const)
+
+omit [CompleteSpace H] [FiniteDimensional ℂ H] in
+theorem frame_x (u v : H) (x y : ℝ) :
+    frame u v (x+1, y) = Complex.exp ((y : ℂ) * (2 * Real.pi * Complex.I)) • frame u v (x,y) := by
+  have hx (c : ℝ) : ⌊x + 1 + c⌋ = ⌊x + c⌋ + 1 := by
+    rw [add_right_comm, Int.floor_add_one]
+  simp only [frame, mode, angle_period, hx, phase_x, smul_add, smul_smul]
+  congr 2 <;> ring
+
+omit [CompleteSpace H] [FiniteDimensional ℂ H] in
+theorem frame_y (u v : H) (x y : ℝ) : frame u v (x, y+1) = frame u v (x,y) := by
+  simp only [frame, mode, phase_y]
+
+
+omit [CompleteSpace H] [FiniteDimensional ℂ H] in
+theorem frame_norm (u v : H) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (ho : ⟪u, v⟫_ℂ = 0)
+    (k : ℝ × ℝ) : ‖frame u v k‖ = 1 := by
+  have horth (a b : ℂ) : ⟪a • u, b • v⟫_ℂ = 0 := by
+    rw [inner_smul_left, inner_smul_right, ho, mul_zero, mul_zero]
+  have hn : ‖frame u v k‖ ^ 2 = 1 := by
+    unfold frame
+    rw [norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (horth _ _)]
+    simp only [norm_smul, mode, norm_mul, phase_norm, hu, hv, mul_one,
+      Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    exact Real.cos_sq_add_sin_sq _
+  nlinarith [norm_nonneg (frame u v k)]
+
+def lattice : Submodule ℤ (ℝ × ℝ) := Submodule.span ℤ {(1, 0), (0, 1)}
+
+omit [FiniteDimensional ℂ H] in
+private theorem periodic (u v : H) (G : lattice) (k : ℝ × ℝ) :
+    rankOne ℂ (frame u v (G +ᵥ k)) (frame u v (G +ᵥ k)) =
+      rankOne ℂ (frame u v k) (frame u v k) := by
+  let P (x : ℝ × ℝ) := rankOne ℂ (frame u v x) (frame u v x)
+  have h (g : ℝ × ℝ) (hg : g ∈ lattice) : Function.Periodic P g := by
+    unfold lattice at hg
+    induction hg using Submodule.span_induction with
+    | mem a ha =>
+      rcases Set.mem_insert_iff.mp ha with rfl | h
+      · rintro ⟨x, y⟩
+        change rankOne ℂ (frame u v (x + 1, y + 0)) (frame u v (x + 1, y + 0)) = _
+        rw [add_zero, frame_x]
+        let z := Complex.exp ((y : ℂ) * (2 * Real.pi * Complex.I))
+        have hz : star z * z = 1 := by
+          have he : ‖z‖ = 1 := by simp [z, Complex.norm_exp, Complex.mul_re, Complex.mul_im]
+          rw [Complex.star_def, Complex.conj_mul', he]
+          norm_num
+        ext w
+        change ⟪z • frame u v (x, y), w⟫_ℂ • (z • frame u v (x, y)) = _
+        rw [inner_smul_left, smul_smul, mul_right_comm, hz, one_mul]
+        rfl
+      · obtain rfl := Set.mem_singleton_iff.mp h
+        rintro ⟨x, y⟩
+        change rankOne ℂ (frame u v (x + 0, y + 1)) (frame u v (x + 0, y + 1)) = _
+        rw [add_zero, frame_y]
+        rfl
+    | zero => intro x; rw [add_zero]
+    | add a b _ _ ha hb => exact ha.add_period hb
+    | smul n a _ ha => exact ha.zsmul n
+  change P ((G : ℝ × ℝ) + k) = P k
+  rw [add_comm, h G G.property k]
+
+omit [FiniteDimensional ℂ H] in
+private theorem smooth_projector (u v : H) :
+    ContDiff ℝ ∞ (fun x => rankOne ℂ (frame u v x) (frame u v x)) := by
+  have hb : IsBoundedBilinearMap ℝ (fun q : H × H => rankOne ℂ q.1 q.2) := by
+    constructor
+    · intro a b c
+      ext w
+      simp [rankOne_apply, smul_add]
+    · intro r a b
+      ext w
+      simp [rankOne_apply, smul_comm r]
+    · intro a b c
+      ext w
+      simp [rankOne_apply, inner_add_left, add_smul]
+    · intro r a b
+      ext w
+      simp [rankOne_apply, Complex.real_smul, inner_smul_left, mul_smul]
+    · exact ⟨1, one_pos, fun x y => by simp [norm_rankOne]⟩
+  exact hb.contDiff.comp ((frame_smooth u v).prodMk (frame_smooth u v))
+
+def projector (u v : H) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (ho : ⟪u, v⟫_ℂ = 0) :
+    PeriodicBlochProjector (H := H) lattice where
+  projector k := rankOne ℂ (frame u v k) (frame u v k)
+  isStarProjection k := isStarProjection_rankOne_self (frame_norm u v hu hv ho k)
+  periodic := periodic u v
+  smooth := smooth_projector u v
+
+theorem chernIntegral_projector (u v : H) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
+    (ho : ⟪u, v⟫_ℂ = 0) :
+    let P := projector u v hu hv ho
+    let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1))
+        (Icc (0, 0) (1, 1)) :=
+      (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
+    P.chernIntegral (Icc (0, 0) (1, 1)) hi = 1 := by
+  intro P hi
+  exact P.chernIntegral_eq_one_of_winding (frame u v) ((frame_smooth u v).of_le (by simp))
+    (frame_norm u v hu hv ho) (fun x => by simpa using frame_y u v x 0)
+    (fun y => by simpa using frame_x u v 0 y) (fun _ => rfl)
+
+end WindingModel
 
 end
 end QuantumTheory.Transport.Topology.PeriodicBlochProjector
