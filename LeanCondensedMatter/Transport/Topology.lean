@@ -1075,6 +1075,10 @@ theorem exists_int_chernIntegral_parallelogram
     apply Complex.ofReal_injective
     rw [Q.coe_berryCurvature, P.coe_berryCurvature, hd, hd]
   obtain ⟨n, hn⟩ := Q.exists_int_chernIntegral_unitSquare hx hy
+  have _hpull : IntegrableOn (fun k => e.toContinuousLinearMap.det *
+      P.berryCurvature (e k) (1, 0) (0, 1)) (Set.Icc (0, 0) (1, 1)) := by
+    simp_rw [← hcurv]
+    exact (Q.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
   unfold chernIntegral at hn ⊢
   simp only [hcurv] at hn
   exact integral_change_variables_integer e _ (P.continuous_berryCurvature _ _) n hn
