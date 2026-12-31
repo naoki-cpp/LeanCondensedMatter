@@ -71,8 +71,10 @@ theorem massiveDiracShift_mul_greenMatrix (v px py : ℝ) (z M : ℂ)
     push_cast
     ring
   have hn := ne_of_eq_of_ne heq hd
-  rw [massiveDiracGreenMatrix, diracGreenReciprocal_of_ne_zero hd, ← heq]
-  simpa only [sub_eq_add_neg, neg_add, add_assoc] using
+  have hshift (a b c d : PauliMatrix) : a - b - c - d = a - (b + c + d) := by
+    simp only [sub_eq_add_neg, neg_add, add_assoc]
+  rw [hshift, massiveDiracGreenMatrix, diracGreenReciprocal_of_ne_zero hd, ← heq]
+  simpa only [add_assoc] using
     (pauliShiftMatrix_mul_closedInverse z ((v * px : ℝ) : ℂ) ((v * py : ℝ) : ℂ) M hn)
 
 /-- Radial massive-Dirac denominator for arbitrary complex effective energy and mass. -/
