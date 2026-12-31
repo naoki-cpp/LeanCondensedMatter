@@ -550,6 +550,7 @@
   ],
   "docs/roadmaps/linked-cluster-theorem.md#analytic-thermal-insertion-traces": [
     "hasFPowerSeriesAt_dysonInsertionTrace",
+    "orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
     "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
     "orderedSimplexCutIntegral_interactionPicture_trace",
     "orderedSimplexTwoCutIntegral_interactionPicture_trace",

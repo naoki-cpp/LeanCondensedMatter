@@ -402,7 +402,7 @@ matching `QuantumTheory.IsSelfEnergy`.
 factorization. `VertexDiagram.orderedDataPairingEvaluation` contracts ordered legs with a crossing weight.
 `VertexDiagram.orderedVertexEvaluation_eq_prod_components` factors the evaluation over a commutative monoid.
 `VertexDiagram.sum_orderedDataEquiv` counts vertex orders independently of the integral.
-`VertexDiagram.orderedData_pow_crossingCount_eq_prod_components` allows arbitrary bosonic valences and requires
+The crossing weights factor for arbitrary bosonic valences and require
 even fermionic valences. The integrated factorization additionally assumes
 continuous vertex factors and measurable locally bounded ordered pairing evaluations.
 Finite-family ordered-simplex factorization belongs to
