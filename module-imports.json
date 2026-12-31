@@ -755,7 +755,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral"
       ],
-      "externalImportCount": 0
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut",
@@ -1866,7 +1866,7 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 10
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorAlgebra.TraceClass.General",
@@ -3605,6 +3605,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryTransverseWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder",
+        "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
@@ -7233,15 +7234,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean",
       "imports": [
@@ -7273,7 +7265,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Theorem.lean",
       "imports": [
-        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica",
+        "LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion"
       ],
       "externalImportCount": 0
@@ -7300,8 +7292,7 @@
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Analytic",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.ExteriorSourceMoments",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.GroupedSourceMoments"
       ],
       "externalImportCount": 0
     },
@@ -8432,13 +8423,24 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Transport.Topology.Kubo",
+      "sourceFile": "LeanCondensedMatter/Transport/Topology/Kubo.lean",
+      "imports": [
+        "LeanCondensedMatter.Transport.Core.ConductivityTensor",
+        "LeanCondensedMatter.Transport.FiniteConductivityTable",
+        "LeanCondensedMatter.Transport.Topology"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.Transport.Topology.PeriodicFrame",
       "sourceFile": "LeanCondensedMatter/Transport/Topology/PeriodicFrame.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral",
-        "LeanCondensedMatter.Transport.Topology"
+        "LeanCondensedMatter.Transport.Topology",
+        "LeanCondensedMatter.Transport.Topology.Kubo"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.Transport.Topology.TimeReversal",
@@ -8457,11 +8459,12 @@
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Polar",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
-      "externalImportCount": 22
+      "externalImportCount": 25
     },
     {
       "name": "LeanCondensedMatter.Transport",
@@ -8482,6 +8485,7 @@
         "LeanCondensedMatter.Transport.Resolvent",
         "LeanCondensedMatter.Transport.Streda",
         "LeanCondensedMatter.Transport.Topology",
+        "LeanCondensedMatter.Transport.Topology.Kubo",
         "LeanCondensedMatter.Transport.Topology.TimeReversal"
       ],
       "externalImportCount": 0
