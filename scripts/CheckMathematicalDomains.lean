@@ -250,16 +250,6 @@ private theorem rawTwoNe {K : Type*} [Field K] [NeZero (2 : K)] :
   change ((2 : ℕ) : K) ≠ 0
   simpa using (NeZero.ne (2 : K))
 
-private theorem rawOneNe {K : Type*} [Field K] :
-    (Nat.rawCast 1 : K) ≠ 0 := by
-  change ((1 : ℕ) : K) ≠ 0
-  simp
-
-private theorem rawNegOneNe {K : Type*} [Field K] :
-    (Int.rawCast (Int.negOfNat 1) : K) ≠ 0 := by
-  change ((-1 : ℤ) : K) ≠ 0
-  simp
-
 private theorem positiveMemberNe {x : ℝ} (h : x ∈ Set.Ioi (0 : ℝ)) : x ≠ 0 :=
   (show 0 < x from h).ne'
 
@@ -322,78 +312,30 @@ private theorem complexWeightedSqSumRightFactor {x y : ℝ} {n : ℕ} [n.AtLeast
 private theorem fourAddSqNe (x : ℝ) : 4 + (x : ℂ) ^ 2 ≠ 0 := by
   exact_mod_cast (show (4 : ℝ) + x ^ 2 ≠ 0 by positivity)
 
-private theorem offsetNe {x y : ℝ} (h : x ≠ 0) :
-    (x : ℂ) + (y : ℂ) * Complex.I ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa using h)
-
 private theorem separatedNe {f : ℝ → ℝ} {x a b δ : ℝ}
     (hx : x ∈ Set.Icc a b) (hs : ∀ p ∈ Set.Icc a b, δ ≤ |f p|) (hd : 0 < δ) : f x ≠ 0 :=
   abs_pos.mp (hd.trans_le (hs x hx))
 
--- Real offsets preserve the imaginary component. Prove reality recursively,
--- so the shape and number of offsets need not be enumerated.
-private theorem imAddZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
-    (z + w).im = 0 := by simp [hz, hw]
-
-private theorem imSubZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
-    (z - w).im = 0 := by simp [hz, hw]
-
-private theorem imMulZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
-    (z * w).im = 0 := by simp [Complex.mul_im, hz, hw]
-
-private theorem imNegZero {z : ℂ} (hz : z.im = 0) : (-z).im = 0 := by simp [hz]
-
-private theorem imAddNe {z w : ℂ} (hz : z.im = 0) (hw : w.im ≠ 0) :
-    (z + w).im ≠ 0 := by simpa [hz] using hw
-
-private theorem imSubNe {z w : ℂ} (hz : z.im ≠ 0) (hw : w.im = 0) :
-    (z - w).im ≠ 0 := by simpa [hw] using hz
-
-private theorem imSubNeRight {z w : ℂ} (hz : z.im = 0) (hw : w.im ≠ 0) :
-    (z - w).im ≠ 0 := by simpa [hz] using hw
-
 private theorem neOfIm {z : ℂ} (h : z.im ≠ 0) : z ≠ 0 :=
   ne_of_apply_ne Complex.im (by simpa using h)
 
-private theorem imINe : Complex.I.im ≠ 0 := by simp
+private theorem neOfRe {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
+  ne_of_apply_ne Complex.re (by simpa using h)
 
-private theorem realAddIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
-    (d : ℂ) + Complex.I * z ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa [Complex.mul_re, hz] using hd)
-
-private theorem realSubIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
-    (d : ℂ) - Complex.I * z ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa [Complex.mul_re, hz] using hd)
-
-private theorem realAddNegIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
-    (d : ℂ) + -(Complex.I * z) ≠ 0 := by
-  rw [← sub_eq_add_neg]
-  exact realSubIMulNe hd hz
+-- Normalize only projections and neutral elements. Leave the residual real
+-- nonvanishing condition to the same scoped search as an explicit real goal.
+private def componentContext : MetaM Simp.Context := do
+  let mut thms : SimpTheorems := {}
+  for n in #[``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
+      ``Complex.mul_re, ``Complex.mul_im, ``Complex.neg_re, ``Complex.neg_im,
+      ``Complex.ofReal_re, ``Complex.ofReal_im, ``Complex.I_re, ``Complex.I_im,
+      ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
+      ``sub_zero, ``mul_zero, ``zero_mul, ``one_mul, ``mul_one, ``neg_zero] do
+    thms ← thms.addConst n
+  Simp.mkContext (simpTheorems := #[thms]) (congrTheorems := ← getSimpCongrTheorems)
 
 private theorem realCastSubNe {a b : ℝ} (h : a ≠ b) : (a : ℂ) - (b : ℂ) ≠ 0 :=
   sub_ne_zero.mpr (Complex.ofReal_injective.ne h)
-
-private theorem widthImagNe {γ : ℝ} (hγ : γ ≠ 0) :
-    ((γ : ℂ) * Complex.I).im ≠ 0 := by simpa using hγ
-
-private theorem negImagNe {z : ℂ} (h : z.im ≠ 0) : (-z).im ≠ 0 :=
-  neg_ne_zero.mpr h
-
-private theorem conjImagNe {z : ℂ} (h : z.im ≠ 0) : (starRingEnd ℂ z).im ≠ 0 := by
-  rw [Complex.conj_im]
-  exact neg_ne_zero.mpr h
-
-private theorem imagRealMulNe {a : ℝ} (ha : a ≠ 0) :
-    (Complex.I * (a : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using ha
-
-private theorem imagProductNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (Complex.I * ((a : ℂ) * (b : ℂ))).im ≠ 0 := by
-  simpa only [Complex.ofReal_mul] using imagRealMulNe (mul_ne_zero ha hb)
-
-private theorem productImagNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    ((a : ℂ) * (b : ℂ) * Complex.I).im ≠ 0 := by
-  rw [mul_comm _ Complex.I]
-  exact imagProductNe ha hb
 
 private theorem castNatSuccNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
     (n : K) + 1 ≠ 0 := by
@@ -441,26 +383,24 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
         #[``sqAddNonneg, ``addSqNonneg]
       else if α.isConstOf `Complex then
         #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft,
-          ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe, ``offsetNe,
-          ``realAddIMulNe, ``realAddNegIMulNe, ``neOfIm]
+          ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe, ``neOfIm, ``neOfRe]
       else #[]
     let sums := if numeral? x.appArg! == some 1 then sums.push ``castNatSuccNe else sums
     if α.isConstOf `Nat then sums.push `Nat.succ_ne_zero else sums
   | `HSub.hSub =>
     let diffs := if α.isConstOf `Complex then
-        #[``realSubIMulNe, ``realCastSubNe, ``neOfIm]
+        #[``realCastSubNe, ``neOfIm, ``neOfRe]
       else #[]
     let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``thermalGapNe else diffs
     diffs ++ #[``sub_ne_zero, ``reversedDiffNe]
-  | `Complex.im => #[``conjImagNe, ``negImagNe, ``widthImagNe, ``imagRealMulNe, ``imagProductNe,
-      ``productImagNe, ``imAddNe, ``imSubNe, ``imSubNeRight, ``imINe]
+  | `Complex.im | `Complex.re => #[`component]
   | `Units.val => #[`Units.ne_zero]
   | `Star.star => #[``star_ne_zero]
   | `DFunLike.coe => #[``conjNe, ``normSqNe, ``algebraMapNe]
   | `Norm.norm => #[``norm_ne_zero_iff]
   | `Real.sqrt => #[``sqrtNe]
-  | `Nat.rawCast => #[``rawOneNe, ``rawTwoNe, ``rawNe]
-  | `Int.rawCast => #[``rawNegOneNe]
+  | `Nat.rawCast => #[`normNum, ``rawTwoNe, ``rawNe]
+  | `Int.rawCast => #[`normNum]
   | `Inv.inv => #[`inv_ne_zero]
   | `Neg.neg => #[``neg_ne_zero]
   | `Mathlib.Tactic.FieldSimp.NF.eval => #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
@@ -490,15 +430,6 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
 
 -- Each unresolved premise is checked recursively, and the final term must pass the kernel.
 private def arithmeticRules (target : Expr) : Array Name := Id.run do
-  if target.isAppOfArity `Eq 3 && target.appFn!.appArg!.isAppOf `Complex.im &&
-      numeral? target.appArg! == some 0 then
-    return match target.appFn!.appArg!.appArg!.getAppFn.constName with
-      | `Complex.ofReal => #[`Complex.ofReal_im]
-      | `HAdd.hAdd => #[``imAddZero]
-      | `HSub.hSub => #[``imSubZero]
-      | `HMul.hMul => #[``imMulZero]
-      | `Neg.neg => #[``imNegZero]
-      | _ => #[]
   if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
     return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
@@ -1014,6 +945,12 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
                     else g.assumption
               break
             catch _ => saved.restore
+        | `component =>
+          let (r, _) ← simp target (← componentContext)
+          let some eq := r.proof? | return none
+          if r.expr == target then return none
+          let some pf ← recurse r.expr | return none
+          goal.assign (← mkEqMP (← mkEqSymm eq) pf)
         | `normNum =>
           let .isTrue pf ← Mathlib.Meta.NormNum.derive target | return none
           goal.assign pf
@@ -1873,7 +1810,7 @@ private def certifiedByWitness (goal : Expr) (certificates : Name → Array Expr
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
-private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name) (proofs : Array Expr)
+private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
     (certificates : Name → Array Expr) (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
@@ -1883,7 +1820,7 @@ private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name)
   if (← seen.get).contains key then return none
   seen.modify (·.insert key)
   if (← seen.get).size % 1024 == 0 then Core.checkSystem "domain traversal"
-  let visitChild := visit stats facts proofs certificates seen lemmas
+  let visitChild := visit facts proofs certificates seen lemmas
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
     if let some msg ← visitChild ty then return some msg
@@ -1960,45 +1897,6 @@ private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name)
         let certified := (scope, true, goal)
         if (← seen.get).contains certified then continue
         let result ← tryProof (evidence goal lemmas 8 proofs facts)
-        let scalar := goal.isAppOf `Ne || goal.isAppOf `LE.le || goal.isAppOf `LT.lt ||
-          goal.isAppOf `Dvd.dvd
-        let α := goal.getAppArgs[0]?.getD (.sort .zero)
-        let mut direct := none
-        let mut methods := #[`localProof]
-        if scalar then
-          methods := methods ++ #[`positiveProof, `numericProof]
-          if α.isConstOf `Nat || α.isConstOf `Int then methods := methods.push `omegaProof
-          methods := methods.push `simpProof
-        for method in methods do
-          direct ← tryProof do
-            withoutModifyingState do
-              let g := (← mkFreshExprSyntheticOpaqueMVar goal).mvarId!
-              match method with
-              | `localProof => withReducibleAndInstances <| g.assumption
-              | `positiveProof => Mathlib.Meta.Positivity.positivity g
-              | `numericProof =>
-                let .isTrue pf ← Mathlib.Meta.NormNum.derive goal | throwError "not numeric"
-                g.assign pf
-              | `omegaProof =>
-                if let some sub ← g.falseOrByContra then
-                  sub.withContext do
-                    Lean.Elab.Tactic.Omega.omega (← getLocalHyps).toList sub
-              | _ =>
-                let simpCtx ← Simp.mkContext (simpTheorems := #[← getSimpTheorems])
-                  (congrTheorems := ← getSimpCongrTheorems)
-                let _ ← simpGoal g simpCtx
-              let pf ← instantiateMVars (mkMVar g)
-              if pf.hasMVar || pf.hasSorry then throwError "open proof"
-              checkWithKernel (mkExpectedPropHint pf goal)
-              return method
-          if direct.isSome then break
-        stats.modify (·.push (direct.getD (if scalar then `scalarFallback else `otherFallback)))
-        if direct.isNone then
-          if let some pf := result.join then
-            stats.modify fun a => pf.foldConsts a fun n acc =>
-              match n.getPrefix with
-              | .str _ "DomainAudit" => acc.push n
-              | _ => acc
         if result.join.isNone then
           unless ← certifiedByWitness goal certificates do
             if result.isNone then return some s!"incomplete search for {← ppExpr goal}"
@@ -2014,12 +1912,8 @@ private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name)
   | _ => return none
 
 private def missingBound (lemmas : Array Name) (e : Expr) (proofs : Array Expr := #[])
-    (facts : DiscrTree Name := {}) (certificates : Name → Array Expr := fun _ => #[])
-    (profile : Option (IO.Ref (Array Name)) := none) : MetaM (Option String) := do
-  let stats ← match profile with
-    | some r => pure r
-    | none => IO.mkRef #[]
-  visit stats facts proofs certificates (← IO.mkRef ∅) lemmas e
+    (facts : DiscrTree Name := {}) (certificates : Name → Array Expr := fun _ => #[]) : MetaM (Option String) := do
+  visit facts proofs certificates (← IO.mkRef ∅) lemmas e
 
 section Tests
 
@@ -2318,6 +2212,8 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def rightOffset (x : ℝ) (z : ℂ) (_hz : z.im ≠ 0) := (z + (x : ℂ))⁻¹
+private noncomputable def rightOffsetBad (x : ℝ) (z : ℂ) (_hz : z.re ≠ 0) := (z + (x : ℂ))⁻¹
 private noncomputable def castAbsInv (x : ℝ) (_h : x ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
 private noncomputable def uncheckedCastAbsInv (x y : ℝ) (_h : y ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
 private noncomputable def positiveLog (x : ℝ) (_h : 0 < x) := Real.log x
@@ -2615,6 +2511,7 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``rightOffset, true), (``rightOffsetBad, false),
       (``castAbsInv, true), (``uncheckedCastAbsInv, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
@@ -2764,7 +2661,6 @@ run_cmd do
     -- state. Lean's worker pool (-j) bounds concurrent proof searches.
     let worker ← Command.wrapAsync (cancelTk? := (← read).cancelTk?) fun () => do
       modify fun s => { s with messages := {} }
-      let stats ← IO.mkRef (#[] : Array Name)
       let mut findings : Array String := #[]
       let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
       let proofs := match info with
@@ -2789,20 +2685,18 @@ run_cmd do
         let failure ← liftTermElabM <| tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
             (fun ctx => { ctx with maxHeartbeats := 1000000000 }) <|
-              missingBound lemmas term proofs facts certificates (some stats))
+              missingBound lemmas term proofs facts certificates)
           (fun ex => do
             if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"
             return some s!"audit failed: {← ex.toMessageData.toString}")
         if let some msg := failure then
           findings := findings.push s!"{part}: {msg}"
-      return (findings, (← get).messages, ← stats.get)
+      return (findings, (← get).messages)
     pending := pending.push (names[idx.toNat]!.toString, loc, site, ← (worker ()).asTask)
   -- Join in declaration order, preserving diagnostics and propagating exceptions.
-  let mut totals : Std.HashMap Name Nat := {}
   let checked := pending.size
   for (mod, loc, site, task) in pending do
-    let (findings, msgs, stats) ← MonadExcept.ofExcept (← IO.wait task)
-    for k in stats do totals := totals.insert k (totals.getD k 0 + 1)
+    let (findings, msgs) ← MonadExcept.ofExcept (← IO.wait task)
     modify fun s => { s with messages := s.messages ++ msgs }
     if findings.isEmpty then continue
     unresolved := unresolved + 1
@@ -2818,7 +2712,6 @@ run_cmd do
         continue
     logError m!"{site}: {String.intercalate "; " findings.toList}"
   if count == 0 then throwError "no project declarations scanned"
-  for (k, v) in totals.toList do logInfo m!"PROFILE {k} {v}"
   reportDomains count checked unresolved byModule
   logInfo m!"Mathematical domains: scanned {count} declarations. Checked {checked} candidates, {unresolved} unresolved."
 
