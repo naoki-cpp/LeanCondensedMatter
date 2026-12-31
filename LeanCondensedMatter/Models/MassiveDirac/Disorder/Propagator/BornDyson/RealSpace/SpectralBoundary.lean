@@ -180,7 +180,7 @@ private theorem eventually_retarded_shift_ne_zero (v m E hbar P : ℝ) [NeZero h
   intro l
   have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
   filter_upwards [(h.prod_mk h).filter_mono curry_le_prod] with q hq p
-  simpa [finiteCutoffContinuumBornDysonDenominator] using
+  simpa [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator] using
     finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
 
 private theorem radial_mass_regular (v P : ℝ) (z : ℂ)
@@ -214,11 +214,12 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
   intro l a z hneShift hiShift
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
+      v m p 0 E q.2 q.1 hbar P = D q p := by
+        simp [D, z, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
   have ha : 0 < a := radialShell_metallic hmetal
   obtain ⟨_, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
   have hz : Tendsto z (l.curry l) (nhds (a : ℂ)) := by
-    simpa [z, finiteCutoffContinuumBornDysonDenominator, a] using
+    simpa [z, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, a] using
       (((hd .retarded).1.pow 2).sub ((hd .retarded).2.pow 2))
   have hs : ∀ᶠ q in l.curry l, 0 < (z q).im := by
     rw [eventually_curry_iff]
@@ -285,7 +286,8 @@ private theorem tendsto_retarded_radial_moment
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
+      v m p 0 E q.2 q.1 hbar P = D q p := by
+        simp [D, z, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
   have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 :=
     eventually_retarded_shift_ne_zero v m E hbar P hP
   have _hmi := eventually_radial_mass_regular v P z hne
@@ -731,7 +733,8 @@ private theorem exists_uniform_retarded_radial_moment
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by simp [D, z, finiteCutoffContinuumBornDysonDenominator]
+      v m p 0 E q.2 q.1 hbar P = D q p := by
+        simp [D, z, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
   have _hne : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
       eventually_retarded_shift_ne_zero v m E hbar P hP
   have hn := _hne.mono fun _ hq p => (Complex.normSq_pos.mpr (hq p)).ne'

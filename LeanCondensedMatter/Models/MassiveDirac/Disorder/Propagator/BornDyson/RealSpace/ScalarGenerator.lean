@@ -317,7 +317,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
   dsimp [finiteCutoffContinuumBornDysonRadialGreenScalarKernel,
     finiteCutoffContinuumBornDysonRadialPauliData,
     finiteCutoffContinuumBornDysonScalarCoefficient]
-  rw [bornDysonReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
+  rw [diracGreenReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)]
   ring
 
@@ -344,7 +344,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_z_eq_generator
     finiteCutoffContinuumBornDysonRadialPauliData,
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
-  rw [bornDysonReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
+  rw [diracGreenReciprocal_of_ne_zero (finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)]
   ring
 
@@ -391,7 +391,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_gen
       finiteCutoffContinuumBornDysonRadialPauliData,
       finiteCutoffContinuumBornDysonPauliCoefficient,
       InternalSpace.pauliAxisComponent]
-    rw [bornDysonReciprocal_of_ne_zero (_hD p), show (((v * p : ℝ) : ℂ)) =
+    rw [diracGreenReciprocal_of_ne_zero (_hD p), show (((v * p : ℝ) : ℂ)) =
       (((hbar * v : ℝ) : ℂ)) * ((p / hbar : ℝ) : ℂ) from (hratio p).symm]
     ring_nf
     simp only [Complex.I_sq]

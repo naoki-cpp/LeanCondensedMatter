@@ -145,10 +145,10 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
         finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator
           i j v m probeEnergy broadening disorderStrength hbar pMax := by
   have hproduct := hden
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hproduct
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct] at hproduct
   have hretarded := left_ne_zero_of_mul hproduct
   have hadvanced := right_ne_zero_of_mul hproduct
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct]
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
@@ -157,7 +157,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
       integratedPauliSandwichCoefficients, pauliSandwichInPlaneCoefficients,
       finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
-      bornDysonReciprocal_of_ne_zero hretarded, bornDysonReciprocal_of_ne_zero hadvanced,
+      diracGreenReciprocal_of_ne_zero hretarded, diracGreenReciprocal_of_ne_zero hadvanced,
       mul_inv_rev] <;>
     ring
 

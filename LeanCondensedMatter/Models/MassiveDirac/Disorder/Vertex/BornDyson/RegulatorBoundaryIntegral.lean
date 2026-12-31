@@ -189,7 +189,7 @@ private theorem eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_
           finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
             side v m 0 probeEnergy disorderStrength hbar pMax := by
     dsimp [D, D0]
-    unfold finiteCutoffContinuumBornDysonDenominator
+    unfold finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
       finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     ring_nf
   have herr : ‖D - D0‖ < c := by
@@ -270,7 +270,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
           ‖finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
             v m p probeEnergy broadening disorderStrength hbar pMax‖ := by
       dsimp only [cDen]
-      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, norm_mul]
+      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct, norm_mul]
       exact mul_le_mul (hRlowerAt p hp) (hAlowerAt p hp)
         (le_of_lt hcA) (norm_nonneg _)
     have hne := norm_pos_iff.mp (lt_of_lt_of_le hcDen hproductLower)

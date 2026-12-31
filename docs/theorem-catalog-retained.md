@@ -36,6 +36,9 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumMechanics.SingleParticle.Continuum.intervalIntegrable_test_mul_rate` — For scalar continuity equations, continuity of the test function and integrability of the divergence suffice. This discharges the weighted integrability premise of the bilinear balance law across the weak formulations.
+- `RadialResolvent.radialDenominator_ne` — A nonreal spectral parameter supplies the pointwise nonvanishing hypothesis of the radial Fourier transform uniformly in momentum, including at zero velocity.
+
 - `LinearMap.ofFiniteMatrix_single_one` — The simp rule evaluates a finite matrix on a coordinate vector directly, without introducing the matrix of the associated linear map.
 - `QuantumTheory.LinearResponse.timeDependentInteractionPropagatorFrom_mul` — The interaction-picture composition law holds for arbitrary time order and exposes the physical coupling through the two-time propagator.
 - `SecondQuantization.Common.BlochDeDominicis.finiteGibbsExpectation_prod_eq_sum_pairing` — The finite Gibbs pairing formula states the thermal and exchange hypotheses in terms of observables so callers need no abstract pairing recursion.
@@ -778,12 +781,12 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.discriminantSlope_ne_zero` — The supplied stationary Bloch branch, differentiability data and nonzero period force a nonzero discriminant slope. The slope itself is not assumed nonzero.
 - `QuantumTheory.Models.KronigPenney.oneCellTransfer_det` — The specified real well–barrier transfer matrix has determinant one for all formal parameters, including threshold. The real wave numbers do not describe evanescent propagation below a barrier.
 - `QuantumTheory.Models.KronigPenney.regionTransfer_det` — Gives the determinant invariant of a single constant-potential segment, independent of cell geometry.
-- `QuantumTheory.Models.MassiveDirac.AheScalingParameters.finiteBroadeningPair_sxx` — Canonical simp rule for the normalized longitudinal coordinate of the finite-regulator tensor.
-- `QuantumTheory.Models.MassiveDirac.AheScalingParameters.finiteBroadeningPair_sxy` — Rotational closure identifies the finite-regulator Hall projection with ordered xy, fixing the orientation of the measured coordinate.
-- `QuantumTheory.Models.MassiveDirac.AheScalingParameters.tendsto_weakDisorder` — The normalized Drude coefficient and non-crossing Hall response are the paired limits of W sxx and sxy on the zero-width boundary.
-- `QuantumTheory.Models.MassiveDirac.AheScalingParameters.tendsto_zeroBroadening` — Both normalized coordinates converge at fixed positive disorder under the same Born regularity hypotheses.
-- `QuantumTheory.Models.MassiveDirac.AheScalingParameters.zeroBroadeningPairAtDisorder_sxx` — Canonical simp rule for the longitudinal boundary at a free disorder strength, independent of any limiting argument.
-- `QuantumTheory.Models.MassiveDirac.AheScalingParameters.zeroBroadeningPairAtDisorder_sxy` — Identifies the Hall projection of the zero-broadening tensor with its ordered xy boundary at arbitrary disorder.
+- `QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.finiteBroadeningPair_sxx` — Canonical simp rule for the normalized longitudinal coordinate of the finite-regulator tensor.
+- `QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.finiteBroadeningPair_sxy` — Rotational closure identifies the finite-regulator Hall projection with ordered xy, fixing the orientation of the measured coordinate.
+- `QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.tendsto_weakDisorder` — The normalized Drude coefficient and non-crossing Hall response are the paired limits of W sxx and sxy on the zero-width boundary.
+- `QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.tendsto_zeroBroadening` — Both normalized coordinates converge at fixed positive disorder under the same Born regularity hypotheses.
+- `QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.zeroBroadeningPairAtDisorder_sxx` — Canonical simp rule for the longitudinal boundary at a free disorder strength, independent of any limiting argument.
+- `QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.zeroBroadeningPairAtDisorder_sxy` — Identifies the Hall projection of the zero-broadening tensor with its ordered xy boundary at arbitrary disorder.
 - `QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXRadialIntegrand_y_massless` — The massless transverse kernel vanishes before radial integration, fixing the pointwise simplification boundary.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian` — Identifies the finite-broadening traceless in-plane current with its real Lorentzian radial integral before any change of variables or on-shell limit.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient` — Reduces the finite-broadening angular trace at arbitrary measured and source directions, retaining both bare same-side terms in addition to the dressed mixed rung.

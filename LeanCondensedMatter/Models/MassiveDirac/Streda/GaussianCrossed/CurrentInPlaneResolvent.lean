@@ -210,7 +210,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
     finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
-  have hinv (s : SpectralSide) := bornDysonReciprocal_of_ne_zero
+  have hinv (s : SpectralSide) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax)
   simp only [hinv]
@@ -404,7 +404,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
     finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient,
     InternalSpace.pauliAxisComponent]
-  have hinv (s : SpectralSide) := bornDysonReciprocal_of_ne_zero
+  have hinv (s : SpectralSide) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax)
   simp only [hinv]
@@ -560,7 +560,7 @@ private theorem gaussianCrossed_radialRAProduct_eq_realLorentzian
     .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
   have hradial : D = D0 - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) := by
     dsimp [D, D0]
-    unfold finiteCutoffContinuumBornDysonDenominator
+    unfold finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
     push_cast
     ring
   have hstar : star D =
@@ -573,7 +573,7 @@ private theorem gaussianCrossed_radialRAProduct_eq_realLorentzian
         hbroadening)
   calc
     _ = D * star D := by
-      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
+      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
         ← hstar]
     _ = (Complex.normSq D : ℂ) := by
       simpa using (Complex.mul_conj D)
@@ -1061,7 +1061,7 @@ private theorem norm_weightedFourier_le_shellMass
     (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
       .retarded v m p 0 E η W hbar P hη hW hP)).ne'
   let k p := p / Complex.normSq (D p)
-  have hd : Continuous D := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
+  have hd : Continuous D := by unfold D finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator; fun_prop
   have hc : Continuous k := continuous_id.div (Complex.continuous_normSq.comp hd) _hD
   have he : (fun p => p * (C / Complex.normSq (D p))) = (fun p => C * k p) := by
     funext p
@@ -1095,7 +1095,7 @@ private theorem greenMatrix_eq_split_numerator (s : SpectralSide) (v m E η W hb
   rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
   simp only [InternalSpace.polarPauliMatrix, finiteCutoffBornDysonZeroMomentumNumerator, momentumSpinorPart,
     finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
-    bornDysonReciprocal_of_ne_zero _hd, InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
+    diracGreenReciprocal_of_ne_zero _hd, InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
   module
 
 private theorem momentumSpinorPart_norm_le (v p θ P : ℝ) (hp : p ∈ Set.Icc 0 P) :
@@ -1274,7 +1274,8 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
     (finiteCutoffContinuumBornEffectiveMass .retarded v m E q.2 q.1 hbar P) ^ 2
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by simp [finiteCutoffContinuumBornDysonDenominator, D, z]
+      v m p 0 E q.2 q.1 hbar P = D q p := by
+        simp [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, D, z]
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := Filter.tendsto_fst.mono_left Filter.curry_le_prod
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
@@ -1547,7 +1548,7 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
   have hen (p : ℝ) (hp : p ∈ Set.Icc 0 a) (θ : ℝ) : ‖(G q s p θ * V * G q s.opposite p θ) i j‖ ≤ K := by
     let D := finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P
     have hDr : D.re = (z q).re - v^2 * p^2 := by
-      dsimp [D, finiteCutoffContinuumBornDysonDenominator, z]
+      dsimp [D, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, z]
       simp
     have hp2 : v^2 * p^2 ≤ v^2 * a^2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hp.1 hp.2 2) (sq_nonneg _)
     have hDr' : δ ≤ D.re := by rw [hDr]; change v^2 * a^2 + δ < (z q).re at hq; linarith
@@ -1787,7 +1788,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
   have hC : 0 ≤ C := by dsimp [C, c]; positivity
   have hμ : 0 ≤ momentumMeasurePrefactor ℏ := by unfold momentumMeasurePrefactor; positivity
   have hk : Continuous k := by
-    have hd : Continuous D := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
+    have hd : Continuous D := by unfold D finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator; fun_prop
     exact continuous_id.div (Complex.continuous_normSq.comp hd) fun p =>
       (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
         .retarded v m p 0 E η W ℏ P hη hW hP)).ne'
@@ -1965,7 +1966,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   let A (q : ℝ × ℝ) := (D q 0).re
   have hA : Tendsto A (l.curry l) (nhds (E ^ 2 - m ^ 2)) := by
     have hh' := (Complex.continuous_re.tendsto _).comp (((he .retarded).1.pow 2).sub ((he .retarded).2.pow 2))
-    simpa [A, D, finiteCutoffContinuumBornDysonDenominator, Function.comp_def,
+    simpa [A, D, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, Function.comp_def,
       ← Complex.ofReal_pow, ← Complex.ofReal_sub] using hh'
   let μ := momentumMeasurePrefactor ℏ
   have hμ : 0 ≤ μ := by unfold μ momentumMeasurePrefactor; positivity
@@ -1980,7 +1981,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hcρ (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) : Continuous (ρ q) := by
     have hreg (p : ℝ) := hdensity q ⟨hW, hη⟩ p
     simp only [ρ, hreg, ite_false]
-    have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
+    have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator; fun_prop
     exact (continuous_id.div (Complex.continuous_normSq.comp hd) (hdensity q ⟨hW, hη⟩)).const_mul _
   have hρ : ∀ᶠ q in l.curry l, Continuous (ρ q) ∧ ∀ p ∈ Set.Icc 0 P, 0 ≤ ρ q p := by
     filter_upwards [hpos] with q hq
@@ -1993,7 +1994,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
         ∫ p in (0 : ℝ)..P, ρ q p := by
     have _hreg (p : ℝ) := hdensity q hq p
     have _hi := (hcρ q hq.1 hq.2).intervalIntegrable (μ := volume) 0 P
-    have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator; fun_prop
+    have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator; fun_prop
     have _hiD : IntervalIntegrable (fun p => p / Complex.normSq (D q p)) volume 0 P :=
       (continuous_id.div (Complex.continuous_normSq.comp hd) (hdensity q hq)).intervalIntegrable _ _
     have _hiMul := _hiD.const_mul (q.1 * μ)
@@ -2019,7 +2020,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     intro p hp hpδ
     have ha : |A q - (E ^ 2 - m ^ 2)| < c := by simpa only [Metric.mem_ball, Real.dist_eq] using haq
     have hDr : (D q p).re = A q - v ^ 2 * p ^ 2 := by
-      dsimp [A, D, finiteCutoffContinuumBornDysonDenominator]
+      dsimp [A, D, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
       simp
     have hg : 2 * c ≤ |(E ^ 2 - m ^ 2) - v ^ 2 * p ^ 2| := by
       rw [← hshell, show v ^ 2 * p₀ ^ 2 - v ^ 2 * p ^ 2 = (v ^ 2 * (p + p₀)) * (p₀ - p) by ring, abs_mul,
