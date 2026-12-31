@@ -11,6 +11,9 @@ import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -470,6 +473,25 @@ theorem exists_int_chernIntegral_of_edge_phases
     div_eq_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero)]
   linear_combination hphase
 
+private theorem edge_transport (a : ℝ → ℝ) (ha : Continuous a) (z : ℝ → ℂ)
+    (hz : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt z (a t * Complex.I * z t) t) :
+    z 1 = Complex.exp ((∫ t in (0 : ℝ)..1, a t) * Complex.I) * z 0 := by
+  let A (u : ℝ) := ∫ t in (0 : ℝ)..u, a t
+  let w (u : ℝ) := Complex.exp (-(A u * Complex.I)) * z u
+  have hw : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt w 0 t := by
+    intro t ht
+    have hA : HasDerivAt A (a t) t := (ha.integral_hasStrictDerivAt 0 t).hasDerivAt
+    have h := ((hA.ofReal_comp.mul_const Complex.I).neg.cexp).mul (hz t ht)
+    convert h using 1
+    ring
+  have he := constant_of_has_deriv_right_zero
+    (show ContinuousOn w (Set.Icc 0 1) from fun t ht => (hw t ht).continuousAt.continuousWithinAt)
+    (fun t ht => (hw t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt)
+    1 (Set.right_mem_Icc.mpr zero_le_one)
+  unfold w at he
+  rw [Complex.exp_neg, inv_mul_eq_iff₀ (Complex.exp_ne_zero _)] at he
+  simpa [A] using he
+
 /-- Green's theorem on the cut unit square supplies the flux identity for
 the edge-phase criterion. Write the signed connection as `-g dx + f dy`.
 Its curl is the negative projector curvature in our Chern convention.
@@ -484,19 +506,34 @@ theorem exists_int_chernIntegral_of_unit_square_connection
     (hdg : ∀ k ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) 1, HasFDerivAt g (dg k) k)
     (hcurl : ∀ k ∈ Set.Icc (0, 0) (1, 1),
       -P.berryCurvature k (1, 0) (0, 1) = df k (1, 0) + dg k (0, 1))
-    (α β : ℝ → ℝ)
-    (hα : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt α (f (1, t) - f (0, t)) t)
-    (hβ : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt β (g (t, 0) - g (t, 1)) t)
-    (hcorner : Complex.exp (α 1 * Complex.I) * Complex.exp (β 0 * Complex.I) =
-      Complex.exp (α 0 * Complex.I) * Complex.exp (β 1 * Complex.I)) :
+    (z w : ℝ → ℂ) (hz0 : z 0 ≠ 0) (hw0 : w 0 ≠ 0)
+    (hz : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivAt z ((f (1, t) - f (0, t) : ℝ) * Complex.I * z t) t)
+    (hw : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivAt w ((g (t, 0) - g (t, 1) : ℝ) * Complex.I * w t) t)
+    (hcorner : z 1 * w 0 = z 0 * w 1) :
     ∃ n : ℤ, P.chernIntegral (Set.Icc (0, 0) (1, 1)) hi = (n : ℝ) := by
   have hfEdge (x : ℝ) : IntervalIntegrable (fun t => f (x, t)) volume 0 1 :=
     (hf.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
   have hgEdge (y : ℝ) : IntervalIntegrable (fun t => g (t, y)) volume 0 1 :=
     (hg.comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 1
-  refine P.exists_int_chernIntegral_of_edge_phases hi α β
-    (fun t => f (1, t) - f (0, t)) (fun t => g (t, 0) - g (t, 1)) hα hβ
-    ((hfEdge 1).sub (hfEdge 0)) ((hgEdge 0).sub (hgEdge 1)) hcorner ?_
+  let a (t : ℝ) := f (1, t) - f (0, t)
+  let b (t : ℝ) := g (t, 0) - g (t, 1)
+  have ha : Continuous a := (hf.comp (continuous_const.prodMk continuous_id)).sub
+    (hf.comp (continuous_const.prodMk continuous_id))
+  have hb : Continuous b := (hg.comp (continuous_id.prodMk continuous_const)).sub
+    (hg.comp (continuous_id.prodMk continuous_const))
+  rw [edge_transport a ha z hz, edge_transport b hb w hw] at hcorner
+  refine P.exists_int_chernIntegral_of_edge_phases hi
+    (fun u => ∫ t in (0 : ℝ)..u, a t) (fun u => ∫ t in (0 : ℝ)..u, b t)
+    a b (fun t _ => (ha.integral_hasStrictDerivAt 0 t).hasDerivAt)
+    (fun t _ => (hb.integral_hasStrictDerivAt 0 t).hasDerivAt)
+    (ha.intervalIntegrable 0 1) (hb.intervalIntegrable 0 1) ?_ ?_
+  · simp only [intervalIntegral.integral_same, Complex.ofReal_zero, zero_mul,
+      Complex.exp_zero, mul_one, one_mul]
+    apply mul_right_cancel₀ (mul_ne_zero hz0 hw0)
+    simpa only [mul_assoc, mul_left_comm, mul_comm] using hcorner
+  unfold a b
   have heq : Set.EqOn (fun k => -P.berryCurvature k (1, 0) (0, 1))
       (fun k => df k (1, 0) + dg k (0, 1)) (Set.Icc (0, 0) (1, 1)) :=
     fun {k} hk => hcurl k hk
