@@ -105,6 +105,10 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
     (Complex.continuous_ofReal.fun_mul
       (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
         s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).fun_mul hk0
+  have _hweighted (s : SpectralSide) := ((Complex.continuous_ofReal.mul hk0).mul
+    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+      s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).intervalIntegrable
+        (μ := MeasureTheory.volume) 0 pMax
   simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
     bornDysonRadialGenerator, radialGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
