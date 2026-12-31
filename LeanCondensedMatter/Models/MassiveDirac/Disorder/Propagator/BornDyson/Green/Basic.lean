@@ -180,25 +180,11 @@ theorem finiteCutoffContinuumBornDysonGreenOperator_polar_eq
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
         (finiteCutoffContinuumBornDysonPauliCoefficient .z
           side v m p 0 probeEnergy broadening disorderStrength hbar pMax) θ := by
-  have hradial :
-      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 = p ^ 2 + 0 ^ 2 := by
-    calc
-      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 =
-          p ^ 2 * (Real.sin θ ^ 2 + Real.cos θ ^ 2) := by ring
-      _ = p ^ 2 + 0 ^ 2 := by rw [Real.sin_sq_add_cos_sq]; ring
-  simpa only [finiteCutoffContinuumBornDysonGreenOperator,
-    finiteCutoffContinuumBornDysonGreenMatrix, massiveDiracGreenMatrix,
-    finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
-    finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, hradial,
-    InternalSpace.pauliAxisComponent, smul_add, smul_smul] using
-    (toEuclideanCLM_eq_polarPauliOperator
-      (diracGreenReciprocal (finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax))
-      (finiteCutoffContinuumBornEffectiveEnergy
-        side v m probeEnergy broadening disorderStrength hbar pMax)
-      (finiteCutoffContinuumBornEffectiveMass
-        side v m probeEnergy broadening disorderStrength hbar pMax)
-      v p θ)
+  exact massiveDiracGreenMatrix_polar_operator v p θ
+    (finiteCutoffContinuumBornEffectiveEnergy
+      side v m probeEnergy broadening disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveMass
+      side v m probeEnergy broadening disorderStrength hbar pMax)
 
 /-- Matrix-valued polar Born-Dyson Green identity, shared by momentum-space spinor
 rotation and the full-angle real-space Fourier constructions. -/

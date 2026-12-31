@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
 import LeanCondensedMatter.Transport.Resolvent.Basic
@@ -76,6 +77,23 @@ theorem massiveDiracShift_mul_greenMatrix (v px py : ℝ) (z M : ℂ)
   rw [hshift, massiveDiracGreenMatrix, diracGreenReciprocal_of_ne_zero hd, ← heq]
   simpa only [add_assoc] using
     (pauliShiftMatrix_mul_closedInverse z ((v * px : ℝ) : ℂ) ((v * py : ℝ) : ℂ) M hn)
+
+open InternalSpace in
+/-- Polar coefficients for arbitrary complex energy and mass, including the zero extension. -/
+theorem massiveDiracGreenMatrix_polar_operator (v p θ : ℝ) (z M : ℂ) :
+    Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
+      (massiveDiracGreenMatrix v (p * Real.cos θ) (p * Real.sin θ) z M) =
+    let f := diracGreenReciprocal (massiveDiracDenominator v p 0 z M)
+    polarPauliOperator (f * z) (f * ((v * p : ℝ) : ℂ)) (f * M) θ := by
+  have hradial :
+      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 = p ^ 2 + 0 ^ 2 := by
+    calc
+      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 =
+          p ^ 2 * (Real.sin θ ^ 2 + Real.cos θ ^ 2) := by ring
+      _ = p ^ 2 + 0 ^ 2 := by rw [Real.sin_sq_add_cos_sq]; ring
+  simpa only [massiveDiracGreenMatrix, massiveDiracDenominator, hradial, smul_add, smul_smul] using
+    (toEuclideanCLM_eq_polarPauliOperator
+      (diracGreenReciprocal (massiveDiracDenominator v p 0 z M)) z M v p θ)
 
 /-- Radial massive-Dirac denominator for arbitrary complex effective energy and mass. -/
 def massiveDiracRadialDenominator
