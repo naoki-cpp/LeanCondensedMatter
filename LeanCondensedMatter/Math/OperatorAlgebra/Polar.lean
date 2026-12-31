@@ -1,4 +1,7 @@
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Tactic.Linarith
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -153,3 +156,101 @@ theorem diagonalExpectationValue_abs_eq_norm_inner_left_of_polar
   rw [← hdiag, Complex.norm_real, Real.norm_of_nonneg hnonneg]
 
 end ContinuousLinearMap
+
+open Filter Topology
+
+section LocalSquareRoot
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+  [StarRing A] [ContinuousStar A] [StarModule ℝ A]
+
+/-- The square root branch at one in a real Banach star algebra.
+It preserves the commutant and self-adjointness near the identity. -/
+theorem exists_local_squareRoot :
+    ∃ R : A → A, R 1 = 1 ∧ ∀ᶠ a in 𝓝 (1 : A),
+      ContDiffAt ℝ ⊤ R a ∧ IsUnit (R a) ∧ R a * R a = a ∧
+      (IsSelfAdjoint a → IsSelfAdjoint (R a)) ∧
+      ∀ b : A, Commute a b → Commute (R a) b := by
+  let f : A → A := fun x => x + x * x
+  have hf : ContDiffAt ℝ ⊤ f 0 := contDiffAt_id.add (contDiffAt_id.mul contDiffAt_id)
+  have hd : HasFDerivAt f (ContinuousLinearEquiv.refl ℝ A : A →L[ℝ] A) 0 := by
+    have hi := hasFDerivAt_id (𝕜 := ℝ) (0 : A)
+    convert hi.add (hi.mul' hi) using 1
+    ext x
+    simp
+  let g := hf.localInverse hd (by simp)
+  have h0 : f 0 = 0 := by simp [f]
+  have hg0 : g 0 = 0 := by
+    simpa only [h0] using hf.localInverse_apply_image hd (by simp)
+  have hg : ContDiffAt ℝ ⊤ g 0 := by
+    simpa only [h0] using hf.to_localInverse hd (by simp)
+  let t : A → A := fun a => (4 : ℝ)⁻¹ • (a - 1)
+  have ht : ContDiff ℝ ⊤ t := contDiff_const.smul (contDiff_id.sub contDiff_const)
+  have ht1 : t 1 = 0 := by simp [t]
+  let r := fun a => g (t a)
+  let R := fun a => 1 + r a + r a
+  have hr : Tendsto r (𝓝 1) (𝓝 0) := by
+    have h := (hg.continuousAt.tendsto).comp
+      (show Tendsto t (𝓝 1) (𝓝 0) by simpa only [ht1] using ht.continuous.tendsto 1)
+    rwa [hg0] at h
+  have hR : Tendsto R (𝓝 1) (𝓝 1) := by
+    simpa using ((tendsto_const_nhds (x := (1 : A))).add hr).add hr
+  refine ⟨R, by simp [R, r, ht1, hg0], ?_⟩
+  have ht' : Tendsto t (𝓝 1) (𝓝 0) := by
+    simpa only [ht1] using ht.continuous.tendsto 1
+  have hfg : ∀ᶠ x in 𝓝 (0 : A), f (g x) = x := by
+    simpa only [h0] using (hf.hasStrictFDerivAt hd (by simp)).eventually_right_inverse
+  have hgf : ∀ᶠ x in 𝓝 (0 : A), g (f x) = x :=
+    (hf.hasStrictFDerivAt hd (by simp)).eventually_left_inverse
+  have hs : Tendsto (fun a => star (r a)) (𝓝 1) (𝓝 0) := by simpa using hr.star
+  filter_upwards [ht'.eventually (hg.eventually (by simp)), ht'.eventually hfg,
+    hs.eventually hgf, hr.eventually (Metric.ball_mem_nhds _ (by norm_num : (0 : ℝ) < 1/2)),
+    hR.eventually (Units.isOpen.mem_nhds (show IsUnit (1 : A) from isUnit_one))]
+    with a hga hfa hsa hsmall hunit
+  change f (r a) = t a at hfa
+  have hra : ContDiffAt ℝ ⊤ r a := hga.comp a ht.contDiffAt
+  refine ⟨(contDiffAt_const.add hra).add hra, hunit, ?_, ?_, ?_⟩
+  · calc
+      R a * R a = 1 + (4 : ℝ) • f (r a) := by
+        simp only [R, f, mul_add, add_mul, mul_one, one_mul, show (4 : ℝ) = 1 + 1 + 1 + 1 by norm_num,
+          add_smul, one_smul]
+        abel
+      _ = a := by
+        rw [hfa]
+        unfold t
+        rw [smul_inv_smul₀ (by norm_num : (4 : ℝ) ≠ 0), add_comm, sub_add_cancel]
+  · intro ha
+    have hx : star (r a) = r a := by
+      have he : f (star (r a)) = star (f (r a)) := by simp [f]
+      change g (f (star (r a))) = star (r a) at hsa
+      rw [he, hfa, show star (t a) = t a by simp [t, ha.star_eq]] at hsa
+      exact hsa.symm
+    show star (R a) = R a
+    simp only [R, star_add, star_one, hx]
+  · intro b hab
+    have he : f (r a) * b = b * f (r a) := by
+      rw [hfa]
+      simp only [t, smul_mul_assoc, mul_smul_comm, sub_mul, mul_sub, one_mul, mul_one, hab.eq]
+    let c := r a * b - b * r a
+    have hc : c = -(r a * c + c * r a) := by
+      unfold f at he
+      rw [add_mul, mul_add] at he
+      unfold c
+      rw [eq_neg_iff_add_eq_zero]
+      calc
+        _ = (r a * b + r a * r a * b) - (b * r a + b * (r a * r a)) := by
+          simp only [mul_sub, sub_mul, mul_assoc]
+          abel
+        _ = 0 := sub_eq_zero.mpr he
+    have hn : ‖r a‖ < 1/2 := by simpa [Metric.mem_ball] using hsmall
+    have hle : ‖c‖ ≤ ‖r a‖ * ‖c‖ + ‖c‖ * ‖r a‖ := by
+      calc
+        _ = ‖r a * c + c * r a‖ := (congrArg norm hc).trans (norm_neg _)
+        _ ≤ _ := (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+    have hc0 : c = 0 := by
+      by_contra hne
+      nlinarith [mul_lt_mul_of_pos_right hn (norm_pos_iff.mpr hne)]
+    have hcomm : Commute (r a) b := sub_eq_zero.mp hc0
+    exact ((Commute.one_left b).add_left hcomm).add_left hcomm
+
+end LocalSquareRoot
