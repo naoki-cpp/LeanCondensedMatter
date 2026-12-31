@@ -459,6 +459,27 @@ theorem berryCurvature_eq_fderiv_trace {Lstar : Submodule ℤ K}
   exact P.berryCurvature_eq_connection_curl k u v _ _ _ _ hu hv hMC
 
 open ContinuousLinearMap in
+/-- Trace connection in a smooth frame U with inverse V. The imaginary
+part gives the sign used in the normalized Chern integral. -/
+def frameTraceConnection {Lstar : Submodule ℤ K}
+    (P : PeriodicBlochProjector (H := H) Lstar) (U V : K → H →L[ℂ] H) (hU : ContDiff ℝ ⊤ U)
+    (v k : K) : ℝ :=
+  have _hd : DifferentiableAt ℝ U k := hU.differentiable (by simp) k
+  (finiteDimensionalOperatorTrace (P.projector k * (fderiv ℝ U k v * V k))).im
+
+open ContinuousLinearMap in
+theorem differentiable_frameTraceConnection {Lstar : Submodule ℤ K}
+    (P : PeriodicBlochProjector (H := H) Lstar) (U V : K → H →L[ℂ] H)
+    (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V) (v : K) :
+    Differentiable ℝ (P.frameTraceConnection U V hU v) := by
+  have _hu : Differentiable ℝ U := hU.differentiable (by simp)
+  have hd : Differentiable ℝ (fderiv ℝ U) :=
+    (hU.fderiv_right (m := 1) (by simp)).differentiable (by simp)
+  let T := Complex.imCLM.comp
+    ((finiteDimensionalOperatorTrace (H := H)).restrictScalars ℝ)
+  exact T.differentiable.comp ((P.smooth.differentiable (by simp)).mul
+    ((hd.clm_apply (differentiable_const v)).mul hV))
+
 /-- A smooth frame on the covering space identifies the projector with a
 fixed occupied subspace. Its inverse need not be periodic. -/
 theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
@@ -467,12 +488,17 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
     (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V)
     (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
     (hP : ∀ x, P.projector x * U x = U x * p) :
+    have _hu : DifferentiableAt ℝ (P.frameTraceConnection U V hU u) k :=
+      P.differentiable_frameTraceConnection U V hU hV u k
+    have _hv : DifferentiableAt ℝ (P.frameTraceConnection U V hU v) k :=
+      P.differentiable_frameTraceConnection U V hU hV v k
     -P.berryCurvature k u v =
-      fderiv ℝ (fun x => (finiteDimensionalOperatorTrace
-        (P.projector x * (fderiv ℝ U x v * V x))).im) k u -
-      fderiv ℝ (fun x => (finiteDimensionalOperatorTrace
-        (P.projector x * (fderiv ℝ U x u * V x))).im) k v := by
-  let d (w : K) (x : K) := fderiv ℝ U x w
+      fderiv ℝ (P.frameTraceConnection U V hU v) k u -
+      fderiv ℝ (P.frameTraceConnection U V hU u) k v := by
+  intro _hu _hv
+  let d (w : K) (x : K) :=
+    have _hx : DifferentiableAt ℝ U x := hU.differentiable (by simp) x
+    fderiv ℝ U x w
   let A (w : K) (x : K) := d w x * V x
   have hu := hU.differentiable (by simp) k
   have hd : DifferentiableAt ℝ (fderiv ℝ U) k :=
@@ -498,6 +524,7 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
     rw [add_mul, mul_assoc _ (U k), mul_assoc _ (U k), mul_assoc _ (U k),
       hUV, mul_one, mul_one, mul_one] at ht
     exact eq_sub_of_add_eq' ht
+  unfold frameTraceConnection
   apply P.berryCurvature_eq_fderiv_trace k u v (A u) (A v) (hA u) (hA v) (hcomm u) (hcomm v)
   have hcross (w r : K) :
       A w k * d r k + fderiv ℝ (A w) k r * U k = fderiv ℝ (fderiv ℝ U) k r w := by
@@ -722,14 +749,6 @@ theorem occupiedTransitionDet_mul
   rfl
 
 open ContinuousLinearMap in
-/-- Trace connection in a smooth frame U with inverse V. The imaginary
-part gives the sign used in the normalized Chern integral. -/
-def frameTraceConnection (U V : ℝ × ℝ → H →L[ℂ] H) (hU : ContDiff ℝ ⊤ U)
-    (v k : ℝ × ℝ) : ℝ :=
-  have _hd : DifferentiableAt ℝ U k := hU.differentiable (by simp) k
-  (finiteDimensionalOperatorTrace (P.projector k * (fderiv ℝ U k v * V k))).im
-
-open ContinuousLinearMap in
 /-- Integrality from a frame on the cover and the differential equations
 for its two determinant transition functions. -/
 theorem exists_int_chernIntegral_of_frame
@@ -778,13 +797,7 @@ theorem exists_int_chernIntegral_of_frame
     rw [mul_comm]
     exact (hmul (0, 0) (0, 1) (1, 1) (hX 1).symm).trans
       (hmul (0, 0) (1, 0) (1, 1) (hY 1).symm).symm
-  have hd : Differentiable ℝ (fderiv ℝ U) :=
-    (hU.fderiv_right (m := 1) (by simp)).differentiable (by simp)
-  have hA (v : ℝ × ℝ) : Differentiable ℝ (P.frameTraceConnection U V hU v) := by
-    let T := Complex.imCLM.comp
-      ((finiteDimensionalOperatorTrace (H := H)).restrictScalars ℝ)
-    exact T.differentiable.comp ((P.smooth.differentiable (by simp)).mul
-      ((hd.clm_apply (differentiable_const v)).mul hV))
+  have hA := P.differentiable_frameTraceConnection U V hU hV
   refine P.exists_int_chernIntegral_of_unit_square_connection hi
     (P.frameTraceConnection U V hU (0, 1)) (fun k => -P.frameTraceConnection U V hU (1, 0) k)
     (hA _).continuous (hA _).continuous.neg
