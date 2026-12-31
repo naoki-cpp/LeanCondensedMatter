@@ -149,17 +149,18 @@ theorem analyticAt_gibbsGermWeight {Z : ℂ → ℂ} {z : ℂ}
     AnalyticAt ℂ (fun w => gibbsGermWeight (Z w)) z :=
   (hZ.inv hne).congr (gibbsGermWeight_eventuallyEq hZ.continuousAt hne)
 
-private theorem taylorSeries_mul_gibbsGermWeight {f g : ℂ → ℂ} {a b : ℕ → ℂ}
+/-- Near a nonzero partition value, normalization transports the entire Taylor
+expansion of the quotient to the Gibbs weight. -/
+private theorem hasFPowerSeriesAt_normalizedTrace {f g : ℂ → ℂ} {a b : ℕ → ℂ}
     (hf : HasFPowerSeriesAt f (.ofScalars ℂ a) 0)
     (hg : HasFPowerSeriesAt g (.ofScalars ℂ b) 0) (h0 : g 0 ≠ 0) :
-    PowerSeries.taylorSeries (f * (fun z => gibbsGermWeight (g z))) =
-      PowerSeries.mk a * (PowerSeries.mk b)⁻¹ := by
-  have he := Filter.EventuallyEq.mul (Filter.EventuallyEq.rfl (f := f))
-    (gibbsGermWeight_eventuallyEq hg.analyticAt.continuousAt h0)
-  rw [← PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt hf hg h0]
-  ext n
-  rw [PowerSeries.taylorSeries, PowerSeries.taylorSeries, PowerSeries.coeff_mk,
-    PowerSeries.coeff_mk, he.iteratedDeriv_eq n]
+    HasFPowerSeriesAt (f * (fun z => gibbsGermWeight (g z)))
+      (.ofScalars ℂ fun n => PowerSeries.coeff n (PowerSeries.mk a * (PowerSeries.mk b)⁻¹)) 0 := by
+  exact (PowerSeries.hasFPowerSeriesAt_coeff_iff.mpr
+    ⟨hf.analyticAt.mul (hg.analyticAt.inv h0),
+      PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt hf hg h0⟩).congr
+    (Filter.EventuallyEq.mul (Filter.EventuallyEq.rfl (f := f))
+      (gibbsGermWeight_eventuallyEq hg.analyticAt.continuousAt h0))
 
 /-- At zero coupling the free partition function is strictly nonzero.
 Continuity therefore excludes zeros in a neighborhood of the Taylor center. -/
@@ -194,9 +195,7 @@ theorem hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace [Nonempty Config]
   have hF0 := analyticDysonPartitionFunction_zero_ne_zero energy β V
   have hA := hasFPowerSeriesAt_dysonOneInsertionTrace energy V A hβ (le_refl 0)
   simp only [neg_zero, zero_smul, NormedSpace.exp_zero, mul_one] at hA
-  exact PowerSeries.hasFPowerSeriesAt_coeff_iff.mpr
-    ⟨hA.analyticAt.mul (analyticAt_gibbsGermWeight hF.analyticAt hF0),
-      taylorSeries_mul_gibbsGermWeight hA hF hF0⟩
+  exact hasFPowerSeriesAt_normalizedTrace hA hF hF0
 
 /-- The connected thermal correlation of two operators at ordered imaginary
 times, normalized by the interacting partition function. At complex
@@ -238,15 +237,15 @@ theorem hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace [Nonempty Config]
   have hAB := hasFPowerSeriesAt_dysonTwoInsertionTrace energy V A B
     (sub_nonneg.mpr hβ) (sub_nonneg.mpr horder) h0
   have hF0 := analyticDysonPartitionFunction_zero_ne_zero energy β V
-  have hi := analyticAt_gibbsGermWeight hF.analyticAt hF0
-  have hpair := hAB.analyticAt.mul hi
-  have hprod := (hA.analyticAt.mul hi).mul (hB.analyticAt.mul hi)
+  obtain ⟨ha, ea⟩ := PowerSeries.hasFPowerSeriesAt_coeff_iff.mp
+    (hasFPowerSeriesAt_normalizedTrace hA hF hF0)
+  obtain ⟨hb, eb⟩ := PowerSeries.hasFPowerSeriesAt_coeff_iff.mp
+    (hasFPowerSeriesAt_normalizedTrace hB hF hF0)
+  obtain ⟨hab, eab⟩ := PowerSeries.hasFPowerSeriesAt_coeff_iff.mp
+    (hasFPowerSeriesAt_normalizedTrace hAB hF hF0)
   refine PowerSeries.hasFPowerSeriesAt_coeff_iff.mpr
-    ⟨hpair.sub hprod, (PowerSeries.taylorSeries_sub hpair hprod).trans ?_⟩
-  rw [PowerSeries.taylorSeries_mul (hA.analyticAt.mul hi) (hB.analyticAt.mul hi),
-    taylorSeries_mul_gibbsGermWeight hAB hF hF0,
-    taylorSeries_mul_gibbsGermWeight hA hF hF0,
-    taylorSeries_mul_gibbsGermWeight hB hF hF0, dysonTraceSeries]
+    ⟨hab.sub (ha.mul hb), (PowerSeries.taylorSeries_sub hab (ha.mul hb)).trans ?_⟩
+  rw [PowerSeries.taylorSeries_mul ha hb, eab, ea, eb, dysonTraceSeries]
 
 private theorem exists_analyticConnectedTwoInsertionTrace [Nonempty Config]
     (energy : Config → ℝ)
