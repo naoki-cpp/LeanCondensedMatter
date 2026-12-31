@@ -465,7 +465,12 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
         (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m)))))
   rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f
     branch (fun k m _ => hbranch k m) h]
-  simp only [dysonInsertionTraceCoeff, List.foldr_cons, List.foldr_nil, Finset.mul_sum, map_sum]
+  change _ = ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (∑ k ∈ Finset.range (n + 1), dysonPropagatorCoeff energy V (β - d) k *
+      finiteContinuousOperatorAlgEquiv A *
+      ∑ m ∈ Finset.range (n - k + 1), dysonPropagatorCoeff energy V (d - c) m *
+        finiteContinuousOperatorAlgEquiv B * dysonPropagatorCoeff energy V c (n - k - m))
+  simp only [Finset.mul_sum, map_sum]
   apply Finset.sum_congr rfl
   intro k hk
   rw [show n - k + 1 = n + 1 - k by have := Finset.mem_range.mp hk; omega]

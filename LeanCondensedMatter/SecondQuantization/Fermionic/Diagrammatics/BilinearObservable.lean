@@ -528,7 +528,13 @@ private theorem dysonOneInsertionTraceCoeff_occupationDgamma
       ∑ i : Mode, ∑ j : Mode, kernel i j *
         Common.dysonInsertionTraceCoeff energy V
         [(a, Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j))] b n := by
-  simp only [Common.dysonInsertionTraceCoeff, List.foldr_cons, List.foldr_nil, AlgebraicFock.occupationDgamma_eq_sum,
+  let T (A : Module.End ℂ (OccupationFock Mode)) :=
+    ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (∑ k ∈ Finset.range (n + 1), Common.dysonPropagatorCoeff energy V a k *
+        Common.finiteContinuousOperatorAlgEquiv A * Common.dysonPropagatorCoeff energy V b (n - k))
+  change T (occupationDgamma kernel) =
+    ∑ i : Mode, ∑ j : Mode, kernel i j * T (create i * annihilate j)
+  simp only [T, AlgebraicFock.occupationDgamma_eq_sum,
     map_sum, map_smul, Finset.mul_sum,
     Finset.sum_mul, smul_mul_assoc, mul_smul_comm, smul_eq_mul]
   rw [Finset.sum_comm]
