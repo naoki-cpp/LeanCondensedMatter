@@ -59,7 +59,7 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
       (finiteCutoffContinuumBornDysonDenominator
         .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
       polarFourierAngularKernel 0 (p * radius / hbar))) volume 0 pMax := _hconj
-  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator, radialGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   rw [map_mul]
   simp only [Complex.conj_ofReal]

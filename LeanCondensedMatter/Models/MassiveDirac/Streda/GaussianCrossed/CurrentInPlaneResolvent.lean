@@ -105,7 +105,7 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
     (Complex.continuous_ofReal.fun_mul
       (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
         s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).fun_mul hk0
-  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator, radialGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   rw [← mul_sub]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
