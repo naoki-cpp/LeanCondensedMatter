@@ -1220,6 +1220,20 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.OrbitalRelaxation.sphericalAverage_mixedBlocks_symmetric_trace_zero` — The two mixed orbital blocks each carry a quadrupole angular weight of one fifth, independently of radial kinetics.
 - `QuantumTheory.Models.OrbitalTransport.singleton_crystalFieldOrbitalTorque_not_bondFlux` — A nonzero crystal-field orbital torque on a closed singleton cannot be represented by any antisymmetric bond flux; the explicit obstruction separates a local source from a divergence without invoking spin–orbit coupling.
 - `QuantumTheory.Models.Parabolic2DEG.hasDerivAt_hamiltonianOperator_vectorPotential` — The operator derivative of H(p−qAeᵢ) at A=0 is minus the signed-charge current in each direction. This checks the physical momentum and sign conventions of the single-band source independently of conductivity.
+- `QuantumTheory.Models.QWZ.scalarDispersion_can_destroy_indirectGap` — A scalar dispersion can destroy the common Fermi gap while preserving the pointwise band splitting.
+- `QuantumTheory.Models.QWZ.trace_bandProjector` — Trace one certifies that both spectral branches occur at every momentum in the gapped model.
+- `QuantumTheory.Models.QWZ.chernIntegral_oppositeBand` — Complementary bands have opposite Chern integrals on the same angle cell.
+- `QuantumTheory.Models.QWZ.gaugeTransition_circulation_M` — The oriented transition circulation fixes the winding sign around M in sine coordinates.
+- `QuantumTheory.Models.QWZ.hasFDerivAt_transverse_at_M` — Local normalization suffices to compute the linearization at M even when the gap closes elsewhere.
+- `QuantumTheory.Models.QWZ.berryCurvature_lower_eq_northCurl_of_ne_M` — The northern connection represents lower-band curvature on the angle cell punctured at M.
+- `QuantumTheory.Models.QWZ.not_exists_periodic_lowerFrame` — The inner phases obstruct a global normalized periodic lower-band frame of class C².
+- `QuantumTheory.Models.QWZ.fderiv_transverse_at_crossing` — The derivative at every transverse zero fixes the local orientation through the two cosine signs.
+- `QuantumTheory.Models.QWZ.normalized_south_iff_corner_negative` — The south-pole preimage is characterized by corner momenta with negative mass component.
+- `QuantumTheory.Models.QWZ.chernIntegral_eq_neg_southPoleDegree` — The signed corner count gives a discrete formula for the lower-band Chern integral.
+- `QuantumTheory.Models.QWZ.bhz_midpointHallComponents` — The two BHZ blocks cancel in the total Hall component already at finite mesh size.
+- `QuantumTheory.Models.QWZ.tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs` — The outer phases have vanishing clean Hall response in the mesh refinement limit.
+- `QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum` — At fixed mesh size the punctured zero-transfer limit of the antisymmetric current sum recovers the dc Hall component.
+- `QuantumTheory.Models.QWZ.tendsto_regularizedFiniteInterbandHall_inner` — The inner-phase Hall value is quantized with mass-dependent sign under joint mesh refinement and vanishing transfer.
 - `QuantumTheory.Models.QWZ.bhz_chernIntegrals` — At equal filling the decoupled BHZ blocks have zero total occupied Chern integral and twice the first integral as their difference; this is not a spin-current calculation.
 - `QuantumTheory.Models.QWZ.isFermiGapped_iff` — For the traceless QWZ Hamiltonian the zero Fermi level avoids the spectrum throughout the Brillouin zone exactly off m = −2, 0, 2. This is a gap criterion, not a Chern-number or Hall-quantization calculation.
 - `QuantumTheory.Models.QWZ.zero_mem_spectrum_iff` — At fixed dimensionless momentum the zero-energy node criterion is the simultaneous vanishing of all three Pauli coefficients, resolving the two nodes at m=0 rather than only the global critical masses.
