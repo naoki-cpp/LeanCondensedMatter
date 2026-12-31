@@ -1817,7 +1817,7 @@
       "name": "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
       "sourceFile": "LeanCondensedMatter/Math/OperatorAlgebra/FiniteTrace.lean",
       "imports": [],
-      "externalImportCount": 5
+      "externalImportCount": 9
     },
     {
       "name": "LeanCondensedMatter.Math.OperatorAlgebra.Fredholm",
@@ -3391,6 +3391,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/Basic.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
@@ -8529,7 +8530,7 @@
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant"
       ],
-      "externalImportCount": 17
+      "externalImportCount": 22
     },
     {
       "name": "LeanCondensedMatter.Transport",
