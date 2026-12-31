@@ -341,7 +341,8 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     ∃ b : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ i r j k,
       ‖bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k -
         bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k‖ ≤ b := by
-  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
+  have hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcut
+  letI : NeZero v := ⟨hv⟩
   intro l
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   let F (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P

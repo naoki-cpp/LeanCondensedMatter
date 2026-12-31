@@ -375,6 +375,7 @@ source vertex before insertion between Green functions, not the full Hall integr
 theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
     (s : Fin 2) (e v m E ℏ P : ℝ) [NeZero ℏ] (hP : 0 ≤ P)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcut
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let Γ (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator
       s e v m E q.2 q.1 ℏ P
@@ -386,7 +387,8 @@ theorem tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder
     Tendsto (fun q => (q.1 : ℂ)⁻¹ • (Γ q - F q • currentOperator s e v)) (l.curry l)
       (nhds (inPlaneCurrentOperator e v
         ((Matrix.planarRotationBlock ((![0, (b / a ^ 2)] : Fin 2 → ℂ))).transpose s))) := by
-  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
+  intro hv
+  letI : NeZero v := ⟨hv⟩
   intro l Γ F a b
   let S (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hP hmetal hcut
