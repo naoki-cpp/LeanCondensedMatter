@@ -492,7 +492,7 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
       P.differentiable_frameTraceConnection U V hU hV u k
     have _hv : DifferentiableAt ℝ (P.frameTraceConnection U V hU v) k :=
       P.differentiable_frameTraceConnection U V hU hV v k
-    -P.berryCurvature k u v =
+    (-P.berryCurvature k u v) =
       fderiv ℝ (P.frameTraceConnection U V hU v) k u -
       fderiv ℝ (P.frameTraceConnection U V hU u) k v := by
   intro _hu _hv
