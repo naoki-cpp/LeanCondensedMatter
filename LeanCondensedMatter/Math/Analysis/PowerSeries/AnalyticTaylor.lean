@@ -1,4 +1,7 @@
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Analysis.Normed.Operator.Bilinear
+import Mathlib.Topology.Algebra.InfiniteSum.Constructions
+import Mathlib.Algebra.Order.Antidiag.Prod
 import LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.Analysis.Analytic.ConvergenceRadius
@@ -76,6 +79,43 @@ theorem hasSum_pow_smul_cauchy {f g : ℕ → A} {F G : A} (lam : R)
   exact ⟨hs, summable_norm_sum_mul_range_of_summable_norm (f := x) (g := y) hf.2 hg.2⟩
 
 end
+
+/-- The Taylor coefficients of a continuous bilinear pairing are the Cauchy
+product of the two local expansions, with no basis required in either space. -/
+theorem HasFPowerSeriesAt.bilinear_pairing {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
+    {f : ℂ → E} {g : ℂ → F} {p : FormalMultilinearSeries ℂ ℂ E}
+    {q : FormalMultilinearSeries ℂ ℂ F} {a : ℂ}
+    (hf : HasFPowerSeriesAt f p a) (hg : HasFPowerSeriesAt g q a)
+    (B : E →L[ℂ] F →L[ℂ] ℂ) :
+    HasFPowerSeriesAt (fun z => B (f z) (g z)) (.ofScalars ℂ fun n =>
+      ∑ ij ∈ Finset.antidiagonal n, B (p.coeff ij.1) (q.coeff ij.2)) a := by
+  apply hasFPowerSeriesAt_iff.mpr
+  filter_upwards [hasFPowerSeriesAt_iff.mp hf, hasFPowerSeriesAt_iff.mp hg,
+    Metric.eball_mem_nhds 0 hf.radius_pos, Metric.eball_mem_nhds 0 hg.radius_pos]
+    with z hx hy hp hq
+  let x (i : ℕ) := z ^ i • p.coeff i
+  let y (j : ℕ) := z ^ j • q.coeff j
+  have sx : Summable fun i => ‖x i‖ := by
+    simpa only [FormalMultilinearSeries.apply_eq_pow_smul_coeff] using p.summable_norm_apply hp
+  have sy : Summable fun j => ‖y j‖ := by
+    simpa only [FormalMultilinearSeries.apply_eq_pow_smul_coeff] using q.summable_norm_apply hq
+  have hs : Summable fun ij : ℕ × ℕ => B (x ij.1) (y ij.2) := by
+    refine Summable.of_norm_bounded
+      ((sx.mul_left ‖B‖).mul_of_nonneg sy (fun i => mul_nonneg (norm_nonneg _) (norm_nonneg _))
+        (fun _ => norm_nonneg _)) ?_
+    exact fun ij => B.le_opNorm₂ _ _
+  have ht : HasSum (fun ij : ℕ × ℕ => B (x ij.1) (y ij.2)) (B (f (a + z)) (g (a + z))) := by
+    have h := hs.hasSum.prod_fiberwise (g := fun i => B (x i) (g (a + z)))
+      (fun i => hy.map (B (x i)) (B (x i)).continuous)
+    exact h.unique (hx.map (B.flip (g (a + z))) (B.flip (g (a + z))).continuous) ▸ hs.hasSum
+  refine (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.hasSum_iff.mpr ht).sigma ?_
+  intro n
+  rw [FormalMultilinearSeries.coeff_ofScalars, Finset.smul_sum, ← Finset.sum_finset_coe]
+  refine (hasSum_fintype _).congr_fun fun ij => ?_
+  change B (x ij.val.1) (y ij.val.2) = z ^ n • B (p.coeff ij.val.1) (q.coeff ij.val.2)
+  simp only [x, y, map_smul, smul_apply, smul_smul, ← pow_add]
+  rw [add_comm ij.val.2 ij.val.1, Finset.mem_antidiagonal.mp ij.property]
 
 /-- A real or complex scalar power series summing to `f` everywhere has infinite radius.
 Summability at each nonnegative real argument gives the required norm bound. -/
