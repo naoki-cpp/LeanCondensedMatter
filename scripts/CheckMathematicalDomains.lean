@@ -501,8 +501,6 @@ private partial def specializeWitness (p : Expr) : MetaM Expr := do
     then some d else none) | return p
   specializeWitness (body.instantiate1 d.toExpr)
 
-private theorem closedRay {a x : ℝ} (h : x ∈ Set.Ioi a) : x ∈ Set.Ici a := Set.Ioi_subset_Ici_self h
-
 -- A family on an unordered closed interval also certifies both endpoints,
 -- irrespective of their order. Do not infer membership in an open interval.
 private def membership (g : MVarId) : MetaM Unit := do
@@ -512,7 +510,7 @@ private def membership (g : MVarId) : MetaM Unit := do
     unless t.isAppOfArity `Membership.mem 5 do failure
     let s := t.appFn!.appArg!
     let rules := if s.isAppOf `Set.uIcc then #[``Set.left_mem_uIcc, ``Set.right_mem_uIcc]
-      else if s.isAppOf `Set.Ici then #[``Set.self_mem_Ici, ``closedRay]
+      else if s.isAppOf `Set.Ici then #[``Set.self_mem_Ici, ``Set.Ioi_subset_Ici_self]
       else #[]
     let saved ← saveState
     for r in rules do
@@ -1089,10 +1087,8 @@ private theorem natTail : ∀ᶠ n : ℕ in Filter.atTop, n ≠ 0 :=
 private theorem realTail : ∀ᶠ x : ℝ in Filter.atTop, x ≠ 0 ∧ 0 < x :=
   (Filter.eventually_gt_atTop _).mono fun _ h => ⟨h.ne', h⟩
 
-open MeasureTheory in
-private theorem aeOpenRay (μ : Measure ℝ) (a : ℝ) :
-    ∀ᶠ x in ae (μ.restrict (Set.Ioi a)), x ∈ Set.Ioi a :=
-  ae_restrict_mem measurableSet_Ioi
+private theorem eventuallyIn {α : Type*} {s : Set α} {l : Filter α} (h : s ∈ l) :
+    ∀ᶠ x in l, x ∈ s := h
 
 private theorem eventuallyClosedRay (a : ℝ) :
     ∀ᶠ x in Filter.atTop, x ∈ Set.Ici a :=
@@ -1106,12 +1102,6 @@ private theorem negTail : ∀ᶠ x : ℝ in Filter.atBot, x ≠ 0 :=
 
 private theorem posTail : ∀ᶠ x : ℝ in nhdsWithin 0 (Set.Ioi 0), x ≠ 0 ∧ 0 < x :=
   Filter.Eventually.mono self_mem_nhdsWithin fun _ hx => ⟨(show (0 : ℝ) < _ from hx).ne', hx⟩
-
-private theorem realPunctured : ∀ᶠ x : ℝ in nhdsWithin 0 {(0 : ℝ)}ᶜ, x ≠ 0 :=
-  self_mem_nhdsWithin
-
-private theorem complexPunctured : ∀ᶠ x : ℂ in nhdsWithin 0 {(0 : ℂ)}ᶜ, x ≠ 0 :=
-  self_mem_nhdsWithin
 
 private theorem pairedPositive :
     ∀ᶠ q : ℝ × ℝ in (nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin 0 (Set.Ioi 0)),
@@ -1141,7 +1131,7 @@ private partial def eventualFacts (p : Expr) : Array Expr :=
   -- The function in an eventual regularity proof may itself use division.
   -- Its domain is checked when visiting the premise and again in this binder.
   else if analyticResult p.getForallBody && (p.find? analyticBound).isNone then #[p]
-  else if (p.find? needsBound).isNone && (boundResult p || p.isAppOf `ite ||
+  else if (p.find? needsBound).isNone && (boundResult p || p.isAppOf `Membership.mem || p.isAppOf `ite ||
       p.isForall || p.isAppOf `Continuous || p.isAppOf `ContinuousOn ||
       p.isAppOf `Measurable || p.isAppOf `MeasureTheory.AEStronglyMeasurable ||
       p.isAppOf `Filter.Eventually ||
@@ -1180,25 +1170,39 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       mkLambdaFVars #[i] (mkApp a[3]! (mkApp a[4]! i).headBeta).headBeta
   let .lam n ty body bi := f | return fn
   if (body.find? needsBound).isNone then return fn
+  -- Every pointwise premise must come from the same source filter and domain.
+  let bind (body t : Expr) : MetaM Expr := do
+    unless t.isAppOfArity `Filter.Eventually 3 do return body
+    unless ← withReducibleAndInstances <| isDefEq src t.appArg! do return body
+    unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do return body
+    return (eventualFacts (tailAtPoint t)).foldr (bindFact `hEventually) body
   let mut body := body
-  for thm in #[``natTail, ``realTail, ``nonnegativeAtTop, ``negTail, ``posTail,
-      ``realPunctured, ``complexPunctured, ``pairedPositive] do
-    let t ← inferType (mkConst thm)
-    unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
-    unless ← isDefEq ty (← inferType t.appFn!.appArg!).bindingDomain! do continue
-    for fact in eventualFacts (tailAtPoint t) do
-      body := bindFact `hTail fact body
-  -- A restricted measure supports the pointwise estimate on its own ray.
-  if ty.isConstOf `Real && src.isAppOf `MeasureTheory.ae &&
-      src.appArg!.isAppOf `MeasureTheory.Measure.restrict then
-    let μ := src.appArg!.appFn!.appArg!
-    let s := src.appArg!.appArg!
-    if s.isAppOf `Set.Ioi then
-      let pf := mkApp2 (mkConst ``aeOpenRay) μ s.appArg!
-      let t ← inferType pf
-      if ← withReducibleAndInstances <| isDefEq src t.appArg! then
-        checkWithKernel pf
-        body := bindFact `hRay (tailAtPoint t) body
+  for thm in #[``natTail, ``realTail, ``nonnegativeAtTop, ``negTail, ``posTail, ``pairedPositive] do
+    body ← bind body (← inferType (mkConst thm))
+  -- Prove set membership on the actual filter, including measurability for restrictions.
+  let restricted := src.isAppOf `MeasureTheory.ae &&
+    src.appArg!.isAppOf `MeasureTheory.Measure.restrict
+  if restricted || src.isAppOf `nhdsWithin then
+    let s := if restricted then src.appArg!.appArg! else src.appArg!
+    let result ← observing? do
+      let g := (← mkFreshExprSyntheticOpaqueMVar (← mkAppM ``Membership.mem #[s, src])).mvarId!
+      let rule := if restricted then ``MeasureTheory.ae_restrict_mem else ``self_mem_nhdsWithin
+      for sub in ← g.applyConst rule do
+        try sub.assumption
+        catch _ =>
+          let thm ← match s.getAppFn.constName with
+            | `Set.Ioi => pure ``measurableSet_Ioi
+            | `Set.Ici => pure ``measurableSet_Ici
+            | `Set.Icc => pure ``measurableSet_Icc
+            | `Set.Ioc => pure ``measurableSet_Ioc
+            | `Set.Ico => pure ``measurableSet_Ico
+            | `Set.Ioo => pure ``measurableSet_Ioo
+            | _ => failure
+          unless (← sub.applyConst thm).isEmpty do failure
+      let pf ← mkAppM ``eventuallyIn #[← instantiateMVars (mkMVar g)]
+      checkWithKernel pf
+      inferType pf
+    if let some t := result then body ← bind body t
   -- At +∞ the upper endpoint eventually exceeds each fixed lower endpoint.
   -- A bound on a closed ray also applies eventually on this same filter.
   let atTop ← if ty.isConstOf `Real then
@@ -1216,12 +1220,10 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       unless window || ray do continue
       if ray then
         let t ← inferType (mkApp (mkConst ``eventuallyClosedRay) a)
-        body := bindFact `hRay (tailAtPoint t) body
+        body ← bind body t
       unless window do continue
       let pf ← mkAppM ``Filter.eventually_ge_atTop #[a]
-      let t ← inferType pf
-      unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
-      body := bindFact `hUpper (tailAtPoint t) body
+      body ← bind body (← inferType pf)
   -- Prepending binders in reverse preserves the order of the premises.
   -- A later integrability witness can depend on an earlier bound.
   for id in (← getLCtx).getFVarIds.reverse do
@@ -1230,9 +1232,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
     let t := decl.type.consumeMData
     -- An eventual premise only certifies values on its own filter.
     if t.isAppOfArity `Filter.Eventually 3 then
-      unless ← withReducibleAndInstances <| isDefEq src t.appArg! do continue
-      unless ← withReducibleAndInstances <| isDefEq ty t.getAppArgs[0]! do continue
-      body := (eventualFacts (tailAtPoint t)).foldr (bindFact `hEventually) body
+      body ← bind body t
       continue
     unless t.isAppOfArity `Filter.Tendsto 5 do continue
     unless ← withReducibleAndInstances <| isDefEq src t.getAppArgs[3]! do continue
@@ -1243,7 +1243,7 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
         try
           let pf ← mkAppM ``matrixTail #[hyp, hd]
           checkWithKernel pf
-          body := bindFact `hUnit (tailAtPoint (← inferType pf)) body
+          body ← bind body (← inferType pf)
           break
         catch _ => pure ()
     unless t.getAppArgs[1]!.isConstOf `Real do continue
@@ -1252,22 +1252,9 @@ private partial def underFilter (fn src : Expr) : MetaM Expr := do
       let tail := mkConst rule
       unless ← withReducibleAndInstances <| isDefEq t.appArg! (← inferType tail).appArg! do continue
       let pf ← mkAppM ``Filter.Tendsto.eventually #[hyp, tail]
-      for fact in eventualFacts (tailAtPoint (← inferType pf)) do
-        body := bindFact `hWidth fact body
+      body ← bind body (← inferType pf)
       break
   return .lam n ty body bi
-
-private theorem ofUIoc {a b x : ℝ} (hx : x ∈ Set.uIoc a b) : x ∈ Set.uIcc a b :=
-  Set.uIoc_subset_uIcc hx
-
-private theorem ofIcc {a b x : ℝ} (hx : x ∈ Set.Icc a b) : x ∈ Set.uIcc a b :=
-  Set.Icc_subset_uIcc hx
-
-private theorem ofIoc {a b x : ℝ} (hx : x ∈ Set.Ioc a b) : x ∈ Set.Icc a b :=
-  Set.Ioc_subset_Icc_self hx
-
-private theorem ofIco {a b x : ℝ} (hx : x ∈ Set.Ico a b) : x ∈ Set.Icc a b :=
-  Set.Ico_subset_Icc_self hx
 
 -- Restrict only a function used as a summand or factor on the specified range.
 private def onRange (s fn : Expr) : MetaM Expr := do
@@ -1847,10 +1834,10 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       if ty.isAppOfArity `Membership.mem 5 && ty.getAppArgs[0]!.isConstOf `Real then
         let s := ty.appFn!.appArg!
         if s.isAppOf `Set.uIoc || s.isAppOf `Set.Icc then
-          let pf ← mkAppM (if s.isAppOf `Set.uIoc then ``ofUIoc else ``ofIcc) #[x]
+          let pf ← mkAppM (if s.isAppOf `Set.uIoc then ``Set.uIoc_subset_uIcc else ``Set.Icc_subset_uIcc) #[x]
           return ← withFact `hWindow pf
         if s.isAppOf `Set.Ioc || s.isAppOf `Set.Ico then
-          let pf ← mkAppM (if s.isAppOf `Set.Ioc then ``ofIoc else ``ofIco) #[x]
+          let pf ← mkAppM (if s.isAppOf `Set.Ioc then ``Set.Ioc_subset_Icc_self else ``Set.Ico_subset_Icc_self) #[x]
           return ← withFact `hClosed pf
       if ty.isAppOf `Membership.mem && ty.getAppArgs.any (·.isAppOf `Finpartition.parts) then
         return ← withFact `hCard (← mkAppM ``memberCardBound #[x])
@@ -2161,6 +2148,16 @@ private def restrictedRay (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a,
 open MeasureTheory in
 private def otherRestrictedRay (a b : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
   ∀ᵐ x ∂volume.restrict (Set.Ioi b), (f x)⁻¹ ≠ 0
+open MeasureTheory in
+private def restrictedWindow (a b : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) : Prop :=
+  ∀ᵐ x ∂volume.restrict (Set.Ioc a b), (f x)⁻¹ ≠ 0
+open MeasureTheory in
+private def wrongRestrictedWindow (a b c : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) : Prop :=
+  ∀ᵐ x ∂volume.restrict (Set.Ioc a c), (f x)⁻¹ ≠ 0
+private def withinSet (a : ℝ) (s : Set ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ s, f x ≠ 0) : Prop :=
+  Filter.Tendsto (fun x => (f x)⁻¹) (nhdsWithin a s) (nhds 0)
+private def wrongWithinSet (a : ℝ) (s t : Set ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ s, f x ≠ 0) : Prop :=
+  Filter.Tendsto (fun x => (f x)⁻¹) (nhdsWithin a t) (nhds 0)
 private def closedRayTail (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
   Filter.Tendsto (fun x => (f x)⁻¹) Filter.atTop (nhds 0)
 private def wrongRayTail (a : ℝ) (f : ℝ → ℝ) (_h : ∀ x ∈ Set.Ici a, f x ≠ 0) : Prop :=
@@ -2468,6 +2465,8 @@ run_cmd do
     unless (d.value.find? literalViolation).isSome == expected do
       throwError "unexpected domain classification for {name}"
   for (name, expected) in #[
+      (``restrictedWindow, true), (``wrongRestrictedWindow, false),
+      (``withinSet, true), (``wrongWithinSet, false),
       (``restrictedRay, true), (``otherRestrictedRay, false),
       (``closedRayTail, true), (``wrongRayTail, false),
       (``continuousWithinPositive, true), (``continuousOutsidePoint, false),
