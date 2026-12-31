@@ -21,12 +21,7 @@ namespace SecondQuantization
 namespace Common
 
 /-!
-## Finite Gibbs indexed peel and four-point specialization
-
-The normalized peel identity specializes the finite Gibbs trace relation to an indexed sum.
-The four-point formula then follows from the indexed peel and normalized two-point identities.
-It allows a general complex exchange factor `ζ` satisfying `ζ² = 1`, independently of the
-statistics-indexed arbitrary-length recursion below.
+## Finite Gibbs indexed peel and first-pair recurrence
 -/
 
 section
@@ -72,7 +67,7 @@ theorem finiteGibbsExpectation_comp_eq_div_of_qCommutator (energy : Config → �
 
 /-- The wrapped exchange denominator is the two-point denominator whenever
 `ζ ^ (m + 1) = ζ`. Only the head operator needs the exchange and rotation hypotheses. -/
-private theorem finiteGibbsExpectation_firstPair {m : ℕ} (energy : Config → ℝ) (β q : ℝ)
+theorem finiteGibbsExpectation_firstPair {m : ℕ} (energy : Config → ℝ) (β q : ℝ)
     (ζ : ℂ) (A : Module.End ℂ (AlgebraicFock Config))
     (tail : Fin (m + 1) → Module.End ℂ (AlgebraicFock Config)) (c : Fin (m + 1) → ℂ)
     (hA : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) A = Complex.exp ((q * (-β) : ℝ) : ℂ) • A)
@@ -95,32 +90,6 @@ private theorem finiteGibbsExpectation_firstPair {m : ℕ} (energy : Config → 
         rw [← div_eq_inv_mul]
         exact (finiteGibbsExpectation_comp_eq_div_of_qCommutator energy β q ζ
           (c j) A (tail j) hA (hc j) hne).symm)
-
-/-- Four-point Wick expansion assuming exchange relations only with the first operator. -/
-theorem finiteGibbsExpectation_four_point (energy : Config → ℝ) (β q1 : ℝ)
-    (ζ c12 c13 c14 : ℂ)
-    (C1 C2 C3 C4 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (hC1 : heisenbergEvolve (diagonalEvolutionEquiv energy) (-β) C1 = Complex.exp ((q1 * (-β) : ℝ) : ℂ) • C1)
-    (hcomm12 : C1 * C2 - ζ • (C2 * C1) =
-      c12 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
-    (hcomm13 : C1 * C3 - ζ • (C3 * C1) =
-      c13 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
-    (hcomm14 : C1 * C4 - ζ • (C4 * C1) =
-      c14 • (1 : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config))
-    (hζ2 : ζ ^ 2 = 1)
-    (hne : (1 : ℂ) - ζ * Complex.exp ((q1 * β : ℝ) : ℂ) ≠ 0) :
-    finiteGibbsExpectation energy β (C1 * (C2 * (C3 * C4))) =
-      finiteGibbsExpectation energy β (C1 * C2) *
-          finiteGibbsExpectation energy β (C3 * C4) +
-        ζ * finiteGibbsExpectation energy β (C1 * C3) *
-          finiteGibbsExpectation energy β (C2 * C4) +
-        finiteGibbsExpectation energy β (C1 * C4) *
-          finiteGibbsExpectation energy β (C2 * C3) := by
-  have hc (j : Fin 3) : ScalarExchange.qCommutator ζ C1 (![C2,C3,C4] j) =
-      ![c12,c13,c14] j • 1 := by fin_cases j <;> first | exact hcomm12 | exact hcomm13 | exact hcomm14
-  have h := finiteGibbsExpectation_firstPair energy β q1 ζ C1 _ _ hC1 hc
-    (by rw [pow_succ, hζ2, one_mul]) hne
-  simpa [Fin.sum_univ_succ, List.ofFn_succ, Fin.succAbove, hζ2, add_assoc] using h
 
 end
 

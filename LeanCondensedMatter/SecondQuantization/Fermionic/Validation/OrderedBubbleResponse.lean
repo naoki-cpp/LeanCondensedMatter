@@ -16,7 +16,7 @@ For energies `(0,1)` at chemical potential zero and inverse temperature `log 2`,
 Fermi weights are `1/2` and `1/3`. The off-diagonal Pauli observables `X,Y` give opposite
 equal-time free connected coefficients. This tests the stable order of **composite**
 insertions, not the elementary Grassmann cumulant in Salmhofer, §2.3, Eqs. (10)–(11).
-The Wick evaluation uses the grand-canonical determinant of Schönhammer, Eq. (24).
+The Wick evaluation follows from the Gibbs first-pair recurrence.
 
 The same spectral inputs have a nonzero fixed-rate conductivity difference under vertex
 exchange, even when a supplied common contact cancels from that difference. The contact
@@ -51,34 +51,6 @@ private theorem occupation_eq (i : Fin 2) :
   fin_cases i <;>
     norm_num [energy, Common.Statistics.zetaInt_fermion,
       Real.exp_log (by norm_num : (0 : ℝ) < 2)]
-
-/-- The signed elementary fourth cumulant vanishes for each of the elementary
-strings contributing to these off-diagonal bilinears. The particle–hole cross contraction
-can still contribute to the covariance of the two bilinears. -/
-theorem elementaryFourPointCumulant_eq_zero
-    (i j k l : Fin 2) :
-    let ξ := fun k => energy k - 0
-    let w := Common.finiteGibbsExpectation (fermionEnergy ξ) (Real.log 2)
-    let a : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .creation i⟩
-    let b : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .annihilation j⟩
-    let c : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .creation k⟩
-    let d : ℝ × Common.LadderLabel (Fin 2) := ⟨0, .annihilation l⟩
-    let T := evolvedLadderOperator energy
-    w (T a * (T b * (T c * T d))) - w (T a * T b) * w (T c * T d) +
-      w (T a * T c) * w (T b * T d) - w (T a * T d) * w (T b * T c) = 0 := by
-  intro ξ w a b c d T
-  have hcomm := qCommutator_evolvedLadderOperator energy a
-  have he := Common.finiteGibbsExpectation_four_point (fermionEnergy ξ) (Real.log 2)
-    (Common.LadderLabel.energyShift ξ a.2) (Common.Statistics.fermion.zetaInt : ℂ)
-    _ _ _ (T a) (T b) (T c) (T d) (heisenbergEvolve_evolvedLadderOperator energy ξ (Real.log 2) a)
-    (hcomm b) (hcomm c) (hcomm d) (by norm_num)
-    (by simpa [Common.Statistics.zetaInt_fermion] using
-      Complex.one_add_exp_ofReal_ne_zero (Common.LadderLabel.energyShift ξ a.2 * Real.log 2))
-  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_mul] at he
-  rw [show w (T a * (T b * (T c * T d))) =
-    w (T a * T b) * w (T c * T d) - w (T a * T c) * w (T b * T d) +
-      w (T a * T d) * w (T b * T c) by simpa only [sub_eq_add_neg, neg_mul] using he]
-  ring
 
 /-- The zero-coupling connected diagram coefficient records the displayed order at
 coincident times. Neither ordering has an equal-energy particle–hole zero mode. -/
