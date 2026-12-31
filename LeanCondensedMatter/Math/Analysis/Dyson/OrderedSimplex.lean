@@ -90,6 +90,42 @@ private theorem integral_map_shifted_coeff_succ (V : ℝ → A) (hV : Continuous
       simp [F, neg_mul, map_neg]
     _ = _ := rfl
 
+/-- Prepending a time block multiplies the value of the remaining ordered
+product on the left by the translated Dyson coefficient. -/
+theorem orderedSimplexBlockIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
+    (L : A →L[ℂ] ℂ) (n k : ℕ) (hk : k ≤ n) (c β : ℝ)
+    (lower : (r : ℕ) → ((Fin r → ℝ) → ℂ) → ℂ) (P : List A → A) (D : A)
+    (h : ∀ M : A →L[ℂ] ℂ, lower (n - k)
+      (fun σ => M (P (List.ofFn (fun i => -V (σ i))))) = M D) :
+    orderedSimplexBlockIntegral lower n k c β (fun σ =>
+      let xs := List.ofFn (fun i => -V (σ i))
+      L ((xs.take k).prod * P (xs.drop k))) =
+      L (coeff (fun s => V (c + s)) k (β - c) * D) := by
+  induction k generalizing n L β with
+  | zero => simpa [orderedSimplexBlockIntegral] using h L
+  | succ k ih =>
+    cases n with
+    | zero => omega
+    | succ n =>
+      have boundary (t : ℝ) :
+          orderedSimplexBlockIntegral lower n k c t (fun rest =>
+            let xs := List.ofFn (fun i => -V ((Fin.cons t rest : Fin (n + 1) → ℝ) i))
+            L ((xs.take (k + 1)).prod * P (xs.drop (k + 1)))) =
+          L ((-V t) * (coeff (fun s => V (c + s)) k (t - c) * D)) := by
+        let M := L.comp ((ContinuousLinearMap.mul ℂ A) (-V t))
+        simpa [M, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, mul_assoc,
+          ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply'] using
+          ih (L := M) (n := n) (β := t) (Nat.le_of_succ_le_succ hk)
+            (by simpa only [Nat.succ_sub_succ_eq_sub] using h)
+      have hW : Continuous (fun s => V (c + s)) := hV.comp (continuous_const.add continuous_id)
+      have hc := (continuous_coeff hW k).comp (continuous_id.sub (continuous_const (y := c)))
+      have hg := L.continuous.comp (hV.neg.mul (hc.mul_const D))
+      have hinner := hg.intervalIntegrable c β (μ := MeasureTheory.volume)
+      have houter := (hg.congr (fun t => (boundary t).symm)).intervalIntegrable c β
+        (μ := MeasureTheory.volume)
+      rw [orderedSimplexBlockIntegral, intervalIntegral.integral_congr (fun t _ => boundary t)]
+      exact integral_map_shifted_coeff_succ V hV L D k c β
+
 /-- For a fixed upper cardinality, the cut integral of an ordered product
 with one inserted operator factors into the two interval Dyson coefficients.
 The upper interaction is translated to start at the cut. -/
@@ -99,38 +135,11 @@ theorem orderedSimplexCutIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
       let xs := List.ofFn (fun i => -V (σ i))
       L ((xs.take k).prod * B * (xs.drop k).prod)) =
       L (coeff (fun s => V (c + s)) k (β - c) * B * coeff V (n - k) c) := by
-  induction n generalizing k L β with
-  | zero =>
-      have hk0 : k = 0 := by omega
-      subst k
-      simp [orderedSimplexCutIntegral]
-  | succ n ih =>
-      cases k with
-      | zero =>
-          let M : A →L[ℂ] ℂ := L.comp ((ContinuousLinearMap.mul ℂ A) B)
-          simpa [orderedSimplexCutIntegral, M, ContinuousLinearMap.comp_apply,
-            ContinuousLinearMap.mul_apply'] using
-            orderedSimplexIntegral_map_prod V hV M (n + 1) c
-      | succ k =>
-          have hkn : k ≤ n := by omega
-          have boundary (t : ℝ) :
-              orderedSimplexCutIntegral n k c t (fun rest =>
-                let xs := List.ofFn (fun i => -V ((Fin.cons t rest : Fin (n + 1) → ℝ) i))
-                L ((xs.take (k + 1)).prod * B * (xs.drop (k + 1)).prod)) =
-              L ((-V t) * (coeff (fun s => V (c + s)) k (t - c) * B * coeff V (n - k) c)) := by
-            let M : A →L[ℂ] ℂ := L.comp ((ContinuousLinearMap.mul ℂ A) (-V t))
-            simpa [M, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, mul_assoc,
-              ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply'] using
-              ih (L := M) (k := k) hkn (β := t)
-          have hW : Continuous (fun s => V (c + s)) := hV.comp (continuous_const.add continuous_id)
-          have hc := (continuous_coeff hW k).comp (continuous_id.sub (continuous_const (y := c)))
-          have hg := L.continuous.comp (hV.neg.mul ((hc.mul_const B).mul_const (coeff V (n - k) c)))
-          have hinner := hg.intervalIntegrable c β (μ := MeasureTheory.volume)
-          have houter := (hg.congr (fun t => (boundary t).symm)).intervalIntegrable c β
-            (μ := MeasureTheory.volume)
-          rw [orderedSimplexCutIntegral, intervalIntegral.integral_congr (fun t _ => boundary t)]
-          simpa only [mul_assoc, Nat.succ_sub_succ_eq_sub] using
-            integral_map_shifted_coeff_succ V hV L (B * coeff V (n - k) c) k c β
+  let M := ContinuousLinearMap.mul ℂ A B
+  have h (F : A →L[ℂ] ℂ) := orderedSimplexIntegral_map_prod V hV (F.comp M) (n - k) c
+  simpa only [orderedSimplexCutIntegral, mul_assoc] using
+    orderedSimplexBlockIntegral_map_prod V hV L n k hk c β
+      (fun r => orderedSimplexIntegral r c) (fun xs => B * xs.prod) (B * coeff V (n - k) c) h
 
 /-- A sector for two fixed insertion times factors into three interval
 Dyson coefficients in the original operator order. Each interval has its
@@ -142,43 +151,14 @@ theorem orderedSimplexTwoCutIntegral_map_prod (V : ℝ → A) (hV : Continuous V
       L ((xs.take k).prod * B * (((xs.drop k).take m).prod * C * (xs.drop (k + m)).prod))) =
       L (coeff (fun s => V (d + s)) k (β - d) * B *
         (coeff (fun s => V (c + s)) m (d - c) * C * coeff V (n - k - m) c)) := by
-  induction n generalizing k L β with
-  | zero =>
-      have hk0 : k = 0 := by omega
-      have hm0 : m = 0 := by omega
-      subst k
-      subst m
-      simp [orderedSimplexTwoCutIntegral, orderedSimplexCutIntegral]
-  | succ n ih =>
-      cases k with
-      | zero =>
-          have hm : m ≤ n + 1 := by omega
-          let M : A →L[ℂ] ℂ := L.comp ((ContinuousLinearMap.mul ℂ A) B)
-          simpa [orderedSimplexTwoCutIntegral, M, ContinuousLinearMap.comp_apply,
-            ContinuousLinearMap.mul_apply'] using
-            orderedSimplexCutIntegral_map_prod V hV M C (n + 1) m hm c d
-      | succ k =>
-          have hkn : k + m ≤ n := by omega
-          let D := coeff (fun s => V (c + s)) m (d - c) * C * coeff V (n - k - m) c
-          have boundary (t : ℝ) :
-              orderedSimplexTwoCutIntegral n k m c d t (fun rest =>
-                let xs := List.ofFn (fun i => -V ((Fin.cons t rest : Fin (n + 1) → ℝ) i))
-                L ((xs.take (k + 1)).prod * B *
-                  (((xs.drop (k + 1)).take m).prod * C * (xs.drop (k + 1 + m)).prod))) =
-              L ((-V t) * (coeff (fun s => V (d + s)) k (t - d) * B * D)) := by
-            let M : A →L[ℂ] ℂ := L.comp ((ContinuousLinearMap.mul ℂ A) (-V t))
-            simpa [M, D, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, Nat.succ_add, mul_assoc,
-              ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply'] using
-              ih (L := M) (k := k) hkn (β := t)
-          have hW : Continuous (fun s => V (d + s)) := hV.comp (continuous_const.add continuous_id)
-          have hc := (continuous_coeff hW k).comp (continuous_id.sub (continuous_const (y := d)))
-          have hg := L.continuous.comp (hV.neg.mul ((hc.mul_const B).mul_const D))
-          have hinner := hg.intervalIntegrable d β (μ := MeasureTheory.volume)
-          have houter := (hg.congr (fun t => (boundary t).symm)).intervalIntegrable d β
-            (μ := MeasureTheory.volume)
-          rw [orderedSimplexTwoCutIntegral, intervalIntegral.integral_congr (fun t _ => boundary t)]
-          simpa only [D, mul_assoc, Nat.succ_sub_succ_eq_sub] using
-            integral_map_shifted_coeff_succ V hV L (B * D) k d β
+  let M := ContinuousLinearMap.mul ℂ A B
+  have h (F : A →L[ℂ] ℂ) :=
+    orderedSimplexCutIntegral_map_prod V hV (F.comp M) C (n - k) m (by omega) c d
+  simpa only [orderedSimplexTwoCutIntegral, List.drop_drop, mul_assoc] using
+    orderedSimplexBlockIntegral_map_prod V hV L n k (by omega) d β
+      (fun r => orderedSimplexCutIntegral r m c d)
+      (fun xs => B * ((xs.take m).prod * C * (xs.drop m).prod))
+      (B * (coeff (fun s => V (c + s)) m (d - c) * C * coeff V (n - k - m) c)) h
 
 end
 end Dyson
