@@ -17,6 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.FDeriv.Star
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Adjoint
@@ -429,7 +430,7 @@ theorem berryCurvature_eq_connection_curl {Lstar : Submodule ℤ K}
     Complex.add_im, Complex.sub_im, Complex.mul_re, Complex.I_re, Complex.I_im,
     zero_mul, one_mul]
   have hc' := congrArg Complex.im hc
-  simp only [Complex.sub_im, mul_assoc] at hc'
+  simp only [Complex.sub_im] at hc'
   linear_combination -hc'
 
 open ContinuousLinearMap in
@@ -456,6 +457,65 @@ theorem berryCurvature_eq_fderiv_trace {Lstar : Submodule ℤ K}
     exact DFunLike.congr_fun hd.fderiv w
   rw [htr B hB, htr A hA]
   exact P.berryCurvature_eq_connection_curl k u v _ _ _ _ hu hv hMC
+
+open ContinuousLinearMap in
+/-- A smooth frame on the covering space identifies the projector with a
+fixed occupied subspace. Its inverse need not be periodic. -/
+theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
+    (P : PeriodicBlochProjector (H := H) Lstar) (k u v : K)
+    (U V : K → H →L[ℂ] H) (p : H →L[ℂ] H)
+    (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V)
+    (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
+    (hP : ∀ x, P.projector x * U x = U x * p) :
+    -P.berryCurvature k u v =
+      fderiv ℝ (fun x => (finiteDimensionalOperatorTrace
+        (P.projector x * (fderiv ℝ U x v * V x))).im) k u -
+      fderiv ℝ (fun x => (finiteDimensionalOperatorTrace
+        (P.projector x * (fderiv ℝ U x u * V x))).im) k v := by
+  let d (w : K) (x : K) := fderiv ℝ U x w
+  let A (w : K) (x : K) := d w x * V x
+  have hu := hU.differentiable (by simp) k
+  have hd : DifferentiableAt ℝ (fderiv ℝ U) k :=
+    (hU.fderiv_right (m := 1) (by simp)).differentiable (by simp) k
+  have hdw (w : K) : DifferentiableAt ℝ (d w) k :=
+    hd.clm_apply (differentiableAt_const w)
+  have hA (w : K) : DifferentiableAt ℝ (A w) k := (hdw w).mul (hV k)
+  have hAU (w x : K) : A w x * U x = d w x := by
+    unfold A
+    rw [mul_assoc, hVU, mul_one]
+  have hcomm (w : K) :
+      P.directionalDerivative k w = A w k * P.projector k - P.projector k * A w k := by
+    have hp := P.smooth.differentiable (by simp) k
+    have he := congrArg (fun F : K → H →L[ℂ] H => fderiv ℝ F k w) (funext hP)
+
+    rw [fderiv_fun_mul' hp hu, fderiv_fun_mul' hu (differentiableAt_const p),
+      fderiv_const_apply] at he
+    change P.projector k * d w k + P.directionalDerivative k w * U k =
+      U k * 0 + d w k * p at he
+    rw [mul_zero, zero_add, ← hAU w k, mul_assoc _ (U k) p, ← hP,
+      ← mul_assoc, ← mul_assoc] at he
+    have ht := congrArg (fun X => X * V k) he
+
+    rw [add_mul, mul_assoc _ (U k), mul_assoc _ (U k), mul_assoc _ (U k),
+      hUV, mul_one, mul_one, mul_one] at ht
+    exact eq_sub_of_add_eq' ht
+  apply P.berryCurvature_eq_fderiv_trace k u v (A u) (A v) (hA u) (hA v) (hcomm u) (hcomm v)
+  have hcross (w r : K) :
+      A w k * d r k + fderiv ℝ (A w) k r * U k = fderiv ℝ (fderiv ℝ U) k r w := by
+    have he := congrArg (fun F : K → H →L[ℂ] H => fderiv ℝ F k r) (funext (hAU w))
+    unfold d at he
+    rw [fderiv_fun_mul' (hA w) hu, fderiv_clm_apply hd (differentiableAt_const w),
+      fderiv_const_apply] at he
+    change A w k * d r k + fderiv ℝ (A w) k r * U k =
+      fderiv ℝ U k 0 + fderiv ℝ (fderiv ℝ U) k r w at he
+    rwa [map_zero, zero_add] at he
+  have he := (hcross v u).trans ((hU.contDiffAt.isSymmSndFDerivAt (by simp) u v).trans
+    (hcross u v).symm)
+  rw [← hAU u k, ← hAU v k, ← mul_assoc, ← mul_assoc, ← add_mul, ← add_mul] at he
+  have ht := congrArg (fun X => X * V k) he
+
+  rw [mul_assoc, mul_assoc, hUV, mul_one, mul_one] at ht
+  exact sub_eq_sub_iff_add_eq_add.mpr (by simpa only [add_comm] using ht)
 
 section ChernIntegral
 
@@ -563,7 +623,6 @@ private theorem edge_transport (a : ℝ → ℝ) (ha : Continuous a) (z : ℝ �
     1 (Set.right_mem_Icc.mpr zero_le_one)
   unfold w at he
   have h := congrArg (fun c => Complex.exp (A 1 * Complex.I) * c) he
-  dsimp only at h
   rw [← mul_assoc, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_mul] at h
   simpa [A] using h
 
