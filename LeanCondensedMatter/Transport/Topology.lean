@@ -72,7 +72,7 @@ structure PeriodicBlochHamiltonian (Lstar : Submodule ℤ K) where
   /-- Reciprocal-lattice periodicity on the covering momentum space. -/
   periodic : ∀ (G : Lstar) (k : K), hamiltonian (G +ᵥ k) = hamiltonian k
   /-- Smooth momentum dependence. -/
-  smooth : ContDiff ℝ ⊤ hamiltonian
+  smooth : ContDiff ℝ ∞ hamiltonian
 
 namespace PeriodicBlochHamiltonian
 
@@ -109,7 +109,7 @@ structure PeriodicBlochProjector (Lstar : Submodule ℤ K) where
   /-- Reciprocal-lattice periodicity on the covering momentum space. -/
   periodic : ∀ (G : Lstar) (k : K), projector (G +ᵥ k) = projector k
   /-- Smooth momentum dependence. -/
-  smooth : ContDiff ℝ ⊤ projector
+  smooth : ContDiff ℝ ∞ projector
 
 /-- Finite-band clean Bloch data with an explicitly supplied occupied spectral projector.
 
@@ -973,7 +973,7 @@ theorem exists_int_chernIntegral_unitSquare
       ⟨by nlinarith [sq_nonneg (x.1-1), sq_nonneg x.2, sq_nonneg x.1],
       by nlinarith [sq_nonneg (x.2-1), sq_nonneg x.1, sq_nonneg x.2]⟩⟩
   obtain ⟨U, hU, hu⟩ := exists_unitary_frame_of_exhaustion P.projector
-    (P.smooth.of_le le_top) P.isStarProjection r hr hn hk
+    P.smooth P.isStarProjection r hr hn hk
   exact P.exists_int_chernIntegral_of_frame U (fun x => star (U x)) (P.projector 0)
     hU (hU.differentiable (by simp)).star (fun x => (hu x).2.1)
     (fun x => (hu x).1) (fun _ => rfl) (fun x => (hu x).2.2) hx hy
@@ -1011,6 +1011,31 @@ theorem berryCurvature_map_basis (e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) (k : 
     map_smul ((ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)).restrictScalars ℝ) a X
   rw [hcomm, mul_smul_comm, ht, Complex.real_smul]
   exact mul_left_comm _ _ _
+
+
+/-- The signed curvature integral on the Brillouin quotient, written using
+representatives and the unnormalized wave-vector volume. The ordered axes
+are fixed on the cover. A fundamental domain counts the quotient once. -/
+theorem chernIntegral_on_quotient (F : Set (ℝ × ℝ))
+    (hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F) :
+    ∃ Ω : ((ℝ × ℝ) ⧸ Lstar.toAddSubgroup) → ℝ,
+      (∀ k : ℝ × ℝ, Ω k = P.berryCurvature k (1, 0) (0, 1)) ∧
+      IntegrableOn (fun k : ℝ × ℝ => Ω k) F ∧
+      P.chernIntegral F hi = -(∫ k in F, Ω k) / (2 * π) := by
+  let Ω := fun q : ((ℝ × ℝ) ⧸ Lstar.toAddSubgroup) =>
+    P.berryCurvature (Quotient.out q) (1, 0) (0, 1)
+  have h (k : ℝ × ℝ) : Ω k = P.berryCurvature k (1, 0) (0, 1) := by
+    let q : ((ℝ × ℝ) ⧸ Lstar.toAddSubgroup) := k
+    have hg : Quotient.out q - k ∈ Lstar :=
+      (QuotientAddGroup.eq_iff_sub_mem (N := Lstar.toAddSubgroup) (x := Quotient.out q) (y := k)).mp (Quotient.out_eq q)
+    have he := P.berryCurvature_periodic ⟨_, hg⟩ k (1, 0) (0, 1)
+    change P.berryCurvature (Quotient.out q - k + k) _ _ = _ at he
+    rw [sub_add_cancel] at he
+    exact he
+  have hi' : IntegrableOn (fun k : ℝ × ℝ => Ω k) F := by
+    simp only [h]
+    exact hi
+  exact ⟨Ω, h, hi', by simp only [chernIntegral, h]⟩
 
 private theorem integral_change_variables_integer
     (e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ))

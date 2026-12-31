@@ -68,7 +68,8 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
     have _ht' : (T.energy j - T.energy i) ^ 2 ≠ 0 := _hr
     rw [ite_eq_right (show T.energy i ≠ T.energy j from he)]
     by_cases hi : E i < S.fermiLevel <;> by_cases hj : E j < S.fermiLevel <;>
-      simp [T, blochCurrentTable, G, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
+      simp only [G, hi, hj, dite_true, dite_false] <;>
+      simp [T, blochCurrentTable, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
       ring
   have hw : (S.interbandHallWeightInBasis k u v b E).re =
       ∑ i, ∑ j, (G X Y i j - G Y X j i) := by
@@ -84,7 +85,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
       apply Finset.sum_congr rfl
       intro j _
       by_cases hj : E j < S.fermiLevel
-      · simp [hi, hj, G]
+      · simp only [G, dite_eq_left hi, dite_eq_left hj, Complex.zero_im, sub_zero]
       · have _hd : E i - E j ≠ 0 :=
           sub_ne_zero.mpr (ne_of_lt (hi.trans_le (le_of_not_gt hj)))
         have _hd2 : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ _hd
@@ -92,7 +93,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
           ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
           Complex.mul_im, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
         ring
-    · simp [hi, G]
+    · simp only [G, dite_eq_right hi, Complex.zero_im, sub_zero, Finset.sum_const_zero]
   rw [hw]
   change finiteLehmannDCSpectralCoefficient ⟨1, one_pos⟩ hbar T = _
   unfold finiteLehmannDCSpectralCoefficient
@@ -126,7 +127,6 @@ theorem tendsto_blochCurrentTable_dc
   rw [S.finiteLehmannDCSpectralCoefficient_blochCurrentTable,
     S.interbandHallWeightInBasis_eq_neg_berryCurvature k u v b E he,
     S.interbandHallWeight_eq_neg_berryCurvature, Complex.neg_re, Complex.ofReal_re]
-
 
 /-- Clean finite-band conductivity in a wave-vector fiber, with the
 static current response subtracted and positive adiabatic switching. -/
