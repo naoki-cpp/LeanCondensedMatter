@@ -51,34 +51,46 @@ theorem hasSum_weighted_mul_right {ι : Type*} {w : ι → R} {f : ι → A} {F 
   exact ⟨hf.1.mul_right B, Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
     (fun _ => norm_mul_le _ _) (hf.2.mul_right ‖B‖)⟩
 
-private theorem pow_smul_convolution (lam : R) (f g : ℕ → A) (n : ℕ) :
-    lam ^ n • (∑ k ∈ Finset.range (n + 1), f k * g (n - k)) =
-      ∑ k ∈ Finset.range (n + 1), (lam ^ k • f k) * (lam ^ (n - k) • g (n - k)) := by
-  rw [Finset.smul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-  rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_add, Nat.add_sub_of_le hkn]
-
-/-- Ordered convolution preserves absolute convergence, so it can be iterated
-for any number of insertions without commuting the operators. -/
-theorem hasSum_pow_smul_cauchy {f g : ℕ → A} {F G : A} (lam : R)
-    (hf : HasSum (fun n => lam ^ n • f n) F ∧ Summable (fun n => ‖lam ^ n • f n‖))
-    (hg : HasSum (fun n => lam ^ n • g n) G ∧ Summable (fun n => ‖lam ^ n • g n‖)) :
-    HasSum (fun n => lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)) (F * G) ∧
-      Summable (fun n => ‖lam ^ n • ∑ k ∈ Finset.range (n + 1), f k * g (n - k)‖) := by
-  let x := fun k : ℕ => lam ^ k • f k
-  let y := fun k : ℕ => lam ^ k • g k
-  simp_rw [pow_smul_convolution lam f g]
-  have hxs : Summable x := hf.1.summable
-  have hys : Summable y := hg.1.summable
-  have hs := hasSum_sum_range_mul_of_summable_norm' (f := x) (g := y) hf.2 hxs hg.2 hys
-  have hx : ∑' k, x k = F := hf.1.tsum_eq
-  have hy : ∑' k, y k = G := hg.1.tsum_eq
-  rw [hx, hy] at hs
-  exact ⟨hs, summable_norm_sum_mul_range_of_summable_norm (f := x) (g := y) hf.2 hg.2⟩
-
 end
+
+/-- A continuous bilinear map convolves absolutely convergent power series.
+Absolute convergence of the result permits repeated ordered products. -/
+theorem hasSum_pow_smul_cauchy {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    [NormedAddCommGroup G] [NormedSpace 𝕜 G] [CompleteSpace G]
+    {f : ℕ → E} {g : ℕ → F} {u : E} {v : F} (z : 𝕜) (B : E →L[𝕜] F →L[𝕜] G)
+    (hf : HasSum (fun i => z ^ i • f i) u ∧ Summable (fun i => ‖z ^ i • f i‖))
+    (hg : HasSum (fun j => z ^ j • g j) v ∧ Summable (fun j => ‖z ^ j • g j‖)) :
+    HasSum (fun n => z ^ n • ∑ k ∈ Finset.range (n + 1), B (f k) (g (n - k))) (B u v) ∧
+      Summable (fun n => ‖z ^ n • ∑ k ∈ Finset.range (n + 1), B (f k) (g (n - k))‖) := by
+  let x (i : ℕ) := z ^ i • f i
+  let y (j : ℕ) := z ^ j • g j
+  have bound : Summable fun ij : ℕ × ℕ => ‖B‖ * ‖x ij.1‖ * ‖y ij.2‖ :=
+    (hf.2.mul_left ‖B‖).mul_of_nonneg hg.2 (fun _ => mul_nonneg (norm_nonneg _) (norm_nonneg _))
+      (fun _ => norm_nonneg _)
+  have hs : Summable fun ij : ℕ × ℕ => B (x ij.1) (y ij.2) :=
+    Summable.of_norm_bounded bound fun _ => B.le_opNorm₂ _ _
+  have h := hs.hasSum.prod_fiberwise (g := fun i => B (x i) v)
+    (fun i => hg.1.map (B (x i)) (B (x i)).continuous)
+  have ht : HasSum (fun ij : ℕ × ℕ => B (x ij.1) (y ij.2)) (B u v) :=
+    h.unique (hf.1.map (B.flip v) (B.flip v).continuous) ▸ hs.hasSum
+  have hw (n : ℕ) : z ^ n • (∑ k ∈ Finset.range (n + 1), B (f k) (g (n - k))) =
+      ∑ ij ∈ Finset.antidiagonal n, B (x ij.1) (y ij.2) := by
+    rw [← Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => B (f i) (g j)),
+      Finset.smul_sum]
+    refine Finset.sum_congr rfl fun ij hij => ?_
+    simp only [x, y, map_smul, smul_apply, smul_smul, ← pow_add]
+    rw [add_comm ij.2 ij.1, Finset.mem_antidiagonal.mp hij]
+  simp_rw [hw]
+  constructor
+  · refine (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.hasSum_iff.mpr ht).sigma ?_
+    intro n
+    rw [← Finset.sum_finset_coe]
+    exact hasSum_fintype _
+  · have hb := summable_sum_mul_antidiagonal_of_summable_mul
+      (f := fun i => ‖B‖ * ‖x i‖) (g := fun j => ‖y j‖) bound
+    refine hb.of_nonneg_of_le (fun _ => norm_nonneg _) fun n => ?_
+    exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => B.le_opNorm₂ _ _)
 
 /-- The Taylor coefficients of a continuous bilinear pairing are the Cauchy
 product of the two local expansions, with no basis required in either space. -/
@@ -94,28 +106,13 @@ theorem HasFPowerSeriesAt.bilinear_pairing {E F : Type*}
   filter_upwards [hasFPowerSeriesAt_iff.mp hf, hasFPowerSeriesAt_iff.mp hg,
     Metric.eball_mem_nhds 0 hf.radius_pos, Metric.eball_mem_nhds 0 hg.radius_pos]
     with z hx hy hp hq
-  let x (i : ℕ) := z ^ i • p.coeff i
-  let y (j : ℕ) := z ^ j • q.coeff j
-  have sx : Summable fun i => ‖x i‖ := by
+  have sx : Summable fun i => ‖z ^ i • p.coeff i‖ := by
     simpa only [FormalMultilinearSeries.apply_eq_pow_smul_coeff] using p.summable_norm_apply hp
-  have sy : Summable fun j => ‖y j‖ := by
+  have sy : Summable fun j => ‖z ^ j • q.coeff j‖ := by
     simpa only [FormalMultilinearSeries.apply_eq_pow_smul_coeff] using q.summable_norm_apply hq
-  have hs : Summable fun ij : ℕ × ℕ => B (x ij.1) (y ij.2) := by
-    refine Summable.of_norm_bounded
-      ((sx.mul_left ‖B‖).mul_of_nonneg sy (fun i => mul_nonneg (norm_nonneg _) (norm_nonneg _))
-        (fun _ => norm_nonneg _)) ?_
-    exact fun ij => B.le_opNorm₂ _ _
-  have ht : HasSum (fun ij : ℕ × ℕ => B (x ij.1) (y ij.2)) (B (f (a + z)) (g (a + z))) := by
-    have h := hs.hasSum.prod_fiberwise (g := fun i => B (x i) (g (a + z)))
-      (fun i => hy.map (B (x i)) (B (x i)).continuous)
-    exact h.unique (hx.map (B.flip (g (a + z))) (B.flip (g (a + z))).continuous) ▸ hs.hasSum
-  refine (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd.hasSum_iff.mpr ht).sigma ?_
-  intro n
-  rw [FormalMultilinearSeries.coeff_ofScalars, Finset.smul_sum, ← Finset.sum_finset_coe]
-  refine (hasSum_fintype _).congr_fun fun ij => ?_
-  change B (x ij.val.1) (y ij.val.2) = z ^ n • B (p.coeff ij.val.1) (q.coeff ij.val.2)
-  simp only [x, y, map_smul, smul_apply, smul_smul, ← pow_add]
-  rw [add_comm ij.val.2 ij.val.1, Finset.mem_antidiagonal.mp ij.property]
+  simp only [FormalMultilinearSeries.coeff_ofScalars,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => B (p.coeff i) (q.coeff j))]
+  exact (hasSum_pow_smul_cauchy (f := p.coeff) (g := q.coeff) z B ⟨hx, sx⟩ ⟨hy, sy⟩).1
 
 /-- A real or complex scalar power series summing to `f` everywhere has infinite radius.
 Summability at each nonnegative real argument gives the required norm bound. -/

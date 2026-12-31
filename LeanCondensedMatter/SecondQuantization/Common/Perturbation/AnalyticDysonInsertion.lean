@@ -55,6 +55,7 @@ theorem hasSum_dysonOneInsertionTraceCoeff (energy : Config → ℝ)
         (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
           NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam))) := by
   have hAll := hasSum_pow_smul_cauchy lam
+    (ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config))
     (hasSum_weighted_mul_right A (hasSum_dysonPropagatorCoeff energy V ha lam))
     (hasSum_dysonPropagatorCoeff energy V hb lam)
   exact hAll.1.map_weighted ContinuousLinearMap.finiteDimensionalOperatorTrace
@@ -84,9 +85,12 @@ theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
           (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam) * B) *
           NormedSpace.exp ((-c) • continuousInteractingHamiltonian energy V lam))) := by
   have hAB := hasSum_pow_smul_cauchy lam
+    (ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config))
     (hasSum_weighted_mul_right A (hasSum_dysonPropagatorCoeff energy V ha lam))
     (hasSum_weighted_mul_right B (hasSum_dysonPropagatorCoeff energy V hb lam))
-  have hAll := hasSum_pow_smul_cauchy lam hAB (hasSum_dysonPropagatorCoeff energy V hc lam)
+  have hAll := hasSum_pow_smul_cauchy lam
+    (ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config)) hAB
+    (hasSum_dysonPropagatorCoeff energy V hc lam)
   exact hAll.1.map_weighted ContinuousLinearMap.finiteDimensionalOperatorTrace
 
 /-- The actual one-insertion thermal trace has the Dyson convolution as
