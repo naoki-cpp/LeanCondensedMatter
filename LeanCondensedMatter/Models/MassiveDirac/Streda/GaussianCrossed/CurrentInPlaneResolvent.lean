@@ -218,33 +218,59 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
   push_cast
   ring
 
-/-- At coincident sites the entire angular factor of the transverse Fourier current is
-`K₀(0)=2π`. The reversed y-current has the opposite x component, so this AR coefficient
-has the *same* sign as the RA transverse rung with source x. The single disorder-line
-factor is on the left; there is no division by `W` and no second angular measure. -/
-theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
-    (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
+/-- Along the radial x-axis the AR current consists of the transposed RA block
+in the zeroth harmonic and a traceless diagonal second harmonic. The latter
+does not contribute to either transverse component at any separation. -/
+theorem gaussianCrossed_inPlaneKernel_eq_transpose_add_quadrupole
+    (i j : Fin 2) (v m E η W hbar P r p : ℝ) [NeZero hbar] :
+    let R := finiteCutoffContinuumBornDysonRadialPauliData .retarded v m p E η W hbar P
+    let A := finiteCutoffContinuumBornDysonRadialPauliData .advanced v m p E η W hbar P
+    let c := InternalSpace.pauliSandwichInPlaneCoefficients R.1 A.1 (R.2 .z) (A.2 .z)
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+        (InternalSpace.inPlanePauliAxis i) j v m E η W hbar P r p =
+      (p : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar P *
+        (polarFourierAngularKernel 0 (p * r / hbar) * Matrix.planarRotationBlock c j i +
+          polarFourierAngularKernel 2 (p * r / hbar) * (A.2 .x * R.2 .x) *
+            (!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) i j) := by
+  intro R A c
+  have hswap : Matrix.planarRotationBlock
+      (InternalSpace.pauliSandwichInPlaneCoefficients A.1 R.1 (A.2 .z) (R.2 .z)) i j =
+      Matrix.planarRotationBlock c j i := by
+    rw [InternalSpace.pauliSandwichInPlane_swap]
+    rfl
+  rw [← hswap]
+  fin_cases i <;> fin_cases j <;>
+    simp [InternalSpace.inPlanePauliAxis,
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
+      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients, A, R] <;> ring
+
+/-- At coincident sites K₀(0) = 2π and K₂(0) = 0. The AR Fourier current with
+one disorder line is the transposed RA rung times the longitudinal dressing.
+The undivided identity also holds at zero disorder. -/
+theorem disorder_mul_gaussianCrossed_inPlaneCurrent_origin
+    (i j : Fin 2) (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
     (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-        .x 1 v m E η W hbar pMax 0 =
+        (InternalSpace.inPlanePauliAxis i) j v m E η W hbar pMax 0 =
       finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax *
-        finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax 1 := by
+        finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
+          j i v m E η W hbar pMax := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
-    .x 1 v m E η W hbar pMax 0 hη hW hP]
-  unfold finiteCutoffContinuumBornDysonCurrentRungVector
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
-    1 0 v m E η W hbar pMax hη hW hP]
+    (InternalSpace.inPlanePauliAxis i) j v m E η W hbar pMax 0 hη hW hP,
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
+      j i v m E η W hbar pMax hη hW hP]
   rw [← mul_assoc, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
-  simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-    weightedMomentumMeasurePrefactor, InternalSpace.integratedPauliSandwichCoefficients,
-    InternalSpace.pauliSandwichInPlaneCoefficients]
-  ring
+  have hk := gaussianCrossed_inPlaneKernel_eq_transpose_add_quadrupole i j v m E η W hbar pMax 0 p
+  dsimp only at hk
+  rw [hk]
+  fin_cases i <;> fin_cases j <;>
+    simp [finiteCutoffContinuumBornDysonRadialPauliData,
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
+      weightedMomentumMeasurePrefactor, InternalSpace.integratedPauliSandwichCoefficients] <;> ring
 
 /-- At the origin the x component of the reversed-minus-original y current is bounded
 in the *ordered* metallic limit: it tends to an explicit signed constant. Thus one power
@@ -322,9 +348,10 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     apply ((hf.const_mul (-2)).mul hy).congr'
     filter_upwards [self_mem_nhdsWithin] with η hη
     rw [hcoord]
-    have he := disorder_mul_gaussianCrossed_transverseCurrent_origin
+    have he := disorder_mul_gaussianCrossed_inPlaneCurrent_origin 0 1
       v m E η W hbar pMax (ne_of_gt hη) hWp.le hP
-    change (W : ℂ) * _ = longitudinalLadderFactor (R η W 0) * R η W 1 at he
+    change (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      .x 1 v m E η W hbar pMax 0 = longitudinalLadderFactor (R η W 0) * R η W 1 at he
     have hj := (eq_div_iff hWc).mpr ((mul_comm _ (W : ℂ)).trans he)
     rw [hj]
     ring
