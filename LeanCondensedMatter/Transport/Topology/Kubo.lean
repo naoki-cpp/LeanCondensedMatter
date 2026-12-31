@@ -14,12 +14,12 @@ variable {K H ι : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
   [FiniteDimensional ℂ H] {Lstar : Submodule ℤ K} (S : GappedBlochSystem (H := H) Lstar)
   [Fintype ι]
 
-open LinearResponse Filter Topology
+open LinearResponse Filter _root_.Topology
 
 /-- One wave-vector fiber of the clean zero-temperature Lehmann table.
 Both current vertices use the signed charge times the group velocity.
 The cell measure is applied after taking the pointwise dc limit. -/
-def blochCurrentTable (k u v : K) (b : OrthonormalBasis ι ℂ H)
+noncomputable def blochCurrentTable (k u v : K) (b : OrthonormalBasis ι ℂ H)
     (E : ι → ℝ) (e hbar : ℝ) (hhbar : 0 < hbar) : FiniteLehmannTable ι :=
   have _h := hhbar.ne'
   { energy := E
@@ -67,16 +67,16 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
     apply Finset.sum_congr rfl
     intro i _
     by_cases hi : E i < S.fermiLevel
-    · simp only [dif_pos hi, Complex.im_sum, ← Finset.sum_sub_distrib]
+    · simp only [dite_eq_left hi, Complex.im_sum, ← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl
       intro j _
       by_cases hj : E j < S.fermiLevel
       · simp [hi, hj, G]
       · have _hd : E i - E j ≠ 0 :=
           sub_ne_zero.mpr (ne_of_lt (hi.trans_le (le_of_not_gt hj)))
-        simp only [G, dif_pos hi, dif_neg hj, X, Y, ← Complex.ofReal_sub,
+        simp only [G, dite_eq_left hi, dite_eq_right hj, X, Y, ← Complex.ofReal_sub,
           ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
-          Complex.mul_im, Complex.mul_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
+          Complex.mul_im, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
         ring
     · simp [hi, G]
   rw [hw]
@@ -84,7 +84,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
   unfold finiteLehmannDCSpectralCoefficient
   rw [Fintype.sum_prod_type]
   simp only [pair, ← Finset.mul_sum, div_one]
-  field_simp [hhbar.ne'] <;> ring
+  field_simp [hhbar.ne']
 
 /-- Pointwise clean dc limit of the statically subtracted Lehmann
 response. The rate tends to zero from above before cell integration. -/
