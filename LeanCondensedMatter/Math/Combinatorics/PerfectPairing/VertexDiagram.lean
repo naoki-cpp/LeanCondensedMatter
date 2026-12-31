@@ -438,15 +438,10 @@ theorem reassemble_componentPartition (d : VertexDiagram Leg S) :
   have hleg (B : π.parts) (p : Σ v : ↥(B : Finset α), Leg ((F B).1 v)) :
       e.symm ⟨B, p⟩ = (d.includeLegEquiv (π.le B.2) p).val :=
     Sigma.ext rfl (assemblyLegEquiv_symm_snd π F B p)
-  have hp : (reassemble π F).2 = d.2 := by
-    apply Subtype.ext
-    apply Equiv.ext
-    intro p
-    obtain ⟨⟨B, q⟩, rfl⟩ := e.symm.surjective p
-    erw [PairingOn.sigmaCongrRight_transport_partner (fun C => (F C).2) e B q]
-    rw [hleg, hleg]
-    exact (d.restrictComponent_partner B.2 q).symm
-  exact congrArg (Sigma.mk d.1) hp
+  refine congrArg (Sigma.mk d.1)
+    (PairingOn.sigmaCongrRight_transport_eq (fun B => (F B).2) e d.2 fun B q => ?_)
+  rw [hleg, hleg]
+  exact (d.restrictComponent_partner B.2 q).symm
 
 /-- Restriction of a reassembled diagram to an input block recovers that block. -/
 theorem restrictComponent_reassemble

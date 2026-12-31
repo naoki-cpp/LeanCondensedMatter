@@ -356,25 +356,6 @@ theorem ComponentAssembly.assembleDiagram_vertexLabel
 
 end
 
-/-- Independent block assembly retains labels and pairing partners. -/
-private theorem ComponentAssembly.assembleDiagram_injective
-    {ExternalLabel InternalLabel : Type*} (S : Finset (Fin N)) :
-    Function.Injective (ComponentAssembly.assembleDiagram (r := r) (ExternalLabel := ExternalLabel)
-      (InternalLabel := InternalLabel) π heven σ S) := by
-  intro F G h
-  funext B
-  apply VertexDiagram.EvenBlocks.ext
-  · funext e
-    simpa only [(ComponentAssembly.assembleDiagram_externalLabel π heven σ)] using
-      congrArg (fun d => d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, e⟩)) h
-  · funext v
-    simpa only [(ComponentAssembly.assembleDiagram_vertexLabel π heven σ)] using
-      congrArg (fun d => d.vertexLabel (((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩)) h
-  · have hp := congrArg VertexDiagram.EvenBlocks.pairing h
-    simp only [ComponentAssembly.assembleDiagram_pairing] at hp
-    exact congrFun ((PairingOn.sigmaFiberEquiv (ComponentAssembly.legEquiv (r := r) π heven σ S)).injective
-      (a₁ := fun C => (F C).pairing) (a₂ := fun C => (G C).pairing) (Subtype.ext hp)) B
-
 section
 
 variable {ExternalLabel InternalLabel M : Type*}
@@ -505,10 +486,21 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       ComponentAssembly.componentPartition_assembleDiagram π heven σ S (fun B => (F B).1) (fun B => (F B).2.preconnected)⟩) ?_
   constructor
   · intro F G h
+    have he : ComponentAssembly.assembleDiagram π heven σ S (fun B => (F B).1) =
+        ComponentAssembly.assembleDiagram π heven σ S (fun B => (G B).1) := congrArg Subtype.val h
     funext B
     apply Subtype.ext
-    exact congrFun (ComponentAssembly.assembleDiagram_injective π heven σ S
-      (a₁ := fun B => (F B).1) (a₂ := fun B => (G B).1) (congrArg Subtype.val h)) B
+    apply VertexDiagram.EvenBlocks.ext
+    · funext i
+      simpa only [ComponentAssembly.assembleDiagram_externalLabel] using
+        congrArg (fun d => d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)) he
+    · funext v
+      simpa only [ComponentAssembly.assembleDiagram_vertexLabel] using
+        congrArg (fun d => d.vertexLabel ((ComponentAssembly.interactionEquiv σ S).symm ⟨B, v⟩)) he
+    · have hp := congrArg VertexDiagram.EvenBlocks.pairing he
+      simp only [ComponentAssembly.assembleDiagram_pairing] at hp
+      exact congrFun ((PairingOn.sigmaFiberEquiv (ComponentAssembly.legEquiv (r := r) π heven σ S)).injective
+        (a₁ := fun C => (F C).1.pairing) (a₂ := fun C => (G C).1.pairing) (Subtype.ext hp)) B
   · rintro ⟨d, hlayout⟩
     let e := ComponentAssembly.legEquiv (r := r) π heven σ S
     have hreach : ∀ a b, d.vertexGraph.Reachable a b ↔

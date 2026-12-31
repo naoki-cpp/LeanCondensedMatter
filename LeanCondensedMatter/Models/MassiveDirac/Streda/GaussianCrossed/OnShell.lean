@@ -73,7 +73,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
-    let p := √((E ^ 2 - m ^ 2) / v ^ 2)
+    let p := metallicFermiRadius v m E hv hmetal.le
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock (_hbar_ne := ⟨hh⟩)
@@ -87,10 +87,9 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
   let s := p * r / ℏ
   let N := polarPauliMatrix E b m
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
-  have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hb : b ^ 2 = E ^ 2 - m ^ 2 := by
-    rw [show b = v * p from rfl, mul_pow, Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)),
-      mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
+    rw [show b = v * p from rfl, mul_pow]
+    exact sq_mul_metallicFermiRadius_sq v m E hv hmetal.le
   have _hk : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have _hD : (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 ≠ 0 := by
     have hE := (abs_nonneg m).trans_lt hmetal
@@ -153,7 +152,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
       (N θ * ((1 - κ)⁻¹ • inPlanePauli i) * N θ) j k =
       (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
     rw [mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul, mul_left_comm]
-  simp only [show √((E ^ 2 - m ^ 2) / v ^ 2) = p from rfl,
+  simp only [show metallicFermiRadius v m E hv hmetal.le = p from rfl,
     show (↑(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)) : ℂ) =
       κ from rfl] at ht
   have entry (θ : ℝ) :

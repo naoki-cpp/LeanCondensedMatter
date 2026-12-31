@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface
 import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Math.Analysis.Fourier.PauliHarmonics
@@ -900,7 +901,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
       (nhds (Real.pi •
         ((E0 : ℂ) *
           (polarFourierAngularKernel 2)
-            (Real.sqrt ((probeEnergy ^ 2 - m ^ 2) / v ^ 2) * radius / hbar)))) := by
+            (metallicFermiRadius v m probeEnergy hvelocity hmetal.le * radius / hbar)))) := by
   letI : NeZero v := ⟨hvelocity⟩
   dsimp only
   let E0 : ℝ := probeEnergy ^ 2 - m ^ 2
@@ -941,12 +942,11 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
       v m probeEnergy hbar pMax hvelocity hmetal hcutoff).2.1
   have hResult := hPole.comp hWidth
-  have hpos : 0 ≤ E0 / v ^ 2 := by
-    apply div_nonneg _ (sq_pos_of_ne_zero hvelocity).le
-    unfold E0
-    rw [← sq_abs m]
-    nlinarith [abs_nonneg m]
-  simpa only [factor, width, add_zero, max_eq_right hpos, Function.comp_def, mul_assoc] using hResult
+  have hsq : E0 / v ^ 2 = metallicFermiRadius v m probeEnergy hvelocity hmetal.le ^ 2 :=
+    (metallicFermiRadius_sq v m probeEnergy hvelocity hmetal.le).symm
+  simpa only [factor, width, add_zero, hsq, max_eq_right (sq_nonneg _),
+    Real.sqrt_sq (metallicFermiRadius_nonneg v m probeEnergy hvelocity hmetal.le),
+    Function.comp_def, mul_assoc] using hResult
 
 
 /-- The **physical moving-center K2 regular factor** converges
@@ -1925,7 +1925,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
       (p * Real.cos θ) (p * Real.sin θ) E q.2 q.1 ℏ P
     let V (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
       v m E q.2 q.1 ℏ P • InternalSpace.inPlanePauli s
-    let p₀ := Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
+    let p₀ := metallicFermiRadius v m E hv hmetal.le
     let S (θ : ℝ) := (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ + (((v * p₀ * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)
     let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) * finiteCutoffMomentumPolarInverseFourier ℏ P
@@ -1937,12 +1937,9 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   letI : NeZero v := ⟨hv⟩
   intro l G V p₀ S κ
   have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
-  have hΔ : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hv2 := sq_pos_of_ne_zero hv
-  have hp₀ : 0 < p₀ := Real.sqrt_pos.2 (div_pos hΔ hv2)
-  have hshell : v ^ 2 * p₀ ^ 2 = E ^ 2 - m ^ 2 := by
-    dsimp only [p₀]
-    rw [Real.sq_sqrt (div_nonneg hΔ.le hv2.le), mul_div_cancel₀ _ hv2.ne']
+  have hp₀ : 0 < p₀ := metallicFermiRadius_pos v m E hv hmetal
+  have hshell : v ^ 2 * p₀ ^ 2 = E ^ 2 - m ^ 2 := sq_mul_metallicFermiRadius_sq v m E hv hmetal.le
   let N (u : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonZeroMomentumNumerator u v m E q.2 q.1 ℏ P
   let S₀ : InternalSpace.PauliMatrix := (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ
   obtain ⟨hr, he⟩ := finiteCutoffBornDyson_ordered_fourierData v m E ℏ P hP hmetal hcut

@@ -531,19 +531,14 @@ def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ)
     finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P hshell ‖z‖ *
     InternalSpace.inPlaneSpinRotation (-z.arg)
 
-private def onShellMomentum (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) : ℝ :=
-  have _hp : 0 ≤ (E ^ 2 - m ^ 2) / v ^ 2 :=
-    (div_pos (sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self _)))) (sq_pos_of_ne_zero hv)).le
-  Real.sqrt ((E ^ 2 - m ^ 2) / v ^ 2)
-
 private def onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) (θ : ℝ) : InternalSpace.PauliMatrix :=
-  let p₀ := onShellMomentum v m E hv hmetal
+  let p₀ := metallicFermiRadius v m E hv hmetal.le
   (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
     (((v * p₀ * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)
 
 private def onShellFourierPhase (v m E ℏ : ℝ) (hv : v ≠ 0) (_hh : ℏ ≠ 0)
     (hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
-  let p₀ := onShellMomentum v m E hv hmetal
+  let p₀ := metallicFermiRadius v m E hv hmetal.le
   Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ)))
 
 private theorem continuous_onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) :

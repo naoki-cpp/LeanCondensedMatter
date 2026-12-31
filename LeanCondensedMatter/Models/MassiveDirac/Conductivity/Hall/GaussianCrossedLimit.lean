@@ -117,7 +117,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
-    let p := √((E ^ 2 - m ^ 2) / v ^ 2)
+    let p := metallicFermiRadius v m E hv hmetal.le
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
       (_hv_ne := ⟨hv⟩) s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
@@ -372,17 +372,15 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
-  let p := √((E ^ 2 - m ^ 2) / v ^ 2)
+  let p := metallicFermiRadius v m E hv hmetal.le
   let k := p / ℏ
   let C : ℂ := ((4 * e ^ 2 / planckConstantFromReduced ℏ) *
     (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ)
   let g (s : ℝ) := Complex.besselJ 1 s * (Complex.besselJ 0 s + Complex.besselJ 2 s)
   have hE := (abs_nonneg m).trans_lt hmetal
-  have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
-  have hp : 0 < p := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
+  have hp : 0 < p := metallicFermiRadius_pos v m E hv hmetal
   have hk : 0 < k := div_pos hp hh
-  have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := by
-    rw [Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)), mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
+  have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := sq_mul_metallicFermiRadius_sq v m E hv hmetal.le
   have hg : Continuous g := by
     have hj (n : ℕ) : Continuous fun s : ℝ => Complex.besselJ n s :=
       continuous_iff_continuousAt.mpr fun x => (besselJ_nat_hasDerivAt n (x : ℂ)).comp_ofReal.continuousAt
@@ -627,21 +625,19 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
       (atTop.curry (atTop.curry (atBot.curry atBot))) (𝓝 0) := by
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh.ne'⟩
-  let p := √((E ^ 2 - m ^ 2) / v ^ 2)
+  let p := metallicFermiRadius v m E hv hmetal.le
   let k := p / ℏ
   let C : ℂ := -2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
     (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)
   have hE := (abs_nonneg m).trans_lt hmetal
-  have ha : 0 < E ^ 2 - m ^ 2 := by rw [← sq_abs m]; nlinarith [abs_nonneg m]
-  have hp : 0 < p := Real.sqrt_pos.mpr (div_pos ha (sq_pos_of_ne_zero hv))
+  have hp : 0 < p := metallicFermiRadius_pos v m E hv hmetal
   let f (P s : ℝ) := radialPV (max 2 (P / p)) (mixedBesselKernel s)
     (one_lt_shellCutoff _) (intervalIntegrable_shellMixed s (one_lt_shellCutoff _))
   have _hi (R P : ℝ) : IntervalIntegrable (f P) volume 0 (k * R) :=
     intervalIntegrable_radialPV_mixed _ _ (one_lt_shellCutoff _)
   let F (R P : ℝ) := C * ∫ s in (0 : ℝ)..k * R, f P s
   have hk : 0 < k := div_pos hp hh
-  have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := by
-    rw [Real.sq_sqrt (div_nonneg ha.le (sq_nonneg v)), mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
+  have hpsq : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2 := sq_mul_metallicFermiRadius_sq v m E hv hmetal.le
   have hR' : Tendsto (fun R : ℝ => k * R) atTop atTop := tendsto_id.const_mul_atTop hk
   have hP' : Tendsto (fun P => P / p) atTop atTop := by
     simpa only [id_eq, div_eq_mul_inv] using tendsto_id.atTop_mul_const (inv_pos.mpr hp)
