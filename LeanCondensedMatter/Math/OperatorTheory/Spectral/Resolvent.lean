@@ -34,6 +34,17 @@ theorem resolvent_intertwining_defect_eq {R : Type*} [Ring R]
   simp only [mul_sub, sub_mul, ← mul_assoc]
   rw [mul_assoc (L * Q), hM, mul_one, hL, one_mul]
 
+/-- When the square of an algebra element is scalar, the opposite shift gives a
+right inverse after division by the scalar difference of squares. -/
+theorem spectralShift_mul_inverse_of_mul_self_eq_smul_one
+    {𝕜 A : Type*} [Field 𝕜] [Ring A] [Algebra 𝕜 A]
+    (H : A) (z s : 𝕜) (hH : H * H = s • (1 : A)) (hne : z ^ 2 - s ≠ 0) :
+    (algebraMap 𝕜 A z - H) * ((z ^ 2 - s)⁻¹ • (algebraMap 𝕜 A z + H)) = 1 := by
+  rw [mul_smul_comm, sub_mul, mul_add, mul_add, (Algebra.commutes z H).eq,
+    add_comm (H * algebraMap 𝕜 A z) (H * H), add_sub_add_right_eq_sub,
+    ← map_mul, ← pow_two, hH, Algebra.algebraMap_eq_smul_one, ← sub_smul,
+    smul_smul, inv_mul_cancel₀ hne, one_smul]
+
 /-! ## Dissipative spectral shifts -/
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
