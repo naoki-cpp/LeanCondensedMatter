@@ -853,13 +853,6 @@ theorem heatOperator_injective
   rw [heatResolventFunction_of_pos _ hβ hp] at hr
   exact (Real.exp_pos _).ne' hr
 
-/-- On a nontrivial Hilbert space the heat operator is nonzero. -/
-theorem heatOperator_ne_zero [Nontrivial H]
-    (hA : IsSelfAdjoint A) (hm : HasFormLowerBound A m) (hβ : 0 < β) :
-    heatOperator A hA hm hβ ≠ 0 :=
-  fun h => LinearMap.ne_zero_of_injective (f := (heatOperator A hA hm hβ).toLinearMap)
-    (heatOperator_injective hA hm hβ) (congrArg ContinuousLinearMap.toLinearMap h)
-
 end
 
 end LinearPMap
