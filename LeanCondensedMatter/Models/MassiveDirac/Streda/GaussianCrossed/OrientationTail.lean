@@ -884,12 +884,12 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
       (tendsto_integral_disk_weightedBornDysonCrossed_ordered d side v m E ℏ P R hP hR hmetal hcut).1
     have _hi : ∀ᶠ q in l.curry l, IntegrableOn
         (gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q)) (momentumDisk R) := by
-  intro hv
       simpa only [one_smul] using
         eventually_integrableOn_scaledCrossed_disk d side v m E ℏ P R hP (fun _ => 1)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) ^ 2 * (∫ x in momentumDisk R,
       gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)) (l.curry l)
       (nhds (∫ x in momentumDisk R, gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K x)) := by
+  intro hv
   letI : NeZero v := ⟨hv⟩
   intro l G J C K _hlim _hi
   have hreg : ∀ᶠ q in l.curry l, IntegrableOn (gaussianCrossedTraceKernel d
