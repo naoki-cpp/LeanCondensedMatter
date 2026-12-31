@@ -114,8 +114,8 @@ theorem HasFPowerSeriesAt.bilinear_pairing {E F : Type*}
   rw [FormalMultilinearSeries.coeff_ofScalars, Finset.smul_sum, ← Finset.sum_finset_coe]
   refine (hasSum_fintype _).congr_fun fun ij => ?_
   change B (x ij.val.1) (y ij.val.2) = z ^ n • B (p.coeff ij.val.1) (q.coeff ij.val.2)
-  simp only [x, y, map_smul, ContinuousLinearMap.smul_apply, smul_smul, ← pow_add,
-    Finset.mem_antidiagonal.mp ij.property]
+  simp only [x, y, map_smul, smul_apply, smul_smul, ← pow_add]
+  rw [add_comm ij.val.2 ij.val.1, Finset.mem_antidiagonal.mp ij.property]
 
 /-- A real or complex scalar power series summing to `f` everywhere has infinite radius.
 Summability at each nonnegative real argument gives the required norm bound. -/
