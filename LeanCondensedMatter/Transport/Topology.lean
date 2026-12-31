@@ -6,6 +6,7 @@ Authors: Naoki Yano
 import LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis
 import LeanCondensedMatter.Math.Geometry.Berry.Pointwise
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.Math.OperatorAlgebra.Polar
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
@@ -47,6 +48,8 @@ than being duplicated as project-local fields.
 The smooth occupied projector is supplied as data. Its eigenvector characterization identifies
 it pointwise with the sharp Fermi multiplier of the bounded Hamiltonian in the spectral gap.
 -/
+
+open scoped ContDiff
 
 namespace QuantumTheory.Transport.Topology
 
@@ -462,7 +465,7 @@ open ContinuousLinearMap in
 /-- Trace connection in a smooth frame U with inverse V. The imaginary
 part gives the sign used in the normalized Chern integral. -/
 def frameTraceConnection {Lstar : Submodule ℤ K}
-    (P : PeriodicBlochProjector (H := H) Lstar) (U V : K → H →L[ℂ] H) (hU : ContDiff ℝ ⊤ U)
+    (P : PeriodicBlochProjector (H := H) Lstar) (U V : K → H →L[ℂ] H) (hU : ContDiff ℝ ∞ U)
     (v k : K) : ℝ :=
   have _hd : DifferentiableAt ℝ U k := hU.differentiable (by simp) k
   (finiteDimensionalOperatorTrace (P.projector k * (fderiv ℝ U k v * V k))).im
@@ -470,7 +473,7 @@ def frameTraceConnection {Lstar : Submodule ℤ K}
 open ContinuousLinearMap in
 theorem differentiable_frameTraceConnection {Lstar : Submodule ℤ K}
     (P : PeriodicBlochProjector (H := H) Lstar) (U V : K → H →L[ℂ] H)
-    (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V) (v : K) :
+    (hU : ContDiff ℝ ∞ U) (hV : Differentiable ℝ V) (v : K) :
     Differentiable ℝ (P.frameTraceConnection U V hU v) := by
   have _hu : Differentiable ℝ U := hU.differentiable (by simp)
   have hd : Differentiable ℝ (fderiv ℝ U) :=
@@ -485,7 +488,7 @@ fixed occupied subspace. Its inverse need not be periodic. -/
 theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
     (P : PeriodicBlochProjector (H := H) Lstar) (k u v : K)
     (U V : K → H →L[ℂ] H) (p : H →L[ℂ] H)
-    (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V)
+    (hU : ContDiff ℝ ∞ U) (hV : Differentiable ℝ V)
     (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
     (hP : ∀ x, P.projector x * U x = U x * p) :
     have _hu : DifferentiableAt ℝ (P.frameTraceConnection U V hU u) k :=
@@ -719,13 +722,13 @@ def occupiedTransitionDet (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] 
   LinearMap.det ((V x * U y * p + (1 - p) : H →L[ℂ] H) : H →ₗ[ℂ] H)
 
 omit [FiniteDimensional ℂ H] in
-theorem occupiedTransitionDet_mul
+private theorem transition_mul
     (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
     (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
     (hP : ∀ x, P.projector x * U x = U x * p)
     (x y z : ℝ × ℝ) (hyz : P.projector y = P.projector z) :
-    occupiedTransitionDet U V p x y * occupiedTransitionDet U V p y z =
-      occupiedTransitionDet U V p x z := by
+    (V x * U y * p + (1 - p)) * (V y * U z * p + (1 - p)) =
+      V x * U z * p + (1 - p) := by
   have hp : p * p = p := by
     have hpp : P.projector y * P.projector y = P.projector y :=
       (P.isStarProjection y).isIdempotentElem
@@ -750,32 +753,146 @@ theorem occupiedTransitionDet_mul
       sub_self, add_zero, sub_mul, one_mul, ← mul_assoc p (V y * U z), hc,
       mul_assoc _ p p, hp, sub_self, zero_add, sub_mul, one_mul, mul_sub, mul_one,
       hp, sub_self, sub_zero]
+  exact hmul
+
+omit [FiniteDimensional ℂ H] in
+theorem occupiedTransitionDet_mul
+    (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
+    (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
+    (hP : ∀ x, P.projector x * U x = U x * p)
+    (x y z : ℝ × ℝ) (hyz : P.projector y = P.projector z) :
+    occupiedTransitionDet U V p x y * occupiedTransitionDet U V p y z =
+      occupiedTransitionDet U V p x z := by
+  have hmul := P.transition_mul U V p hUV hVU hP x y z hyz
   unfold occupiedTransitionDet
   rw [← map_mul, ← hmul]
   rfl
 
 open ContinuousLinearMap in
-/-- Integrality from a frame on the cover and the differential equations
-for its two determinant transition functions. -/
+private theorem trace_frame_derivative
+    (U V : ℝ × ℝ → H →L[ℂ] H) (hU : ContDiff ℝ ∞ U) (hV : Differentiable ℝ V)
+    (hUV : ∀ x, U x * V x = 1) (hstar : ∀ x, star (U x) = V x)
+    (x v : ℝ × ℝ) :
+    have _hd : DifferentiableAt ℝ U x := hU.differentiable (by simp) x
+    finiteDimensionalOperatorTrace (P.projector x * (fderiv ℝ U x v * V x)) =
+      P.frameTraceConnection U V hU v x * Complex.I := by
+  intro hd
+  have _hv := hV x
+  have _hp : DifferentiableAt ℝ (fun q => U q * V q) x := hd.mul (hV x)
+  have _hc : DifferentiableAt ℝ (fun _ : ℝ × ℝ => (1 : H →L[ℂ] H)) x :=
+    differentiableAt_const _
+  have _hs : DifferentiableAt ℝ (fun q => star (U q)) x := hd.star
+  have h := fderiv_fun_mul' hd (hV x)
+  rw [funext hUV, fderiv_const_apply] at h
+  have ht := DFunLike.congr_fun h.symm v
+  change U x * fderiv ℝ V x v + fderiv ℝ U x v * V x = 0 at ht
+  have hs := fderiv_star (𝕜 := ℝ) (f := U) (x := x)
+  rw [funext hstar] at hs
+  have hv : star (fderiv ℝ U x v) = fderiv ℝ V x v := DFunLike.congr_fun hs.symm v
+  have ha : star (fderiv ℝ U x v * V x) = -(fderiv ℝ U x v * V x) := by
+    have hvx : star (V x) = U x := by rw [← hstar, star_star]
+    rw [star_mul, hvx, hv]
+    exact eq_neg_of_add_eq_zero_left ht
+  let z := finiteDimensionalOperatorTrace (P.projector x * (fderiv ℝ U x v * V x))
+  have hz : star z = -z := by
+    unfold z
+    rw [← finiteDimensionalOperatorTrace_star, star_mul, ha,
+      (P.isStarProjection x).isSelfAdjoint.star_eq, neg_mul, map_neg,
+      finiteDimensionalOperatorTrace_mul_comm]
+  change z = (z.im : ℂ) * Complex.I
+  have hr : z.re = -z.re := by simpa using congrArg Complex.re hz
+  apply Complex.ext
+  · simp only [Complex.mul_re, Complex.I_re, Complex.ofReal_im, mul_zero, zero_mul, sub_zero]
+    linear_combination hr / 2
+  · simp
+
+open ContinuousLinearMap in
+private theorem hasDerivAt_occupiedTransitionDet
+    (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
+    (hU : ContDiff ℝ ∞ U) (hV : Differentiable ℝ V)
+    (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
+    (hstar : ∀ x, star (U x) = V x)
+    (hP : ∀ x, P.projector x * U x = U x * p)
+    {x y : ℝ → ℝ × ℝ} {t : ℝ} {v : ℝ × ℝ}
+    (hx : HasDerivAt x v t) (hy : HasDerivAt y v t)
+    (he : P.projector (x t) = P.projector (y t)) :
+    HasDerivAt (fun s => occupiedTransitionDet U V p (x s) (y s))
+      ((P.frameTraceConnection U V hU v (y t) - P.frameTraceConnection U V hU v (x t) : ℝ) *
+        Complex.I * occupiedTransitionDet U V p (x t) (y t)) t := by
+  have hu := hU.differentiable (by simp)
+  have hi (a b : ℝ × ℝ) (hab : P.projector a = P.projector b) :
+      (V a * U b * p + (1 - p)) * (V b * U a * p + (1 - p)) = 1 := by
+    rw [P.transition_mul U V p hUV hVU hP a b a hab.symm, hVU, one_mul,
+      add_comm p, sub_add_cancel]
+  have hd := ((((hV (x t)).hasFDerivAt.comp_hasDerivAt t hx).mul
+    ((hu (y t)).hasFDerivAt.comp_hasDerivAt t hy)).mul_const p).add_const (1 - p)
+  have hdet := ContinuousLinearMap.hasDerivAt_det hd _ (hi _ _ he) (hi _ _ he.symm)
+  let X := x t
+  let Y := y t
+  have _hx := hu X
+  have _hy := hu Y
+  have _hv := hV X
+  have _hp : DifferentiableAt ℝ (fun q => V q * U q) X := (hV X).mul (hu X)
+  have _hc : DifferentiableAt ℝ (fun _ : ℝ × ℝ => (1 : H →L[ℂ] H)) X :=
+    differentiableAt_const _
+  let A := fderiv ℝ V X v
+  let B := fderiv ℝ U Y v
+  have hv (a : ℝ × ℝ) : p * V a = V a * P.projector a := by
+    calc
+      _ = V a * (U a * p) * V a := by rw [← mul_assoc, hVU, one_mul]
+      _ = _ := by rw [← hP, ← mul_assoc, mul_assoc _ (U a), hUV, mul_one]
+  have hp : p * p = p := by
+    rw [← one_mul (p * p), ← hVU X, mul_assoc, ← mul_assoc (U X), ← hP,
+      mul_assoc (P.projector X), ← hP, ← mul_assoc (P.projector X),
+      show P.projector X * P.projector X = P.projector X from
+        (P.isStarProjection X).isIdempotentElem, hP, ← mul_assoc, hVU, one_mul]
+  have hred : p * (V Y * U X * p + (1 - p)) = V Y * U X * p := by
+    rw [mul_add, mul_sub, mul_one, hp, sub_self, add_zero,
+      ← mul_assoc p (V Y * U X), ← mul_assoc p (V Y), hv, mul_assoc (V Y) (P.projector Y) (U X),
+      ← he, hP, ← mul_assoc (V Y) (U X) p, mul_assoc _ p p, hp]
+  have hdx := fderiv_fun_mul' (hV X) (hu X)
+  rw [funext hVU, fderiv_const_apply] at hdx
+  have hdx' := DFunLike.congr_fun hdx.symm v
+  change V X * fderiv ℝ U X v + A * U X = 0 at hdx'
+  have hneg : A * U X = -(V X * fderiv ℝ U X v) := eq_neg_of_add_eq_zero_right hdx'
+  have h1 : finiteDimensionalOperatorTrace (A * U Y * (V Y * U X * p)) =
+      -finiteDimensionalOperatorTrace (P.projector X * (fderiv ℝ U X v * V X)) := by
+    rw [← mul_assoc _ (V Y * U X) p, ← mul_assoc _ (V Y) (U X),
+      mul_assoc A (U Y) (V Y), hUV, mul_one, hneg, neg_mul, map_neg,
+      mul_assoc (V X), finiteDimensionalOperatorTrace_mul_comm (V X), mul_assoc,
+      hv, ← mul_assoc, finiteDimensionalOperatorTrace_mul_comm _ (P.projector X)]
+  have h2 : finiteDimensionalOperatorTrace (V X * B * (V Y * U X * p)) =
+      finiteDimensionalOperatorTrace (P.projector Y * (B * V Y)) := by
+    rw [mul_assoc (V X), finiteDimensionalOperatorTrace_mul_comm (V X),
+      mul_assoc, mul_assoc (V Y * U X), hv,
+      ← mul_assoc _ (V X) (P.projector X), mul_assoc (V Y) (U X), hUV, mul_one,
+      he, ← mul_assoc, finiteDimensionalOperatorTrace_mul_comm _ (P.projector Y)]
+  have htr : finiteDimensionalOperatorTrace
+      ((A * U Y + V X * B) * p * (V Y * U X * p + (1 - p))) =
+      (P.frameTraceConnection U V hU v Y - P.frameTraceConnection U V hU v X : ℝ) *
+        Complex.I := by
+    rw [mul_assoc _ p, hred, add_mul, map_add, h1, h2, add_comm, ← sub_eq_add_neg,
+      P.trace_frame_derivative U V hU hV hUV hstar X v,
+      P.trace_frame_derivative U V hU hV hUV hstar Y v, ← sub_mul, Complex.ofReal_sub]
+  rw [← htr]
+  exact hdet
+
+open ContinuousLinearMap in
+/-- Integrality from a smooth unitary frame on the cover. -/
 theorem exists_int_chernIntegral_of_frame
     (U V : ℝ × ℝ → H →L[ℂ] H) (p : H →L[ℂ] H)
-    (hU : ContDiff ℝ ⊤ U) (hV : Differentiable ℝ V)
+    (hU : ContDiff ℝ ∞ U) (hV : Differentiable ℝ V)
     (hUV : ∀ x, U x * V x = 1) (hVU : ∀ x, V x * U x = 1)
+    (hstar : ∀ x, star (U x) = V x)
     (hP : ∀ x, P.projector x * U x = U x * p)
     (hx : (1, 0) ∈ Lstar) (hy : (0, 1) ∈ Lstar) :
-    let z := fun t => occupiedTransitionDet U V p (0, t) (1, t)
-    let w := fun t => occupiedTransitionDet U V p (t, 0) (t, 1)
-    (∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt z
-      ((P.frameTraceConnection U V hU (0, 1) (1, t) - P.frameTraceConnection U V hU (0, 1) (0, t) : ℝ) *
-        Complex.I * z t) t) →
-    (∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt w
-      ((P.frameTraceConnection U V hU (1, 0) (t, 1) - P.frameTraceConnection U V hU (1, 0) (t, 0) : ℝ) *
-        Complex.I * w t) t) →
     let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1))
         (Set.Icc (0, 0) (1, 1)) :=
       (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
     ∃ n : ℤ, P.chernIntegral (Set.Icc (0, 0) (1, 1)) hi = (n : ℝ) := by
-  intro z w hz hw hi
+  intro hi
+  let z := fun t => occupiedTransitionDet U V p (0, t) (1, t)
+  let w := fun t => occupiedTransitionDet U V p (t, 0) (t, 1)
   have hX (t : ℝ) : P.projector (1, t) = P.projector (0, t) := by
     have h := P.periodic ⟨(1, 0), hx⟩ (0, t)
     change P.projector (1 + 0, 0 + t) = _ at h
@@ -784,6 +901,18 @@ theorem exists_int_chernIntegral_of_frame
     have h := P.periodic ⟨(0, 1), hy⟩ (t, 0)
     change P.projector (0 + t, 1 + 0) = _ at h
     simpa using h
+  have hz (t : ℝ) (_ht : t ∈ Set.Icc (0 : ℝ) 1) : HasDerivAt z
+      ((P.frameTraceConnection U V hU (0, 1) (1, t) - P.frameTraceConnection U V hU (0, 1) (0, t) : ℝ) *
+        Complex.I * z t) t :=
+    P.hasDerivAt_occupiedTransitionDet U V p hU hV hUV hVU hstar hP
+      ((hasDerivAt_const t (0 : ℝ)).prodMk (hasDerivAt_id' t))
+      ((hasDerivAt_const t (1 : ℝ)).prodMk (hasDerivAt_id' t)) (hX t).symm
+  have hw (t : ℝ) (_ht : t ∈ Set.Icc (0 : ℝ) 1) : HasDerivAt w
+      ((P.frameTraceConnection U V hU (1, 0) (t, 1) - P.frameTraceConnection U V hU (1, 0) (t, 0) : ℝ) *
+        Complex.I * w t) t :=
+    P.hasDerivAt_occupiedTransitionDet U V p hU hV hUV hVU hstar hP
+      ((hasDerivAt_id' t).prodMk (hasDerivAt_const t (0 : ℝ)))
+      ((hasDerivAt_id' t).prodMk (hasDerivAt_const t (1 : ℝ))) (hY t).symm
   have hmul := P.occupiedTransitionDet_mul U V p hUV hVU hP
   have hn (y : ℝ × ℝ) (he : P.projector y = P.projector (0, 0)) :
       occupiedTransitionDet U V p (0, 0) y ≠ 0 := by
@@ -818,6 +947,33 @@ theorem exists_int_chernIntegral_of_frame
   · intro t ht
     rw [neg_sub_neg]
     exact hw t ht
+
+/-- A smooth periodic orthogonal projector has integral signed Berry
+flux on a Cartesian unit cell. No frame or phase data are inputs. -/
+theorem exists_int_chernIntegral_unitSquare
+    (hx : (1, 0) ∈ Lstar) (hy : (0, 1) ∈ Lstar) :
+    let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1))
+        (Set.Icc (0, 0) (1, 1)) :=
+      (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
+    ∃ n : ℤ, P.chernIntegral (Set.Icc (0, 0) (1, 1)) hi = (n : ℝ) := by
+  let r (x : ℝ × ℝ) := x.1 ^ 2 + x.2 ^ 2
+  have hr : ContDiff ℝ ∞ r := by unfold r; fun_prop
+  have hn (x : ℝ × ℝ) : 0 ≤ r x := add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hk (a : ℝ) : IsCompact {x | r x ≤ a} := by
+    apply (isCompact_Icc (a := (-a-1, -a-1)) (b := (a+1, a+1))).of_isClosed_subset
+      (isClosed_le hr.continuous continuous_const)
+    intro x h
+    change x.1 ^ 2 + x.2 ^ 2 ≤ a at h
+    change (-a-1 ≤ x.1 ∧ -a-1 ≤ x.2) ∧ x.1 ≤ a+1 ∧ x.2 ≤ a+1
+    exact ⟨⟨by nlinarith [sq_nonneg (x.1+1), sq_nonneg x.2, sq_nonneg x.1],
+      by nlinarith [sq_nonneg (x.2+1), sq_nonneg x.1, sq_nonneg x.2]⟩,
+      ⟨by nlinarith [sq_nonneg (x.1-1), sq_nonneg x.2, sq_nonneg x.1],
+      by nlinarith [sq_nonneg (x.2-1), sq_nonneg x.1, sq_nonneg x.2]⟩⟩
+  obtain ⟨U, hU, hu⟩ := exists_unitary_frame_of_exhaustion P.projector
+    (P.smooth.of_le le_top) P.isStarProjection r hr hn hk
+  exact P.exists_int_chernIntegral_of_frame U (fun x => star (U x)) (P.projector 0)
+    hU (hU.differentiable (by simp)).star (fun x => (hu x).2.1)
+    (fun x => (hu x).1) (fun _ => rfl) (fun x => (hu x).2.2) hx hy
 
 end ChernIntegral
 
