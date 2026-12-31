@@ -232,6 +232,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .x 1 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax]
+  rw [← mul_neg, ← intervalIntegral.integral_neg]
+  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
+  apply intervalIntegral.integral_congr
+  intro p _
   simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel]
 
 /-- Integrability of the regulated isotropic and anisotropic diagonal channels. -/
