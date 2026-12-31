@@ -96,7 +96,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifet
       bornRtaLongitudinalConductivityClosedForm e hbar v m fermiEnergy disorderStrength
         (by have := (abs_nonneg m).trans_lt hmF; positivity) hdisorder.ne' := by
   have hF : 0 < fermiEnergy := (abs_nonneg m).trans_lt hmF
-  rw [zeroTemperatureRelaxationTimeLongitudinalConductivity_eq _ _ _ _ _ _ hhbar.ne' hvelocity hmF]
+  rw [zeroTemperatureRelaxationTimeLongitudinalConductivity_eq _ _ _ _ _ _ hvelocity hmF]
   simp only [continuumBornUpperBandPositiveTransportLifetime, continuumBornUpperBandTransportLifetime,
     continuumBornUpperBandTransportScatteringRate_eq v m fermiEnergy disorderStrength hbar
       hvelocity hhbar.ne' hF.ne', bornRtaLongitudinalConductivityClosedForm]

@@ -349,7 +349,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_
   exact
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
       v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hhbar hdisorder hmetal hcutoff hrenorm
+      hvelocity hdisorder hmetal hcutoff hrenorm
 
 end
 

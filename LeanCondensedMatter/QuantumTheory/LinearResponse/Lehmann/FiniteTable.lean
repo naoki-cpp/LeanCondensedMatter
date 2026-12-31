@@ -155,7 +155,7 @@ theorem finiteLehmannTableResponse_eq_complexEnergyResponse
   apply Finset.sum_congr rfl
   intro mn _
   rw [finiteLehmannTableTransitionData,
-    orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ hhbar,
+    orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _,
     add_assoc, FiniteLehmannTable.transitionNumerator]
 
 /-- Residue obtained by summing all transitions with a pole at the same complex energy.

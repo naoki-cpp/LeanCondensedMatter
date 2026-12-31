@@ -65,7 +65,7 @@ theorem eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
   have hpole := spectralParameterOfRegulator_sub_real_ne_zero
     (data.energy mn.1 + system.hbar * omega) (system.hbar * eta) (data.energy mn.2) hregulator
   rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
-    _ _ _ _ _ _ _ _ _ hhbar]
+    _ _ _ _ _ _ _ _ _]
   unfold lehmannResolventTerm lehmannResolventFactor
   rw [retardedResolvent, spectralResolvent_retarded_ofRegulator,
     resolvent_spectralParameterOfRegulator_apply_eigenvector _ system.hamiltonian.2

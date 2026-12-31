@@ -19,7 +19,7 @@ namespace QuantumTheory.Transport
 open DiskGrid
 open MeasureTheory FourierTransform PolarRadialKernels
 
-private theorem cutoff_fourier_repr (h R : ℝ) [NeZero h] (hh : h ≠ 0) (hR : 0 ≤ R)
+private theorem cutoff_fourier_repr (h R : ℝ) [NeZero h] (hR : 0 ≤ R)
     (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) (w : ℂ) :
     let e := Complex.measurableEquivPi
     let F := (Metric.closedBall (0 : ℂ) R).indicator (fun z => f (e z))
@@ -59,17 +59,18 @@ private theorem cutoff_fourier_repr (h R : ℝ) [NeZero h] (hh : h ≠ 0) (hR : 
     simp only [e, Complex.measurableEquivPi_apply, dotProduct, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, RCLike.re_eq_complex_re, Complex.mul_re, Complex.conj_re, Complex.conj_im]
     push_cast
-    field_simp [hh, Real.pi_ne_zero]
+    field_simp [(NeZero.ne h), Real.pi_ne_zero]
     ring
   · simp [F, Set.indicator_of_notMem hz]
 
 /-- Plancherel for the physical two-dimensional hard-disk inverse Fourier integral.
 The full position-space mass has one (not two) copies of the momentum measure prefactor. -/
 theorem integral_norm_sq_finiteCutoffMomentumPolarInverseFourier (h R : ℝ) [NeZero h]
-    (hh : h ≠ 0) (hR : 0 ≤ R) (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
+    (hR : 0 ≤ R) (f : (Fin 2 → ℝ) → ℂ) (hf : Continuous f) :
     Integrable (fun r => ‖finiteCutoffMomentumPolarInverseFourier h R (fun p θ => f (polarPoint2D p θ)) r‖^2) ∧
     (∫ r, ‖finiteCutoffMomentumPolarInverseFourier h R (fun p θ => f (polarPoint2D p θ)) r‖^2) =
       momentumMeasurePrefactor h * ∫ k in momentumDisk R, ‖f k‖^2 := by
+  have hh := NeZero.ne h
   let e := Complex.measurableEquivPi
   let B := Metric.closedBall (0 : ℂ) R
   let F := B.indicator (fun z => f (e z))
@@ -80,7 +81,7 @@ theorem integral_norm_sq_finiteCutoffMomentumPolarInverseFourier (h R : ℝ) [Ne
     (hc.norm.pow 2).continuousOn.integrableOn_compact (isCompact_closedBall _ _)
   have h2 : MemLp F 2 := (memLp_indicator_iff_restrict hB.nullMeasurableSet).2 <|
     (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).2 hsq
-  have ht (z : ℂ) := cutoff_fourier_repr h R hh hR f hf z
+  have ht (z : ℂ) := cutoff_fourier_repr h R hR f hf z
   change ∀ z : ℂ, _ = (momentumMeasurePrefactor h : ℂ) * 𝓕 F ((-(2 * Real.pi * h)⁻¹) • z) at ht
   have hm : MemLp (𝓕 F) 2 := (memLp_congr_ae (FourierPlancherel.fourier_ae_eq_L2 F h1 h2)).2 (Lp.memLp _)
   have hs := (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).1 hm

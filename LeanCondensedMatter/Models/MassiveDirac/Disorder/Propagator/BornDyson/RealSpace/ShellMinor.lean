@@ -81,7 +81,7 @@ set_option maxHeartbeats 800000 in
 part cancels exactly. Its spectral jump fixes the sign and the two momentum measures
 are retained. The shell momentum `p` is positive and satisfies `a = v²p²`. -/
 theorem finiteCutoffRetardedRadialShellMoment_minor
-    (v ℏ P p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : p < P) (hp : 0 < p)
+    (v ℏ P p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : p < P) (hp : 0 < p)
     (hr : 0 ≤ p * r / ℏ) (a' : ℝ) (hsp : v ^ 2 * p ^ 2 = a') :
     let hshell : a' ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) :=
       by rw [← hsp]; exact radialShell_interior hv hp hP

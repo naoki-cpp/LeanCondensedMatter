@@ -168,7 +168,6 @@ This is an exact finite-momentum/finite-radius/finite-broadening
 evaluation *boundary*. The final radial integral is not evaluated here. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
-    (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -177,9 +176,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
         (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) *
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
-            finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude (_hbar_ne := ⟨hhbar⟩)
+            finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
               v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
-  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
@@ -189,7 +187,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   dsimp only
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
     v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax]
+    (NeZero.ne hbar) hbroadening hdisorder hpMax]
   ring
 
 /-- At *any finite regulator* the physically normalized Gaussian crossed
@@ -210,7 +208,7 @@ X integral or its ultraviolet/broadening limits. -/
   letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v 0 probeEnergy broadening disorderStrength hbar pMax rMax
-    hhbar hbroadening hdisorder hpMax]
+    hbroadening hdisorder hpMax]
   have hzero : (fun radius : ℝ => (radius : ℂ) *
       finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
         v 0 probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax) =
@@ -231,7 +229,6 @@ Hankel/Bessel representation; neither the UV limit nor the radial
 integral is evaluated. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_retardedGenerator_radial_integral
     (e v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
-    (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
@@ -240,12 +237,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
         (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) *
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
-            finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude (_hbar_ne := ⟨hhbar⟩)
+            finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude
               v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
-  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v m probeEnergy broadening disorderStrength hbar pMax rMax
-    hhbar hbroadening hdisorder hpMax]
+    hbroadening hdisorder hpMax]
   simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
 

@@ -65,7 +65,7 @@ theorem eventually_norm_polarInverseFourier_annulus_le
       exact mul_le_mul_of_nonneg_left ((norm_sum_le_of_fourierSum (c p) s hb).trans
         (mul_le_mul_of_nonneg_right (le_max_right _ _) ((norm_nonneg _).trans (hb 0))))
         (ha.trans hp.1).le)
-  have hμ := (momentumMeasurePrefactor_pos ℏ hh.ne').le
+  have hμ := (momentumMeasurePrefactor_pos ℏ).le
   rw [hfP, hfP, ← mul_sub,
     intervalIntegral.integral_interval_sub_left (hi.intervalIntegrable 0 P)
       (hi.intervalIntegrable 0 a),

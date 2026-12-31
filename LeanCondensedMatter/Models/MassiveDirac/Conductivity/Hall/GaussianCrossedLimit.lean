@@ -114,11 +114,11 @@ set_option maxHeartbeats 600000 in
 /-- Ordered clean limit of the canonical conductivity at fixed cutoffs, for both
 topologies. Each of the two disorder correlators has been absorbed into a current. -/
 private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ P R : ℝ) [NeZero ℏ]
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)
+    (hv : v ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let p := √((E ^ 2 - m ^ 2) / v ^ 2)
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
+      (_hv_ne := ⟨hv⟩) s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
     ∃ _hi : IntervalIntegrable (fun r => radialTrace d r (G .retarded r) (G .advanced r)
       (J r 0) (J r 1)) volume 0 R,
@@ -128,8 +128,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
           (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le hP) (atBot.curry atBot)
       (𝓝 (((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * ∫ r in (0 : ℝ)..R,
         radialTrace d r (G .retarded r) (G .advanced r) (J r 0) (J r 1))) := by
+  have hh := NeZero.ne ℏ
   letI : NeZero v := ⟨hv⟩
-  letI : NeZero ℏ := ⟨hh⟩
   intro p G J
   let l := 𝓝[>] (0 : ℝ)
   let g (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
@@ -180,7 +180,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
   obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hv hh hP hmetal hcut).1
   have hcurrent (i : Fin 2) : ∃ C : ℝ, ∀ᶠ q in l.curry l, ∀ r, ‖j q i r‖ ≤ C := by
     obtain ⟨C, hC⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
-      v m E ℏ P i hv hh hP hmetal hcut
+      v m E ℏ P i hv hP hmetal hcut
     refine ⟨max 0 C, ?_⟩
     filter_upwards [hC] with q hq
     intro r
@@ -333,7 +333,7 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
   have hY : J 1 = w • InternalSpace.pauliY := by
     simp only [J, onShellRadialCurrent, one_ne_zero, ite_false, Nat.cast_zero, Nat.cast_ofNat]
     rfl
-  have hm := finiteCutoffRetardedRadialShellMoment_minor v ℏ P p r hv hh.ne' hP hp (by positivity)
+  have hm := finiteCutoffRetardedRadialShellMoment_minor v ℏ P p r hv hP hp (by positivity)
     (E ^ 2 - m ^ 2) ha
   have hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) := by
     rw [← ha]
@@ -412,7 +412,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
   have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
     rw [← hpsq]
     exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-  obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ P R hv hh.ne' hP'.le hR hmetal hinside
+  obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ P R hv hP'.le hR hmetal hinside
   let f (s : ℝ) := g s * hankelShellProjection (P / p) s
   have hf : IntervalIntegrable f volume 0 (k * R) := _hproj (P / p) R
   change Tendsto _ _ (𝓝 (C * ∫ s in (0 : ℝ)..k * R, f s))
@@ -661,7 +661,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
     have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
       rw [← hpsq]
       exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-    obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ P R hv hh.ne' (hp.trans hP).le hR hmetal hinside
+    obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ P R hv (hp.trans hP).le hR hmetal hinside
     have hcutEq (s : ℝ) : f P s = radialPV (P / p) (mixedBesselKernel s)
         ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP)) := by
       have he (a b : ℝ) (ha : 1 < a) (hb : 1 < b) (hab : a = b) :

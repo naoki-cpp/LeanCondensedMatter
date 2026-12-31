@@ -174,7 +174,7 @@ theorem hasSum_displacement_staticLehmann
   refine ((hs.summable.indicator _).hasSum.sub hs).congr_fun ?_
   intro mn
   simp only [Set.indicator_apply, Set.mem_ofPred_eq, eigenbasisTransitionData,
-    orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _ system.hbar_pos.ne',
+    orderedLehmannTransitionData_frequencyTerm_eq_energy _ _ _ _ _ _ _ _ _,
     Complex.ofReal_zero, mul_zero, add_zero, orderedLehmannTransitionData_weight]
   by_cases he : data.energy mn.1 = data.energy mn.2
   · simp [he]

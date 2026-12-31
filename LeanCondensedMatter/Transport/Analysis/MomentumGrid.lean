@@ -48,11 +48,11 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier
 /-- For an `N × N` position lattice with spacing `a`, the momentum cell has
 physical weight `1/(Na)²`, not the unitary site's `1/N²`. -/
 theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) [NeZero hbar] (N : ℕ)
-    (hh : hbar ≠ 0) (ha : a ≠ 0) (hN : N ≠ 0) :
+    (ha : a ≠ 0) (hN : N ≠ 0) :
     momentumMeasurePrefactor hbar * (2 * Real.pi * hbar / (N * a)) ^ 2 =
       (1 / (N : ℝ) ^ 2) / a ^ 2 := by
   unfold momentumMeasurePrefactor
-  field_simp [Real.pi_ne_zero, hh, ha, Nat.cast_ne_zero.mpr hN]
+  field_simp [Real.pi_ne_zero, (NeZero.ne hbar), ha, Nat.cast_ne_zero.mpr hN]
 
 /-- Continuity of a disk-truncated Fourier block in physical displacement. -/
 theorem continuous_finiteCutoffMomentumPolarInverseFourier
@@ -184,7 +184,7 @@ with the same Cartesian sum used in the regulated polar limit. The factor
 The field may be a propagator, the measured `A X R`, or the source `R Y A`
 without identifying those ordered matrix products. -/
 theorem kernel_cutoffSample {ι : Type*}
-    (N n : ℕ) [NeZero N] (hn : 0 < n) (R a ℏ : ℝ) [NeZero ℏ] (ha : a ≠ 0) (hℏ : ℏ ≠ 0)
+    (N n : ℕ) [NeZero N] (hn : 0 < n) (R a ℏ : ℝ) [NeZero ℏ] (ha : a ≠ 0)
     (hmesh : (n : ℝ)⁻¹ = 2 * Real.pi * ℏ / ((N : ℝ) * a))
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ))
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (x y : ℤ) (i j : ι) :
@@ -194,6 +194,7 @@ theorem kernel_cutoffSample {ι : Type*}
         ((∑' p : cutoffMomentumGrid R n, Complex.exp (Complex.I *
           ((dotProduct (p : Fin 2 → ℝ) ![a * (x : ℝ), a * (y : ℝ)] / ℏ : ℝ) : ℂ)) * B p i j) /
           (n : ℂ) ^ 2) := by
+  have hℏ := NeZero.ne ℏ
   classical
   let phase (p : Fin 2 → ℝ) := Complex.exp (Complex.I *
     ((dotProduct p ![a * (x : ℝ), a * (y : ℝ)] / ℏ : ℝ) : ℂ))
@@ -270,11 +271,12 @@ omit [Fintype ι] in
 /-- Physical normalization cancels the site-cell factor before taking the
 fixed-displacement momentum refinement. -/
 theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero ℏ] (hR : 0 ≤ R)
-    (hℏ : ℏ ≠ 0) (hNyquist : 2 * R < M)
+    (hNyquist : 2 * R < M)
     (B : (Fin 2 → ℝ) → Matrix ι ι ℂ) (hB : Continuous B) (z : ℤ × ℤ) :
     let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)
     Tendsto (fun n => physicalCutoffKernel M n R ℏ B z) atTop
       (𝓝 (polarCutoffKernel R ℏ B ![a * (z.1 : ℝ), a * (z.2 : ℝ)])) := by
+  have hℏ := NeZero.ne ℏ
   let a : ℝ := 2 * Real.pi * ℏ / (M : ℝ)
   have hM : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne _)
   have ha : a ≠ 0 := div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hℏ) hM
@@ -283,7 +285,6 @@ theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero 
   intro i
   apply tendsto_pi_nhds.2
   intro j
-  letI : NeZero ℏ := ⟨hℏ⟩
   have h := (tendsto_cutoffMomentumGrid_inverseFourier ℏ R hR (fun p => B p i j)
     (hB.matrix_elem i j) ![a * (z.1 : ℝ), a * (z.2 : ℝ)]).comp (Filter.tendsto_add_atTop_nat 1)
   apply h.congr'
@@ -299,7 +300,7 @@ theorem tendsto_physicalCutoffKernel (M : ℕ) [NeZero M] (R ℏ : ℝ) [NeZero 
     rw [Nat.cast_mul]
     exact mul_lt_mul_of_pos_right hNyquist (Nat.cast_pos.mpr hn)
   simp only [Function.comp_apply, physicalCutoffKernel, Matrix.smul_apply, smul_eq_mul]
-  rw [kernel_cutoffSample (M * (n + 1)) (n + 1) hn R a ℏ ha hℏ hm hy B z.1 z.2 i j]
+  rw [kernel_cutoffSample (M * (n + 1)) (n + 1) hn R a ℏ ha hm hy B z.1 z.2 i j]
   change _ = ((a : ℂ) ^ 2)⁻¹ * ((a : ℂ) ^ 2 * _ * _)
   simp only [← mul_assoc, inv_mul_cancel₀ ha₂, one_mul]
 
