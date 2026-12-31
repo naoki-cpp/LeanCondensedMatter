@@ -74,8 +74,7 @@ theorem scalarImpurityTMatrix_fixedPoint
     scalarImpurityTMatrix strength greenLoop hinvertible =
       strength • (1 : R) +
         strength • (greenLoop * scalarImpurityTMatrix strength greenLoop hinvertible) := by
-  rw [← tMatrix_smul_one]
-  conv_lhs => rw [tMatrix_fixedPoint]
+  conv_lhs => rw [← tMatrix_smul_one, tMatrix_fixedPoint, tMatrix_smul_one strength greenLoop hinvertible]
   rw [smul_mul_assoc, one_mul, smul_mul_assoc]
 
 /-- T-matrix difference at two Green loops. The ordered identity needs neither
