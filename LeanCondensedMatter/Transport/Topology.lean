@@ -11,6 +11,7 @@ import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import Mathlib.Algebra.Star.StarProjection
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Star
@@ -468,6 +469,44 @@ theorem exists_int_chernIntegral_of_edge_phases
     intervalIntegral.integral_eq_sub_of_hasDerivAt hβ hb,
     div_eq_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero)]
   linear_combination hphase
+
+/-- Green's theorem on the cut unit square supplies the flux identity for
+the edge-phase criterion. Write the signed connection as `-g dx + f dy`.
+Its curl is the negative projector curvature in our Chern convention.
+Only the connection coefficients extend continuously across the boundary
+of the square in the plane. They need not be periodic. -/
+theorem exists_int_chernIntegral_of_unit_square_connection
+    (hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1))
+      (Set.Icc (0, 0) (1, 1)))
+    (f g : ℝ × ℝ → ℝ) (hf : Continuous f) (hg : Continuous g)
+    (df dg : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ)
+    (hdf : ∀ k ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) 1, HasFDerivAt f (df k) k)
+    (hdg : ∀ k ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.Ioo (0 : ℝ) 1, HasFDerivAt g (dg k) k)
+    (hcurl : ∀ k ∈ Set.Icc (0, 0) (1, 1),
+      -P.berryCurvature k (1, 0) (0, 1) = df k (1, 0) + dg k (0, 1))
+    (α β : ℝ → ℝ)
+    (hα : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt α (f (1, t) - f (0, t)) t)
+    (hβ : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt β (g (t, 0) - g (t, 1)) t)
+    (hcorner : Complex.exp (α 1 * Complex.I) * Complex.exp (β 0 * Complex.I) =
+      Complex.exp (α 0 * Complex.I) * Complex.exp (β 1 * Complex.I)) :
+    ∃ n : ℤ, P.chernIntegral (Set.Icc (0, 0) (1, 1)) hi = (n : ℝ) := by
+  have hfEdge (x : ℝ) : IntervalIntegrable (fun t => f (x, t)) volume 0 1 :=
+    (hf.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
+  have hgEdge (y : ℝ) : IntervalIntegrable (fun t => g (t, y)) volume 0 1 :=
+    (hg.comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 1
+  refine P.exists_int_chernIntegral_of_edge_phases hi α β
+    (fun t => f (1, t) - f (0, t)) (fun t => g (t, 0) - g (t, 1)) hα hβ
+    ((hfEdge 1).sub (hfEdge 0)) ((hgEdge 0).sub (hgEdge 1)) hcorner ?_
+  have heq : Set.EqOn (fun k => -P.berryCurvature k (1, 0) (0, 1))
+      (fun k => df k (1, 0) + dg k (0, 1)) (Set.Icc (0, 0) (1, 1)) :=
+    fun {k} hk => hcurl k hk
+  have hdiv := integral_divergence_prod_Icc_of_hasFDerivAt_of_le f g df dg
+    (0, 0) (1, 1) ⟨zero_le_one, zero_le_one⟩ hf.continuousOn hg.continuousOn
+    hdf hdg (hi.neg.congr_fun heq measurableSet_Icc)
+  rw [← integral_neg, setIntegral_congr_fun measurableSet_Icc heq, hdiv,
+    intervalIntegral.integral_sub (hfEdge 1) (hfEdge 0),
+    intervalIntegral.integral_sub (hgEdge 0) (hgEdge 1)]
+  abel
 
 end ChernIntegral
 
