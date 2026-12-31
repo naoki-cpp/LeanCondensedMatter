@@ -365,17 +365,17 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
   dsimp only
   let factor : ℂ := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
     v m probeEnergy broadening disorderStrength hbar pMax
-  let advanced : ℝ → FiniteCutoffBornDysonRadialPauliData := fun p =>
+  let advanced (p : ℝ) :=
     finiteCutoffContinuumBornDysonRadialPauliData
       .advanced v m p probeEnergy broadening disorderStrength hbar pMax
-  let retarded : ℝ → FiniteCutoffBornDysonRadialPauliData := fun p =>
+  let retarded (p : ℝ) :=
     finiteCutoffContinuumBornDysonRadialPauliData
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   have hx (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
     .x side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have _hi2 : IntervalIntegrable (fun p : ℝ =>
       2 * (p : ℂ) * (polarFourierAngularKernel 2 (p * radius / hbar) *
-        ((advanced p).x * (retarded p).x * factor))) volume 0 pMax :=
+        (((advanced p).2 .x) * ((retarded p).2 .x) * factor))) volume 0 pMax :=
     ((Complex.continuous_ofReal.const_mul (2 : ℂ)).mul
       (((continuous_polarFourierAngularKernel 2).comp (by fun_prop)).mul
         (((hx .advanced).mul (hx .retarded)).mul_const factor))).intervalIntegrable _ _
@@ -1800,7 +1800,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
   have hV : w 0 • InternalSpace.pauliX + w 1 • InternalSpace.pauliY = V := by
     fin_cases s <;> simp [w, V, InternalSpace.inPlanePauli, InternalSpace.inPlanePauliAxis, InternalSpace.pauliBasis]
   let L p := InternalSpace.polarPauliInPlaneHarmonics
-    (A t p).scalar (A t p).x (A t p).z (A t.opposite p).scalar (A t.opposite p).x (A t.opposite p).z w
+    (A t p).1 ((A t p).2 .x) ((A t p).2 .z) (A t.opposite p).1 ((A t.opposite p).2 .x) ((A t.opposite p).2 .z) w
   have he (p φ : ℝ) : f p φ =
       ((L p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))).fourierSum AngularHarmonics.quadraticModes φ := by
     dsimp only [f, G]

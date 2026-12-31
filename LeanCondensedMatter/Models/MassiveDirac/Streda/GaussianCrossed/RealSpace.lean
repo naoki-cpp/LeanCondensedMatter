@@ -86,7 +86,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntr
   let retarded := finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let harmonics :=
-    polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
+    polarPauliInPlaneHarmonics advanced.1 (advanced.2 .x) (advanced.2 .z) retarded.1 (retarded.2 .x) (retarded.2 .z) coefficients
   (p : ℂ) •
     (polarFourierAngularKernel 0 (p * radius / hbar) • harmonics 0 +
       polarFourierAngularKernel 1 (p * radius / hbar) • harmonics.cosMode 1 +
@@ -392,8 +392,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScal
     .advanced v m p probeEnergy broadening disorderStrength hbar pMax
   let retarded := finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-  let scalar := retarded.scalar * advanced.x + advanced.scalar * retarded.x
-  let scalarMix := retarded.x * advanced.z - advanced.x * retarded.z
+  let scalar := retarded.1 * (advanced.2 .x) + advanced.1 * (retarded.2 .x)
+  let scalarMix := (retarded.2 .x) * (advanced.2 .z) - (advanced.2 .x) * (retarded.2 .z)
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   if source = 0 then
     (p : ℂ) * (k1 * (scalar * factor))
@@ -413,24 +413,24 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPaul
     .advanced v m p probeEnergy broadening disorderStrength hbar pMax
   let retarded := finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-  let c0 := advanced.scalar * retarded.scalar - advanced.z * retarded.z
-  let cxy := Complex.I * (retarded.scalar * advanced.z - advanced.scalar * retarded.z)
-  let mass := retarded.x * advanced.z + advanced.x * retarded.z
-  let massMix := advanced.scalar * retarded.x - retarded.scalar * advanced.x
+  let c0 := advanced.1 * retarded.1 - (advanced.2 .z) * (retarded.2 .z)
+  let cxy := Complex.I * (retarded.1 * (advanced.2 .z) - advanced.1 * (retarded.2 .z))
+  let mass := (retarded.2 .x) * (advanced.2 .z) + (advanced.2 .x) * (retarded.2 .z)
+  let massMix := advanced.1 * (retarded.2 .x) - retarded.1 * (advanced.2 .x)
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   let k2 := polarFourierAngularKernel 2 (p * radius / hbar)
   match axis with
   | .x =>
       if source = 0 then
-        (p : ℂ) * (k0 * (c0 * factor) + k2 * (advanced.x * retarded.x * factor))
+        (p : ℂ) * (k0 * (c0 * factor) + k2 * ((advanced.2 .x) * (retarded.2 .x) * factor))
       else
         (p : ℂ) * (k0 * (-cxy * factor))
   | .y =>
       if source = 0 then
         (p : ℂ) * (k0 * (cxy * factor))
       else
-        (p : ℂ) * (k0 * (c0 * factor) - k2 * (advanced.x * retarded.x * factor))
+        (p : ℂ) * (k0 * (c0 * factor) - k2 * ((advanced.2 .x) * (retarded.2 .x) * factor))
   | .z =>
       if source = 0 then
         (p : ℂ) * (k1 * (mass * factor))
@@ -471,9 +471,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_di
     let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
       .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius p
     (jxx + jyy =
-      2 * (p : ℂ) * (k0 * ((advanced.scalar * retarded.scalar - advanced.z * retarded.z) * factor))) ∧
+      2 * (p : ℂ) * (k0 * ((advanced.1 * retarded.1 - (advanced.2 .z) * (retarded.2 .z)) * factor))) ∧
     (jxx - jyy =
-      2 * (p : ℂ) * (k2 * (advanced.x * retarded.x * factor))) := by
+      2 * (p : ℂ) * (k2 * ((advanced.2 .x) * (retarded.2 .x) * factor))) := by
   dsimp only
   constructor <;>
     simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
@@ -589,7 +589,9 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEnt
     .advanced v m p probeEnergy broadening disorderStrength hbar pMax
   let retarded := finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-  let harmonics := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z retarded.scalar retarded.x retarded.z coefficients
+  let harmonics := polarPauliInPlaneHarmonics
+    advanced.1 (advanced.2 .x) (advanced.2 .z)
+    retarded.1 (retarded.2 .x) (retarded.2 .z) coefficients
   (p : ℂ) * polarFourierSum AngularHarmonics.quadraticModes
     (harmonics.mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))) (p * radius / hbar) angle
 
@@ -639,8 +641,8 @@ private theorem gaussianCrossedAngularCurrentEntryKernel_sourceRotation
     .advanced v m p probeEnergy broadening disorderStrength hbar pMax = advanced
   generalize finiteCutoffContinuumBornDysonRadialPauliData
     .retarded v m p probeEnergy broadening disorderStrength hbar pMax = retarded
-  let H (s : Fin 2) := polarPauliInPlaneHarmonics advanced.scalar advanced.x advanced.z
-    retarded.scalar retarded.x retarded.z (gaussianCrossedCurrentCoefficientVector s factor)
+  let H (s : Fin 2) := polarPauliInPlaneHarmonics advanced.1 (advanced.2 .x) (advanced.2 .z)
+    retarded.1 (retarded.2 .x) (retarded.2 .z) (gaussianCrossedCurrentCoefficientVector s factor)
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   let k2 := polarFourierAngularKernel 2 (p * radius / hbar)
@@ -703,8 +705,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
       .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let harmonics : ℝ → (ℤ →₀ InternalSpace.PauliMatrix) := fun p =>
     polarPauliInPlaneHarmonics
-      (advanced p).scalar (advanced p).x (advanced p).z
-      (retarded p).scalar (retarded p).x (retarded p).z coefficients
+      (advanced p).1 ((advanced p).2 .x) ((advanced p).2 .z)
+      (retarded p).1 ((retarded p).2 .x) ((retarded p).2 .z) coefficients
   let entryHarmonics (i j : Fin 2) (p : ℝ) :=
     (harmonics p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))
   have hvertex :

@@ -80,8 +80,8 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenEntryKernel
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   (p : ℂ) *
-    (!![k0 * (data.scalar + data.z), k1 * data.x;
-        k1 * data.x, k0 * (data.scalar - data.z)] : InternalSpace.PauliMatrix) i j
+    (!![k0 * (data.1 + (data.2 .z)), k1 * (data.2 .x);
+        k1 * (data.2 .x), k0 * (data.1 - (data.2 .z))] : InternalSpace.PauliMatrix) i j
 
 /-- In the finite-broadening finite-cutoff regime, every radial Green entry kernel is
 continuous in radial momentum. -/
@@ -182,7 +182,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenScalarKernel
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
-  (p : ℂ) * (k0 * data.scalar)
+  (p : ℂ) * (k0 * data.1)
 
 /-- Pointwise Pauli-vector kernel of the positive-axis radial Born-Dyson Green integrand. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialGreenPauliKernel
@@ -193,9 +193,9 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenPauliKernel
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   match axis with
-  | .x => (p : ℂ) * (k1 * data.x)
+  | .x => (p : ℂ) * (k1 * (data.2 .x))
   | .y => 0
-  | .z => (p : ℂ) * (k0 * data.z)
+  | .z => (p : ℂ) * (k0 * (data.2 .z))
 
 /-- The scalar radial kernel is integrable on the regulated momentum window. -/
 theorem intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenScalarKernel
