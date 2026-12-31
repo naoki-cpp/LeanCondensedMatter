@@ -278,8 +278,8 @@ conductivity prefactor restores only the two current scales and `ℏ/(2π)`.
 
 ## Clean TKNN target
 
-For a clean 2D band insulator, derive the quantized Hall conductivity
-from the occupied subspace without choosing a global eigenbasis.
+For a clean 2D finite-band insulator with a smooth occupied projector,
+the dc Hall conductivity equals (e²/h) C with integer C. A two-band lattice model realizes C = 1.
 
 The [periodic Bloch model](../../LeanCondensedMatter/Transport/Topology.lean)
 takes a smooth occupied projector `P` as input. In finite dimension
@@ -319,8 +319,8 @@ Constructing the smooth projector from the gap alone remains separate.
    proves the obstruction direction for a globally normalized `C²` line frame:
    opposite edges of a rectangular reciprocal cell cancel. The nonzero occupied
    QWZ integrals then exclude such a periodic frame in both inner phases
-   (`QWZ.not_exists_periodic_lowerFrame`). This does not prove general
-   integrality or an existence criterion for a periodic frame.
+   (`QWZ.not_exists_periodic_lowerFrame`). The converse question of existence of a periodic
+   frame remains separate from integrality.
 2. The clean zero-temperature interband expression uses the actual wave-vector
    derivatives of the Hamiltonian, with measured index first.
    `GappedBlochSystem.interbandHallWeightInBasis_eq_neg_berryCurvature`
