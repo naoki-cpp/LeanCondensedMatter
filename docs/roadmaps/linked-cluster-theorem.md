@@ -89,11 +89,6 @@ one-observable moments, retaining precisely the elementary partitions connected 
 The disconnected contribution follows from the general signed refinement factorization.
 Its constant term is the free Gibbs cumulant
 (`constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs`).
-The [one-mode free Gibbs regression](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean)
-checks the distinction on the same four operators: at `ε = μ = 0` the signed
-four-field truncated moment vanishes while the two number bilinears have
-connected expectation `1/4`. The latter includes the cross-contraction
-between the two insertion vertices.
 
 **Normalization and imaginary-time response.**
 `hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair` and
@@ -196,11 +191,6 @@ No identity at a common nonzero rate, coefficientwise analytic continuation, or
 nonzero thermodynamic DC value follows.
 
 **Static impurity diagram comparison ([#3380](https://github.com/naoki-cpp/LeanCondensedMatter/issues/3380)).**
-The [free one-level regression](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/ParticleHoleBubble.lean)
-shows why composite-current connectedness is not elementary-field connectedness:
-for the same four fields, the signed truncated moment is zero while the two
-number bilinears have covariance `1/4`.
-
 The [finite second-moment action](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
 `secondMoment_rankOne_of_eigenvectors` realizes the scalar pair moment on rank-one
 site blocks. In the [finite-site fourth-order response](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean),
