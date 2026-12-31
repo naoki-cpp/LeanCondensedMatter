@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
@@ -130,21 +131,17 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
               polarFourierAngularKernel 1 (p * radius / hbar)))
       radius := by
   intro hi
-  have _hi₀ (r : ℝ) := (continuous_bornDysonRadialGeneratorIntegrand
-    side v m probeEnergy broadening disorderStrength hbar pMax r hbroadening hdisorder hpMax).intervalIntegrable
-    (μ := volume) 0 pMax
-  have h := hasDerivAt_integral_polarFourierZerothAngularKernel
-    (fun p : ℝ => (p : ℂ) *
-      (finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)
-    ((Complex.continuous_ofReal.comp continuous_id).mul
-      (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-        side v m probeEnergy broadening disorderStrength hbar pMax
-        hbroadening hdisorder hpMax)) pMax hbar radius
-  convert h.const_mul (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) using 1
-  · funext r
-    simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
-      dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
+  have hD (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+    side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have h := radialGreenGenerator_hasDerivAt v
+    (finiteCutoffContinuumBornEffectiveEnergy
+      side v m probeEnergy broadening disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveMass
+      side v m probeEnergy broadening disorderStrength hbar pMax)
+    hbar pMax hD radius
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+    dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
+  exact h
 
 /-- Differentiability of the regulated generator at every signed radius. -/
 theorem differentiableAt_bornDysonRadialGenerator
