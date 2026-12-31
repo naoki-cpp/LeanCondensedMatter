@@ -28,31 +28,6 @@ open QuantumTheory
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode]
 
-/-- The elementary fermionic four-point cumulant vanishes for arbitrary ordered
-ladder labels, including coincident times. -/
-theorem grandCanonicalFourPointCumulant_eq_zero (ε : Mode → ℝ) (β μ : ℝ)
-    (a b c d : ℝ × Common.LadderLabel Mode) :
-    let w := Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
-    let T := evolvedLadderOperator ε
-    w (T a * (T b * (T c * T d))) - w (T a * T b) * w (T c * T d) +
-      w (T a * T c) * w (T b * T d) - w (T a * T d) * w (T b * T c) = 0 := by
-  intro w T
-  let ξ := fun i => ε i - μ
-  have h := Common.finiteGibbsExpectation_firstPair (m := 2) (fermionEnergy ξ) β
-    (Common.LadderLabel.energyShift ξ a.2) (Common.Statistics.fermion.zetaInt : ℂ)
-    (T a) (fun j => T (![b,c,d] j)) (fun j => evolvedLadderBracketCoeff ε a (![b,c,d] j))
-    (heisenbergEvolve_evolvedLadderOperator ε ξ β a)
-    (fun j => qCommutator_evolvedLadderOperator ε a (![b,c,d] j))
-    (by norm_num [Common.Statistics.zetaInt_fermion])
-    (by simpa [Common.Statistics.zetaInt_fermion] using
-      Complex.one_add_exp_ofReal_ne_zero (Common.LadderLabel.energyShift ξ a.2 * β))
-  rw [show w (T a * (T b * (T c * T d))) =
-    w (T a * T b) * w (T c * T d) - w (T a * T c) * w (T b * T d) +
-      w (T a * T d) * w (T b * T c) by
-        simpa [Fin.sum_univ_succ, List.ofFn_succ, Fin.succAbove, Common.Statistics.zetaInt_fermion,
-          sub_eq_add_neg, add_assoc, w, ξ] using h]
-  ring
-
 /-- The connected ordered product is the two oriented contractions joining the
 bilinears. The operators stay in the displayed order for every pair of times. -/
 private theorem connected_four_ladders_eq_mixed_contractions
@@ -70,16 +45,37 @@ private theorem connected_four_ladders_eq_mixed_contractions
           evolvedLadderOperator ε ⟨τ', .annihilation l⟩) =
       grandCanonicalContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .annihilation l⟩ *
         grandCanonicalContraction ε β μ ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ := by
-  have h := grandCanonicalFourPointCumulant_eq_zero ε β μ ⟨τ, .creation i⟩
-    ⟨τ, .annihilation j⟩ ⟨τ', .creation k⟩ ⟨τ', .annihilation l⟩
-  have hcc : Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β
-      (evolvedLadderOperator ε ⟨τ, .creation i⟩ * evolvedLadderOperator ε ⟨τ', .creation k⟩) = 0 := by
-    change grandCanonicalContraction ε β μ ⟨τ, .creation i⟩ ⟨τ', .creation k⟩ = 0
-    simp [grandCanonicalContraction_eq_freeThermalPairValue, Common.freeThermalPairValue]
-  rw [mul_assoc (evolvedLadderOperator ε ⟨τ, .creation i⟩)
-    (evolvedLadderOperator ε ⟨τ, .annihilation j⟩) (_ * _)]
-  apply sub_eq_zero.mp
-  simpa only [hcc, zero_mul, add_zero] using! h
+  let ξ : Mode → ℝ := fun x => ε x - μ
+  let w := Common.finiteGibbsExpectation (fermionEnergy ξ) β
+  let a : ℝ × Common.LadderLabel Mode := ⟨τ, .creation i⟩
+  let b : ℝ × Common.LadderLabel Mode := ⟨τ, .annihilation j⟩
+  let c : ℝ × Common.LadderLabel Mode := ⟨τ', .creation k⟩
+  let d : ℝ × Common.LadderLabel Mode := ⟨τ', .annihilation l⟩
+  let T := evolvedLadderOperator ε
+  have h := Common.finiteGibbsExpectation_firstPair (m := 2) (fermionEnergy ξ) β
+    (Common.LadderLabel.energyShift ξ a.2) (Common.Statistics.fermion.zetaInt : ℂ)
+    (T a) (fun j => T (![b,c,d] j)) (fun j => evolvedLadderBracketCoeff ε a (![b,c,d] j))
+    (heisenbergEvolve_evolvedLadderOperator ε ξ β a)
+    (fun j => qCommutator_evolvedLadderOperator ε a (![b,c,d] j))
+    (by norm_num [Common.Statistics.zetaInt_fermion])
+    (by simpa [Common.Statistics.zetaInt_fermion] using
+      Complex.one_add_exp_ofReal_ne_zero (Common.LadderLabel.energyShift ξ a.2 * β))
+  have hcc : w (T a * T c) = 0 := by
+    change grandCanonicalContraction ε β μ a c = 0
+    simp [grandCanonicalContraction_eq_freeThermalPairValue,
+      a, c, Common.freeThermalPairValue]
+  change w ((T a * T b) * (T c * T d)) -
+    w (T a * T b) * w (T c * T d) = _
+  rw [mul_assoc (T a) (T b) (T c * T d)]
+  change w (T a * (T b * (T c * T d))) - _ = _
+  rw [show w (T a * (T b * (T c * T d))) =
+    w (T a * T b) * w (T c * T d) - w (T a * T c) * w (T b * T d) +
+      w (T a * T d) * w (T b * T c) by
+        simpa [Fin.sum_univ_succ, List.ofFn_succ, Fin.succAbove, Common.Statistics.zetaInt_fermion,
+          sub_eq_add_neg, add_assoc, w, ξ] using h,
+    hcc]
+  change _ = w (T a * T d) * w (T b * T c)
+  ring
 
 /-- Finite free-fermion connected Euclidean bubble for two arbitrary number-conserving
 one-body observables at strictly ordered imaginary times. With the sign
@@ -152,34 +148,6 @@ theorem connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
   simp only [mul_ite_zero, Finset.sum_ite_irrel, Finset.sum_const_zero, Fintype.sum_ite_eq]
   simp only [ite_zero_mul, mul_ite_zero, Fintype.sum_ite_eq, ← hp]
   ring
-
-/-- A single free level at `ε = μ = 0) is a regression for two different meanings
-of connectedness. The signed truncated four-point moment vanishes, but the two
-unit-kernel number bilinears have connected expectation `1/4`: the diagonal
-Fermi factor is `f(1-f)`, not zero. For `0 < τ` the displayed order is the
-strict imaginary-time order. At `τ = 0` it is the fixed operator product, not
-a product of midpoint Green functions. This is a free Gibbs state, not an
-average over random impurities. -/
-theorem oneMode_fourPointCumulant_zero_and_bilinearCovariance_eq_quarter (β τ : ℝ) :
-    let ε : Fin 1 → ℝ := fun _ => 0
-    let w := Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - 0)) β
-    let a := evolvedLadderOperator ε ⟨τ, .creation 0⟩
-    let b := evolvedLadderOperator ε ⟨τ, .annihilation 0⟩
-    let c := evolvedLadderOperator ε ⟨0, .creation 0⟩
-    let d := evolvedLadderOperator ε ⟨0, .annihilation 0⟩
-    (w ((a * b) * (c * d)) - w (a * b) * w (c * d) + w (a * c) * w (b * d) -
-        w (a * d) * w (b * c) = 0) ∧
-      connectedCorrelation w (imaginaryTimeEvolve ε τ (occupationDgamma (fun _ _ => 1)))
-        (imaginaryTimeEvolve ε 0 (occupationDgamma (fun _ _ => 1))) = (1 : ℂ) / 4 := by
-  intro ε w a b c d
-  constructor
-  · rw [mul_assoc a b (c * d)]
-    exact grandCanonicalFourPointCumulant_eq_zero ε β 0 ⟨τ, .creation 0⟩
-      ⟨τ, .annihilation 0⟩ ⟨0, .creation 0⟩ ⟨0, .annihilation 0⟩
-  · rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum]
-    rw [Fin.sum_univ_one, Fin.sum_univ_one]
-    have _hden := (Common.thermalOccupation_den_ne_zero_iff .fermion β (ε 0 - 0)).mpr (by simp)
-    norm_num [ε, Common.thermalOccupation, Common.Statistics.zetaInt_fermion]
 
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ : ℝ)
