@@ -1,0 +1,136 @@
+import LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic
+import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
+import Mathlib.Tactic.FunProp
+
+set_option linter.style.header false
+
+/-!
+# Finite radial Fourier transform of a continuous radial profile
+
+For a Dirac resolvent, specialize the profile to the reciprocal denominator
+after proving regularity. The outer momentum bound is independent of the profile.
+The derivative uses the positive Fourier phase and holds also at radius zero.
+-/
+
+namespace QuantumTheory.Models.MassiveDirac
+
+noncomputable section
+
+open QuantumTheory.Transport PolarRadialKernels MeasureTheory
+open scoped Interval
+
+variable (f : ℝ → ℂ) (hbar P : ℝ) (hf : Continuous f)
+
+include hf in
+private theorem radialGreen_integrable [_hbar_ne : NeZero hbar] (r : ℝ) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) * f p *
+      polarFourierAngularKernel 0 (p * r / hbar)) volume 0 P :=
+  ((Complex.continuous_ofReal.mul hf).mul
+    ((continuous_polarFourierAngularKernel 0).comp
+      (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop))).intervalIntegrable (μ := volume) 0 P
+
+include hf in
+theorem radialGreen_deriv_integrable [_hbar_ne : NeZero hbar] (r : ℝ) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) * f p *
+      (Complex.I * ((p / hbar : ℝ) : ℂ) * polarFourierAngularKernel 1 (p * r / hbar))) volume 0 P :=
+  ((Complex.continuous_ofReal.mul hf).mul
+      ((show Continuous (fun p : ℝ => Complex.I * ((p / hbar : ℝ) : ℂ)) by fun_prop).mul
+        ((continuous_polarFourierAngularKernel 1).comp
+          (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop)))).intervalIntegrable (μ := volume) 0 P
+
+/-- Scalar Fourier generator with the physical momentum measure. -/
+def radialGreenGenerator (f : ℝ → ℂ) (hbar : ℝ) [NeZero hbar] (P : ℝ)
+    (hf : Continuous f) (r : ℝ) : ℂ :=
+  have _hi := radialGreen_integrable f hbar P hf r
+  (momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..P,
+    (p : ℂ) * f p * polarFourierAngularKernel 0 (p * r / hbar)
+
+/-- Differentiation of the zeroth angular moment gives the first angular moment. -/
+theorem radialGreenGenerator_hasDerivAt [NeZero hbar] (r : ℝ) :
+    have _hi := radialGreen_deriv_integrable f hbar P hf r
+    HasDerivAt (radialGreenGenerator f hbar P hf)
+      ((momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..P,
+        (p : ℂ) * f p *
+          (Complex.I * ((p / hbar : ℝ) : ℂ) * polarFourierAngularKernel 1 (p * r / hbar))) r := by
+  intro hi
+  have _hi₀ := radialGreen_integrable f hbar P hf r
+  exact (hasDerivAt_integral_polarFourierZerothAngularKernel
+    (fun p : ℝ => (p : ℂ) * f p)
+    (Complex.continuous_ofReal.mul hf) P hbar r).const_mul (momentumMeasurePrefactor hbar : ℂ)
+
+/-- Second radial derivative, including the zeroth and second angular harmonics. -/
+theorem radialGreenGenerator_hasDerivAt_deriv [NeZero hbar] (radius : ℝ) :
+    have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
+      (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+    have hq : Continuous (fun p : ℝ => ((p / hbar : ℝ) : ℂ)) := by fun_prop
+    have _hi := (((Complex.continuous_ofReal.mul hf).mul (continuous_const.mul hq :
+      Continuous (fun p => Complex.I * ((p / hbar : ℝ) : ℂ)))).mul
+      (hq.mul (((hk 0).add (hk 2)).const_mul (Complex.I / 2)))).intervalIntegrable
+      (μ := volume) 0 P
+    HasDerivAt (deriv (radialGreenGenerator f hbar P hf))
+      ((((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
+        ∫ p in (0 : ℝ)..P,
+          ((p : ℂ) *
+            f p *
+            (Complex.I * ((p / hbar : ℝ) : ℂ))) *
+            (((p / hbar : ℝ) : ℂ) *
+              ((Complex.I / 2) *
+                (polarFourierAngularKernel 0 (p * radius / hbar) +
+                  polarFourierAngularKernel 2 (p * radius / hbar)))))
+      radius := by
+  intro hk hq hi
+  have _hi₀ (r : ℝ) := radialGreen_integrable f hbar P hf r
+  exact hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel
+    (fun p : ℝ => (p : ℂ) * f p) (Complex.continuous_ofReal.mul hf)
+    (momentumMeasurePrefactor hbar : ℂ) P hbar radius
+
+/-- The signed-radius form of the traceless Hessian needs no division by radius. -/
+theorem radialGreenGenerator_tracelessHessian [NeZero hbar] (radius : ℝ) :
+    have hk : Continuous (fun p : ℝ => polarFourierAngularKernel 2 (p * radius / hbar)) :=
+      (continuous_polarFourierAngularKernel 2).comp (by fun_prop)
+    have _hi := (((Complex.continuous_ofReal.pow 3).mul hk).mul hf).intervalIntegrable
+      (μ := volume) 0 P
+    have _hd₁ := (radialGreenGenerator_hasDerivAt f hbar P hf radius).differentiableAt
+    have _hd := (radialGreenGenerator_hasDerivAt_deriv f hbar P hf radius).differentiableAt
+    (hbar : ℂ) ^ 2 *
+      ((radius : ℂ) * deriv (deriv (radialGreenGenerator f hbar P hf)) radius -
+        deriv (radialGreenGenerator f hbar P hf) radius) =
+      -(radius : ℂ) * (momentumMeasurePrefactor hbar : ℂ) *
+        ∫ p in (0 : ℝ)..P, (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar) * f p := by
+  intro hk hi hd₁ hd
+  have _hfirst := ((hasDerivAt_integral_polarFourierZerothAngularKernel _
+    (Complex.continuous_ofReal.mul hf) P hbar radius).const_mul
+      (momentumMeasurePrefactor hbar : ℂ)).differentiableAt
+  have _hsecond := (hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel _
+    (Complex.continuous_ofReal.mul hf) (momentumMeasurePrefactor hbar : ℂ)
+      P hbar radius).differentiableAt
+  have _hi₀ (r : ℝ) := radialGreen_integrable f hbar P hf r
+  have _hi₂ := (((Complex.continuous_ofReal.pow 2).mul hk).mul
+    (Complex.continuous_ofReal.mul hf)).intervalIntegrable (μ := volume) 0 P
+  have h := prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian
+    (fun p : ℝ => (p : ℂ) * f p) (Complex.continuous_ofReal.mul hf)
+    (momentumMeasurePrefactor hbar : ℂ) P hbar radius (NeZero.ne hbar)
+  refine h.trans ?_
+  apply congrArg (fun z : ℂ => -(radius : ℂ) * (momentumMeasurePrefactor hbar : ℂ) * z)
+  apply intervalIntegral.integral_congr
+  intro p _
+  ring
+
+open InternalSpace in
+/-- Reconstruct the radial Green matrix on the x-axis from the scalar generator
+and its radial derivative for arbitrary complex energy and mass. -/
+theorem radialGreenMatrix_eq_of_coefficients (G : PauliMatrix) (z M : ℂ)
+    (v hbar r : ℝ) (F : ℝ → ℂ) (_hd : DifferentiableAt ℝ F r)
+    (hs : pauliScalarCoefficient G = z * F r)
+    (hx : pauliVectorCoefficient G .x = -Complex.I * ((hbar * v : ℝ) : ℂ) * deriv F r)
+    (hy : pauliVectorCoefficient G .y = 0)
+    (hz : pauliVectorCoefficient G .z = M * F r) :
+    G = (z * F r) • (1 : PauliMatrix) +
+      (-Complex.I * ((hbar * v : ℝ) : ℂ) * deriv F r) • pauliX + (M * F r) • pauliZ := by
+  refine (eq_pauliAffine_coefficients G).trans ?_
+  rw [pauliCombination_eq_components, hs, hx, hy, hz, zero_smul, add_zero, add_assoc]
+
+end
+
+end QuantumTheory.Models.MassiveDirac

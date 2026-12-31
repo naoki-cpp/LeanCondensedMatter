@@ -41,6 +41,22 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadening
     (finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
       .advanced v m probeEnergy disorderStrength hbar pMax)) i j
 
+/-- The boundary yx numerator is twice the imaginary part of the retarded
+energy times the conjugate mass, before attaching the radial denominator. -/
+theorem angularNumeratorBoundary_yx_eq_im (v m E W hbar P : ℝ) [NeZero hbar] :
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
+        1 0 v m E W hbar P =
+      ((2 * (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary .retarded v m E W hbar P *
+        star (finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
+          .retarded v m E W hbar P)).im : ℝ) : ℂ) := by
+  have h := congrFun (InternalSpace.pauliSandwichInPlane_conj
+    (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary .retarded v m E W hbar P)
+    (finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary .retarded v m E W hbar P)) 1
+  rw [star_finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
+    star_finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] at h
+  rw [star_finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary]
+  exact h
+
 /-- The zero-broadening transverse yx angular numerator is exactly linear in the disorder
 strength. This is a fixed-disorder boundary identity, not a weak-disorder limit. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
@@ -110,18 +126,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_b
   have hX := (hER.mul hEA).sub (hMR.mul hMA)
   have hY := ((hEA.mul hMR).sub (hER.mul hMA)).const_mul Complex.I
   fin_cases i <;> fin_cases j
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hX
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hY.neg
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hY
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hX
+  · exact hX
+  · exact hY.neg
+  · exact hY
+  · exact hX
 
 /-- Fixed-`p` zero-broadening boundary of normalized output/input current-rung entry `(i,j)`.
 Extend by zero at poles. Only regular radii enter the boundary limit. -/

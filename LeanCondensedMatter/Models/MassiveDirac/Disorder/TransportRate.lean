@@ -41,41 +41,26 @@ noncomputable section
 
 open QuantumTheory.Transport
 
-/-- Upper-band overlap factor in the single-particle Born rate. -/
-def isotropicUpperBandSingleParticleAngularWeight
-    (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) : ℝ :=
-  (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy hfermiEnergy θ)
-
 /-- The unweighted scalar-disorder overlap average is `(1 + m²/ε_F²)/2`. -/
-theorem isotropicUpperBandSingleParticleAngularWeight_eq
+theorem intervalAverage_diracFactor
     (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) :
-    isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy =
+    (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy hfermiEnergy θ) =
       (1 + m ^ 2 / fermiEnergy ^ 2) / 2 := by
-  unfold isotropicUpperBandSingleParticleAngularWeight
   exact AngularHarmonics.intervalAverage_affineCosine _ _
 
 /-- The dimensionless loss weight stays positive even when the common rate vanishes. -/
-theorem isotropicUpperBandSingleParticleAngularWeight_pos (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) :
-    0 < isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy := by
-  rw [isotropicUpperBandSingleParticleAngularWeight_eq]
+theorem intervalAverage_diracFactor_pos (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) :
+    0 < (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy hfermiEnergy θ) := by
+  rw [intervalAverage_diracFactor]
   positivity
 
-/-- Upper-band transport mean, weighted by `1 - cos θ`. -/
-def isotropicUpperBandTransportAngularWeight
-    (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) : ℝ :=
-  circleHarmonicRate (diracFactor m fermiEnergy hfermiEnergy) 1
-
 /-- The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`. -/
-theorem isotropicUpperBandTransportAngularWeight_eq
+theorem circleHarmonicRate_one_diracFactor
     (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) :
-    isotropicUpperBandTransportAngularWeight m fermiEnergy hfermiEnergy =
+    circleHarmonicRate (diracFactor m fermiEnergy hfermiEnergy) 1 =
       (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4 := by
-  simp only [isotropicUpperBandTransportAngularWeight, circleHarmonicRate, Int.cast_one,
-    one_mul, diracFactor]
-  have hc := AngularHarmonics.intervalAverage_mul_affineCosine
-    ((1 + m ^ 2 / fermiEnergy ^ 2) / 2) ((1 - m ^ 2 / fermiEnergy ^ 2) / 2) 1 (-1)
-  simp only [neg_one_mul, ← sub_eq_add_neg] at hc
-  rw [hc]
+  unfold diracFactor
+  rw [circleHarmonicRate_one_affineCosine]
   ring
 
 /-- Common continuum Born Fermi-circle rate prefactor after isolating the dimensionless projector
@@ -93,10 +78,10 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angu
         v m fermiEnergy disorderStrength hbar hhbar hfermiEnergy =
       continuumBornUpperBandFermiCircleRatePrefactor
           v fermiEnergy disorderStrength hbar hv hhbar *
-        isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy := by
+        (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy hfermiEnergy θ) := by
   rw [continuumBornUpperBandSingleParticleScatteringRate_eq v m fermiEnergy disorderStrength hbar
     hv hhbar hfermiEnergy,
-    isotropicUpperBandSingleParticleAngularWeight_eq]
+    intervalAverage_diracFactor]
   unfold continuumBornUpperBandFermiCircleRatePrefactor
   simp only [div_eq_mul_inv, mul_inv]
   field_simp [hfermiEnergy]
@@ -108,7 +93,7 @@ def continuumBornUpperBandTransportScatteringRate
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hfermiEnergy : fermiEnergy ≠ 0) : ℝ :=
   continuumBornUpperBandFermiCircleRatePrefactor
       v fermiEnergy disorderStrength hbar hv hhbar *
-    isotropicUpperBandTransportAngularWeight m fermiEnergy hfermiEnergy
+    circleHarmonicRate (diracFactor m fermiEnergy hfermiEnergy) 1
 
 /-- Closed physical-momentum expression for the upper-band Born transport scattering rate. -/
 theorem continuumBornUpperBandTransportScatteringRate_eq
@@ -119,7 +104,7 @@ theorem continuumBornUpperBandTransportScatteringRate_eq
       disorderStrength / (4 * hbar ^ 3 * v ^ 2) *
         (fermiEnergy + 3 * m ^ 2 / fermiEnergy) := by
   rw [continuumBornUpperBandTransportScatteringRate,
-    isotropicUpperBandTransportAngularWeight_eq m fermiEnergy hfermiEnergy]
+    circleHarmonicRate_one_diracFactor m fermiEnergy hfermiEnergy]
   unfold continuumBornUpperBandFermiCircleRatePrefactor
   simp only [div_eq_mul_inv, mul_inv]
   field_simp [hfermiEnergy]
@@ -139,13 +124,13 @@ theorem continuumBornUpperBandTransportScatteringRate_pos
 
 /-- The ratio of the two dimensionless collision weights, independent of the common
 rate prefactor. Its reciprocal dresses the projected current in the metallic regime. -/
-theorem isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight
+theorem circleHarmonicRate_diracFactor_div_average
     (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0) :
-    isotropicUpperBandTransportAngularWeight m fermiEnergy hfermiEnergy /
-      isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy =
+    circleHarmonicRate (diracFactor m fermiEnergy hfermiEnergy) 1 /
+      (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m fermiEnergy hfermiEnergy θ) =
       (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2)) := by
-  have _hpos := isotropicUpperBandSingleParticleAngularWeight_pos m fermiEnergy hfermiEnergy
-  rw [isotropicUpperBandTransportAngularWeight_eq, isotropicUpperBandSingleParticleAngularWeight_eq]
+  have _hpos := intervalAverage_diracFactor_pos m fermiEnergy hfermiEnergy
+  rw [circleHarmonicRate_one_diracFactor, intervalAverage_diracFactor]
   field_simp
   ring
 
@@ -158,9 +143,9 @@ theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
         continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength hbar hhbar hfermiEnergy := by
   rw [continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight
         _ _ _ _ _ hv hhbar hfermiEnergy,
-    ← isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight m fermiEnergy hfermiEnergy,
+    ← circleHarmonicRate_diracFactor_div_average m fermiEnergy hfermiEnergy,
     continuumBornUpperBandTransportScatteringRate, mul_left_comm,
-    div_mul_cancel₀ _ (isotropicUpperBandSingleParticleAngularWeight_pos m fermiEnergy hfermiEnergy).ne']
+    div_mul_cancel₀ _ (intervalAverage_diracFactor_pos m fermiEnergy hfermiEnergy).ne']
 
 /-- A nonzero transport rate rules out zero single-particle damping by the rate comparison. -/
 theorem continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero

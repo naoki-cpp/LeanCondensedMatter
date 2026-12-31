@@ -205,8 +205,6 @@ Fermionic.Algebra
 Fermionic.Lattice
         ↓
 Fermionic.Transport
-        ↓
-Fermionic.Validation
 ```
 
 `QuantumTheory.Dynamics.Peierls` owns the one-particle current laws.
@@ -248,9 +246,6 @@ arbitrary one-body operator → bounded Fock observable/response
                         ↓
               spin/concrete currents.
 ```
-
-`Fermionic.Validation` is terminal: it may consume public algebra, lattice, and transport APIs, but
-foundational layers must not depend on it.
 
 ## Bounded response boundary
 

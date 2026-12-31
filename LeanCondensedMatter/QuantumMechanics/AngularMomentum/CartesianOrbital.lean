@@ -104,12 +104,6 @@ def cartesianOrbitalFunction {n : Type*} [Fintype n]
     (radial : (n → ℂ) → ℂ) (c x : n → ℂ) : ℂ :=
   radial x * (c ⬝ᵥ x)
 
-theorem cartesianOrbitalFunction_eq_eval (radial : (Fin 3 → ℂ) → ℂ) (c x : Fin 3 → ℂ) :
-    cartesianOrbitalFunction radial c x =
-      radial x * eval x (linearHarmonicEquiv c).val := by
-  rw [cartesianOrbitalFunction, show (linearHarmonicEquiv c).val = linearForm c from rfl,
-    eval_linearForm]
-
 /-- Pullback of a radial-envelope linear function along a matrix induces the
 transpose on its coefficients, in any finite dimension. -/
 theorem cartesianOrbitalFunction_pullback {n : Type*} [Fintype n]
@@ -216,12 +210,6 @@ theorem trace_mul_cartesianAngularMomentum {ρ : Matrix (Fin 3) (Fin 3) ℂ}
     trace_sub, trace_single_mul, trace_single_mul, one_smul, one_smul, ← neg_sub, hs]
   apply Complex.ext <;> simp
   ring
-
-/-- Rotations about z preserve the p_x,p_y plane. -/
-theorem cartesianRotation_z_mulVec_two (t : ℝ) (c : Fin 3 → ℂ) :
-    (cartesianRotation 2 t).mulVec c 2 = c 2 := by
-  simp [cartesianRotation, cartesianRotationGenerator, LinearMap.toMatrix'_apply,
-    cross_apply, Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_three]
 
 /-- Dimensionless orbital momentum restricted to the p_x,p_y plane. -/
 noncomputable def planarOrbitalMatrix : InternalSpace.PauliMatrix :=

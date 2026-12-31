@@ -115,9 +115,6 @@ private theorem nfEmptyNe {K : Type*} [GroupWithZero K] :
   rw [← Mathlib.Tactic.FieldSimp.NF.one_eq_eval K]
   exact one_ne_zero
 
-private theorem diffNe {K : Type*} [Field K] {x y : K} (h : x ≠ y) : x - y ≠ 0 :=
-  sub_ne_zero.mpr h
-
 private theorem reversedDiffNe {K : Type*} [Field K] {x y : K} (h : y ≠ x) : x - y ≠ 0 :=
   sub_ne_zero.mpr h.symm
 
@@ -168,13 +165,9 @@ private theorem traceMultiplicity (hT : IsTraceClass T) :
 
 end Multiplicity
 
-private theorem matrixUnit {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
-    {A : Matrix ι ι R} (h : IsUnit A.det) : IsUnit A :=
-  (Matrix.isUnit_iff_isUnit_det A).mpr h
-
 private theorem matrixFieldUnit {K ι : Type*} [Field K] [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι K} (h : A.det ≠ 0) : IsUnit A :=
-  matrixUnit (isUnit_iff_ne_zero.mpr h)
+  (Matrix.isUnit_iff_isUnit_det A).mpr (isUnit_iff_ne_zero.mpr h)
 
 private theorem squareOneNe {x : ℝ} (h : x ^ 2 = 1) : x ≠ 0 := by
   intro hx
@@ -226,9 +219,6 @@ private theorem sqIntegralNonneg {α : Type*} [MeasurableSpace α] {μ : Measure
     0 ≤ ∫ x, f x ^ 2 ∂μ :=
   integral_nonneg fun _ => sq_nonneg _
 
-private theorem normPositive {E : Type*} [NormedAddCommGroup E] {x : E} (h : x ≠ 0) :
-    0 < ‖x‖ := norm_pos_iff.mpr h
-
 private theorem oneSubExpNe {x : ℝ} (hx : x ≠ 0) : 1 - Real.exp x ≠ 0 :=
   sub_ne_zero.mpr fun h => hx (Real.exp_injective (h.symm.trans Real.exp_zero.symm))
 
@@ -239,11 +229,6 @@ private theorem negMulNe {x y : ℝ} (h : x * y ≠ 0) : -x * y ≠ 0 := by
 private theorem fourNe {K : Type*} [Field K] [NeZero (2 : K)] : (4 : K) ≠ 0 := by
   rw [show (4 : K) = (2 : K) ^ 2 by ring]
   exact pow_ne_zero 2 (NeZero.ne _)
-
-private theorem negNe {K : Type*} [Field K] {x : K} (h : x ≠ 0) : -x ≠ 0 :=
-  neg_ne_zero.mpr h
-
-private theorem starNe {x : ℂ} (h : x ≠ 0) : star x ≠ 0 := star_ne_zero.mpr h
 
 private theorem conjNe {x : ℂ} (h : x ≠ 0) : starRingEnd ℂ x ≠ 0 :=
   star_ne_zero.mpr h
@@ -258,21 +243,10 @@ private theorem rawTwoNe {K : Type*} [Field K] [NeZero (2 : K)] :
   change ((2 : ℕ) : K) ≠ 0
   simpa using (NeZero.ne (2 : K))
 
-private theorem rawOneNe {K : Type*} [Field K] :
-    (Nat.rawCast 1 : K) ≠ 0 := by
-  change ((1 : ℕ) : K) ≠ 0
-  simp
-
 private theorem rawNegOneNe {K : Type*} [Field K] :
     (Int.rawCast (Int.negOfNat 1) : K) ≠ 0 := by
   change ((-1 : ℤ) : K) ≠ 0
   simp
-
-private theorem castFactorialNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
-    (n.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
-
-private theorem castSizeNe {K : Type*} [Field K] [CharZero K] (n : ℕ) [NeZero n] :
-    (n : K) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
 
 private theorem positiveMemberNe {x : ℝ} (h : x ∈ Set.Ioi (0 : ℝ)) : x ≠ 0 :=
   (show 0 < x from h).ne'
@@ -284,19 +258,8 @@ private theorem puncturedMemberNe {K : Type*} [Zero K] {x : K}
 private theorem cauchyNe {x : ℝ} (h : x ≠ 0) : x.cauchy ≠ 0 :=
   fun e => h (Real.ext_cauchy e)
 
-private theorem realCastNe {x : ℝ} (h : x ≠ 0) : (x : ℂ) ≠ 0 :=
-  Complex.ofReal_ne_zero.mpr h
-
 private theorem algebraMapNe {x : ℝ} (h : x ≠ 0) : algebraMap ℝ ℂ x ≠ 0 :=
-  realCastNe h
-
-private theorem naturalCastNe {K : Type*} [Field K] [CharZero K] {n : ℕ}
-    (h : n ≠ 0) : (n : K) ≠ 0 := Nat.cast_ne_zero.mpr h
-
-private theorem absNe {x : ℝ} (h : x ≠ 0) : |x| ≠ 0 := abs_ne_zero.mpr h
-
-private theorem normNe {z : ℂ} (h : z ≠ 0) : ‖z‖ ≠ 0 :=
-  norm_ne_zero_iff.mpr h
+  Complex.ofReal_ne_zero.mpr h
 
 private theorem normSqNe {z : ℂ} (h : z ≠ 0) : Complex.normSq z ≠ 0 :=
   (Complex.normSq_pos.mpr h).ne'
@@ -304,19 +267,10 @@ private theorem normSqNe {z : ℂ} (h : z ≠ 0) : Complex.normSq z ≠ 0 :=
 private theorem sqrtNe {x : ℝ} (h : 0 < x) : Real.sqrt x ≠ 0 :=
   (Real.sqrt_pos.mpr h).ne'
 
-private theorem sqSumLeft {x y : ℝ} (h : x ≠ 0) : x ^ 2 + y ^ 2 ≠ 0 := by
-  positivity
-
-private theorem sqSumRight {x y : ℝ} (h : y ≠ 0) : x ^ 2 + y ^ 2 ≠ 0 := by
-  positivity
-
-private theorem sqSumGap {x y : ℝ} (h : |y| < x) : x ^ 2 + y ^ 2 ≠ 0 :=
-  sqSumLeft ((abs_nonneg y).trans_lt h).ne'
-
-private theorem weightedSqSumGap {x y c : ℝ} (h : |y| < x) (hc : 0 ≤ c) :
-    x ^ 2 + c * y ^ 2 ≠ 0 := by
-  have hx := (abs_nonneg y).trans_lt h
-  positivity
+private theorem neOfSqLtSq {x y : ℝ} (h : y ^ 2 < x ^ 2) : x ≠ 0 := by
+  intro hx
+  rw [hx, zero_pow (by decide : 2 ≠ 0)] at h
+  exact (sq_nonneg y).not_gt h
 
 private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
   ((abs_nonneg y).trans_lt h).ne'
@@ -324,117 +278,41 @@ private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
 private theorem exceedsNonneg {x y : ℝ} (h : ¬ x ≤ y) (hy : 0 ≤ y) : x ≠ 0 :=
   (hy.trans_lt (lt_of_not_ge h)).ne'
 
-private theorem weightedSqSumLeft {x y c : ℝ} (hx : x ≠ 0) (hc : 0 ≤ c) :
-    x ^ 2 + c * y ^ 2 ≠ 0 := by
-  positivity
-
-private theorem complexSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast sqSumLeft (y := y) hx
-
-private theorem complexSqSumRight {x y : ℝ} (hy : y ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast sqSumRight (x := x) hy
-
-private theorem complexProductWidthNe {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (x : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2 ≠ 0 := by
-  simpa only [Complex.ofReal_mul] using complexSqSumRight (x := x) (mul_ne_zero ha hb)
-
-private theorem complexWeightedSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast weightedSqSumLeft (y := y) (c := 3) hx (by norm_num)
-
-private theorem complexWeightedSqSumRightFactor {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 * 3 ≠ 0 := by
-  rw [mul_comm]
-  exact complexWeightedSqSumLeft hx
-
-private theorem metallicSqSum {x y : ℝ} (h : y ^ 2 < x ^ 2) :
-    x ^ 2 + y ^ 2 ≠ 0 :=
-  (add_pos_of_pos_of_nonneg ((sq_nonneg y).trans_lt h) (sq_nonneg y)).ne'
-
-private theorem fourAddSqNe (x : ℝ) : 4 + (x : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast (show (4 : ℝ) + x ^ 2 ≠ 0 by positivity)
-
-private theorem sqAddNonneg {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y) :
-    x ^ 2 + y ≠ 0 := (add_pos_of_pos_of_nonneg (sq_pos_of_pos hx) hy).ne'
-
-private theorem offsetNe {x y : ℝ} (h : x ≠ 0) :
-    (x : ℂ) + (y : ℂ) * Complex.I ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa using h)
-
 private theorem separatedNe {f : ℝ → ℝ} {x a b δ : ℝ}
     (hx : x ∈ Set.Icc a b) (hs : ∀ p ∈ Set.Icc a b, δ ≤ |f p|) (hd : 0 < δ) : f x ≠ 0 :=
   abs_pos.mp (hd.trans_le (hs x hx))
 
--- Real offsets preserve the imaginary component. Prove reality recursively,
--- so the shape and number of offsets need not be enumerated.
-private theorem imAddZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
-    (z + w).im = 0 := by simp [hz, hw]
-
-private theorem imSubZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
-    (z - w).im = 0 := by simp [hz, hw]
-
-private theorem imMulZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
-    (z * w).im = 0 := by simp [Complex.mul_im, hz, hw]
-
-private theorem imNegZero {z : ℂ} (hz : z.im = 0) : (-z).im = 0 := by simp [hz]
-
-private theorem imAddNe {z w : ℂ} (hz : z.im = 0) (hw : w.im ≠ 0) :
-    (z + w).im ≠ 0 := by simpa [hz] using hw
-
-private theorem imSubNe {z w : ℂ} (hz : z.im ≠ 0) (hw : w.im = 0) :
-    (z - w).im ≠ 0 := by simpa [hw] using hz
-
-private theorem imSubNeRight {z w : ℂ} (hz : z.im = 0) (hw : w.im ≠ 0) :
-    (z - w).im ≠ 0 := by simpa [hz] using hw
-
 private theorem neOfIm {z : ℂ} (h : z.im ≠ 0) : z ≠ 0 :=
   ne_of_apply_ne Complex.im (by simpa using h)
 
-private theorem imINe : Complex.I.im ≠ 0 := by simp
+private theorem neOfRe {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
+  ne_of_apply_ne Complex.re (by simpa using h)
 
-private theorem realAddIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
-    (d : ℂ) + Complex.I * z ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa [Complex.mul_re, hz] using hd)
+private theorem starAsConj (z : ℂ) : star z = starRingEnd ℂ z := rfl
 
-private theorem realSubIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
-    (d : ℂ) - Complex.I * z ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa [Complex.mul_re, hz] using hd)
+private theorem castProductPow (x y : ℝ) (n : ℕ) :
+    ((x : ℂ) * (y : ℂ)) ^ n = ((x * y : ℝ) : ℂ) ^ n := by rw [Complex.ofReal_mul]
 
-private theorem realAddNegIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
-    (d : ℂ) + -(Complex.I * z) ≠ 0 := by
-  rw [← sub_eq_add_neg]
-  exact realSubIMulNe hd hz
+private theorem reCastPow (x : ℝ) (n : ℕ) : ((x : ℂ) ^ n).re = x ^ n := by
+  rw [← Complex.ofReal_pow, Complex.ofReal_re]
+
+-- Leave the residual real nonvanishing condition to the same scoped search as an explicit real goal.
+private def componentContext : MetaM Simp.Context := do
+  let mut thms : SimpTheorems := {}
+  for n in #[``castProductPow, ``reCastPow, ``Complex.re_ofNat, ``Complex.im_ofNat, ``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
+      ``Complex.mul_re, ``Complex.mul_im, ``Complex.neg_re, ``Complex.neg_im,
+      ``Complex.ofReal_re, ``Complex.ofReal_im, ``Complex.I_re, ``Complex.I_im,
+      ``starAsConj, ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
+      ``sub_zero, ``mul_zero, ``zero_mul, ``one_mul, ``mul_one, ``neg_zero] do
+    thms ← thms.addConst n
+  Simp.mkContext (simpTheorems := #[thms]) (congrTheorems := ← getSimpCongrTheorems)
 
 private theorem realCastSubNe {a b : ℝ} (h : a ≠ b) : (a : ℂ) - (b : ℂ) ≠ 0 :=
   sub_ne_zero.mpr (Complex.ofReal_injective.ne h)
 
-private theorem widthImagNe {γ : ℝ} (hγ : γ ≠ 0) :
-    ((γ : ℂ) * Complex.I).im ≠ 0 := by simpa using hγ
-
-private theorem negImagNe {z : ℂ} (h : z.im ≠ 0) : (-z).im ≠ 0 :=
-  neg_ne_zero.mpr h
-
-private theorem conjImagNe {z : ℂ} (h : z.im ≠ 0) : (starRingEnd ℂ z).im ≠ 0 := by
-  rw [Complex.conj_im]
-  exact neg_ne_zero.mpr h
-
-private theorem imagRealMulNe {a : ℝ} (ha : a ≠ 0) :
-    (Complex.I * (a : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using ha
-
-private theorem imagProductNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (Complex.I * ((a : ℂ) * (b : ℂ))).im ≠ 0 := by
-  simpa only [Complex.ofReal_mul] using imagRealMulNe (mul_ne_zero ha hb)
-
-private theorem productImagNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    ((a : ℂ) * (b : ℂ) * Complex.I).im ≠ 0 := by
-  rw [mul_comm _ Complex.I]
-  exact imagProductNe ha hb
-
 private theorem castNatSuccNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
     (n : K) + 1 ≠ 0 := by
-  simpa only [Nat.cast_succ] using naturalCastNe (K := K) (Nat.succ_ne_zero n)
+  simpa only [Nat.cast_succ] using (show ((n + 1 : ℕ) : K) ≠ 0 from Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n))
 
 private theorem rangeLT {i n : ℕ} (h : i ∈ Finset.range n) : i < n :=
   Finset.mem_range.mp h
@@ -474,33 +352,26 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 private def nonzeroHeadRules (α x : Expr) : Array Name :=
   match x.getAppFn.constName with
   | `HAdd.hAdd =>
-    let sums := if α.isConstOf `Real then
-        #[``metallicSqSum, ``sqSumGap, ``weightedSqSumGap, ``sqSumRight, ``sqSumLeft,
-          ``weightedSqSumLeft, ``sqAddNonneg]
-      else if α.isConstOf `Complex then
-        #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft,
-          ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe, ``offsetNe,
-          ``realAddIMulNe, ``realAddNegIMulNe, ``neOfIm]
-      else #[]
+    let sums := if α.isConstOf `Complex then #[``neOfRe, ``neOfIm] else #[]
     let sums := if numeral? x.appArg! == some 1 then sums.push ``castNatSuccNe else sums
     if α.isConstOf `Nat then sums.push `Nat.succ_ne_zero else sums
   | `HSub.hSub =>
     let diffs := if α.isConstOf `Complex then
-        #[``realSubIMulNe, ``realCastSubNe, ``neOfIm]
+        #[``realCastSubNe, ``neOfIm, ``neOfRe]
       else #[]
     let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``oneSubExpNe else diffs
-    diffs ++ #[``diffNe, ``reversedDiffNe]
-  | `Complex.im => #[``conjImagNe, ``negImagNe, ``widthImagNe, ``imagRealMulNe, ``imagProductNe,
-      ``productImagNe, ``imAddNe, ``imSubNe, ``imSubNeRight, ``imINe]
+    diffs ++ #[``sub_ne_zero, ``reversedDiffNe]
+  | `Complex.im | `Complex.re => #[`component]
   | `Units.val => #[`Units.ne_zero]
-  | `Star.star => #[``starNe]
+  | `Star.star => #[``star_ne_zero]
   | `DFunLike.coe => #[``conjNe, ``normSqNe, ``algebraMapNe]
-  | `Norm.norm => #[``normNe]
-  | `Real.sqrt => #[``sqrtNe]
-  | `Nat.rawCast => #[``rawOneNe, ``rawTwoNe, ``rawNe]
+  | `Norm.norm => #[``norm_ne_zero_iff]
+  -- A local strict bound can certify the root without expanding its radicand.
+  | `Real.sqrt => #[`ne_of_gt, ``sqrtNe]
+  | `Nat.rawCast => #[`normNum, ``rawTwoNe, ``rawNe]
   | `Int.rawCast => #[``rawNegOneNe]
   | `Inv.inv => #[`inv_ne_zero]
-  | `Neg.neg => #[``negNe]
+  | `Neg.neg => #[``neg_ne_zero]
   | `Mathlib.Tactic.FieldSimp.NF.eval => #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
   | `OfNat.ofNat => #[`OfNat.ofNat_ne_zero, `one_ne_zero, `NeZero.ne]
   | `HMul.hMul =>
@@ -509,10 +380,10 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
   | `HPow.hPow => #[`pow_ne_zero]
   | `HDiv.hDiv => #[`div_ne_zero]
   | `Real.cauchy => #[``cauchyNe]
-  | `Complex.ofReal => #[``realCastNe]
-  | `Nat.cast => #[``castFactorialNe, ``castSizeNe, ``naturalCastNe]
+  | `Complex.ofReal => #[``Complex.ofReal_ne_zero]
+  | `Nat.cast => #[``Nat.cast_ne_zero]
   | `Subtype.val => #[``ioiValueNe]
-  | `abs => #[``absNe]
+  | `abs => #[``abs_ne_zero]
   | `Nat.succ => if α.isConstOf `Nat then #[`Nat.succ_ne_zero] else #[]
   | `Real.exp => #[`Real.exp_ne_zero]
   | `Complex.exp => #[`Complex.exp_ne_zero]
@@ -530,18 +401,16 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
 
 -- Each unresolved premise is checked recursively, and the final term must pass the kernel.
 private def arithmeticRules (target : Expr) : Array Name := Id.run do
-  if target.isAppOfArity `Eq 3 && target.appFn!.appArg!.isAppOf `Complex.im &&
-      numeral? target.appArg! == some 0 then
-    return match target.appFn!.appArg!.appArg!.getAppFn.constName with
-      | `Complex.ofReal => #[`Complex.ofReal_im]
-      | `HAdd.hAdd => #[``imAddZero]
-      | `HSub.hSub => #[``imSubZero]
-      | `HMul.hMul => #[``imMulZero]
-      | `Neg.neg => #[``imNegZero]
-      | _ => #[]
   if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
     return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
+  -- A weak sign on both summands suffices for a weak bound. Strictness
+  -- needs one strict summand, on either side.
+  if (target.isAppOfArity `LE.le 4 || target.isAppOfArity `LT.lt 4) &&
+      target.getAppArgs[0]!.isConstOf `Real && numeral? target.appArg! == some 0 &&
+      target.appFn!.appArg!.isAppOf `HAdd.hAdd then
+    if target.isAppOf `LE.le then return #[``add_nonpos, `le_of_lt]
+    return #[``add_neg_of_neg_of_nonpos, ``add_neg_of_nonpos_of_neg]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
     return match x.getAppFn.constName with
@@ -563,9 +432,11 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
       | `Nat.cast => #[``castPos]
       | `HDiv.hDiv => #[`div_pos]
       | `HMul.hMul => #[`mul_pos]
-      | `Norm.norm => #[``normPositive]
-      | `Real.exp => #[`Real.exp_pos]
+      | `HAdd.hAdd => #[``add_pos_of_nonneg_of_pos, ``add_pos_of_pos_of_nonneg]
+      | `HPow.hPow => #[`positivity, ``sq_pos_of_ne_zero]
+      | `Norm.norm => #[``norm_pos_iff]
       | `Max.max => #[`lt_max_of_lt_left, `lt_max_of_lt_right]
+      | `Real.exp => #[`Real.exp_pos]
       | _ => #[]
   unless target.isAppOfArity `Ne 3 do return #[]
   if target.appArg!.isAppOf `Top.top then
@@ -576,8 +447,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   let x := target.appFn!.appArg!.consumeMData
   let mut rs := nonzeroHeadRules α x
   if numeral? x == some 4 then rs := #[``fourNe] ++ rs
-  if α.isConstOf `Real then
-    if x.isFVar then rs := rs.push ``squareOneNe
+  if α.isConstOf `Real && x.isFVar then rs := rs.push ``squareOneNe
   return rs ++ #[`ne_of_gt, `ne_of_lt]
 
 -- A proof often constructs the missing witness locally (for example, to
@@ -766,9 +636,13 @@ private def regularityRule? (t : Expr) : Option Name :=
   | some `HasFDerivAt => some `HasFDerivAt.differentiableAt
   | _ => none
 
-private def regularityLemma (n : Name) : MetaM Expr := do
+private def proofRule (n : Name) : MetaM Expr := do
   let c ← mkConstWithFreshMVarLevels n
   let t ← inferType c
+  -- An arithmetic equivalence certifies its left side from its right side.
+  if t.getForallBody.isAppOfArity `Iff 2 then
+    return ← forallTelescope t fun xs _ => do
+      mkLambdaFVars xs (← mkAppM ``Iff.mpr #[mkAppN c xs])
   if t.getForallBody.isAppOfArity `And 2 && analyticResult t.getForallBody.appFn!.appArg! then
     return ← forallTelescope t fun xs _ => do
       mkLambdaFVars xs (← mkAppM ``And.left #[mkAppN c xs])
@@ -807,7 +681,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
       -- still visits the declaration and checks every use of deriv separately.
       let mut ty := th.type
       if (regularityRule? r).isSome || r.isAppOf `And then
-        let some pf ← observing? (regularityLemma n) | return facts
+        let some pf ← observing? (proofRule n) | return facts
         ty ← inferType pf
       let (_, _, conclusion) ← forallMetaTelescope ty
       DiscrTree.insert facts conclusion n
@@ -819,7 +693,7 @@ private def basicRules (target ty : Expr) (isInteger : Bool) : Array Name :=
   else match target.getAppFn.constName with
     | `Module.Finite =>
       #[``compactMultiplicity, ``traceMultiplicity]
-    | `IsUnit => #[``matrixUnit, ``matrixFieldUnit]
+    | `IsUnit => #[``Matrix.isUnit_iff_isUnit_det, ``matrixFieldUnit]
     | `Summable =>
       #[`summable_zero, `HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
         `Summable.div_const, `Summable.mul_right, `Summable.mul_left,
@@ -961,6 +835,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       (target.find? (·.isAppOf `Finset.sum)).isSome then order := order.push `integralSum
   if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
     order := order.push `normNum
+  if ty.isConstOf `Real && target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isAppOf `HAdd.hAdd then
+    order := order.push `positivity
   if target.isAppOfArity `LT.lt 4 && ty.isConstOf `Real && target.appArg!.isFVar &&
       numeral? target.appFn!.appArg! == some 0 then
     order := order.push `positiveLowerBound
@@ -1063,6 +939,12 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
                     else g.assumption
               break
             catch _ => saved.restore
+        | `component =>
+          let (r, _) ← simp target (← componentContext)
+          let some eq := r.proof? | return none
+          if r.expr == target then return none
+          let some pf ← recurse r.expr | return none
+          goal.assign (← mkEqMP (← mkEqSymm eq) pf)
         | `normNum =>
           let .isTrue pf ← Mathlib.Meta.NormNum.derive target | return none
           goal.assign pf
@@ -1087,8 +969,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         | _ =>
           let isIndexed := indexed.contains rule
           let relevant := isIndexed || referenced.contains rule
-          let pending ← if isIndexed then
-              let pf ← regularityLemma rule
+          let pending ← if isIndexed || ((rules.contains rule || basic.contains rule) &&
+              (← getConstInfo rule).type.getForallBody.isAppOfArity `Iff 2) then
+              let pf ← proofRule rule
               withReducibleAndInstances <| goal.apply pf
             else if localRhs && relevant then goal.applyConst rule
             else withReducibleAndInstances <| goal.applyConst rule
@@ -1949,6 +1832,10 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
           ty.appFn!.appArg!.isAppOf `abs then
         return ← withFact `hNonzero (← mkAppM ``absLtNe #[x])
+      if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
+          ty.appFn!.appArg!.isAppOf `HPow.hPow && ty.appArg!.isAppOf `HPow.hPow then
+        if let some pf ← observing? (mkAppM ``neOfSqLtSq #[x]) then
+          return ← withFact `hNonzero pf
       -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
       if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
           ty.appArg!.getAppArgs[0]!.isConstOf `Real then
@@ -2319,6 +2206,16 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def positiveSum (x y z : ℝ) (_hx : 0 ≤ x) (_hy : 0 < y) (_hz : 0 ≤ z) :=
+  (x + (y + z))⁻¹
+private noncomputable def negativeSum (x y z : ℝ) (_hx : x < 0) (_hy : y ≤ 0) (_hz : z ≤ 0) :=
+  ((x + y) + z)⁻¹
+private noncomputable def weakSum (x y : ℝ) (_hx : 0 ≤ x) (_hy : 0 ≤ y) := (x + y)⁻¹
+private noncomputable def mixedSum (x y : ℝ) (_hx : x < 0) (_hy : 0 < y) := (x + y)⁻¹
+private noncomputable def rightOffset (x : ℝ) (z : ℂ) (_hz : z.im ≠ 0) := (z + (x : ℂ))⁻¹
+private noncomputable def rightOffsetBad (x : ℝ) (z : ℂ) (_hz : z.re ≠ 0) := (z + (x : ℂ))⁻¹
+private noncomputable def castAbsInv (x : ℝ) (_h : x ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
+private noncomputable def uncheckedCastAbsInv (x y : ℝ) (_h : y ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
 private noncomputable def maxRoot (x : ℝ) := Real.sqrt (max 0 x)
 private noncomputable def maxLog (x : ℝ) := Real.log (max 0 x)
 private noncomputable def chainedLog (x y z : ℝ) (_h : 0 < x) (_h₁ : x ≤ y) (_h₂ : y ≤ z) :=
@@ -2539,6 +2436,12 @@ private theorem usedRadicand (x y : ℝ) (h : x = y) (hy : 0 ≤ y) : Real.sqrt 
 private theorem wrongRadicand (x y : ℝ) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
   have _hy := hy
   rfl
+private theorem weightedNumeral (x y : ℝ) (_hx : y ^ 2 < x ^ 2) :
+    ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ = ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ := rfl
+
+private theorem uncheckedWeight (x y c : ℝ) (_hx : x ≠ 0) :
+    (x ^ 2 + c * y ^ 2)⁻¹ = (x ^ 2 + c * y ^ 2)⁻¹ := rfl
+
 private theorem nestedOffset (a b c : ℝ) (z : ℂ) (_hz : z.im ≠ 0) :
     ((↑a * (↑b : ℂ) - ↑c + z)⁻¹ : ℂ) = (↑a * (↑b : ℂ) - ↑c + z)⁻¹ := rfl
 
@@ -2615,6 +2518,9 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``positiveSum, true), (``negativeSum, true), (``weakSum, false), (``mixedSum, false),
+      (``rightOffset, true), (``rightOffsetBad, false),
+      (``castAbsInv, true), (``uncheckedCastAbsInv, false),
       (``maxRoot, true), (``maxLog, false),
       (``chainedLog, true), (``cyclicLog, false), (``expRatio, true), (``possibleExpZero, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
@@ -2632,6 +2538,7 @@ run_cmd do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``usedNonzero, true), (``unrelatedNonzero, false),
       (``usedRadicand, true), (``wrongRadicand, false),
+      (``weightedNumeral, true), (``uncheckedWeight, false),
       (``nestedOffset, true), (``possibleCancellation, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing scalar fixture {name}"
     let env ← getEnv
@@ -2668,7 +2575,7 @@ run_cmd do
       (``otherMeasureIntegral, false)] do
     let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM do
-      let pf ← regularityLemma ``onUnit
+      let pf ← proofRule ``onUnit
       let (_, _, conclusion) ← forallMetaTelescope (← inferType pf)
       let facts ← DiscrTree.insert ({} : DiscrTree Name) conclusion ``onUnit
       missingBound #[] d.value #[] facts

@@ -164,13 +164,10 @@ Fermionic.Algebra
 Fermionic.Lattice              lattice realization
         ↓
 Fermionic.Transport             bounded/Kubo specializations
-        ↓
-Fermionic.Validation            terminal examples and checks
 ```
 
 Reusable `Algebra` does not depend on lattice realizations or downstream consumers.
-`Lattice` does not depend on `Transport` or `Validation`, and `Transport` does not depend on
-`Validation`. Basis-independent density families are ordinary compositions with `dGammaLinear`.
+`Lattice` does not depend on `Transport`. Basis-independent density families are ordinary compositions with `dGammaLinear`.
 
 The `fermionicResponsibility` scoped DAG is defined in
 `scripts/architecture/second_quantization.json` and checked by
@@ -198,8 +195,7 @@ SecondQuantization
 │   ├── ImaginaryTime
 │   ├── Lattice
 │   ├── Thermal
-│   ├── Transport
-│   └── Validation
+│   └── Transport
 └── Bosonic
     ├── Algebra
     ├── CompletedSpace

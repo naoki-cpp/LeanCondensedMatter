@@ -6,7 +6,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex
 import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
-import LeanCondensedMatter.Transport.Disorder.TMatrix
+import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
 import LeanCondensedMatter.Transport.Keldysh.Disk
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.FinCases
@@ -165,11 +165,11 @@ private theorem upper_contraction {q : ℝ} (hq : q ≠ 0) (a μ : ℝ)
   have hb : D.upperSource μ hm.source = b 0 := by
     rw [upperSource, h.source]
     simp [raising, lowering]
-  let L := dimensionlessSheetConductivity q D.hbar hq
+  let L := (D.density : ℂ) • dimensionlessSheetConductivity q D.hbar hq
   let J := D.responseIntegral 0 (D.pair μ raising) (hi 0)
-  change (D.density : ℂ) * L (b 0 * J) = D.upperSource μ hm.source * ((D.density : ℂ) * L J)
-  rw [hb, mul_left_comm (b 0)]
-  exact congrArg (fun z : ℂ => (D.density : ℂ) * z) (map_smul L (b 0) J)
+  change L (b 0 * J) = D.upperSource μ hm.source * L J
+  rw [hb]
+  exact map_smul L (b 0) J
 
 /-- At finite width the upper Hall contraction is −i times its longitudinal
 counterpart. The lower contraction is its complex conjugate in each coordinate.
@@ -182,18 +182,17 @@ theorem sheet_channels (μ : ℝ) {q : ℝ} (hq : q ≠ 0)
     let G := fun i j => c j * D.responseIntegral i (D.pair μ lowering) (D.measured_lower_integrable μ i (hi i))
     D.sheet hq 1 F = -I * D.sheet hq 0 F ∧ ∀ r, D.sheet hq r G = star (D.sheet hq r F) := by
   intro F G
-  have hq₂ : q ^ 2 ≠ 0 := pow_ne_zero _ hq
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
-  let L := dimensionlessSheetConductivity q D.hbar hq
+  let L := (D.density : ℂ) • dimensionlessSheetConductivity q D.hbar hq
   constructor
   · have hh : (F 0 1 - F 1 0) / 2 = -I * F 0 0 := by
       apply (div_eq_iff h₂).mpr
       dsimp only [F]
       rw [D.source_quarter μ h, D.responseIntegral_quarter μ hi]
       ring
-    change (D.density : ℂ) * L ((F 0 1 - F 1 0) / 2) = -I * ((D.density : ℂ) * L (F 0 0))
-    rw [hh, mul_left_comm (-I) (D.density : ℂ) (L (F 0 0))]
-    exact congrArg (fun z : ℂ => (D.density : ℂ) * z) (map_smul L (-I) (F 0 0))
+    change L ((F 0 1 - F 1 0) / 2) = -I * L (F 0 0)
+    rw [hh]
+    exact map_smul L (-I) (F 0 0)
   · have he : G = fun i j => star (F i j) := by
       funext i j
       dsimp only [F, G]
