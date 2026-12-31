@@ -274,12 +274,6 @@ private theorem normSqNe {z : ℂ} (h : z ≠ 0) : Complex.normSq z ≠ 0 :=
 private theorem sqrtNe {x : ℝ} (h : 0 < x) : Real.sqrt x ≠ 0 :=
   (Real.sqrt_pos.mpr h).ne'
 
-private theorem sqAddNonneg {x y : ℝ} (hx : x ≠ 0) (hy : 0 ≤ y) :
-    x ^ 2 + y ≠ 0 := by positivity
-
-private theorem addSqNonneg {x y : ℝ} (hx : 0 ≤ x) (hy : y ≠ 0) :
-    x + y ^ 2 ≠ 0 := by positivity
-
 private theorem neOfSqLtSq {x y : ℝ} (h : y ^ 2 < x ^ 2) : x ≠ 0 := by
   intro hx
   rw [hx, zero_pow (by decide : 2 ≠ 0)] at h
@@ -290,32 +284,6 @@ private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
 
 private theorem exceedsNonneg {x y : ℝ} (h : ¬ x ≤ y) (hy : 0 ≤ y) : x ≠ 0 :=
   (hy.trans_lt (lt_of_not_ge h)).ne'
-
-private theorem complexSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast sqAddNonneg hx (sq_nonneg y)
-
-private theorem complexSqSumRight {x y : ℝ} (hy : y ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast addSqNonneg (sq_nonneg x) hy
-
-private theorem complexProductWidthNe {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    (x : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2 ≠ 0 := by
-  simpa only [Complex.ofReal_mul] using complexSqSumRight (x := x) (mul_ne_zero ha hb)
-
--- Match complex numeral syntax directly, then prove positivity over the reals.
-private theorem complexWeightedSqSumLeft {x y : ℝ} {n : ℕ} [n.AtLeastTwo] (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + ofNat(n) * (y : ℂ) ^ 2 ≠ 0 := by
-  change (x : ℂ) ^ 2 + (n : ℂ) * (y : ℂ) ^ 2 ≠ 0
-  exact_mod_cast sqAddNonneg hx (mul_nonneg (Nat.cast_nonneg n) (sq_nonneg y))
-
-private theorem complexWeightedSqSumRightFactor {x y : ℝ} {n : ℕ} [n.AtLeastTwo] (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 * ofNat(n) ≠ 0 := by
-  rw [mul_comm]
-  exact complexWeightedSqSumLeft hx
-
-private theorem fourAddSqNe (x : ℝ) : 4 + (x : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast (show (4 : ℝ) + x ^ 2 ≠ 0 by positivity)
 
 private theorem separatedNe {f : ℝ → ℝ} {x a b δ : ℝ}
     (hx : x ∈ Set.Icc a b) (hs : ∀ p ∈ Set.Icc a b, δ ≤ |f p|) (hd : 0 < δ) : f x ≠ 0 :=
@@ -329,11 +297,13 @@ private theorem neOfRe {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
 
 private theorem starAsConj (z : ℂ) : star z = starRingEnd ℂ z := rfl
 
--- Normalize only projections and neutral elements. Leave the residual real
+-- Pull products and powers of real casts back to ℝ. Leave the residual real
 -- nonvanishing condition to the same scoped search as an explicit real goal.
 private def componentContext : MetaM Simp.Context := do
   let mut thms : SimpTheorems := {}
-  for n in #[``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
+  for n in #[``Complex.ofReal_mul, ``Complex.ofReal_pow] do
+    thms ← thms.addConst n (inv := true)
+  for n in #[``Complex.re_ofNat, ``Complex.im_ofNat, ``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
       ``Complex.mul_re, ``Complex.mul_im, ``Complex.neg_re, ``Complex.neg_im,
       ``Complex.ofReal_re, ``Complex.ofReal_im, ``Complex.I_re, ``Complex.I_im,
       ``starAsConj, ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
@@ -386,12 +356,7 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 private def nonzeroHeadRules (α x : Expr) : Array Name :=
   match x.getAppFn.constName with
   | `HAdd.hAdd =>
-    let sums := if α.isConstOf `Real then
-        #[``sqAddNonneg, ``addSqNonneg]
-      else if α.isConstOf `Complex then
-        #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft,
-          ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe, ``neOfIm, ``neOfRe]
-      else #[]
+    let sums := if α.isConstOf `Complex then #[``neOfIm, ``neOfRe] else #[]
     let sums := if numeral? x.appArg! == some 1 then sums.push ``castNatSuccNe else sums
     if α.isConstOf `Nat then sums.push `Nat.succ_ne_zero else sums
   | `HSub.hSub =>
@@ -440,6 +405,13 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
     return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
+  -- A weak sign on both summands suffices for a weak bound. Strictness
+  -- needs one strict summand, on either side.
+  if (target.isAppOfArity `LE.le 4 || target.isAppOfArity `LT.lt 4) &&
+      target.getAppArgs[0]!.isConstOf `Real && numeral? target.appArg! == some 0 &&
+      target.appFn!.appArg!.isAppOf `HAdd.hAdd then
+    if target.isAppOf `LE.le then return #[``add_nonpos, `le_of_lt]
+    return #[``add_neg_of_neg_of_nonpos, ``add_neg_of_nonpos_of_neg]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
     return match x.getAppFn.constName with
@@ -460,6 +432,8 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
       | `Nat.cast => #[``castPos]
       | `HDiv.hDiv => #[`div_pos]
       | `HMul.hMul => #[`mul_pos]
+      | `HAdd.hAdd => #[``add_pos_of_pos_of_nonneg, ``add_pos_of_nonneg_of_pos]
+      | `HPow.hPow => #[``sq_pos_of_ne_zero, `pow_pos]
       | `Norm.norm => #[``norm_pos_iff]
       | `Real.exp => #[`Real.exp_pos]
       | _ => #[]
@@ -2219,6 +2193,12 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def positiveSum (x y z : ℝ) (_hx : 0 ≤ x) (_hy : 0 < y) (_hz : 0 ≤ z) :=
+  (x + (y + z))⁻¹
+private noncomputable def negativeSum (x y z : ℝ) (_hx : x < 0) (_hy : y ≤ 0) (_hz : z ≤ 0) :=
+  ((x + y) + z)⁻¹
+private noncomputable def weakSum (x y : ℝ) (_hx : 0 ≤ x) (_hy : 0 ≤ y) := (x + y)⁻¹
+private noncomputable def mixedSum (x y : ℝ) (_hx : x < 0) (_hy : 0 < y) := (x + y)⁻¹
 private noncomputable def rightOffset (x : ℝ) (z : ℂ) (_hz : z.im ≠ 0) := (z + (x : ℂ))⁻¹
 private noncomputable def rightOffsetBad (x : ℝ) (z : ℂ) (_hz : z.re ≠ 0) := (z + (x : ℂ))⁻¹
 private noncomputable def castAbsInv (x : ℝ) (_h : x ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
@@ -2518,6 +2498,7 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``positiveSum, true), (``negativeSum, true), (``weakSum, false), (``mixedSum, false),
       (``rightOffset, true), (``rightOffsetBad, false),
       (``castAbsInv, true), (``uncheckedCastAbsInv, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
