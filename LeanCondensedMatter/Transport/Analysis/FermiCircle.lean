@@ -138,6 +138,16 @@ rate; the first harmonic is the transport rate. -/
 def circleHarmonicRate (W : ℝ → ℝ) (n : ℤ) : ℝ :=
   (⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ * (1 - Real.cos ((n : ℝ) * θ)))
 
+/-- For an affine cosine kernel the first harmonic relaxes at the mean loss
+minus half the cosine amplitude. No positivity of the kernel is needed. -/
+theorem circleHarmonicRate_one_affineCosine (a b : ℝ) :
+    circleHarmonicRate (fun θ => a + b * Real.cos θ) 1 = a - b / 2 := by
+  simp only [circleHarmonicRate, Int.cast_one, one_mul]
+  have h := AngularHarmonics.intervalAverage_mul_affineCosine a b 1 (-1)
+  simp only [neg_one_mul, ← sub_eq_add_neg] at h
+  rw [h]
+  ring
+
 /-- The density mode is conserved, independent of the total angular loss rate. -/
 @[simp] theorem circleHarmonicRate_zero (W : ℝ → ℝ) :
     circleHarmonicRate W 0 = 0 := by

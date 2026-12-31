@@ -127,9 +127,9 @@ theorem continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq
     (m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0) :
     continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy (by positivity) =
       (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy hprobe θ * Real.cos θ) /
-        isotropicUpperBandSingleParticleAngularWeight m probeEnergy hprobe := by
-  rw [eq_div_iff (isotropicUpperBandSingleParticleAngularWeight_pos m probeEnergy hprobe).ne',
-    isotropicUpperBandSingleParticleAngularWeight_eq]
+        (⨍ θ in (0 : ℝ)..(2 * Real.pi), diracFactor m probeEnergy hprobe θ) := by
+  rw [eq_div_iff (intervalAverage_diracFactor_pos m probeEnergy hprobe).ne',
+    intervalAverage_diracFactor]
   have hmean (a b : ℝ) :
       (⨍ θ in (0 : ℝ)..(2 * Real.pi), (a + b * Real.cos θ) * Real.cos θ) = b / 2 := by
     simpa only [zero_add, one_mul, mul_zero, mul_one] using
