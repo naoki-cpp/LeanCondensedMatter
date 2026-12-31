@@ -344,7 +344,8 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
   let label (u : ↥cuts → ℕ) : Σ _ : ℕ, ℕ :=
     let k := u ⟨d, by simp [cuts]⟩
     ⟨k, Nat.dist k (u ⟨c, by simp [cuts]⟩)⟩
-  let s := (Finset.range (n + 1)).sigma (fun k => Finset.range (n - k + 1))
+  let middle (k : ℕ) := if k ≤ n then Finset.range (n - k + 1) else ∅
+  let s := (Finset.range (n + 1)).sigma middle
   have hl (σ : Fin n → ℝ) : label (fun t => orderedSimplexAboveCutCount t.val σ) =
       ⟨orderedSimplexAboveCutCount d σ,
         orderedSimplexAboveCutCount c σ - orderedSimplexAboveCutCount d σ⟩ := by
@@ -352,18 +353,23 @@ theorem orderedSimplexIntegral_eq_sum_twoCut_of_eq (n : ℕ) {c d β : ℝ}
   have hs (σ : Fin n → ℝ) : label (fun t => orderedSimplexAboveCutCount t.val σ) ∈ s := by
     have hcount := aboveCutCount_le c σ
     have := orderedSimplexAboveCutCount_antitone hcd σ
-    simp only [hl, s, Finset.mem_sigma, Finset.mem_range]
+    simp only [hl, s, Finset.mem_sigma, middle, if_pos (aboveCutCount_le d σ), Finset.mem_range]
     omega
   have hb (i : Σ _ : ℕ, ℕ) (hi : i ∈ s) : MeasurableLocallyBounded (branch i.1 i.2) := by
-    simp only [s, Finset.mem_sigma, Finset.mem_range] at hi
+    have hk := Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_sigma.mp hi).1)
+    simp only [s, Finset.mem_sigma, middle, if_pos hk, Finset.mem_range] at hi
     exact hbranch i.1 i.2 (by omega)
   refine (orderedSimplexIntegral_eq_sum_cuts n (hc.trans (hcd.trans hdβ)) cuts s label hs f
     (fun i => branch i.1 i.2) hb (by simpa only [hl, cuts, Finset.coe_insert,
       Finset.coe_singleton] using h)).trans ?_
   unfold s
   rw [Finset.sum_sigma]
-  refine Finset.sum_congr rfl fun k hk => Finset.sum_congr rfl fun m hm => ?_
-  rw [← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ _ (hb ⟨k, m⟩ (Finset.mem_sigma.mpr ⟨hk, hm⟩))]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  have hk' := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+  simp only [middle, if_pos hk']
+  refine Finset.sum_congr rfl fun m hm => ?_
+  have hm' := Finset.mem_range.mp hm
+  rw [← orderedSimplexIntegral_twoCut_eq n k m hc hcd hdβ _ (hbranch k m (by omega))]
   apply orderedSimplexIntegral_congr
   intro σ
   have := orderedSimplexAboveCutCount_antitone hcd σ
