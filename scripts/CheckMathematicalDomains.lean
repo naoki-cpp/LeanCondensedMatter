@@ -297,13 +297,20 @@ private theorem neOfRe {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
 
 private theorem starAsConj (z : ℂ) : star z = starRingEnd ℂ z := rfl
 
--- Pull products and powers of real casts back to ℝ. Leave the residual real
+private theorem castProductPow (x y : ℝ) (n : ℕ) :
+    ((x : ℂ) * (y : ℂ)) ^ n = ((x * y : ℝ) : ℂ) ^ n := by rw [Complex.ofReal_mul]
+
+private theorem reCastPow (x : ℝ) (n : ℕ) : ((x : ℂ) ^ n).re = x ^ n := by
+  rw [← Complex.ofReal_pow, Complex.ofReal_re]
+
+private theorem imCastPow (x : ℝ) (n : ℕ) : ((x : ℂ) ^ n).im = 0 := by
+  rw [← Complex.ofReal_pow, Complex.ofReal_im]
+
+-- Leave the residual real
 -- nonvanishing condition to the same scoped search as an explicit real goal.
 private def componentContext : MetaM Simp.Context := do
   let mut thms : SimpTheorems := {}
-  for n in #[``Complex.ofReal_mul, ``Complex.ofReal_pow] do
-    thms ← thms.addConst n (inv := true)
-  for n in #[``Complex.re_ofNat, ``Complex.im_ofNat, ``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
+  for n in #[``castProductPow, ``reCastPow, ``imCastPow, ``Complex.re_ofNat, ``Complex.im_ofNat, ``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
       ``Complex.mul_re, ``Complex.mul_im, ``Complex.neg_re, ``Complex.neg_im,
       ``Complex.ofReal_re, ``Complex.ofReal_im, ``Complex.I_re, ``Complex.I_im,
       ``starAsConj, ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
@@ -356,7 +363,7 @@ private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.
 private def nonzeroHeadRules (α x : Expr) : Array Name :=
   match x.getAppFn.constName with
   | `HAdd.hAdd =>
-    let sums := if α.isConstOf `Complex then #[``neOfIm, ``neOfRe] else #[]
+    let sums := if α.isConstOf `Complex then #[``neOfRe, ``neOfIm] else #[]
     let sums := if numeral? x.appArg! == some 1 then sums.push ``castNatSuccNe else sums
     if α.isConstOf `Nat then sums.push `Nat.succ_ne_zero else sums
   | `HSub.hSub =>
@@ -433,7 +440,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
       | `HDiv.hDiv => #[`div_pos]
       | `HMul.hMul => #[`mul_pos]
       | `HAdd.hAdd => #[``add_pos_of_pos_of_nonneg, ``add_pos_of_nonneg_of_pos]
-      | `HPow.hPow => #[``sq_pos_of_ne_zero, `pow_pos]
+      | `HPow.hPow => #[`positivity]
       | `Norm.norm => #[``norm_pos_iff]
       | `Real.exp => #[`Real.exp_pos]
       | _ => #[]
@@ -447,7 +454,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   let mut rs := nonzeroHeadRules α x
   if numeral? x == some 4 then rs := #[``fourNe] ++ rs
   if α.isConstOf `Real then
-    rs := rs.push ``realPosNe
+    unless x.isAppOf `HAdd.hAdd do rs := rs.push ``realPosNe
     if x.isFVar then rs := rs.push ``squareOneNe
   return rs ++ #[`ne_of_gt, `ne_of_lt]
 
@@ -838,6 +845,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       (target.find? (·.isAppOf `Finset.sum)).isSome then order := order.push `integralSum
   if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
     order := order.push `normNum
+  if ty.isConstOf `Real && target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isAppOf `HAdd.hAdd then
+    order := order.push `positivity
   order := order ++ basic ++ #[`instanceProof] ++ rules ++ referenced
   -- Expose one named scalar definition at a time. The recursive search
   -- uses the same hypotheses and decreasing fuel as for arithmetic rules.
