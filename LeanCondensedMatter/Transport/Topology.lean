@@ -1025,8 +1025,7 @@ private theorem integral_change_variables_integer
     Measure.prod.instIsAddHaarMeasure _ _
   have hw (a : ℝ) : IntegrableOn (fun x => a • f (e x))
       (Set.Icc (0, 0) (1, 1)) :=
-    (continuous_const.smul (hf.comp
-      e.continuous)).continuousOn.integrableOn_compact isCompact_Icc
+    ((continuous_const (y := a)).smul (hf.comp e.continuous)).continuousOn.integrableOn_compact isCompact_Icc
   have _habs := hw |e.toContinuousLinearMap.det|
   have _hdet := hw e.toContinuousLinearMap.det
   have _hneg := hw (-e.toContinuousLinearMap.det)
