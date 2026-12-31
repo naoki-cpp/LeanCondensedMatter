@@ -42,6 +42,25 @@ def planarRotationBlock {S : Type*} [Neg S] (c : Fin 2 → S) : Matrix (Fin 2) (
     planarRotationBlock c 1 1 = c 0 := rfl
 
 omit [Nontrivial R] in
+/-- A quarter turn already forces the longitudinal/transverse decomposition.
+The first column determines the response to every in-plane input. -/
+theorem commute_quarterTurn_iff_planarRotationBlock (K : Matrix (Fin 2) (Fin 2) R) :
+    K * planarRotationBlock ![0, 1] = planarRotationBlock ![0, 1] * K ↔
+      K = planarRotationBlock (fun i => K i 0) := by
+  constructor
+  · intro h
+    have h0 := congrArg (fun A : Matrix (Fin 2) (Fin 2) R => A 0 0) h
+    have h1 := congrArg (fun A : Matrix (Fin 2) (Fin 2) R => A 1 0) h
+    simp [Matrix.mul_apply, Fin.sum_univ_two, planarRotationBlock] at h0 h1
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [planarRotationBlock, h0, h1]
+  · intro h
+    rw [h]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, planarRotationBlock]
+
+omit [Nontrivial R] in
 @[simp] theorem planarRotationBlock_mulVec_zero (c v : Fin 2 → R) :
     (planarRotationBlock c).mulVec v 0 = c 0 * v 0 - c 1 * v 1 := by
   simp [planarRotationBlock, mulVec, dotProduct, Fin.sum_univ_two, sub_eq_add_neg]

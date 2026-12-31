@@ -149,17 +149,12 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
   have hretarded := left_ne_zero_of_mul hproduct
   have hadvanced := right_ne_zero_of_mul hproduct
   rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct]
-  fin_cases i <;> fin_cases j <;>
-    simp [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-      Matrix.planarRotationBlock,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      integratedPauliSandwichCoefficients, pauliSandwichInPlaneCoefficients,
-      finiteCutoffContinuumBornDysonScalarCoefficient,
-      finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
-      diracGreenReciprocal_of_ne_zero hretarded, diracGreenReciprocal_of_ne_zero hadvanced,
-      mul_inv_rev] <;>
-    ring
+  simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
+    finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
+    finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
+    InternalSpace.pauliAxisComponent, diracGreenReciprocal_of_ne_zero hretarded,
+    diracGreenReciprocal_of_ne_zero hadvanced, integratedPauliSandwich_scaled, mul_inv]
 
 /-! ## Radial normalization -/
 
