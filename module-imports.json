@@ -2932,6 +2932,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen",
+        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 3
@@ -3392,10 +3393,21 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/Basic.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
+        "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
       ],
       "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator",
+      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Propagator/RadialGenerator.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative",
+        "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic",
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.Symmetry",
@@ -3411,6 +3423,7 @@
       "imports": [
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.AngularReduction",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic",
+        "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator",
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.Symmetry"
       ],
       "externalImportCount": 0
