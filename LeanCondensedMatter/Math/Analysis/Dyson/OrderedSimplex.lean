@@ -116,7 +116,7 @@ theorem orderedSimplexBlockIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
         simpa [M, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, mul_assoc,
           ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply'] using
           ih (L := M) (n := n) (β := t) (Nat.le_of_succ_le_succ hk)
-            (by simpa only [Nat.succ_sub_succ_eq_sub] using h)
+            (by rw [Nat.succ_sub_succ_eq_sub] at h; exact h)
       have hW : Continuous (fun s => V (c + s)) := hV.comp (continuous_const.add continuous_id)
       have hc := (continuous_coeff hW k).comp (continuous_id.sub (continuous_const (y := c)))
       have hg := L.continuous.comp (hV.neg.mul (hc.mul_const D))
