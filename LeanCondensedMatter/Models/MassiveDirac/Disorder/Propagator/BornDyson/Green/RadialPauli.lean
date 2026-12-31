@@ -18,28 +18,16 @@ noncomputable section
 
 open QuantumTheory.Transport
 
-/-- Nonzero Pauli coefficients of the Born-Dyson Green propagator on the radial
-momentum axis `(p, 0)`. The remaining Pauli-y coefficient vanishes on this axis. -/
-structure FiniteCutoffBornDysonRadialPauliData where
-  /-- Coefficient of the identity matrix in the radial Green propagator. -/
-  scalar : ℂ
-  /-- Coefficient of the momentum-axis Pauli matrix `σₓ`. -/
-  x : ℂ
-  /-- Coefficient of the mass-axis Pauli matrix `σ_z`. -/
-  z : ℂ
-
-/-- Scalar, in-plane, and mass-axis Pauli coefficients of a radial Born-Dyson Green
-propagator at fixed spectral side, momentum, cutoff, and broadening. -/
+/-- Scalar and Pauli-vector coefficients of the Born-Dyson Green function at `(p, 0)`.
+The radial formulas use the x and z components since the y component vanishes. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialPauliData
     (side : SpectralSide)
     (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
-    FiniteCutoffBornDysonRadialPauliData where
-  scalar := finiteCutoffContinuumBornDysonScalarCoefficient
-    side v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  x := finiteCutoffContinuumBornDysonPauliCoefficient .x
-    side v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  z := finiteCutoffContinuumBornDysonPauliCoefficient .z
-    side v m p 0 probeEnergy broadening disorderStrength hbar pMax
+    ℂ × (InternalSpace.PauliAxis → ℂ) :=
+  (finiteCutoffContinuumBornDysonScalarCoefficient
+      side v m p 0 probeEnergy broadening disorderStrength hbar pMax,
+    fun axis => finiteCutoffContinuumBornDysonPauliCoefficient axis
+      side v m p 0 probeEnergy broadening disorderStrength hbar pMax)
 
 /-- At fixed finite broadening and cutoff, the radial RA scalar-minus-mass
 coefficient product has the common physical Dyson denominator wherever

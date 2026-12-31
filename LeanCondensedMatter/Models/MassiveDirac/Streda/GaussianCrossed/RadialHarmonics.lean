@@ -71,22 +71,22 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFour
   let twiceMomentum (p : ℝ) := 2 * (p : ℂ)
   have htwice : Continuous twiceMomentum := Complex.continuous_ofReal.const_mul 2
   { isotropic := moment 0 twiceMomentum
-      (fun p => (advanced p).scalar * (retarded p).scalar - (advanced p).z * (retarded p).z)
+      (fun p => (advanced p).1 * (retarded p).1 - ((advanced p).2 .z) * ((retarded p).2 .z))
       htwice (((hs .advanced).fun_mul (hs .retarded)).fun_sub
         ((hp .z .advanced).fun_mul (hp .z .retarded)))
     anisotropic := moment 2 twiceMomentum
-      (fun p => (advanced p).x * (retarded p).x)
+      (fun p => ((advanced p).2 .x) * ((retarded p).2 .x))
       htwice ((hp .x .advanced).fun_mul (hp .x .retarded))
     firstX := moment 1 Complex.ofReal
-      (fun p => (retarded p).scalar * (advanced p).x + (advanced p).scalar * (retarded p).x)
+      (fun p => (retarded p).1 * ((advanced p).2 .x) + (advanced p).1 * ((retarded p).2 .x))
       Complex.continuous_ofReal (((hs .retarded).fun_mul (hp .x .advanced)).fun_add
         ((hs .advanced).fun_mul (hp .x .retarded)))
     firstY := moment 1 Complex.ofReal
-      (fun p => -Complex.I * ((retarded p).x * (advanced p).z - (advanced p).x * (retarded p).z))
+      (fun p => -Complex.I * (((retarded p).2 .x) * ((advanced p).2 .z) - ((advanced p).2 .x) * ((retarded p).2 .z)))
       Complex.continuous_ofReal ((((hp .x .retarded).fun_mul (hp .z .advanced)).fun_sub
         ((hp .x .advanced).fun_mul (hp .z .retarded))).const_mul (-Complex.I))
     transverse := moment 0 Complex.ofReal
-      (fun p => Complex.I * ((retarded p).scalar * (advanced p).z - (advanced p).scalar * (retarded p).z))
+      (fun p => Complex.I * ((retarded p).1 * ((advanced p).2 .z) - (advanced p).1 * ((retarded p).2 .z)))
       Complex.continuous_ofReal ((((hs .retarded).fun_mul (hp .z .advanced)).fun_sub
         ((hs .advanced).fun_mul (hp .z .retarded))).const_mul Complex.I) }
 
@@ -105,13 +105,15 @@ private theorem intervalIntegrable_gaussianCrossed_first_harmonics
       finiteCutoffContinuumBornDysonRadialPauliData
         .retarded v m p probeEnergy broadening disorderStrength hbar pMax
     IntervalIntegrable (fun p : ℝ => (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-      (((retarded p).scalar * (advanced p).x + (advanced p).scalar * (retarded p).x) * factor))) volume 0 pMax ∧
+      (((retarded p).1 * ((advanced p).2 .x) + (advanced p).1 * ((retarded p).2 .x)) * factor))) volume 0 pMax ∧
     IntervalIntegrable (fun p : ℝ => (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-      ((-Complex.I * ((retarded p).x * (advanced p).z - (advanced p).x * (retarded p).z)) * factor))) volume 0 pMax ∧
+      ((-Complex.I *
+        (((retarded p).2 .x) * ((advanced p).2 .z) - ((advanced p).2 .x) * ((retarded p).2 .z))) * factor))) volume 0 pMax ∧
     IntervalIntegrable (fun p : ℝ => (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-      (((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor))) volume 0 pMax ∧
+      ((((retarded p).2 .x) * ((advanced p).2 .z) + ((advanced p).2 .x) * ((retarded p).2 .z)) * factor))) volume 0 pMax ∧
     IntervalIntegrable (fun p : ℝ => (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-      ((-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x)) * factor))) volume 0 pMax := by
+      ((-Complex.I *
+        ((advanced p).1 * ((retarded p).2 .x) - (retarded p).1 * ((advanced p).2 .x))) * factor))) volume 0 pMax := by
   intro factor advanced retarded
   have hs (i : Fin 2) :=
     (continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
@@ -154,25 +156,27 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmoni
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-            (((retarded p).scalar * (advanced p).x + (advanced p).scalar * (retarded p).x) * factor))) ∧
+            (((retarded p).1 * ((advanced p).2 .x) + (advanced p).1 * ((retarded p).2 .x)) * factor))) ∧
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
         1 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-            ((-Complex.I * ((retarded p).x * (advanced p).z - (advanced p).x * (retarded p).z)) * factor))) ∧
+            ((-Complex.I *
+              (((retarded p).2 .x) * ((advanced p).2 .z) - ((advanced p).2 .x) * ((retarded p).2 .z))) * factor))) ∧
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .z 0 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-            (((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor))) ∧
+            ((((retarded p).2 .x) * ((advanced p).2 .z) + ((advanced p).2 .x) * ((retarded p).2 .z)) * factor))) ∧
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
         .z 1 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           (p : ℂ) * (polarFourierAngularKernel 1 (p * radius / hbar) *
-            ((-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x)) * factor))) := by
+            ((-Complex.I *
+              ((advanced p).1 * ((retarded p).2 .x) - (retarded p).1 * ((advanced p).2 .x))) * factor))) := by
   intro factor advanced retarded hi hx hy hzx hzy
   have hs (i : Fin 2) :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral
@@ -248,11 +252,11 @@ private theorem intervalIntegrable_gaussianCrossed_diagonal_harmonics
         .retarded v m p probeEnergy broadening disorderStrength hbar pMax
     IntervalIntegrable (fun p : ℝ => 2 * (p : ℂ) *
       (polarFourierAngularKernel 0 (p * radius / hbar) *
-        (((advanced p).scalar * (retarded p).scalar - (advanced p).z * (retarded p).z) * factor)))
+        (((advanced p).1 * (retarded p).1 - ((advanced p).2 .z) * ((retarded p).2 .z)) * factor)))
       volume 0 pMax ∧
     IntervalIntegrable (fun p : ℝ => 2 * (p : ℂ) *
       (polarFourierAngularKernel 2 (p * radius / hbar) *
-        ((advanced p).x * (retarded p).x * factor))) volume 0 pMax := by
+        (((advanced p).2 .x) * ((retarded p).2 .x) * factor))) volume 0 pMax := by
   intro factor advanced retarded
   have hs (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
     side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
@@ -297,13 +301,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
             (polarFourierAngularKernel 0 (p * radius / hbar) *
-              (((advanced p).scalar * (retarded p).scalar - (advanced p).z * (retarded p).z) * factor))) ∧
+              (((advanced p).1 * (retarded p).1 - ((advanced p).2 .z) * ((retarded p).2 .z)) * factor))) ∧
     (jxx - jyy =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
           2 * (p : ℂ) *
             (polarFourierAngularKernel 2 (p * radius / hbar) *
-              ((advanced p).x * (retarded p).x * factor))) := by
+              (((advanced p).2 .x) * ((retarded p).2 .x) * factor))) := by
   intro factor advanced retarded jxx jyy hi hi0 hi2
   have hkernel (axis : InternalSpace.PauliAxis) (source : Fin 2) :=
     (continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel

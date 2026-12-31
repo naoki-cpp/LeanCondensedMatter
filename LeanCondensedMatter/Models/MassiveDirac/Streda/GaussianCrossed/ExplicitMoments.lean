@@ -82,11 +82,11 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKer
   let firstY := currentMoments.firstY
   let moment := gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius
   let zX := moment (fun p =>
-      ((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor)
+      (((retarded p).2 .x) * ((advanced p).2 .z) + ((advanced p).2 .x) * ((retarded p).2 .z)) * factor)
     ((((hp .x .retarded).fun_mul (hp .z .advanced)).fun_add
       ((hp .x .advanced).fun_mul (hp .z .retarded))).mul_const factor)
   let zY := moment (fun p =>
-      (-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x)) * factor)
+      (-Complex.I * ((advanced p).1 * ((retarded p).2 .x) - (retarded p).1 * ((advanced p).2 .x))) * factor)
     (((((hs .advanced).fun_mul (hp .x .retarded)).fun_sub
       ((hs .retarded).fun_mul (hp .x .advanced))).const_mul (-Complex.I)).mul_const factor)
   let first := Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2
