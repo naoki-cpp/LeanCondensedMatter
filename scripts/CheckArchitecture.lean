@@ -362,9 +362,6 @@ private def namespaceRequirements : Array NamespaceRequirement := #[
   { id := "fermionic transport",
     modulePrefix := `LeanCondensedMatter.SecondQuantization.Fermionic.Transport,
     declarationPrefix := `SecondQuantization.Fermionic.Transport },
-  { id := "fermionic validation",
-    modulePrefix := `LeanCondensedMatter.SecondQuantization.Fermionic.Validation,
-    declarationPrefix := `SecondQuantization.Fermionic.Validation },
 ]
 
 private def checkTypedRoutingContracts (snapshot : Snapshot) : Array String := Id.run do
