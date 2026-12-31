@@ -1046,6 +1046,16 @@ theorem exists_int_chernIntegral_parallelogram
   obtain ⟨n, hn⟩ := Q.exists_int_chernIntegral_unitSquare hx hy
   haveI : Measure.IsAddHaarMeasure volume (G := ℝ × ℝ) :=
     Measure.prod.instIsAddHaarMeasure _ _
+  have hw (a : ℝ) : IntegrableOn (fun x => a • P.berryCurvature (e x) (1, 0) (0, 1))
+      (Set.Icc (0, 0) (1, 1)) :=
+    (continuous_const.smul ((P.continuous_berryCurvature (1, 0) (0, 1)).comp
+      e.continuous)).continuousOn.integrableOn_compact isCompact_Icc
+  have _habs := hw |e.toContinuousLinearMap.det|
+  have _hdet := hw e.toContinuousLinearMap.det
+  have _hneg := hw (-e.toContinuousLinearMap.det)
+  have _hq : IntegrableOn (fun x => Q.berryCurvature x (1, 0) (0, 1))
+      (Set.Icc (0, 0) (1, 1)) :=
+    (Q.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
   have hj := integral_image_eq_integral_abs_det_fderiv_smul volume
     (f := ⇑e) (f' := fun _ => e.toContinuousLinearMap)
     (measurableSet_Icc (a := ((0, 0) : ℝ × ℝ)) (b := (1, 1)))
@@ -1188,10 +1198,13 @@ theorem exists_int_interbandHallIntegral
         (fun k => B.occupiedProjector.berryCurvature k (1, 0) (0, 1)) F :=
       (B.occupiedProjector.continuous_berryCurvature _ _).continuousOn.integrableOn_compact
         (isCompact_Icc.image b.continuous)
+    have _hW : MeasureTheory.IntegrableOn (fun k => B.interbandHallWeight k (1, 0) (0, 1)) F := by
+      simp only [interbandHallWeight_eq_neg_berryCurvature]
+      exact hi.neg
     ∃ n : ℤ, B.occupiedProjector.chernIntegral F hi = (n : ℝ) ∧
       (e ^ 2 / hbar) * (∫ k in F, B.interbandHallWeight k (1, 0) (0, 1)) /
         (2 * Real.pi) ^ 2 = (e ^ 2 / planckConstantFromReduced hbar) * (n : ℝ) := by
-  intro F hi
+  intro F hi _hW
   obtain ⟨n, hn⟩ := B.occupiedProjector.exists_int_chernIntegral_parallelogram b hx hy
   refine ⟨n, hn, ?_⟩
   rw [B.interbandHallIntegral_eq_chernIntegral F e hbar hhbar hi, hn]
