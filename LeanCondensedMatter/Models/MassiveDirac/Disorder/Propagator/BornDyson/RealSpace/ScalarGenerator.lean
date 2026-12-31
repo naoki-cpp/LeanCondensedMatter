@@ -131,7 +131,10 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
               polarFourierAngularKernel 1 (p * radius / hbar)))
       radius := by
   intro hi
-  have hD (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+  have hD (p : ℝ) : massiveDiracDenominator v p 0
+      (finiteCutoffContinuumBornEffectiveEnergy side v m probeEnergy broadening disorderStrength hbar pMax)
+      (finiteCutoffContinuumBornEffectiveMass side v m probeEnergy broadening disorderStrength hbar pMax) ≠ 0 :=
+    finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have _hiD := radialGreen_deriv_integrable v
     (finiteCutoffContinuumBornEffectiveEnergy
