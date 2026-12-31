@@ -295,11 +295,11 @@ theorem exists_local_projection_transport :
     simp [IsSelfAdjoint, D, ha.isSelfAdjoint.star_eq, hb.isSelfAdjoint.star_eq]
   have hleft : star (S z) * S z = D z := by
     simp only [S, D, star_add, star_mul, star_sub, star_one, ha.isSelfAdjoint.star_eq, hb.isSelfAdjoint.star_eq,
-      sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+      sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, hb']
     abel
   have hright : S z * star (S z) = D z := by
     simp only [S, D, star_add, star_mul, star_sub, star_one, ha.isSelfAdjoint.star_eq, hb.isSelfAdjoint.star_eq,
-      sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+      sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha']
     abel
   have hcomm : Commute (D z) z.1 := by
     change D z * z.1 = z.1 * D z
