@@ -263,7 +263,7 @@ theorem disorder_mul_gaussianCrossed_inPlaneCurrent_origin
   apply intervalIntegral.integral_congr
   intro p _
   have hk := gaussianCrossed_inPlaneKernel_eq_transpose_add_quadrupole i j v m E η W hbar pMax 0 p
-  dsimp only at hk
+  dsimp only at hk ⊢
   rw [hk]
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRadialPauliData,
