@@ -1,4 +1,5 @@
 import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Order.Ring.Abs
 
 set_option linter.style.header false
 
@@ -31,8 +32,6 @@ structure FixedCutoffMetallicBornRegime where
   pMax : ℝ
   /-- The radial integration interval is oriented in the physical direction. -/
   cutoff_nonneg : 0 ≤ pMax
-  /-- The velocity enters denominator and radial-change-of-variable formulas nontrivially. -/
-  velocity_ne_zero : v ≠ 0
   /-- The momentum-measure normalization is nonzero. -/
   hbar_ne_zero : hbar ≠ 0
   /-- The fixed-disorder boundary is taken at positive scalar disorder strength. -/
@@ -41,6 +40,20 @@ structure FixedCutoffMetallicBornRegime where
   metallic : |m| < probeEnergy
   /-- The cutoff contains the metallic shell. -/
   cutoff_shell : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2
+
+/-- A metallic shell strictly inside the radial cutoff forces nonzero velocity. -/
+theorem velocity_ne_zero_of_cutoff {v m E P : ℝ} (hmetal : |m| < E)
+    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) : v ≠ 0 := by
+  have h : 0 < v ^ 2 * P ^ 2 :=
+    (sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self E)))).trans hcut
+  intro hv
+  rw [hv, zero_pow (by decide : 2 ≠ 0), zero_mul] at h
+  exact (lt_irrefl _ h)
+
+/-- The velocity bound follows from the two shell conditions. -/
+theorem FixedCutoffMetallicBornRegime.velocity_ne_zero (r : FixedCutoffMetallicBornRegime) :
+    r.v ≠ 0 :=
+  velocity_ne_zero_of_cutoff r.metallic r.cutoff_shell
 
 instance (r : FixedCutoffMetallicBornRegime) : NeZero r.v := ⟨r.velocity_ne_zero⟩
 
