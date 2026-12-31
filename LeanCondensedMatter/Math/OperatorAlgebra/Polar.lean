@@ -1,4 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.DiagonalExpectation
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Tactic.Linarith
@@ -367,7 +368,7 @@ theorem exists_unitary_of_projection_homotopy
     obtain ⟨a, b, c, d⟩ := hU x
     obtain ⟨e, f, g, h⟩ := hV x
     rw [star_mul]
-    refine ⟨?_, ?_, ?_, fun he => by rw [d he, h he, one_mul]⟩
+    refine ⟨?_, ?_, ?_, fun he => by change V x * U x = 1; rw [d he, h he, one_mul]⟩
     · rw [← mul_assoc, mul_assoc _ (star (V x)), e, mul_one, a]
     · rw [← mul_assoc, mul_assoc _ (U x), b, mul_one, f]
     · rw [← mul_assoc, g, mul_assoc, c, mul_assoc]
@@ -407,3 +408,95 @@ theorem exists_unitary_of_projection_homotopy
   have hzero : T 0 0 := (near 0).self_of_nhds.1
   have hall := IsClopen.eq_univ (s := {t | T 0 t}) ⟨hclosed, hopen⟩ ⟨0, hzero⟩
   exact show (1 : ℝ) ∈ {t | T 0 t} by rw [hall]; exact Set.mem_univ _
+
+/-- A smooth family of orthogonal projections on a vector space admits
+a global smooth unitary frame. The exhaustion function cuts the contraction
+into compactly supported homotopies. The frame is not required to inherit
+any translation symmetries of the projections. -/
+theorem exists_unitary_frame_of_exhaustion
+    {E A : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+    [StarRing A] [ContinuousStar A] [StarModule ℝ A]
+    (P : E → A) (hs : ContDiff ℝ ∞ P) (hp : ∀ x, IsStarProjection (P x))
+    (r : E → ℝ) (hr : ContDiff ℝ ∞ r) (hn : ∀ x, 0 ≤ r x)
+    (hk : ∀ a : ℝ, IsCompact {x | r x ≤ a}) :
+    ∃ U : E → A, ContDiff ℝ ∞ U ∧ ∀ x, star (U x) * U x = 1 ∧ U x * star (U x) = 1 ∧
+      P x * U x = U x * P 0 := by
+  classical
+  let F (t : ℝ) (x : E) := P (Real.smoothTransition (t - r x) • x)
+  have hF (t : ℝ) : ContDiff ℝ ∞ (F t) :=
+    hs.comp ((Real.smoothTransition.contDiff.comp (contDiff_const.sub hr)).smul contDiff_id)
+  have h0 (x : E) : F 0 x = P 0 := by
+    unfold F
+    rw [Real.smoothTransition.zero_of_nonpos (sub_nonpos.mpr (hn x)), zero_smul]
+  have hfix {t : ℝ} {x : E} (h : r x + 1 ≤ t) : F t x = P x := by
+    unfold F
+    rw [Real.smoothTransition.one_of_one_le (by linarith : 1 ≤ t - r x), one_smul]
+  have step (n : ℕ) : ∃ W : E → A, ContDiff ℝ ∞ W ∧ ∀ x, star (W x) * W x = 1 ∧
+      W x * star (W x) = 1 ∧ F (n + 1 : ℝ) x * W x = W x * F n x ∧
+      (r x + 1 ≤ n → W x = 1) := by
+    let G := fun t : ℝ => F (n + Real.smoothTransition t)
+    have hc : Continuous (Function.uncurry G) := by
+      have hχ : Continuous Real.smoothTransition := Real.smoothTransition.continuous
+      have hc := hr.continuous
+      have hd := hs.continuous
+      unfold Function.uncurry G F
+      fun_prop
+    have hout (x : E) (hx : x ∉ {x | r x ≤ (n : ℝ) + 1}) (t : ℝ) : G t x = G 0 x := by
+      change ¬ r x ≤ (n : ℝ) + 1 at hx
+      have he (s : ℝ) : G s x = P 0 := by
+        unfold G F
+        rw [Real.smoothTransition.zero_of_nonpos
+          (by linarith [Real.smoothTransition.le_one s] :
+            (n : ℝ) + Real.smoothTransition s - r x ≤ 0), zero_smul]
+      rw [he t, he 0]
+    obtain ⟨W, hw, hW⟩ := exists_unitary_of_projection_homotopy G hc
+      (fun _ => hF _) (fun _ _ => hp _) (hk ((n : ℝ) + 1)) hout
+    refine ⟨W, hw, fun x => ?_⟩
+    obtain ⟨a, b, c, d⟩ := hW x
+    refine ⟨a, b, ?_, fun hx => d (fun t => ?_)⟩
+    · unfold G at c
+      simpa only [Real.smoothTransition.one_of_one_le (le_refl (1 : ℝ)),
+        Real.smoothTransition.zero_of_nonpos (le_refl (0 : ℝ)), add_zero] using c
+    · have he (s : ℝ) : G s x = P x :=
+        hfix (hx.trans (le_add_of_nonneg_right (Real.smoothTransition.nonneg s)))
+      rw [he t, he 0]
+  choose W hw hW using step
+  let U : ℕ → E → A := Nat.rec (fun _ => 1) (fun n u x => W n x * u x)
+  have hU (n : ℕ) : ContDiff ℝ ∞ (U n) := by
+    induction n with
+    | zero => exact contDiff_const
+    | succ n ih => exact (hw n).mul ih
+  have hi (n : ℕ) (x : E) : star (U n x) * U n x = 1 ∧ U n x * star (U n x) = 1 ∧
+      F n x * U n x = U n x * P 0 := by
+    induction n with
+    | zero => simp [U, h0]
+    | succ n ih =>
+      obtain ⟨a, b, c⟩ := ih
+      obtain ⟨e, f, g, _⟩ := hW n x
+      rw [show U (n+1) x = W n x * U n x from rfl, Nat.cast_succ, star_mul]
+      refine ⟨?_, ?_, ?_⟩
+      · rw [← mul_assoc, mul_assoc _ (star (W n x)), e, mul_one, a]
+      · rw [← mul_assoc, mul_assoc _ (U n x), b, mul_one, f]
+      · rw [← mul_assoc, g, mul_assoc, c, mul_assoc]
+  have stable {x : E} {n m : ℕ} (hn' : r x + 1 ≤ n) (hm : n ≤ m) :
+      U m x = U n x := by
+    induction m, hm using Nat.le_induction with
+    | base => rfl
+    | succ m h ih =>
+      change W m x * U m x = _
+      rw [(hW m x).2.2.2 (hn'.trans (Nat.cast_le.mpr h)), one_mul, ih]
+  choose N hN using fun x => exists_nat_gt (r x + 1)
+  let V (x : E) := U (N x) x
+  refine ⟨V, ?_, fun x => ?_⟩
+  · rw [contDiff_iff_contDiffAt]
+    intro x
+    apply (hU (N x)).contDiffAt.congr_of_eventuallyEq
+    filter_upwards [(isOpen_lt (hr.continuous.add (continuous_const (y := (1 : ℝ))))
+      continuous_const).mem_nhds (show r x + 1 < (N x : ℝ) from hN x)] with y hy
+    change U (N y) y = U (N x) y
+    exact (stable (hN y).le (le_max_left (N y) (N x))).symm.trans
+      (stable (x := y) (n := N x) (le_of_lt hy) (le_max_right (N y) (N x)))
+  · have h := hi (N x) x
+    rw [hfix (hN x).le] at h
+    exact h
