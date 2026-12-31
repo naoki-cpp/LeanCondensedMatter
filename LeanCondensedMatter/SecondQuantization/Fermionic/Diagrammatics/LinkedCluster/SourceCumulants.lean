@@ -363,16 +363,38 @@ theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*
   rw [(grandCanonicalExternalSubsetSeries_univ hE ε β μ g (labels p) times).1,
     map_mul, mul_assoc]
 
-/-- For every nonempty even subset, the explicit-μ source moment recovers the
+private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * m) → LadderLabel Mode) (times : Fin (2 * m) → ℝ) :
+    vacuumFreeSourceDysonSeries ε β g labels times = 1 := by
+  classical
+  subst m
+  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries ε β hβ]
+  let : IsEmpty (Fin (2 * 0)) := inferInstanceAs (IsEmpty (Fin 0))
+  let S : Finset (Fin (2 * 0)) := Finset.univ
+  have hs : S = ∅ := Finset.univ_eq_empty
+  let : Unique (Finpartition S) :=
+    hs ▸ inferInstanceAs (Unique (Finpartition (⊥ : Finset (Fin (2 * 0)))))
+  change (∑ π : Finpartition S, _) = _
+  rw [Fintype.sum_unique]
+  have hparts : (default : Finpartition S).parts = ∅ := Finpartition.parts_eq_empty_iff.mpr hs
+  let : IsEmpty ↥(default : Finpartition S).parts := ⟨fun b => by simpa [hparts] using b.2⟩
+  have heven : ∀ B : (default : Finpartition S).parts, Even B.val.card :=
+    fun B => isEmptyElim B
+  rw [dite_eq_left heven, Fintype.prod_empty, mul_one]
+  simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
+    Finpartition.koszulSign_top ℂ S]
+
+/-- For every even subset, including the empty subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
-vacuum series. This identifies the physical normalization independently of the
-signed partition formula. -/
+vacuum series. The empty subset contributes the unit moment. -/
 theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.LadderLabel Mode)
     (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
+    (S : Finset (Fin (2 * E))) (heven : Even S.card) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *
         PowerSeries.normalizeByConstantCoeff
           (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
@@ -380,8 +402,18 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
       sourceVertexDysonSeries ε β μ g
         (Finset.restrictEvenOrder labels S heven)
         (Finset.restrictEvenOrder times S heven) := by
-  unfold grandCanonicalExternalSubsetMomentSeries
-  simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
+  classical
+  have hm : externalSubsetMomentSeries (fun k => ε k - μ) β g labels times S =
+      vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g
+        (Finset.restrictEvenOrder labels S heven) (Finset.restrictEvenOrder times S heven) := by
+    rcases eq_or_ne S ∅ with rfl | hS
+    · rw [externalSubsetMomentSeries_empty]
+      exact (vacuumFreeSourceDysonSeries_no_slots
+        (m := (∅ : Finset (Fin (2 * E))).halfCard heven)
+        (by rw [Finset.halfCard, Nat.divExact_eq_div, Finset.card_empty, Nat.zero_div])
+        (fun k => ε k - μ) β hβ g _ _).symm
+    · simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
+  rw [grandCanonicalExternalSubsetMomentSeries, hm]
   rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := S.halfCard heven) ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
     (Finset.restrictEvenOrder times S heven)]

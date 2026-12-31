@@ -289,7 +289,7 @@ At real `μ`, `grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiag
 has the same support condition and uses dispersion `ε − μ` and
 [operator insertion factors](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/OperatorInsertion.lean).
 The operator identity `grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries`
-requires a **nonempty even** subset and retains `0 ≤ β` even for one pair.
+holds for every even subset at `0 ≤ β`. The empty subset has moment one and recovers the normalized vacuum series.
 
 ### Formal source targets
 
