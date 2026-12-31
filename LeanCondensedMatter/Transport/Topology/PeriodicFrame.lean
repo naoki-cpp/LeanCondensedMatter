@@ -534,6 +534,7 @@ theorem two_band_hall (e hbar : ℝ) (hhbar : 0 < hbar) :
   unfold chernIntegral at hC
   have _hσcell := hi
   rw [hcell] at hC hi hσ
+  have _hsq : IntegrableOn (fun k => σ k) (Icc (0, 0) (1, 1)) := hi
   have hc : (C : ℝ) = 1 := hC.symm.trans (chernIntegral_projector u v hu hv ho)
   exact ⟨B, σ, hdc, hi, by rwa [hc, mul_one] at hσ⟩
 

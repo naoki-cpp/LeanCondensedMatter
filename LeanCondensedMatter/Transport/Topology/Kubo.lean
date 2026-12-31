@@ -41,6 +41,13 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
   let X (i j : ι) := inner ℂ (b i) (S.hamiltonianDerivative k u (b j))
   let Y (i j : ι) := inner ℂ (b i) (S.hamiltonianDerivative k v (b j))
   let weight (z : ℂ) (d : ℝ) (_hd : d ≠ 0) := z.im / d ^ 2
+  have weight_sub (z w : ℂ) (d : ℝ) (hd : d ≠ 0) :
+      ((z - w) / (d : ℂ) ^ 2).im = weight z d hd - weight w d hd := by
+    have _hr : d ^ 2 ≠ 0 := pow_ne_zero _ hd
+    have _hc : (d : ℂ) ^ 2 ≠ 0 := pow_ne_zero _ (by exact_mod_cast hd)
+    simp only [weight, ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
+      Complex.mul_im, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
+    ring
   let G (A B : ι → ι → ℂ) (i j : ι) : ℝ :=
     if hi : E i < S.fermiLevel then
       if hj : E j < S.fermiLevel then 0 else
@@ -97,11 +104,9 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
           sub_ne_zero.mpr (ne_of_lt (hi.trans_le (le_of_not_gt hj)))
         have _hc := _hgap i j hi hj
         have _hd2 : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ _hd
-        simp only [G, dite_eq_left hi, dite_eq_right hj, weight, X, Y, ← Complex.ofReal_sub,
-          ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
-          Complex.mul_im, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
-        field_simp [_hd]
-        ring
+        simp only [G, dite_eq_left hi, dite_eq_right hj]
+        rw [← Complex.ofReal_sub]
+        exact weight_sub _ _ _ _hd
     · simp only [G, dite_eq_right hi, Complex.zero_im, sub_zero, Finset.sum_const_zero]
   rw [hw]
   change finiteLehmannDCSpectralCoefficient ⟨1, one_pos⟩ hbar T = _
