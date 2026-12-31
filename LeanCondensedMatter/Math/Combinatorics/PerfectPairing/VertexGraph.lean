@@ -319,25 +319,6 @@ theorem PairingOn.reachable_partner_withoutPair
   · exact SimpleGraph.Adj.reachable
       ⟨h, leg, hleg, hpartner, rfl, rfl⟩
 
-/-- Cutting a pair that crosses a vertex domain does not change the graph induced
-on that domain. Parallel pairs and loops are allowed in the incidence data. -/
-theorem PairingOn.vertexGraphWithoutPair_adj_iff_of_boundary
-    {Leg Vertex : Type*} (P : PairingOn Leg) (vertexOfLeg : Leg → Vertex)
-    (p : Vertex → Prop) (cut : Leg)
-    (hcut : (p (vertexOfLeg cut) ∧ ¬ p (vertexOfLeg (P.val cut))) ∨
-      (p (vertexOfLeg (P.val cut)) ∧ ¬ p (vertexOfLeg cut)))
-    {u v : Vertex} (hu : p u) (hv : p v) :
-    (P.vertexGraphWithoutPair vertexOfLeg cut).Adj u v ↔
-      (P.vertexGraph vertexOfLeg).Adj u v := by
-  constructor
-  · intro h
-    exact P.vertexGraphWithoutPair_le_vertexGraph vertexOfLeg cut h
-  · rintro ⟨hne, leg, hl, hp⟩
-    obtain ⟨he, hpe⟩ := P.ne_pair_of_mem_of_boundary
-      (fun i => p (vertexOfLeg i)) cut leg hcut
-      (hl.symm ▸ hu) (hp.symm ▸ hv)
-    exact ⟨hne, leg, he, hpe, hl, hp⟩
-
 /-- The full half-edge graph is preconnected and no edge whose two endpoints
 satisfy `internal` is a bridge of the full graph. This is a restriction on the
 edges eligible for deletion, not bridge-freeness of the induced subgraph on

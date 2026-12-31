@@ -409,26 +409,6 @@ theorem PairingOn.card_mod_two_eq_card_boundary {α : Type*} [Fintype α]
   obtain ⟨k, hk⟩ := (P.restrict (fun i => p i ∧ p (P.val i)) hinv).even_card
   omega
 
-/-- A fixed-point-free involution forces even cardinality. -/
-theorem even_card_of_fixedPointFreeInvolution {α : Type*} [Fintype α]
-    (p : Equiv.Perm α) (hp : Function.Involutive p) (hne : ∀ x, p x ≠ x) :
-    Even (Fintype.card α) :=
-  PairingOn.even_card ⟨p, hp, hne⟩
-
-/-- **A set of positions closed under `partner` has even size.** Its elements come in pairs, so it
-carries half as many pairs — the hypothesis a two-part splitting of the positions needs. -/
-theorem PairingOn.even_card_of_partner_mem {α : Type*} (P : PairingOn α) {A : Finset α}
-    (hA : ∀ x ∈ A, P.val x ∈ A) : Even A.card := by
-  classical
-  have hcard := (P.restrict (· ∈ A) (P.partner_invariant_of_closed (· ∈ A) hA)).even_card
-  rwa [Fintype.card_coe] at hcard
-
-/-- The summands of a perfectly paired disjoint union have the same parity,
-even when pairs cross between them. -/
-theorem PairingOn.even_card_left_iff {α β : Type*} [Fintype α] [Fintype β]
-    (P : PairingOn (α ⊕ β)) : Even (Fintype.card α) ↔ Even (Fintype.card β) := by
-  simpa only [Fintype.card_sum, Nat.even_add] using P.even_card
-
 end Cardinality
 
 end Combinatorics

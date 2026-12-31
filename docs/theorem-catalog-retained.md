@@ -142,7 +142,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Pairing.prod_pairs_eq_firstPair_mul` — general multiplicative decomposition of a product over normalized pairs into the first-pair factor and the erased-pairing product.
 - `Combinatorics.Pairing.sum_eq_sum_sum_insertFirstPair` — general additive reindexing theorem decomposing a sum over larger pairings by the partner of zero and the erased smaller pairing.
 - `Combinatorics.Pairing.eraseZeroPair_insertFirstPair` — canonical inverse law showing that erasing a freshly inserted first pair recovers the original pairing.
-- `Combinatorics.PairingOn.even_card_of_partner_mem` — general parity theorem stating that any finite partner-closed subset of pairing positions has even cardinality.
 - `Combinatorics.PairingOn.mem_pairs_map_iff` — canonical membership equivalence for normalized pairs under a partner-intertwining order embedding.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq` — reusable transport theorem lifting pairwise modular agreement of block inversion counts to the total ordered inversion count.
 - `Combinatorics.FamilySlotShuffle.cons_slotEquiv_zero` — canonical `[simp]` computation rule for the head-block coordinates of the recursive family-shuffle constructor.
@@ -273,10 +272,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.CompletedThermalLadder.completedAnticomm_operator_operator` —
   canonical completed-space CAR statement for the unified thermal ladder operator, expressing its
   anticommutator as the scalar CAR coefficient times the identity.
-- `Combinatorics.transposition_wordLength_eq_sum_orbitFinpartition` — Reflection length is the sum of `|B| - 1`
-  over the canonical orbit blocks.
-- `Combinatorics.transposition_wordLength_mod_two` — The parity of reflection length agrees with the parity of
-  `cycleType.sum + cycleType.card`.
 - `Combinatorics.not_orientedCrosses_self` — canonical irreflexivity fact for the pairing-crossing
   relation: a normalized pair never crosses itself.
 - `Combinatorics.singleCycleContribution_factor_exchangeWeight` — A connected
@@ -449,7 +444,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector` — the band projector is an eigenspace projector for the model Hamiltonian away from degeneracy; keep this matrix-level spectral relation.
 - `QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents` — completeness and orthogonal idempotency of the two band projectors under nonzero splitting; retain the model's algebraic spectral decomposition.
 
-- `Combinatorics.even_card_of_fixedPointFreeInvolution` — A fixed-point-free involution has full support, whose cardinality is even by the permutation support theorem.
 - `Combinatorics.PairingOn.even_card` — canonical cardinality property of the public perfect-pairing abstraction. Inline expansion at its current consumer would expose the underlying involutive permutation and fixed-point-freeness assumptions instead of stating the result at the pairing boundary.
 - `Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage` — For a sum equivalence with finite target, the right image is the full target minus the left image. This finite-set complement identity is independent of slot shuffles.
 - `Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq_of_order` — generic oriented-pair modular-congruence theorem over arbitrary finite sets and injective order keys; its geometric-crossing consumer is a specialization, not a reason to inline the order-selection argument into pairing geometry.
@@ -649,7 +643,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.hasSum_diagonal_create_comp` — When the diagonal sum with the creation operator on the right converges, reindexing occupations gives the same sum with the operator on the left.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_boson` — Normalizes every bosonic pairing weight to one without counting crossings.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
-- `SecondQuantization.Common.BlochDeDominicis.four_position_pairings_and_weights` — Checks exhaustiveness and the adjacent, crossing and nested weights (1, ζ, 1) in the four-point formula.
 - `SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq` — Reduces statistics phases modulo two in Gibbs recursion, in particular from 2m + 1 to 1.
 - `Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and even-width interaction legs, not just the sources.
 - `Combinatorics.ComponentAssembly.componentPartition_assembleDiagram` — Identifies the actual graph component partition of assembled connected diagrams with the assigned vertex partition, enabling recovery of blocks from connectivity.
@@ -699,7 +692,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.eq_facingLeg_of_mem` — Uniqueness of the selected endpoint of a crossing pair, independent of any graph or choice of component.
 - `Combinatorics.PairingOn.evaluation_eq_mul_prod_components` — Factors both the global weight and the local pair kernels over components, keeping a residual scalar for crossing signs.
 - `Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul` — Factorizes a split pairing evaluation with the exact shuffle weight without imposing symmetry on the two local kernels.
-- `Combinatorics.PairingOn.even_card_left_iff` — A perfect pairing on a disjoint union forces both summands to have the same parity, including when pairs cross between them.
 - `Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem` — Characterizes the facing endpoint as inside the selected domain with its partner outside, independently of any graph.
 - `Combinatorics.PairingOn.ne_pair_of_mem_of_boundary` — Separates the endpoints of a pair internal to a domain from a crossing cut even without a vertex incidence map.
 - `Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt` — An increasing image of a local pair preserves its endpoint order under normalization, allowing nonsymmetric contraction kernels.
@@ -717,7 +709,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.finSumFinEquiv_map_val_le_iff` — Componentwise strictly monotone reindexings preserve and reflect finite-sum rank order even when the offsets change.
 - `Combinatorics.pairEndpointInversionCount_mod_two_eq_crossesIndicator` — Identifies geometric crossing with the parity of four comparisons for arbitrary disjoint ordered pairs, without choosing an ambient matching.
 - `Combinatorics.standardSlotEquiv_symm_coe` — Canonical simp rule computing the ambient index of an inverse standardized slot by increasing enumeration.
-- `Combinatorics.transposition_wordLength_eq_card_sub_card_orbitFinpartition` — Identifies reflection length with the ambient cardinality minus the number of permutation orbits, explicitly counting fixed points.
 - `ContinuousLinearMap.exists_diagonal_hilbertBasis` — Provides a full Hilbert basis diagonalizing a compact self-adjoint operator with real weights, including the zero eigenspace.
 - `ContinuousLinearMap.hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range` — Any Hilbert basis extending the nonzero eigenvector family has all remaining vectors in the kernel, independently of how the extension was chosen.
 - `ContinuousLinearMap.orthogonal_closure_span_eigenvectorFamily` — Identifies the kernel as the orthogonal complement of the closed nonzero spectral span without choosing a basis of the kernel.

@@ -120,7 +120,10 @@ noncomputable def sideSplittingWeight {R : Type*} [CommSemiring R]
 private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
     (ζ : R) (hζ : ζ * ζ = 1) (e : Fin m ⊕ Fin m ≃ Fin (2 * m)) (σ : Equiv.Perm (Fin m)) :
     ζ ^ (sidePairing e σ).crossingCount =
-      sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ζ ^ (transpositionGenerators (Fin m)).wordLength σ := by
+      sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ *
+        ζ ^ (Fintype.card (Fin m) - (orbitFinpartition σ).parts.card) := by
+  have _ho : (orbitFinpartition σ).parts.card ≤ Fintype.card (Fin m) := by
+    simpa only [Finset.card_univ] using (orbitFinpartition σ).card_parts_le_card
   let weight : ℤˣ →* R := {
     toFun := exchangeUnitWeight ζ
     map_one' := by simp [exchangeUnitWeight]
@@ -134,7 +137,8 @@ private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
   rw [Equiv.Perm.sign_of_cycleType σ, map_mul, map_mul, map_pow, map_pow, map_pow, hneg] at hsign
   refine hsign.trans ?_
   exact congrArg (sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ * ·)
-    (pow_eq_pow_of_modEq (n := 2) (transposition_wordLength_mod_two σ) (by simpa only [pow_two] using hζ))
+    (pow_eq_pow_of_modEq (n := 2) (cycleType_mod_two_eq_card_sub_card_orbitFinpartition σ)
+      (by simpa only [pow_two] using hζ))
 
 /-! ## Private selection rule and orientation absorption -/
 
