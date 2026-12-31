@@ -86,24 +86,6 @@ private theorem part_eq_iff_cycle (σ : Perm ↥S) (x y : ↥S) :
     ← P.mem_part_iff_part_eq_part (mem_univ x) (mem_univ y)]
   exact (mem_part_orbitFinpartition_iff σ y x).trans ⟨SameCycle.symm, SameCycle.symm⟩
 
-private theorem length_orbitOn (σ : Perm ↥S) :
-    (transpositionGenerators ↥S).wordLength σ = S.card - (orbitOn σ).parts.card := by
-  classical
-  have _ho := (orbitOn σ).card_parts_le_card
-  have _hu := (orbitFinpartition σ).card_parts_le_card
-  have _hc := _hu
-  rw [Finset.card_univ] at _hc
-  have _hs := _hc
-  rw [Fintype.card_coe] at _hs
-  have h := Fintype.card_congr
-    (Finpartition.reindexUnivPartsEquiv S (Equiv.refl ↥S) (orbitFinpartition σ))
-  simp only [Fintype.card_coe] at h
-  change (orbitFinpartition σ).parts.card = (orbitOn σ).parts.card at h
-  calc
-    _ = Fintype.card ↥S - (orbitFinpartition σ).parts.card :=
-      transposition_wordLength_eq_card_sub_card_orbitFinpartition σ
-    _ = _ := by rw [Fintype.card_coe, h]
-
 private noncomputable def assemble (π : Finpartition S)
     (c : ∀ B : π.parts, SingleOrbitPerm B.1) : Perm ↥S :=
   π.equivSigmaParts.symm.permCongr (Perm.sigmaCongrRight fun B => (c B).1)
@@ -208,10 +190,10 @@ private noncomputable def permutationConnectedDecomposition
   connectedObject_empty := ⟨fun σ => by simpa using σ.2.2⟩
   decompose S := (assemblyEquiv S).symm
 
-/-- Exchange-weighted sum over permutations of a finite set of labels. -/
+/-- Exchange-weighted permutation sum. Each orbit of size `k` contributes `ζ ^ (k - 1)`. -/
 noncomputable def permutationSum {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
-  ∑ σ : Perm ↥S, ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i)
+  ∑ σ : Perm ↥S, ζ ^ (S.card - (orbitOn σ).parts.card) * ∏ i : S, K i (σ i)
 
 /-- Total weight of the single-orbit permutations on a finite support set.
 There is no cycle on empty support. -/
@@ -248,18 +230,18 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
   classical
   refine @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
     (permutationConnectedDecomposition α) S (inferInstance : Fintype (Perm ↥S))
-    (fun (σ : Perm ↥S) => ζ ^ (transpositionGenerators ↥S).wordLength σ * ∏ i : S, K i (σ i))
+    (fun (σ : Perm ↥S) => ζ ^ (S.card - (orbitOn σ).parts.card) * ∏ i : S, K i (σ i))
     (fun {T} (σ : SingleOrbitPerm T) =>
       have _h : 1 ≤ T.card := Finset.one_le_card.mpr σ.2.2
       ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
   intro σ
   change Perm ↥S at σ
-  change ζ ^ (transpositionGenerators ↥S).wordLength σ * (∏ i : S, K i (σ i)) =
+  change ζ ^ (S.card - (orbitOn σ).parts.card) * (∏ i : S, K i (σ i)) =
     ∏ B : ((assemblyEquiv S).symm σ).1.parts,
       (ζ ^ (B.val.card - 1) * ∏ i : ↥B.val, K i ((((assemblyEquiv S).symm σ).2 B).1 i))
   obtain ⟨⟨π, c⟩, rfl⟩ := (assemblyEquiv S).surjective σ
   rw [Equiv.symm_apply_apply, Finset.prod_mul_distrib]
-  change ζ ^ (transpositionGenerators ↥S).wordLength (assemble π c) *
+  change ζ ^ (S.card - (orbitOn (assemble π c)).parts.card) *
     (∏ i : S, K i (assemble π c i)) = _
   apply congrArg₂ (· * ·)
   · have _hc := (orbitOn (assemble π c)).card_parts_le_card
@@ -267,7 +249,7 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
     have _hs : (∑ _ ∈ π.parts, 1 : ℕ) ≤ S.card := by simpa using _hp
     have _ht : (∑ _ ∈ π.parts, 1 : ℕ) ≤ ∑ B ∈ π.parts, B.card :=
       Finset.sum_le_sum fun B hB => Finset.one_le_card.mpr (π.nonempty_of_mem_parts hB)
-    rw [length_orbitOn, orbitOn_assemble, Finset.prod_coe_sort π.parts
+    rw [orbitOn_assemble, Finset.prod_coe_sort π.parts
       (fun B : Finset α => ζ ^ (B.card - 1)), Finset.prod_pow_eq_pow_sum,
       Finset.sum_tsub_distrib π.parts (f := fun B => B.card) (g := fun _ => 1)
         (fun B hB => Finset.one_le_card.mpr (π.nonempty_of_mem_parts hB)), π.sum_card_parts]
@@ -322,7 +304,7 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
 theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) :
     permutationSum ζ K univ =
-      ∑ σ : Equiv.Perm α, ζ ^ (transpositionGenerators α).wordLength σ * ∏ i : α, K i (σ i) := by
+      ∑ σ : Equiv.Perm α, ζ ^ (Fintype.card α - (orbitFinpartition σ).parts.card) * ∏ i : α, K i (σ i) := by
   classical
   let e := univLabels α
   symm
@@ -344,7 +326,7 @@ theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
   have _hu := (orbitFinpartition σ).card_parts_le_card
   have _hc := _hu
   rw [Finset.card_univ] at _hc
-  rw [length_orbitOn, hp, Finset.card_univ, transposition_wordLength_eq_card_sub_card_orbitFinpartition]
+  rw [hp, Finset.card_univ]
   apply congrArg (_ * ·)
   refine Fintype.prod_equiv e _ _ ?_
   intro i

@@ -1,26 +1,15 @@
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Order.Partition.Finpartition
-import Mathlib.Geometry.Group.WordMetric
 
 set_option linter.style.header false
 
 /-!
-# Orbit partitions and reflection length
+# Orbit partitions and permutation signs
 
-A permutation of a finite type partitions it into orbits via Mathlib's
-`Equiv.Perm.SameCycle.setoid` and `Finpartition.ofSetoid`.
-The generating family of all transpositions uses `Group.Generators.ofSet`,
-and its Mathlib word length is identified with both the cycle-type excess
-and the sum of orbit-block excesses. Fixed points contribute zero.
-Mathlib's `Perm.partition` records the integer partition including fixed points, whereas
-`orbitFinpartition` records the actual subsets of the underlying label set. The latter is needed
-for blockwise connected contributions. The reflection-length lower bound uses the standard fact
-that a transposition changes the number of cycles by at most one (only the merging bound is needed).
-
-The decidability of `SameCycle` is taken as an instance argument by the structural partition API.
-The cycle-factor comparison uses Mathlib's canonical decidability instance supplied by the finite
-index type.
+The orbit partition includes singleton fixed points. Each block of size `k` contributes
+`k - 1` to the sign exponent, so the total is the cardinality minus the number of blocks.
+Mathlib's cycle type omits fixed points, whose contribution is zero.
 -/
 
 namespace Equiv.Perm
@@ -147,144 +136,12 @@ private theorem cycleType_sub_eq_card_sub_card_orbitFinpartition (σ : Perm α) 
   have ho := orbit_card_le σ
   omega
 
-/-- All transpositions generate the finite symmetric group. The word length
-is Mathlib's ordinary group word length, not a second project-local definition. -/
-def transpositionGenerators (α : Type*) [DecidableEq α] [Fintype α] :
-    Group.Generators (Perm α) {σ : Perm α // σ.IsSwap} :=
-  Group.Generators.ofSet Equiv.Perm.closure_isSwap
-
-private theorem wordLength_cycle_le (σ : Perm α) (hσ : σ.IsCycle) :
-    (transpositionGenerators α).wordLength σ + 1 ≤ σ.support.card := by
-  have hlist (l : List α) (hl : l.Nodup) (hne : 0 < l.length) :
-      (transpositionGenerators α).wordLength l.formPerm + 1 ≤ l.length := by
-    induction l with
-    | nil => simp at hne
-    | cons x l ih =>
-        cases l with
-        | nil => simp
-        | cons y l =>
-            have hxy : x ≠ y := fun h => hl.notMem (by simp [h])
-            have hs : (transpositionGenerators α).wordLength (Equiv.swap x y) ≤ 1 := by
-              apply ((transpositionGenerators α).wordLength_le_iff _).mpr
-              exact ⟨[(⟨Equiv.swap x y, ⟨x, y, hxy, rfl⟩⟩, true)],
-                le_rfl, by simp [transpositionGenerators]⟩
-            rw [List.formPerm_cons_cons]
-            have hmul := (transpositionGenerators α).wordLength_mul_le
-              (Equiv.swap x y) (y :: l).formPerm
-            have ht := ih hl.of_cons (by simp)
-            simp only [List.length_cons] at ht ⊢
-            omega
-  obtain ⟨x, hx⟩ := hσ.nonempty_support
-  have hlen := Equiv.Perm.length_toList_pos_of_mem_support σ x hx
-  simpa only [Equiv.Perm.formPerm_toList, Equiv.Perm.length_toList,
-    hσ.cycleOf_eq (Equiv.Perm.mem_support.mp hx)] using hlist (σ.toList x) (σ.nodup_toList x) hlen
-
-private theorem wordLength_le_cycleType_sub (σ : Perm α) :
-    (transpositionGenerators α).wordLength σ ≤ σ.cycleType.sum - σ.cycleType.card := by
-  apply (Nat.le_sub_iff_add_le (cycleType_card_le_sum σ)).mpr
-  refine Equiv.Perm.cycle_induction_on
-    (fun τ => (transpositionGenerators α).wordLength τ + τ.cycleType.card ≤ τ.cycleType.sum)
-    σ ?_ ?_ ?_
-  · simp
-  · intro τ hτ
-    simpa [hτ.cycleType] using wordLength_cycle_le τ hτ
-  · intro τ υ hdis _ hτ hυ
-    have hsum := (transpositionGenerators α).wordLength_mul_le τ υ
-    simp only [hdis.cycleType_mul, Multiset.sum_add, Multiset.card_add]
-    omega
-
-/-- Multiplication by a transposition can merge at most two old orbit blocks.
-The merged-block label is constant on the new orbits. Representatives of those
-orbits therefore surject onto the old blocks other than the second endpoint's block. -/
-private theorem cycleType_sub_swap_mul_le (σ : Perm α) (a b : α) :
-    (Equiv.swap a b * σ).cycleType.sum - (Equiv.swap a b * σ).cycleType.card ≤
-      σ.cycleType.sum - σ.cycleType.card + 1 := by
-  classical
-  have _hσ := cycleType_card_le_sum σ
-  have _hτ := cycleType_card_le_sum (Equiv.swap a b * σ)
-  let τ : Perm α := Equiv.swap a b * σ
-  let P := orbitFinpartition σ
-  let Q := orbitFinpartition τ
-  let label (x : α) : Finset α :=
-    if P.part x = P.part b then P.part a else P.part x
-  have hpart (x : α) : P.part (σ x) = P.part x := by
-    apply P.part_eq_of_mem (P.part_mem.mpr (by simp))
-    exact (mem_part_orbitFinpartition_iff σ x (σ x)).mpr ⟨1, by simp⟩
-  have hmerge : label a = label b := by simp [label]
-  have hstep (x : α) : label (τ x) = label x := by
-    change label (Equiv.swap a b (σ x)) = label x
-    rw [Equiv.apply_swap_eq_self hmerge]
-    simp only [label, hpart]
-  have hlabel {x y : α} (h : τ.SameCycle x y) : label x = label y := by
-    obtain ⟨n, rfl⟩ := h.exists_nat_pow_eq
-    have he := Function.iterate_invariant
-      (f := (τ : α → α)) (g := label) (funext hstep) n
-    simpa only [Function.comp_apply, Equiv.Perm.coe_pow] using (congrFun he x).symm
-  obtain ⟨R, _, hR⟩ := Q.exists_subset_part_bijOn
-  have hsurj : Set.SurjOn label (↑R : Set α)
-      (↑(P.parts.erase (P.part b)) : Set (Finset α)) := by
-    intro B hB
-    have hB' := Finset.mem_erase.mp hB
-    obtain ⟨x, _, hpx⟩ := P.part_surjOn hB'.2
-    obtain ⟨y, hy, hyq⟩ := hR.2.2 (Q.part_mem.mpr (by simp : x ∈ univ))
-    have hs : τ.SameCycle y x := (mem_part_orbitFinpartition_iff τ y x).1 (by
-      change x ∈ Q.part y
-      rw [hyq]
-      exact Q.mem_part_self.mpr (by simp))
-    exact ⟨y, hy, (hlabel hs).trans (by simp [label, hpx, hB'.1])⟩
-  have hinj : (P.parts.erase (P.part b)).card ≤ Q.parts.card :=
-    (Finset.card_le_card_of_surjOn label hsurj).trans
-      (Finset.card_le_card_of_injOn Q.part hR.1 hR.2.1)
-  have _hp : 1 ≤ P.parts.card := Finset.card_pos.mpr ⟨P.part b, P.part_mem.mpr (by simp)⟩
-  rw [Finset.card_erase_of_mem (P.part_mem.mpr (by simp))] at hinj
-  have hP := P.card_parts_le_card
-  have hQ := Q.card_parts_le_card
-  simp only [Finset.card_univ] at hP hQ
-  rw [cycleType_sub_eq_card_sub_card_orbitFinpartition,
-    cycleType_sub_eq_card_sub_card_orbitFinpartition]
-  change Fintype.card α - Q.parts.card ≤ Fintype.card α - P.parts.card + 1
-  omega
-
-/-- Reflection length in a finite symmetric group is the total cycle excess. -/
-theorem transposition_wordLength_eq_cycleType_sub (σ : Perm α) :
-    (transpositionGenerators α).wordLength σ = σ.cycleType.sum - σ.cycleType.card := by
-  have _hc := cycleType_card_le_sum (α := α)
-  apply le_antisymm (wordLength_le_cycleType_sub σ)
-  obtain ⟨l, hl, he⟩ := (transpositionGenerators α).exists_isGeodesic σ
-  subst σ
-  rw [hl.eq]
-  clear hl
-  induction l with
-  | nil => simp
-  | cons g l ih =>
-    obtain ⟨⟨s, hs⟩, b⟩ := g
-    obtain ⟨x, y, hxy, rfl⟩ := hs
-    have h := cycleType_sub_swap_mul_le ((transpositionGenerators α).wordProd l) x y
-    cases b <;> rw [Group.Generators.wordProd_cons] <;>
-      exact h.trans (Nat.add_le_add_right ih 1)
-
-/-- Reflection length is the sum of the excess sizes of the permutation orbits. -/
-theorem transposition_wordLength_eq_sum_orbitFinpartition (σ : Perm α) :
-    ((transpositionGenerators α).wordLength σ : ℤ) =
-      ∑ B ∈ (orbitFinpartition σ).parts, ((B.card : ℤ) - 1) := by
-  rw [transposition_wordLength_eq_cycleType_sub, Nat.cast_sub (cycleType_card_le_sum σ)]
-  exact cycleType_sub_eq_sum_orbitFinpartition σ
-
-/-- The reflection-length formula n - c(σ), counting singleton orbits as cycles.
-See Petersen and Tenner, *The depth of a permutation*, https://arxiv.org/abs/1202.4765. -/
-theorem transposition_wordLength_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
-    (transpositionGenerators α).wordLength σ =
-      Fintype.card α - (orbitFinpartition σ).parts.card := by
-  have _ho := orbit_card_le σ
-  have _hc := cycleType_card_le_sum σ
-  exact (transposition_wordLength_eq_cycleType_sub σ).trans
-    (cycleType_sub_eq_card_sub_card_orbitFinpartition σ)
-
-/-- The parity of the reflection length agrees with the cycle-type sign exponent. -/
-theorem transposition_wordLength_mod_two (σ : Perm α) :
+/-- The cycle-type sign exponent has the parity of the cardinality minus the
+number of orbits, counting fixed points. -/
+theorem cycleType_mod_two_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
     (σ.cycleType.sum + σ.cycleType.card) % 2 =
-      (transpositionGenerators α).wordLength σ % 2 := by
-  rw [transposition_wordLength_eq_cycleType_sub]
+      (Fintype.card α - (orbitFinpartition σ).parts.card) % 2 := by
+  rw [← cycleType_sub_eq_card_sub_card_orbitFinpartition]
   have h := cycleType_card_le_sum σ
   omega
 
