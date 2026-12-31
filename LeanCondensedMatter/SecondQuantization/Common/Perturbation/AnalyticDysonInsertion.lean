@@ -445,7 +445,7 @@ private theorem integral_orderedProduct (energy : Config → ℝ)
       have hprod := continuous_orderedInteractionProduct energy V ((List.finRange n).take k)
       simpa only [branch, W, List.ofFn_eq_map, ← List.map_drop, ← List.map_take, mul_assoc] using
         measurable_orderedProduct energy V b xs M _ (hprod.mul_const B) ((List.finRange n).drop k)
-    dsimp only [List.map_cons, List.sum_cons, List.foldr_cons]
+    simp only [List.map_cons, List.sum_cons, List.foldr_cons]
     rw [add_assoc, map_sum]
     refine (intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hβ _ branch hbranch ?_).trans ?_
     · intro σ _ _
@@ -537,6 +537,44 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
       (continuousDiagonalEvolution_zero energy)
       (continuousDiagonalEvolution_add energy) (continuousInteractionPicture_add energy V)]
 
+private theorem countAbove_drop {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) (ha : StrictAnti σ)
+    (k : ℕ) (hk : k ≤ intervalIntegral.orderedSimplexAboveCutCount c σ) :
+    countAbove c ((List.ofFn σ).drop k) = intervalIntegral.orderedSimplexAboveCutCount c σ - k := by
+  induction k generalizing n with
+  | zero => simp [countAbove_ofFn]
+  | succ k ih =>
+    cases n with
+    | zero => simp [intervalIntegral.orderedSimplexAboveCutCount] at hk
+    | succ n =>
+      have ht := (intervalIntegral.lt_orderedSimplexAboveCutCount_iff c σ ha 0).mp
+        (show 0 < intervalIntegral.orderedSimplexAboveCutCount c σ from lt_of_lt_of_le (Nat.succ_pos k) hk)
+      have he : intervalIntegral.orderedSimplexAboveCutCount c σ =
+          intervalIntegral.orderedSimplexAboveCutCount c (fun i : Fin n => σ i.succ) + 1 := by
+        simp [intervalIntegral.orderedSimplexAboveCutCount, Fin.sum_univ_succ, ht, add_comm]
+      rw [he] at hk ⊢
+      rw [Nat.succ_sub_succ_eq_sub, List.ofFn_succ]
+      exact ih _ (fun _ _ hij => ha (Fin.succ_lt_succ_iff.mpr hij)) (Nat.le_of_succ_le_succ hk)
+
+private theorem integral_of_orderedProduct (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (xs : List (ℝ × FiniteContinuousOperator Config))
+    {b β : ℝ} (hb : 0 ≤ b) (hx : ∀ x ∈ xs, 0 ≤ x.1) (he : (xs.map Prod.fst).sum + b = β)
+    (n : ℕ) (f : (Fin n → ℝ) → ℂ) {s : Set ℝ} (hs : MeasureTheory.volume s = 0)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i ∈ Set.Ioo 0 β \ s) →
+      f σ = ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) * dysonOrderedProduct energy V b xs (List.ofFn σ))) :
+    intervalIntegral.orderedSimplexIntegral n β f = dysonInsertionTraceCoeff energy V xs b n := by
+  have hβ : 0 ≤ β := he ▸ add_nonneg (List.sum_nonneg (by
+    intro a ha
+    obtain ⟨x, hx', rfl⟩ := List.mem_map.mp ha
+    exact hx x hx')) hb
+  have heq := orderedSimplexIntegral_eq_dysonInsertionTraceCoeff energy V xs hb hx n
+  dsimp only at heq
+  rw [he] at heq
+  refine (intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti hs n β hβ _ _ ?_ h).trans heq
+  simpa only [List.ofFn_eq_map] using measurable_orderedProduct energy V b xs
+    ContinuousLinearMap.finiteDimensionalOperatorTrace (fun _ : Fin n → ℝ =>
+      continuousDiagonalEvolution energy (-β)) continuous_const (List.finRange n)
+
 /-- Agreement with the one-insertion trace away from the cut in the open chamber suffices
 to identify the thermal trace coefficient. -/
 theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
@@ -553,26 +591,13 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
     intervalIntegral.orderedSimplexIntegral n β f =
       dysonInsertionTraceCoeff energy V
         [(β - c, finiteContinuousOperatorAlgEquiv A)] c n := by
-  let branch (k : ℕ) (σ : Fin n → ℝ) :=
-    let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
-    ContinuousLinearMap.finiteDimensionalOperatorTrace
-      (continuousDiagonalEvolution energy (-β) *
-        ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod))
-  have hbranch (k : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k) := by
-    have hprod := continuous_orderedInteractionProduct energy V (n := n)
-    apply intervalIntegral.Continuous.measurableLocallyBounded
-    unfold branch
-    simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
-    let l := List.finRange n
-    exact (freeWeightedTrace energy β).continuous.comp
-      (((hprod (l.take k)).mul continuous_const).mul (hprod (l.drop k)))
-  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hcβ f
-    branch (fun k _ => hbranch k) h]
-  simp only [dysonInsertionTraceCoeff, List.foldr_cons, List.foldr_nil, map_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  exact orderedSimplexCutIntegral_interactionPicture_trace energy V A n k
-    (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) c β
+  refine integral_of_orderedProduct energy V [(β - c, finiteContinuousOperatorAlgEquiv A)] hc
+    (by simpa using sub_nonneg.mpr hcβ)
+    (by simp) n f (s := {c}) (by simp) ?_
+  intro σ ha hσ
+  simpa only [dysonOrderedProduct, List.map_nil, List.sum_nil, zero_add, countAbove_ofFn,
+    List.map_take, List.map_drop, List.map_ofFn, Function.comp_def,
+    continuousInteractionPicture_eq_conj energy A c] using h σ ha hσ
 
 /-- Agreement with the two-insertion trace away from the cuts in the open chamber suffices
 to identify the unnormalized thermal trace coefficient. Each fixed branch is continuous. -/
@@ -594,40 +619,19 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
       dysonInsertionTraceCoeff energy V
         [(β - d, finiteContinuousOperatorAlgEquiv A),
           (d - c, finiteContinuousOperatorAlgEquiv B)] c n := by
-  have _hcut := fun σ : Fin n → ℝ => intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
-  let branch (k m : ℕ) (σ : Fin n → ℝ) :=
-    let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
-    ContinuousLinearMap.finiteDimensionalOperatorTrace
-      (continuousDiagonalEvolution energy (-β) *
-        ((xs.take k).prod * continuousInteractionPicture energy A d *
-          (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
-            (xs.drop (k + m)).prod)))
-  have hbranch (k m : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k m) := by
-    have hprod := continuous_orderedInteractionProduct energy V (n := n)
-    apply intervalIntegral.Continuous.measurableLocallyBounded
-    unfold branch
-    simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
-    let l := List.finRange n
-    exact (freeWeightedTrace energy β).continuous.comp
-      (((hprod (l.take k)).mul continuous_const).mul
-        (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m)))))
-  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f
-    branch (fun k m _ => hbranch k m) h]
-  change _ = ContinuousLinearMap.finiteDimensionalOperatorTrace
-    (∑ k ∈ Finset.range (n + 1), dysonPropagatorCoeff energy V (β - d) k *
-      finiteContinuousOperatorAlgEquiv A *
-      ∑ m ∈ Finset.range (n - k + 1), dysonPropagatorCoeff energy V (d - c) m *
-        finiteContinuousOperatorAlgEquiv B * dysonPropagatorCoeff energy V c (n - k - m))
-  simp only [Finset.mul_sum, map_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [show n - k + 1 = n + 1 - k by have := Finset.mem_range.mp hk; omega]
-  apply Finset.sum_congr rfl
-  intro m hm
-  have hk' := Finset.mem_range.mp hk
-  have hm' := Finset.mem_range.mp hm
-  have hkm : k + m ≤ n := by omega
-  exact orderedSimplexTwoCutIntegral_interactionPicture_trace energy V A B n k m hkm c d β
+  refine integral_of_orderedProduct energy V
+    [(β - d, finiteContinuousOperatorAlgEquiv A), (d - c, finiteContinuousOperatorAlgEquiv B)]
+    hc ?_ (by simp [add_assoc]) n f (s := {c, d})
+    (Set.Countable.measure_zero (by simp) _) ?_
+  · rw [List.forall_mem_cons, List.forall_mem_cons]
+    exact ⟨sub_nonneg.mpr hdβ, sub_nonneg.mpr hcd, by simp⟩
+  intro σ ha hσ
+  have hk := intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
+  simpa only [dysonOrderedProduct, List.map_nil, List.map_cons, List.sum_nil, List.sum_cons,
+    zero_add, add_zero, sub_add_cancel, countAbove_ofFn, countAbove_drop c σ ha _ hk,
+    List.map_take, List.map_drop, List.map_ofFn, Function.comp_def, List.drop_drop,
+    continuousInteractionPicture_eq_conj energy A d, continuousInteractionPicture_eq_conj energy B c]
+    using h σ ha hσ
 
 /-- Two arbitrary observables in stable time order give the thermal Dyson trace.
 Equal times retain A before B. Only the open ordered chamber contributes. -/
