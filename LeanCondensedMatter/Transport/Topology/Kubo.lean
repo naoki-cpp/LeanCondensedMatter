@@ -40,12 +40,13 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
       (e ^ 2 / hbar) * (S.interbandHallWeightInBasis k u v b E).re := by
   let X (i j : ι) := inner ℂ (b i) (S.hamiltonianDerivative k u (b j))
   let Y (i j : ι) := inner ℂ (b i) (S.hamiltonianDerivative k v (b j))
+  let weight (z : ℂ) (d : ℝ) (_hd : d ≠ 0) := z.im / d ^ 2
   let G (A B : ι → ι → ℂ) (i j : ι) : ℝ :=
     if hi : E i < S.fermiLevel then
       if hj : E j < S.fermiLevel then 0 else
         have _hd : E i - E j ≠ 0 :=
           sub_ne_zero.mpr (ne_of_lt (hi.trans_le (le_of_not_gt hj)))
-        (A i j * B j i).im / (E i - E j) ^ 2
+        weight (A i j * B j i) (E i - E j) _hd
     else 0
   let T := S.blochCurrentTable k u v b E e hbar hhbar
   have pair (i j : ι) :
@@ -69,7 +70,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
     rw [ite_eq_right (show T.energy i ≠ T.energy j from he)]
     by_cases hi : E i < S.fermiLevel <;> by_cases hj : E j < S.fermiLevel <;>
       simp only [G, hi, hj, dite_true, dite_false] <;>
-      simp [T, blochCurrentTable, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
+      simp [T, blochCurrentTable, weight, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
       ring
   have hw : (S.interbandHallWeightInBasis k u v b E).re =
       ∑ i, ∑ j, (G X Y i j - G Y X j i) := by
@@ -89,7 +90,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
       · have _hd : E i - E j ≠ 0 :=
           sub_ne_zero.mpr (ne_of_lt (hi.trans_le (le_of_not_gt hj)))
         have _hd2 : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ _hd
-        simp only [G, dite_eq_left hi, dite_eq_right hj, X, Y, ← Complex.ofReal_sub,
+        simp only [G, dite_eq_left hi, dite_eq_right hj, weight, X, Y, ← Complex.ofReal_sub,
           ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
           Complex.mul_im, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
         ring
