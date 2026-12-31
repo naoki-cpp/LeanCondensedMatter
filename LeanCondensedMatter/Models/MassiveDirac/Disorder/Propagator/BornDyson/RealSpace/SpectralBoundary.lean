@@ -363,7 +363,8 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
   have _hint := ((Complex.continuous_ofReal.mul hc).mul hf).intervalIntegrable (μ := volume) 0 P
   have _hgen := (continuous_bornDysonRadialGeneratorIntegrand
     .retarded v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP).intervalIntegrable (μ := volume) 0 P
-  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator, radialGreenGenerator,
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+    bornDysonRadialGenerator, radialGreenGenerator,
     dite_eq_left hq.1.ne', dite_eq_left hq.2, dite_eq_left hP]
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
@@ -826,6 +827,8 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
       IntervalIntegrable (fun p : ℝ => (p : ℂ) *
         (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p))
         volume 0 P := by
+    have _hne (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 E q.2 q.1 hbar P hη hW hP
     have hc := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
       .retarded v m E q.2 q.1 hbar P hη hW hP
     exact ((Complex.continuous_ofReal.mul hc).mul (hF.comp (by fun_prop))).intervalIntegrable _ _
@@ -839,7 +842,7 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar P R : �
     have _hint := hi q hpos.1.ne' hpos.2 r _ hF₀
     have _hgen := (continuous_bornDysonRadialGeneratorIntegrand
       .retarded v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 hP).intervalIntegrable (μ := volume) 0 P
-    simp only [G, finiteCutoffContinuumBornDysonRadialScalarGreenGenerator, radialGreenGenerator,
+    simp only [G, finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
       dite_eq_left hpos.1.ne', dite_eq_left hpos.2, dite_eq_left hP]
     rfl
   · refine (((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₁).congr ?_
