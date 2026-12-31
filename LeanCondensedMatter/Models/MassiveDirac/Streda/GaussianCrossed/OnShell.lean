@@ -65,7 +65,7 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
     simp [polarFourierAngularKernel_eq_besselJ, Complex.I_sq,
       a, H, c, e, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply,
       Matrix.entryLinearMap_apply, polarPauliInPlaneHarmonics, pauliSandwichInPlaneCoefficients,
-      ← pow_two, hm, Matrix.add_apply, Matrix.smul_apply, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ] <;> ring
+      ← pow_two, hm, Matrix.add_apply, Matrix.smul_apply] <;> ring
 
 /-- Both Cartesian source currents at fixed signed radius, including their first and
 second angular harmonics. The two limits are ordered at fixed metallic cutoff. -/
@@ -116,7 +116,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
   have hn (θ : ℝ) : (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
       (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY) =
       N θ := by
-    simp only [N, polarPauliMatrix, b, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, Complex.ofReal_mul]
+    simp only [N, polarPauliMatrix, b, Complex.ofReal_mul]
     module
   have hph (θ : ℝ) : Complex.exp (Complex.I *
       ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) =
