@@ -106,6 +106,17 @@ private theorem integrable_configurationBornCollisionKernel
     (integrableOn_backwardHeisenbergLaplaceIntegrand
       ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1)
 
+/-- The averaged collision kernel is integrable on each finite time window, even at zero rate. -/
+private theorem intervalIntegrable_regularizedBornCollisionKernel
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) (t : ℝ) :
+    IntervalIntegrable (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) volume 0 t := by
+  have hc : Continuous (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) := by
+    change Continuous (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ)
+    simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
+    exact LinearMap.continuous_finiteWeightedAverage ensemble.law.weights _
+      (fun ω => ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A)
+  exact hc.intervalIntegrable 0 t
+
 /-- Finite upper-time-cutoff version of the Born collision integral, with switching
 rate `η` in inverse time units. Set `η = 0` for the unswitched finite-time equation.
 The upper time cutoff is not part of the half-line integral in Culcer et al., Eq. (24). -/
@@ -121,9 +132,8 @@ private theorem finiteTimeRegularizedBornCollisionIntegral_eq_average
         ∫ τ in (0 : ℝ)..t, ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ) := by
   have havg : IntervalIntegrable (fun τ => ensemble.average (fun ω =>
       ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) volume 0 t := by
-    apply Continuous.intervalIntegrable
-    exact LinearMap.continuous_finiteWeightedAverage ensemble.law.weights _
-      (fun ω => ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A)
+    simp_rw [ensemble.average_configurationBornCollisionKernel_eq]
+    exact ensemble.intervalIntegrable_regularizedBornCollisionKernel hbar hbar_pos η A t
   have _hsum := havg
   simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply] at _hsum
   unfold finiteTimeRegularizedBornCollisionIntegral
