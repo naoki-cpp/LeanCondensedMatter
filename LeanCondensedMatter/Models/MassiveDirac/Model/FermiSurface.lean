@@ -68,6 +68,12 @@ theorem metallicFermiRadius_sq
     sub_nonneg.mpr (sq_le_sq.mpr (hmF.trans (le_abs_self _)))
   rw [metallicFermiRadius, div_pow, Real.sq_sqrt hrad, sq_abs]
 
+/-- The Fermi circle satisfies the squared mass-shell equation, including at the band edge. -/
+theorem sq_mul_metallicFermiRadius_sq
+    (v m E : ℝ) (hv : v ≠ 0) (hm : |m| ≤ E) :
+    v ^ 2 * metallicFermiRadius v m E hv hm ^ 2 = E ^ 2 - m ^ 2 := by
+  rw [metallicFermiRadius_sq, mul_div_cancel₀ _ (pow_ne_zero 2 hv)]
+
 /-- The positive Dirac energy at the metallic Fermi radius is exactly `ε_F` whenever
 `|m| ≤ ε_F`. -/
 theorem energy_metallicFermiRadius
@@ -75,8 +81,7 @@ theorem energy_metallicFermiRadius
     energy v m (metallicFermiRadius v m fermiEnergy hv hmF) 0 = fermiEnergy := by
   refine (sq_eq_sq₀ (energy_nonneg _ _ _ _) ((abs_nonneg m).trans hmF)).mp ?_
   rw [energy_sq, energySq, zero_pow (by decide : 2 ≠ 0), add_zero,
-    metallicFermiRadius_sq v m fermiEnergy hv hmF, mul_div_cancel₀ _ (pow_ne_zero 2 hv),
-    sub_add_cancel]
+    sq_mul_metallicFermiRadius_sq, sub_add_cancel]
 
 /-- At the metallic Fermi radius, the squared radial energy derivative has the
 standard massive-Dirac Fermi-surface form
