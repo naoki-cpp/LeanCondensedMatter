@@ -133,6 +133,8 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
   intro hi
   have hD (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have _hiD := hi
+  unfold finiteCutoffContinuumBornDysonDenominator at _hiD
   have h := radialGreenGenerator_hasDerivAt v
     (finiteCutoffContinuumBornEffectiveEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax)
