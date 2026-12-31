@@ -36,6 +36,14 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `LinearPMap.heatOperator_injective` — Positive-time heat evolution has trivial kernel even without an eigenbasis or a trace-class assumption.
+- `LinearPMap.heatOperator_eq_of_formLowerBound` — Changing the certified lower bound leaves the heat operator unchanged, making its construction independent of that choice.
+- `LinearPMap.continuousOn_heatOperator_apply` — Strong continuity extends to time zero for every vector, including vectors outside the generator domain.
+- `LinearPMap.continuousWithinAt_heatOperator_zero_iff` — The lower resolvent spectrum characterizes when continuity at zero holds in operator norm.
+- `LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff` — The right derivative at zero recovers both the domain and the action of the generator −A.
+- `LinearPMap.exists_bounded_heatDerivative_gapProjection` — Projection below a spectral gap gives a bounded operator representing the strong derivative on every input.
+- `LinearPMap.heatOperator_eq_cfc_of_boundedRealization` — A bounded realization gives the same heat evolution as the exponential in the continuous functional calculus.
+
 - `QuantumMechanics.SingleParticle.Continuum.intervalIntegrable_test_mul_rate` — For scalar continuity equations, continuity of the test function and integrability of the divergence suffice. This discharges the weighted integrability premise of the bilinear balance law across the weak formulations.
 - `RadialResolvent.radialDenominator_ne` — A nonreal spectral parameter supplies the pointwise nonvanishing hypothesis of the radial Fourier transform uniformly in momentum, including at zero velocity.
 
