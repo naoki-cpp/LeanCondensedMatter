@@ -60,16 +60,31 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
       hweight.comp continuous_fst.continuousOn (fun _ hp => hp.1)
     exact (hw.mul continuousOn_const).mul
       (hDc.inv₀ hD).continuousOn
-  have hterm (s : ℝ) (hs : s ^ 2 = 1) (z : ℂ) :=
-    Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero
-      (fun p => F p * z) s radius hs hradius ⟨1, zero_lt_one, hF.mul continuousOn_const⟩
-  obtain ⟨hf, hfi⟩ := hterm 1 (by norm_num) forward
-  obtain ⟨hr, hri⟩ := hterm (-1) (by norm_num) reverse
+  have hd₁ := Lorentzian.eventually_doublePole_den_ne_zero 1 (by norm_num)
+  have hd₂ := Lorentzian.eventually_doublePole_den_ne_zero (-1) (by norm_num)
+  have hfi := Lorentzian.eventually_intervalIntegrable_width_mul_inv_sq_mul
+    (fun p => F p * forward) 1 radius (by norm_num) hradius ⟨1, zero_lt_one, hF.mul continuousOn_const⟩
+  have hri := Lorentzian.eventually_intervalIntegrable_width_mul_inv_sq_mul
+    (fun p => F p * reverse) (-1) radius (by norm_num) hradius ⟨1, zero_lt_one, hF.mul continuousOn_const⟩
+  have hf := (Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero
+    (fun p => F p * forward) 1 radius (by norm_num) hradius ⟨1, zero_lt_one, hF.mul continuousOn_const⟩).1
+  have hr := (Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero
+    (fun p => F p * reverse) (-1) radius (by norm_num) hradius ⟨1, zero_lt_one, hF.mul continuousOn_const⟩).1
   have hsum := hf.sub hr
   rw [sub_self] at hsum
   apply hsum.congr'
-  filter_upwards [hfi, hri, self_mem_nhdsWithin] with Γ h₁ h₂ hΓ
-  rw [← intervalIntegral.integral_sub h₁ h₂]
+  have hpos : ∀ᶠ Γ : ℝ in nhdsWithin 0 (Set.Ioi 0), 0 < Γ := self_mem_nhdsWithin
+  refine (hfi.and hri).mp (((hd₁.and hd₂).and hpos).mono ?_)
+  intro Γ h
+  have _hd₁ := h.1.1
+  have _hd₂ := h.1.2
+  have hΓ := h.2
+  intro hi
+  have h₁ := hi.1
+  have h₂ := hi.2
+  have _hint := h₁.1.sub h₂.1
+  dsimp only
+  rw [← intervalIntegral.integral_sub h₁.1 h₂.1]
   apply intervalIntegral.integral_congr
   intro x hx
   rw [Set.uIcc_of_le (by linarith : -radius ≤ radius)] at hx
@@ -78,21 +93,33 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_sourceCentere
     rw [← sq_abs (gap + x)]
     exact pow_le_pow_left₀ (sub_pos.mpr hgap).le
       (abs_gap_sub_radius_le_abs_gap_add_offset gap x radius (abs_le.mpr hx)) 2
+  have _hgap : (Γ : ℂ) ^ 2 + ((gap : ℂ) + (x : ℂ)) ^ 2 ≠ 0 := by
+    have hpos : 0 < Γ := hΓ
+    exact_mod_cast (show Γ ^ 2 + (gap + x) ^ 2 ≠ 0 by positivity)
+  have _hplus : (x : ℂ) + (Γ : ℂ) * Complex.I ≠ 0 := by simpa only [one_mul] using _hd₁ x
+  have _hminus : (x : ℂ) + -(Γ : ℂ) * Complex.I ≠ 0 := by
+    simpa only [neg_one_mul, Complex.ofReal_neg] using _hd₂ x
+  have _hne : (Γ : ℂ) ^ 2 + ((source : ℂ) - (target : ℂ) + (x : ℂ)) ^ 2 ≠ 0 := by
+    have hpos : 0 < Γ := hΓ
+    exact_mod_cast (show Γ ^ 2 + (source - target + x) ^ 2 ≠ 0 by positivity)
+  have hDx : (D (x, Γ) : ℂ) = (Γ : ℂ) ^ 2 + ((gap : ℂ) + (x : ℂ)) ^ 2 := by
+    simp only [D, hmax, Complex.ofReal_add, Complex.ofReal_pow]
   unfold scalarBastinBandPairContribution
   dsimp only
   simp only [scalarSpectralDifferenceCoefficient_eq_lorentzian _ _ _ (show 0 < Γ from hΓ).ne',
     scalarResolventCoefficient_spectralParameter _ _ _ _ (show 0 < Γ from hΓ).ne',
     show source + x - source = x by ring]
   simp only [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator,
-    SpectralSide.sign, F, D, hmax,
+    SpectralSide.sign, F, hDx,
     one_mul, neg_one_mul, Lorentzian.spectralKernel, ite_eq_right (show 0 < Γ from hΓ).ne', Complex.ofReal_div, Complex.ofReal_add,
     Complex.ofReal_pow, Complex.ofReal_neg]
   dsimp only [gap]
-  have _hne : (Γ : ℂ) ^ 2 + ((source : ℂ) - (target : ℂ) + (x : ℂ)) ^ 2 ≠ 0 := by
-    have hpos : 0 < Γ := hΓ
-    exact_mod_cast (show Γ ^ 2 + (source - target + x) ^ 2 ≠ 0 by positivity)
   rw [show source + x - target = source - target + x by ring]
   push_cast
+  simp only [div_eq_mul_inv]
+  generalize ((x : ℂ) + (Γ : ℂ) * Complex.I)⁻¹ = z₁
+  generalize ((x : ℂ) + -(Γ : ℂ) * Complex.I)⁻¹ = z₂
+  generalize ((Γ : ℂ) ^ 2 + ((source : ℂ) - (target : ℂ) + (x : ℂ)) ^ 2)⁻¹ = z₃
   ring
 
 /-- A finite interval uniformly separated from both interband poles has
@@ -128,16 +155,25 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
   have hF : ContinuousOn F rect := (hw.mul continuousOn_const).mul hreg
   rcases (isCompact_Icc.prod isCompact_Icc : IsCompact rect).exists_bound_of_continuousOn hF
     with ⟨C, hC⟩
+  have hi : ∀ᶠ Γ : ℝ in nhdsWithin 0 (Set.Ioi 0),
+      IntervalIntegrable (fun E => F (E, Γ)) MeasureTheory.volume lower upper := by
+    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with Γ hΓ
+    apply ContinuousOn.intervalIntegrable_of_Icc hab
+    exact hF.comp (continuous_id.prodMk continuous_const).continuousOn
+      (fun _ hx => ⟨hx, hΓ.1.le, hΓ.2.le⟩)
+  have hden : ∀ᶠ Γ : ℝ in nhdsWithin 0 (Set.Ioi 0),
+      ∀ E : ℝ, (((E - target) ^ 2 + Γ ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    filter_upwards [self_mem_nhdsWithin] with Γ hΓ E
+    exact Complex.ofReal_ne_zero.mpr
+      (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (show 0 < Γ from hΓ))).ne'
+  have hweighted := Lorentzian.eventually_intervalIntegrable_offShell
+    (fun Γ E => F (E, Γ)) (fun _ E => E-target) (fun Γ : ℝ => Γ)
+    lower upper δ hab hδ hi
+    (Eventually.of_forall fun _ => (continuous_id.sub continuous_const).continuousOn)
+    (Eventually.of_forall fun _ => htarget)
   have hlim := Lorentzian.tendsto_width_mul_integral_offShell_zero
     (fun Γ E => F (E, Γ)) (fun _ E => E-target) (fun Γ : ℝ => Γ)
-    lower upper δ C hab hδ (tendsto_id.mono_left nhdsWithin_le_nhds)
-    (by
-      filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
-        nhdsWithin_le_nhds (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num))]
-        with Γ hΓ hsmall
-      apply ContinuousOn.intervalIntegrable_of_Icc hab
-      exact hF.comp (continuous_id.prodMk continuous_const).continuousOn
-        (fun _ hx => ⟨hx, hΓ.le, hsmall.le⟩))
+    lower upper δ C hab hδ (tendsto_id.mono_left nhdsWithin_le_nhds) hi
     (Eventually.of_forall fun _ => (continuous_id.sub continuous_const).continuousOn)
     (by
       filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0),
@@ -146,7 +182,8 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
       exact fun x hx => hC (x, Γ) ⟨hx, hΓ.le, hsmall.le⟩)
     (Eventually.of_forall fun _ => htarget)
   apply hlim.congr'
-  filter_upwards [self_mem_nhdsWithin] with Γ hΓ
+  filter_upwards [self_mem_nhdsWithin, hweighted, hden] with Γ hΓ hΓint _hne
+  have _hint := hΓint.const_mul (Γ : ℂ)
   change 0 < Γ at hΓ
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
@@ -156,9 +193,10 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_offShell_zero
   rw [show target + (E-target) = E by ring] at h
   dsimp only
   rw [h]
-  simp only [F, shift, R, Lorentzian.spectralKernel, ite_eq_right hΓ.ne', Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_pow]
-  rw [add_comm (((E-target : ℝ) : ℂ) ^ 2) ((Γ : ℂ) ^ 2)]
-  ring
+  simp only [F, shift, R, Lorentzian.spectralKernel, ite_eq_right hΓ.ne',
+    Complex.ofReal_div, add_comm (Γ ^ 2) ((E - target) ^ 2)]
+  rw [div_eq_mul_inv]
+  ac_rfl
 
 /-- The complete finite energy window containing two distinct poles
 has the same complex zero-width limit as the isolated target pole. The

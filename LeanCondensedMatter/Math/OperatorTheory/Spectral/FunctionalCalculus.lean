@@ -139,10 +139,19 @@ theorem diagonalExpectationValue_abs_of_diagonal (b : HilbertBasis ι ℂ H)
       Complex.mul_conj, Complex.normSq_eq_norm_sq]
   have hnonneg : 0 ≤ star T * T := star_mul_self_nonneg T
   have habs : CFC.abs T (b i) = (‖w i‖ : ℂ) • b i := by
-    rw [CFC.abs, CFC.sqrt_eq_real_sqrt _ hnonneg,
-      cfcₙ_eq_cfc Real.continuous_sqrt.continuousOn Real.sqrt_zero]
-    simpa only [Real.sqrt_sq (norm_nonneg (w i))] using
-      (cfc_apply_eigenvector hnonneg.isSelfAdjoint hsq Real.continuous_sqrt)
+    -- Use a continuous extension of the square root from the nonnegative spectrum.
+    let f (x : ℝ) := Real.sqrt |x|
+    have hf : Continuous f := continuous_id.abs.sqrt
+    have hroot : CFC.abs T = cfc f (star T * T) := by
+      apply CFC.sqrt_unique _ (cfc_nonneg fun x _ => Real.sqrt_nonneg |x|)
+      rw [← cfc_mul f f _ hf.continuousOn hf.continuousOn]
+      refine (cfc_congr ?_).trans (cfc_id ℝ _ hnonneg.isSelfAdjoint)
+      intro x hx
+      exact (Real.mul_self_sqrt (abs_nonneg x)).trans
+        (abs_of_nonneg (spectrum_nonneg_of_nonneg hnonneg hx))
+    rw [hroot]
+    simpa only [f, abs_of_nonneg (sq_nonneg ‖w i‖), Real.sqrt_sq (norm_nonneg (w i))] using
+      (cfc_apply_eigenvector hnonneg.isSelfAdjoint hsq hf)
   exact ContinuousLinearMap.diagonalExpectationValue_of_apply_eq_smul
     (CFC.abs_nonneg T).isSelfAdjoint habs (b.orthonormal.1 i)
 

@@ -209,10 +209,20 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
         atTop (𝓝 (S M))) ∧
       Tendsto S atTop (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (ρ : ℂ) * T (polarPoint2D ρ θ))) := by
+  intro G T
   let c : ℝ := 2 * Real.pi * ℏ
-  let T := mixedBornDysonTrace d Vx Vy v m μ η g ℏ P
   have hc : 0 < c := by dsimp [c]; positivity
-  have hT := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
+  have hT : Continuous T := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
+  have _ha (ρ : ℝ) : IntervalIntegrable
+      (fun θ => (ρ : ℂ) * T (polarPoint2D ρ θ)) volume 0 (2 * Real.pi) :=
+    ((hT.comp (continuous_polarPoint2D (continuous_const (y := ρ)) continuous_id)).const_mul
+      (ρ : ℂ)).intervalIntegrable _ _
+  have _hi : IntervalIntegrable
+      (fun ρ => ∫ θ in (0 : ℝ)..2 * Real.pi, (ρ : ℂ) * T (polarPoint2D ρ θ)) volume 0 rMax := by
+    apply Continuous.intervalIntegrable
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    exact (Complex.continuous_ofReal.comp continuous_fst).mul
+      (hT.comp (continuous_polarPoint2D continuous_fst continuous_snd))
   have h := ((tendsto_cutoffMomentumGrid_scaledPolarIntegral c rMax hc hr T hT).comp (Filter.tendsto_add_atTop_nat 1)).const_mul
     ((g ^ 2 : ℝ) : ℂ)
   let S := fun M : ℕ => ((g ^ 2 : ℝ) : ℂ) * (((c : ℂ) / ((M + 1 : ℕ) : ℂ)) ^ 2 *
@@ -220,7 +230,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
   refine ⟨S, ?_, h⟩
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (2 * P)] with M hM
   have hNy : 2 * P < ((M + 1 : ℕ) : ℝ) := by push_cast; linarith
-  simpa only [S, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, c] using
+  simpa only [S, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, G, mixedBornDysonTrace, c] using
     inner_finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hη hg hℏ hP M hNy
 
 end

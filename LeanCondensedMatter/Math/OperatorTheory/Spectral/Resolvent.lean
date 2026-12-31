@@ -220,9 +220,14 @@ theorem signed_im_inner_intervalIntegral_nonpos
   let Q : (H →L[ℂ] H) →L[ℝ] ℝ :=
     Complex.imCLM.comp
       (((innerSL ℂ ψ).comp (ContinuousLinearMap.apply ℂ H ψ)).restrictScalars ℝ)
+  have hQ : IntervalIntegrable (fun p => Q (f p)) MeasureTheory.volume a b :=
+    ⟨Q.integrable_comp hint.1, Q.integrable_comp hint.2⟩
+  have hq : IntervalIntegrable (fun p => (inner ℂ ψ (f p ψ)).im) MeasureTheory.volume a b := hQ
+  have _hγ := hq.const_mul γ
+  have _hneg := _hγ.neg
   have hquad : (inner ℂ ψ ((∫ p in a..b, f p) ψ)).im =
       ∫ p in a..b, (inner ℂ ψ (f p ψ)).im := by
-    simpa [Q] using (Q.intervalIntegral_comp_comm hint).symm
+    exact (Q.intervalIntegral_comp_comm hint).symm
   rw [hquad, ← intervalIntegral.integral_const_mul]
   have h : 0 ≤ ∫ p in a..b, -(γ * (inner ℂ ψ (f p ψ)).im) :=
     intervalIntegral.integral_nonneg hab fun p hp => neg_nonneg.mpr (hf p hp)

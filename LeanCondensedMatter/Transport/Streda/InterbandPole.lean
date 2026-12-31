@@ -321,8 +321,10 @@ theorem interbandPoleRegularFactor_zero
   have _hne (side : SpectralSide) : spectralParameter side (gap + 0) 0 ≠ 0 :=
     spectralParameter_ne_zero_of_gap_or_width side (Or.inl (by simpa using _hg))
   rw [interbandPoleRegularFactor_eq _ _ _ _ _ (Or.inl (by simpa using _hg))]
-  unfold spectralParameter spectralParameterOfRegulator
-  simp [SpectralSide.regulator, div_eq_mul_inv, sub_mul, mul_comm]
+  have hz (side : SpectralSide) : spectralParameter side (gap + 0) 0 = (gap : ℂ) := by
+    cases side <;> simp [spectralParameter, spectralParameterOfRegulator, SpectralSide.regulator]
+  rw [hz, hz]
+  simp [div_eq_mul_inv, sub_mul, mul_comm]
 
 /-- Real part of the ordered pole coefficient for a real target weight, from the Bastin
 ordering in [Bonbien–Manchon, Eq. (5)](https://arxiv.org/pdf/2005.04678#page=2).
@@ -376,6 +378,8 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
     exact hp.1
   have hfactor : ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) 1) :=
     hw.mul (continuousOn_interbandPoleRegularFactor _ _ _ hradius)
+  have hkernel := Lorentzian.eventually_intervalIntegrable_spectralKernel_mul factor radius hradiusPos
+    ⟨1, zero_lt_one, hfactor⟩
   have hlimit := Lorentzian.tendsto_integral_spectralKernel_mul factor radius hradiusPos
     ⟨1, zero_lt_one, hfactor⟩
   have hc : Tendsto (fun _ : ℝ => (-2 * Complex.I : ℂ))
@@ -384,7 +388,7 @@ theorem tendsto_integral_weighted_scalarBastinBandPairContribution_targetCentere
     apply ContinuousOn.intervalIntegrable
     rwa [Set.uIcc_of_le (by linarith : -radius ≤ radius)]
   apply (hc.mul hlimit).congr'
-  filter_upwards [self_mem_nhdsWithin] with γ hγ
+  filter_upwards [self_mem_nhdsWithin, hkernel] with γ hγ _hi
   change 0 < γ at hγ
   rw [integral_weighted_scalarBastinBandPairContribution_targetCentered _ _ _ _ _ _ _ hγ.ne' hi]
   simp only [factor, mul_left_comm (weight _)]

@@ -120,8 +120,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
       (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
-    IntervalIntegrable (fun r => radialTrace d r (G .retarded r) (G .advanced r)
-      (J r 0) (J r 1)) volume 0 R ∧
+    ∃ _hi : IntervalIntegrable (fun r => radialTrace d r (G .retarded r) (G .advanced r)
+      (J r 0) (J r 1)) volume 0 R,
     Tendsto (fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         d e v m E q.2 q.1 ℏ P R
@@ -150,12 +150,13 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     simpa only [J, div_mul_eq_mul_div] using continuous_shell_current m E (v * p) (p / ℏ) ((abs_nonneg m).trans_lt hmetal) i
   have hV : Continuous V :=
     continuous_id.prodMk ((hG _).prodMk ((hG _).prodMk ((hJ 0).prodMk (hJ 1))))
-  refine ⟨(hT.comp hV).intervalIntegrable _ _, ?_⟩
+  have hiTrace : IntervalIntegrable (fun r => radialTrace d r (G .retarded r) (G .advanced r)
+      (J r 0) (J r 1)) volume 0 R := (hT.comp hV).intervalIntegrable _ _
+  refine ⟨hiTrace, ?_⟩
   have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
     have hp : ∀ᶠ x : ℝ in l, 0 < x := self_mem_nhdsWithin
     exact (hp.prod_mk hp).filter_mono curry_le_prod
-  have hc : ∀ᶠ q in l.curry l, Continuous (U q) := by
-    filter_upwards [hpos] with q hq
+  have hcont (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) : Continuous (U q) := by
     have hx : Continuous (fun r => polarPoint2D r 0) := by
       apply continuous_pi
       intro i
@@ -175,6 +176,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
       simp_rw [← finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq]
       exact (h.comp hx).const_smul (q.1 : ℂ)
     exact continuous_id.prodMk ((hg _).prodMk ((hg _).prodMk ((hj 0).prodMk (hj 1))))
+  have hc : ∀ᶠ q in l.curry l, Continuous (U q) := hpos.mono hcont
   obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hv hh hP hmetal hcut).1
   have hcurrent (i : Fin 2) : ∃ C : ℝ, ∀ᶠ q in l.curry l, ∀ r, ‖j q i r‖ ≤ C := by
     obtain ⟨C, hC⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
@@ -195,9 +197,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     hc.mono fun _ hq => ((hT.comp hq).intervalIntegrable 0 R).1
   have _hv : Integrable (fun r => T (V r)) (volume.restrict (Set.Ioc 0 R)) :=
     ((hT.comp hV).intervalIntegrable 0 R).1
-  have hlim : Tendsto (fun q => ∫ r in (0 : ℝ)..R, T (U q r)) (l.curry l)
-      (𝓝 (∫ r in (0 : ℝ)..R, T (V r))) := by
-    simp only [intervalIntegral.integral_of_le hR]
+  have hlim : Tendsto (fun q => ∫ r in Set.Ioc (0 : ℝ) R, T (U q r)) (l.curry l)
+      (𝓝 (∫ r in Set.Ioc (0 : ℝ) R, T (V r))) := by
     refine (tendsto_integral_curry_of_norm_le_const l l (fun q r => T (U q r))
       (fun r => T (V r)) (hT.comp hV).measurable C ?_ ?_).2.2
     · filter_upwards [hc, hB, hX, hY] with q hq hb hx hy
@@ -221,18 +222,46 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
       have hj (i : Fin 2) := tendsto_weightedRadialCurrent_ordered v m E ℏ P r i hv hh hP hmetal hcut
       exact (hT.tendsto (V r)).comp (tendsto_const_nhds.prodMk_nhds
         ((hg .retarded).prodMk_nhds ((hg .advanced).prodMk_nhds ((hj 0).prodMk_nhds (hj 1)))))
+  have hreg (i : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
+      IntervalIntegrable (fun r => T (U (i.1.val, i.2.val) r)) volume 0 R :=
+    (hT.comp (hcont (i.1.val, i.2.val) ⟨i.1.property, i.2.property⟩)).intervalIntegrable _ _
+  have _hregSet (i : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
+      Integrable (fun r => T (U (i.1.val, i.2.val) r)) (volume.restrict (Set.Ioc 0 R)) :=
+    (hreg i).1
+  rw [intervalIntegral.integral_of_le hR]
   apply ((hlim.comp tendsto_positive_regulators).const_mul ((ℏ * (e * v) ^ 2 : ℝ) : ℂ)).congr
   intro q
   have hq : 0 < q.1.val ∧ 0 < q.2.val := ⟨q.1.property, q.2.property⟩
+  change ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) *
+    (∫ r in Set.Ioc (0 : ℝ) R, T (U (q.1.val, q.2.val) r)) = _
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     d e v m E q.2 q.1 ℏ P R hq.2.ne' hq.1.le hP]
-  simp only [Function.comp_apply]
+  have _htrace := intervalIntegrable_gaussianCrossed_antisymmetric d v m E q.2 q.1 ℏ P R
+    hq.2.ne' hq.1.le hP
+  rw [← intervalIntegral.integral_of_le hR]
   have he (r : ℝ) : T (U (q.1.val, q.2.val) r) = _ := (weighted_trace_eq_radialTrace d v m E q.2 q.1 ℏ P r).symm
   simp_rw [he, intervalIntegral.integral_const_mul]
+  rw [← mul_assoc]
+  refine congrArg (fun z : ℂ => z * _) ?_
   unfold bastinStredaTraceConductivityPrefactor
   push_cast
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp
+
+/-- Change from radius to the dimensionless shell coordinate in a finite integral. -/
+private theorem rescale_radial_integral {k R : ℝ} {A C : ℂ} {g f : ℝ → ℂ}
+    (hk : k ≠ 0) (_hg : IntervalIntegrable g volume 0 R)
+    (hf : IntervalIntegrable f volume 0 (k * R))
+    (he : ∀ r ∈ Set.uIcc 0 R, A * g r = C * ((k : ℂ) * f (k * r))) :
+    A * (∫ r in (0 : ℝ)..R, g r) = C * (∫ s in (0 : ℝ)..k * R, f s) := by
+  have _hscaled : IntervalIntegrable (fun r => f (k * r)) volume 0 R := by
+    simpa only [zero_div, mul_div_cancel_left₀ _ hk] using hf.comp_mul_left (c := k)
+  have _hstart : IntervalIntegrable f volume (k * 0) (k * R) := by rwa [mul_zero]
+  have hs := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := R) f k
+  rw [mul_zero, Complex.real_smul] at hs
+  rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_const_mul]
+  exact intervalIntegral.integral_congr he
 
 private theorem radialTrace_x (r : ℝ) (E m g h z t a u w : ℂ) :
     radialTrace .x r
@@ -383,24 +412,20 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
   have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
     rw [← hpsq]
     exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-  obtain ⟨_hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ P R hv hh.ne' hP'.le hR hmetal hinside
+  obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ P R hv hh.ne' hP'.le hR hmetal hinside
   let f (s : ℝ) := g s * hankelShellProjection (P / p) s
-  have hs := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := R) f k
-  rw [mul_zero, Complex.real_smul] at hs
+  have hf : IntervalIntegrable f volume 0 (k * R) := _hproj (P / p) R
   change Tendsto _ _ (𝓝 (C * ∫ s in (0 : ℝ)..k * R, f s))
-  rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
       ⟨radialShell_metallic hmetal, hinside⟩
   let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
   have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
         radialTrace .x r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
-      (∫ r in (0 : ℝ)..R, C * ((k : ℂ) * f (k * r))) := by
-    rw [← intervalIntegral.integral_const_mul]
-    apply intervalIntegral.integral_congr
+      C * (∫ s in (0 : ℝ)..k * R, f s) := by
+    refine rescale_radial_integral hk.ne' hiTrace hf ?_
     intro r hr
     rw [Set.uIcc_of_le hR] at hr
     have hkr : k * r = p * r / ℏ := div_mul_eq_mul_div p ℏ r
-    dsimp only
     rw [hkr]
     exact clean_radialTrace_x e v m E ℏ P p r hv hh hE hP hp hr.1 hpsq
   rw [← heq]
@@ -636,7 +661,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
     have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
       rw [← hpsq]
       exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-    obtain ⟨_hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ P R hv hh.ne' (hp.trans hP).le hR hmetal hinside
+    obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ P R hv hh.ne' (hp.trans hP).le hR hmetal hinside
     have hcutEq (s : ℝ) : f P s = radialPV (P / p) (mixedBesselKernel s)
         ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP)) := by
       have he (a b : ℝ) (ha : 1 < a) (hb : 1 < b) (hab : a = b) :
@@ -645,20 +670,15 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
         subst b
         rfl
       exact he _ _ (one_lt_shellCutoff _) ((one_lt_div hp).mpr hP) (max_eq_right hcut)
-    have hs := intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := R) (f P) k
-    rw [mul_zero, Complex.real_smul] at hs
     unfold F
-    rw [← hs, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
       ⟨radialShell_metallic hmetal, hinside⟩
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
     have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
           radialTrace .psi r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
-        (∫ r in (0 : ℝ)..R, C * ((k : ℂ) * f P (k * r))) := by
-      rw [← intervalIntegral.integral_const_mul]
-      apply intervalIntegral.integral_congr
+        C * (∫ s in (0 : ℝ)..k * R, f P s) := by
+      refine rescale_radial_integral hk.ne' hiTrace (_hi R P) ?_
       intro r _
-      dsimp only
       rw [show k * r = p * r / ℏ from div_mul_eq_mul_div p ℏ r]
       rw [hcutEq]
       exact clean_radialTrace_psi e v m E ℏ P p r hv hh hE hP hp hpsq

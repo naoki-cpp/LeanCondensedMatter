@@ -52,7 +52,7 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
   let F (mn : ι × ι) := table.matrixA mn.1 mn.2 * table.matrixB mn.2 mn.1
   let p (mn : ι × ι) := table.probability mn.1
   let s := Equiv.prodComm ι ι
-  let w (mn : ι × ι) := if table.energy mn.1 = table.energy mn.2 then (0 : ℝ) else (d mn ^ 2)⁻¹
+  let w (mn : ι × ι) := if d mn ^ 2 = 0 then (0 : ℝ) else (d mn ^ 2)⁻¹
   let L (mn : ι × ι) := 2 * Real.pi * ((F mn - F (s mn)).im * w mn) * p mn
   have hlim : Tendsto (fun Γ : ℝ => ∑ mn : ι × ι,
       if table.energy mn.1 = table.energy mn.2 then 0 else
@@ -69,7 +69,7 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
     by_cases he : table.energy mn.1 = table.energy mn.2
     · refine (tendsto_const_nhds (x := L mn)).congr' ?_
       refine hpos.mono fun Γ _ => ?_
-      have hw : w mn = 0 := ite_eq_left he
+      have hw : w mn = 0 := ite_eq_left (by simp [d, he])
       simp [he, L, hw]
     · have hf := tendsto_integral_weighted_scalarBastinBandPairContribution_interband
         (table.energy mn.2) (table.energy mn.1) lower upper radius (F mn) (F (s mn))
@@ -81,7 +81,8 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
       rw [interbandPoleLimit_re _ _ _ _ (sub_ne_zero.mpr he)] at hlim
       have ht : L mn = 2 * Real.pi * ((F mn - F (s mn)).im /
           (table.energy mn.1 - table.energy mn.2) ^ 2) * occupation (table.energy mn.1) := by
-        simp only [L, w, ite_eq_right he, d, p, hweight, div_eq_mul_inv]
+        have hne : d mn ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr he)
+        simp only [L, w, ite_eq_right hne, d, p, hweight, div_eq_mul_inv]
       rw [ht]
       refine hlim.congr' ?_
       refine hpos.mono fun Γ _ => ?_
@@ -90,12 +91,7 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
     dsimp [s, d]
     ring
   have hw (mn : ι × ι) : w (s mn) = w mn := by
-    unfold w
-    rw [hd]
-    change (if table.energy mn.2 = table.energy mn.1 then _ else _) = _
-    by_cases he : table.energy mn.1 = table.energy mn.2
-    · rw [ite_eq_left he.symm, ite_eq_left he]
-    · rw [ite_eq_right (Ne.symm he), ite_eq_right he]
+    simp only [w, hd]
   have hswap : (∑ mn : ι × ι, p mn * (F (s mn)).im * w mn) =
       ∑ mn : ι × ι, p (s mn) * (F mn).im * w mn := by
     calc
@@ -129,7 +125,9 @@ theorem tendsto_finiteInterbandBastinSum_eq_lehmannDCSpectralCoefficient
         (p mn - p (s mn)) * (F mn).im / d mn ^ 2 := by
     apply Finset.sum_congr rfl
     intro mn _
-    by_cases he : table.energy mn.1 = table.energy mn.2 <;> simp [w, he, div_eq_mul_inv]
+    by_cases he : table.energy mn.1 = table.energy mn.2
+    · simp [w, he, d]
+    · simp only [w, ite_eq_right he, ite_eq_right (pow_ne_zero 2 (_hd mn he)), div_eq_mul_inv]
   rw [hcoeff] at hn
   exact hn
 

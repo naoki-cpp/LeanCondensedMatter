@@ -122,6 +122,7 @@ theorem orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm
   have hg (j : w) : 0 < g j := hdiag_pos (b j) (b.orthonormal.1 j)
   have htr : HasSum g hT.traceNorm :=
     hT.hasSum_diagonalExpectationValue_eq_traceNorm hTpos b
+  have _he : Summable (fun i => g (e i)) := htr.summable.comp_injective he_inj
   have hrange : ∑' i, g (e i) = hT.traceNorm := by
     simpa only [g, hbe] using heq
   have hsplit := htr.summable.tsum_subtype_add_tsum_subtype_compl (Set.range e)

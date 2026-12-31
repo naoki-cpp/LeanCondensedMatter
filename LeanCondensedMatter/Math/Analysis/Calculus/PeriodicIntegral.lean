@@ -36,10 +36,15 @@ private theorem intervalIntegrable_rectangle_outer
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
     exact (hg.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
       (prod_mono (Subset.refl _) Ioc_subset_Icc_self)
-  have _ha := _hinner a (left_mem_Icc.mpr hab)
-  rw [intervalIntegrable_iff_integrableOn_Icc_of_le hab]
-  simp only [intervalIntegral.integral_of_le hcd]
-  exact hp.integral_prod_left
+  have _ha := _hslice a (left_mem_Icc.mpr hab)
+  have hout : IntervalIntegrable (fun x => ∫ y in Ioc c d, g (x, y)) volume a b :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mpr hp.integral_prod_left
+  apply hout.congr
+  intro x hx
+  rw [uIoc_of_le hab] at hx
+  have _hx := _hinner x (Ioc_subset_Icc_self hx)
+  have _hi := _hx.1
+  exact (intervalIntegral.integral_of_le hcd).symm
 
 /-- The product integral over a half-open rectangle equals the iterated oriented interval integral
 for ordered endpoints. Continuity on the closed rectangle suffices. -/
@@ -57,11 +62,18 @@ theorem setIntegral_prod_Ico_eq_intervalIntegral
     rw [← heq]
     exact hg.integrableOn_Ico_prod_Ico
   have _hslice (x : ℝ) (hx : x ∈ Ioc a b) := _hinner x (Ioc_subset_Icc_self hx)
-  have _ht (x : ℝ) (hx : x ∈ Ioc a b) := (_hslice x hx).1
+  have _ht (x : ℝ) (hx : x ∈ Icc a b) := (_hinner x hx).1
   have _hit := hp.integral_prod_left
-  have _hinterval := _houter.1
-  rw [heq, integral_prod g hp, intervalIntegral.integral_of_le hab]
-  exact setIntegral_congr_fun measurableSet_Ioc fun _ _ => (intervalIntegral.integral_of_le hcd).symm
+  have _hinterval : IntervalIntegrable (fun x => ∫ y in Ioc c d, g (x, y)) volume a b :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mpr _hit
+  trans ∫ x in a..b, ∫ y in Ioc c d, g (x, y)
+  · rw [heq, integral_prod g hp, intervalIntegral.integral_of_le hab]
+  apply intervalIntegral.integral_congr
+  intro x hx
+  rw [uIcc_of_le hab] at hx
+  have _hx := _hinner x hx
+  have _hi := _hx.1
+  exact (intervalIntegral.integral_of_le hcd).symm
 
 private theorem integral_rectangle_slice_eq_boundary
     {a b c d : ℝ} {f g : ℝ × ℝ → ℝ} (hcd : c ≤ d)

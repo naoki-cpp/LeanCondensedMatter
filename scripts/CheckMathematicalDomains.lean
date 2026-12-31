@@ -1652,7 +1652,8 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         return some args
   -- Congruence and interval conversion lemmas pass the integrand separately
   -- from its interval. Recover that interval from the instantiated conclusion.
-  if #[`intervalIntegral.integral_same, `intervalIntegral.integral_smul,
+  if #[`intervalIntegral.integral_same, `intervalIntegral.integral_of_le,
+      `intervalIntegral.integral_smul,
       `intervalIntegral.integral_add, `intervalIntegral.integral_sub,
       `intervalIntegral.integral_neg, `intervalIntegral.integral_mul_const, `intervalIntegral.integral_const_mul,
       `intervalIntegral.integral_div, `intervalIntegral.integral_congr, `intervalIntegral.integral_congr_ae,
@@ -1687,11 +1688,15 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
       return some args
   -- A conjunction can state regularity before the quantity it bounds.
   -- Check that premise independently and let it guard only its right operand.
-  if op == `And && e.getAppNumArgs == 2 then
-    let p := e.appFn!.appArg!
+  -- Projections repeat both propositions as implicit arguments. Keep the
+  -- proof of the pair in its original context when checking those arguments.
+  if (op == `And && e.getAppNumArgs == 2) ||
+      (#[`And.left, `And.right].contains op && e.getAppNumArgs == 3) then
+    let args := e.getAppArgs
+    let p := args[0]!
     if analyticResult p || p.isAppOf `MeasureTheory.MemLp || p.isAppOf `MeasureTheory.IntegrableOn ||
         p.isAppOf `Filter.Eventually then
-      return some #[p, mkLambda `hDomain .default p (e.appArg!.liftLooseBVars 0 1)]
+      return some (args.set! 1 (mkLambda `hDomain .default p (args[1]!.liftLooseBVars 0 1)))
   -- Use the two cases of ite in their respective branches. The condition
   -- and the decision procedure are still checked in the original context.
   if op == `ite && e.getAppNumArgs == 5 then
@@ -1955,7 +1960,8 @@ private def scopedArgs? (e : Expr) : MetaM (Option (Array Expr)) := do
         mkLambdaFVars #[i] g
       return some (a.set! 6 (← onRange a[9]! family))
   -- In a limit combinator, pair each function with its own Tendsto premise.
-  unless #[`tendsto_nhds_unique, `Filter.Tendsto.pow, `Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
+  unless #[`tendsto_nhds_unique, `Filter.Tendsto.pow, `Filter.Tendsto.ofReal, `Filter.Tendsto.mono_right, `tendsto_nhds,
+      `Metric.tendsto_nhds, `tendsto_nhds_of_tendsto_nhdsWithin, `squeeze_zero', `Filter.Tendsto.smul, `Filter.Tendsto.eventually,
       `Filter.Tendsto.eventually_ne, `Filter.Tendsto.comp, `Filter.Tendsto.const_mul, `Filter.Tendsto.mul,
       `Filter.Tendsto.add, `Filter.Tendsto.max, `Filter.Tendsto.min,
       `Filter.Tendsto.sub_const, `Filter.Tendsto.const_sub, `Filter.Tendsto.sub, `Filter.Tendsto.neg, `Filter.Tendsto.div,
@@ -2326,6 +2332,14 @@ private theorem wrongNormWindow (a b c C : ℝ) (f : ℝ → ℝ)
     (h : ∀ x ∈ Set.uIoc a b, ‖deriv f x‖ ≤ C) :
     ‖∫ x in a..b, deriv f x‖ ≤ C * |b - a| :=
   intervalIntegral.norm_integral_le_of_norm_le_const h
+private theorem metricPuncturedLimit :
+    Filter.Tendsto (fun x : ℝ => 1 / x) (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0) ↔
+      ∀ ε > 0, Filter.Eventually (fun x : ℝ => dist (1 / x) 0 < ε) (nhdsWithin 0 {0}ᶜ) :=
+  Metric.tendsto_nhds
+private theorem metricUnrestrictedLimit :
+    Filter.Tendsto (fun x : ℝ => 1 / x) (nhds 0) (nhds 0) ↔
+      ∀ ε > 0, Filter.Eventually (fun x : ℝ => dist (1 / x) 0 < ε) (nhds 0) :=
+  Metric.tendsto_nhds
 private theorem sumLimit (s : Finset ℕ) (a : ℕ → ℝ)
     (h : ∀ i ∈ s, Filter.Tendsto (fun x : ℝ => a i / x)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)) :
@@ -2576,6 +2590,20 @@ private noncomputable def wrongPoint (f : ℝ → ℝ) (x y : ℝ) (_h : Differe
 private noncomputable def goodFDeriv (f : ℝ → ℝ) (x : ℝ) (_h : DifferentiableAt ℝ f x) := fderiv ℝ f x
 private noncomputable def badFDeriv (f : ℝ → ℝ) (x : ℝ) := fderiv ℝ f x
 open MeasureTheory in
+private theorem projectIntegral (f : ℝ → ℝ) (μ : Measure ℝ)
+    (h : Integrable f μ ∧ (∫ x, f x ∂μ) = 0) : Integrable f μ := h.1
+open MeasureTheory in
+private theorem projectWrongMeasure (f : ℝ → ℝ) (μ ν : Measure ℝ)
+    (h : Integrable f μ ∧ (∫ x, f x ∂ν) = 0) : Integrable f μ := h.1
+private theorem orderedWindow (a b : ℝ) (hab : a ≤ b) (f : ℝ → ℝ)
+    (_h : ∀ x ∈ Set.Icc a b, f x ≠ 0) :
+    (∫ x in a..b, (f x)⁻¹) = ∫ x in Set.Ioc a b, (f x)⁻¹ :=
+  intervalIntegral.integral_of_le hab
+private theorem wrongOrderedWindow (a b c : ℝ) (hab : a ≤ b) (f : ℝ → ℝ)
+    (_h : ∀ x ∈ Set.Icc a c, f x ≠ 0) :
+    (∫ x in a..b, (f x)⁻¹) = ∫ x in Set.Ioc a b, (f x)⁻¹ :=
+  intervalIntegral.integral_of_le hab
+open MeasureTheory in
 private theorem singletonWindow (a : ℝ) (f : ℝ → ℝ)
     (_h : ∀ x ∈ Set.uIcc a a, f x ≠ 0) :
     (∫ x in a..a, (f x)⁻¹) = 0 :=
@@ -2715,8 +2743,11 @@ run_cmd do
       (``primitiveCongr, true), (``wrongPrimitiveCongr, false),
       (``branchRewrite, true), (``wrongBranchRewrite, false),
       (``normWindow, true), (``wrongNormWindow, false),
+      (``projectIntegral, true), (``projectWrongMeasure, false),
+      (``orderedWindow, true), (``wrongOrderedWindow, false),
       (``singletonWindow, true), (``otherSingleton, false),
       (``productOnWindow, true), (``productWithoutBound, false),
+      (``metricPuncturedLimit, true), (``metricUnrestrictedLimit, false),
       (``sumLimit, true), (``wrongSumLimit, false),
       (``tailRewrite, true), (``commuteBound, true), (``commuteTooFar, false),
       (``sumRewrite, true), (``sumRewriteBad, false)] do

@@ -30,8 +30,8 @@ private theorem norm_cfcAbs_apply_eq (T : H →L[ℂ] H) (x : H) :
       (ContinuousLinearMap.adjoint T).comp T := by
     change star (CFC.abs T) * CFC.abs T = star T * T
     rw [(CFC.abs_nonneg T).isSelfAdjoint.star_eq, CFC.abs_mul_abs]
-  rw [apply_norm_eq_sqrt_inner_adjoint_left (CFC.abs T),
-    apply_norm_eq_sqrt_inner_adjoint_left T, h]
+  apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  rw [apply_norm_sq_eq_inner_adjoint_left (CFC.abs T), apply_norm_sq_eq_inner_adjoint_left T, h]
 
 /-- Polar decomposition with the standard initial and final projections. These
 are closed-range projections; the ranges themselves need not be closed. -/

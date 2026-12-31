@@ -164,14 +164,16 @@ variable {hamiltonian : H →L[ℂ] H} {broadening a b : ℝ}
 
 include data
 
-private theorem surface_intervalIntegrable :
+/-- The weighted surface primitive is integrable on the cutoff interval. -/
+theorem surface_intervalIntegrable :
     IntervalIntegrable (fun E => occupationDerivative E *
       regularizedStredaSurfacePrimitiveTrace hamiltonian X Y E broadening) volume a b :=
   data.occupationDerivative_intervalIntegrable.mul_continuousOn fun E _ =>
     (hasDerivAt_regularizedStredaSurfacePrimitiveTrace hamiltonian
       data.hamiltonian_selfAdjoint X Y E broadening data.broadening_pos).continuousAt.continuousWithinAt
 
-private theorem sea_intervalIntegrable :
+/-- The occupation-weighted Fermi-sea kernel is integrable on the cutoff interval. -/
+theorem sea_intervalIntegrable :
     IntervalIntegrable (fun E => occupation E *
       regularizedStredaIITraceKernel hamiltonian X Y E broadening) volume a b :=
   (data.occupation_continuous.mul (continuous_regularizedStredaIITraceKernel_energy
@@ -193,14 +195,21 @@ theorem regularizedTracedBastinEnergyIntegral_eq_boundary_add_surface_add_sea :
   have _hs := data.surface_intervalIntegrable X Y
   have hII := data.sea_intervalIntegrable X Y
   unfold regularizedTracedBastinEnergyIntegral regularizedTracedStredaBoundaryTerm
-  simp_rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII, mul_add]
+  have heq (E : ℝ) :
+      occupation E * regularizedBastinTraceIntegrand hamiltonian X Y E broadening =
+      occupation E * regularizedStredaSurfacePrimitiveTraceDerivative hamiltonian X Y E broadening +
+        occupation E * regularizedStredaIITraceKernel hamiltonian X Y E broadening := by
+    rw [regularizedBastinTraceIntegrand_eq_surfaceDerivative_add_stredaII, mul_add]
+  have _hi := (hP'.continuousOn_mul data.occupation_continuous).add hII
+  simp_rw [heq]
   rw [intervalIntegral.integral_add (hP'.continuousOn_mul data.occupation_continuous)
     hII, intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
       data.occupation_continuous (fun E _ => (hP E).continuousAt.continuousWithinAt)
       data.occupation_hasDerivAt (fun E _ => hP E) data.occupationDerivative_intervalIntegrable hP',
     sub_eq_add_neg]
 
-private theorem ra_intervalIntegrable :
+/-- The weighted retarded–advanced trace is integrable on the cutoff interval. -/
+theorem ra_intervalIntegrable :
     IntervalIntegrable (fun E => occupationDerivative E *
       twoGreenVertexTraceKernel X (retardedResolvent hamiltonian E broadening) Y
         (advancedResolvent hamiltonian E broadening)) volume a b :=
@@ -211,7 +220,8 @@ private theorem ra_intervalIntegrable :
       (continuous_spectralResolvent_energy .advanced hamiltonian data.hamiltonian_selfAdjoint
         broadening data.broadening_pos.ne')).continuousOn
 
-private theorem sameSide_intervalIntegrable :
+/-- The weighted same-side remainder is integrable on the cutoff interval. -/
+theorem sameSide_intervalIntegrable :
     IntervalIntegrable (fun E => occupationDerivative E *
       sameSideVertexTraceRemainder X Y (retardedResolvent hamiltonian E broadening)
         (advancedResolvent hamiltonian E broadening)) volume a b := by
@@ -322,6 +332,8 @@ theorem regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation
     exact ((continuous_regularizedStredaSurfacePrimitiveTraceDerivative_energy
       hamiltonian hself X Y broadening hη).add
       (continuous_regularizedStredaIITraceKernel_energy hamiltonian hself X Y broadening hη)).intervalIntegrable _ _
+  have _hi : IntervalIntegrable ((Set.Iio μ).indicator B) volume a b :=
+    intervalIntegrable_iff.mpr ((intervalIntegrable_iff.mp hi).indicator measurableSet_Iio)
   have _hμ : IntervalIntegrable B volume a μ :=
     hi.mono_set (by rw [Set.uIcc_of_le hμ.1, Set.uIcc_of_le (hμ.1.trans hμ.2)]
                     exact Set.Icc_subset_Icc_right hμ.2)

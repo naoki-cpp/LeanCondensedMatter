@@ -57,14 +57,18 @@ private theorem l2ToTemperedDistribution1D_apply_eq_inner_schwartzConj1D
     (v : ContinuumL2Wavefunction1D) (f : SchwartzMap ℝ ℂ) :
     l2ToTemperedDistribution1D v f =
       inner ℂ ((schwartzConj1D f).toLp 2 (volume : Measure ℝ)) v := by
+  let g := (schwartzConj1D f).toLp 2 (volume : Measure ℝ)
+  have heq : (fun x => f x * v x) =ᵐ[volume] (fun x => inner ℂ (g x) (v x)) := by
+    filter_upwards [(schwartzConj1D f).coeFn_toLp 2 (volume : Measure ℝ)] with x hx
+    simp only [g, hx, schwartzConj1D_apply, RCLike.inner_apply, starRingEnd_apply, star_star,
+      mul_comm]
+  have hi := MeasureTheory.L2.integrable_inner (𝕜 := ℂ) g v
+  have _hm : Integrable (fun x => f x * v x) volume := hi.congr heq.symm
   simp only [l2ToTemperedDistribution1D,
     MeasureTheory.Lp.toTemperedDistributionCLM_apply,
     MeasureTheory.Lp.toTemperedDistribution_apply, smul_eq_mul]
   rw [MeasureTheory.L2.inner_def]
-  apply integral_congr_ae
-  filter_upwards [(schwartzConj1D f).coeFn_toLp 2 (volume : Measure ℝ)] with x hx
-  rw [hx]
-  simp [schwartzConj1D_apply, RCLike.inner_apply, mul_comm]
+  exact integral_congr_ae heq
 
 /-- Every vector in the adjoint domain of the free `H²` Laplacian already belongs to `H²`. -/
 theorem continuumH2LaplacianPMap1D_adjoint_domain_le :

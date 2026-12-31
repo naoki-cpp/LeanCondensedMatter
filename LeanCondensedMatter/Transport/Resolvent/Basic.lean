@@ -323,13 +323,24 @@ theorem spectralResolvent_eq_integral_boundedEvolution
     (spectralParameter side energy broadening) side.sign (by cases side <;> simpa using hη)
   cases side with
   | retarded =>
-    simp at hi
-    simpa [spectralResolvent] using LinearPMap.resolvent_eq_integral_boundedEvolution
-      hamiltonian hself (spectralParameter .retarded energy broadening) (by simpa using hη)
+    have _hret := LinearPMap.integrableOn_exp_smul_boundedEvolution_Ioi hamiltonian hself
+      (spectralParameter .retarded energy broadening) (by simpa using hη)
+    simpa only [spectralResolvent, SpectralSide.sign_retarded, Complex.ofReal_one, mul_one, one_mul] using
+      LinearPMap.resolvent_eq_integral_boundedEvolution hamiltonian hself
+        (spectralParameter .retarded energy broadening) (by simpa using hη)
   | advanced =>
-    simp at hi
-    simpa [spectralResolvent] using LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time
-      hamiltonian hself (spectralParameter .advanced energy broadening) (by simpa using hη)
+    simp only [SpectralSide.sign_advanced, neg_one_mul] at hi
+    have _hi : MeasureTheory.IntegrableOn (fun t : ℝ =>
+        Complex.exp (Complex.I * (-spectralParameter .advanced energy broadening) * (t : ℂ)) •
+          LinearPMap.boundedEvolution hamiltonian (-t)) (Set.Ioi 0) := by
+      simpa only [Complex.ofReal_neg, mul_neg, neg_mul] using hi
+    have hp : -Complex.I * (SpectralSide.advanced.sign : ℂ) = Complex.I := by simp
+    rw [spectralResolvent, hp, LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time
+      hamiltonian hself _ (by simpa using hη)]
+    apply congrArg (Complex.I • ·)
+    apply MeasureTheory.integral_congr_ae
+    exact Filter.Eventually.of_forall fun t => by
+      simp only [SpectralSide.sign_advanced, one_mul, Complex.ofReal_neg, mul_neg, neg_mul]
 
 /-- The side-indexed shifted operator multiplied by the canonical spectral resolvent is the
 identity. -/

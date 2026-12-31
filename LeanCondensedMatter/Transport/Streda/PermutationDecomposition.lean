@@ -73,6 +73,22 @@ theorem regularizedTracedBastinEnergyIntegral_antisymm
   dsimp only [B]
   rw [← mul_sub, mul_div_assoc, regularizedBastinTraceIntegrand_antisymm]
 
+/-- The symmetric surface integral exists for each integrable derivative weight. -/
+theorem intervalIntegrable_weighted_regularizedStredaSurfacePrimitiveTrace_symm
+    (occupationDerivative : ℝ → ℂ)
+    (hself : IsSelfAdjoint hamiltonian) (hη : 0 < broadening)
+    (hocc : IntervalIntegrable occupationDerivative volume lowerEnergy upperEnergy) :
+    IntervalIntegrable (fun energy =>
+      occupationDerivative energy * (-(1 / 2 : ℂ) * finiteDimensionalOperatorTrace
+        (J * retardedAdvancedResolventDifference hamiltonian energy broadening *
+          K * retardedAdvancedResolventDifference hamiltonian energy broadening)))
+      volume lowerEnergy upperEnergy := by
+  have hd : Continuous (fun E => retardedAdvancedResolventDifference hamiltonian E broadening) :=
+    (continuous_spectralResolvent_energy .retarded hamiltonian hself broadening hη.ne').sub
+      (continuous_spectralResolvent_energy .advanced hamiltonian hself broadening hη.ne')
+  exact hocc.mul_continuousOn
+    (continuous_const.mul (continuous_twoGreenVertexTraceKernel J K hd hd)).continuousOn
+
 /-- The symmetric projection gives the surface integral in Eq. (9) plus the
 projected cutoff term. The two ordered endpoint mismatches can cancel each other. -/
 theorem regularizedTracedBastinEnergyIntegral_symm
@@ -95,6 +111,10 @@ theorem regularizedTracedBastinEnergyIntegral_symm
     regularizedStredaIITraceKernel hamiltonian k l energy broadening
   let Δ (k l : H →L[ℂ] H) :=
     regularizedTracedStredaBoundaryTerm hamiltonian k l broadening lowerEnergy upperEnergy occupation
+  have _hs := intervalIntegrable_weighted_regularizedStredaSurfacePrimitiveTrace_symm
+    hamiltonian J K broadening lowerEnergy upperEnergy occupationDerivative
+    data.hamiltonian_selfAdjoint data.broadening_pos data.occupationDerivative_intervalIntegrable
+  have _hsea (k l : H →L[ℂ] H) := data.sea_intervalIntegrable k l
   have hq : (∫ energy in lowerEnergy..upperEnergy, occupation energy * Q K J energy) =
       -(∫ energy in lowerEnergy..upperEnergy, occupation energy * Q J K energy) := by
     simp only [Q, regularizedStredaIITraceKernel_swap hamiltonian K J,
@@ -102,9 +122,8 @@ theorem regularizedTracedBastinEnergyIntegral_symm
   have hp (k l : H →L[ℂ] H) :
       IntervalIntegrable (fun energy => occupationDerivative energy * P k l energy)
         volume lowerEnergy upperEnergy :=
-    data.occupationDerivative_intervalIntegrable.mul_continuousOn
-      (fun E _ => (hasDerivAt_regularizedStredaSurfacePrimitiveTrace hamiltonian
-        data.hamiltonian_selfAdjoint k l E broadening data.broadening_pos).continuousAt.continuousWithinAt)
+    data.surface_intervalIntegrable k l
+  have _hadd := ((hp J K).add (hp K J)).const_mul (1 / 2 : ℂ)
   have hsplit (k l : H →L[ℂ] H) :
       regularizedTracedBastinEnergyIntegral hamiltonian k l broadening lowerEnergy upperEnergy occupation
         data.hamiltonian_selfAdjoint data.broadening_pos data.occupation_continuous.intervalIntegrable =

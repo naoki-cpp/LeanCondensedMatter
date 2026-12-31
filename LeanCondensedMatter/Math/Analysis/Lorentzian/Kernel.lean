@@ -185,6 +185,23 @@ theorem norm_width_mul_integral_offShell_le
       exact hpoint p (by simpa [Set.uIcc_of_le hab] using Set.uIoc_subset_uIcc hp))
   simpa only [abs_of_nonneg (sub_nonneg.mpr hab), mul_comm (|width| * C / δ ^ 2)] using hnorm
 
+/-- A separated offset gives an integrable weighted inverse denominator
+eventually, even if the limiting width is zero. -/
+theorem eventually_intervalIntegrable_offShell
+    {ι : Type*} {l : Filter ι}
+    (weight : ι → ℝ → ℂ) (offset : ι → ℝ → ℝ) (width : ι → ℝ)
+    (a b δ : ℝ) (hab : a ≤ b) (hδ : 0 < δ)
+    (hi : ∀ᶠ t in l, IntervalIntegrable (weight t) MeasureTheory.volume a b)
+    (hc : ∀ᶠ t in l, ContinuousOn (offset t) (Set.Icc a b))
+    (hsep : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, δ ≤ |offset t p|) :
+    ∀ᶠ t in l, IntervalIntegrable (fun p =>
+      weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹) MeasureTheory.volume a b := by
+  filter_upwards [hi, hc, hsep] with t ht ho hs
+  apply intervalIntegrable_offShell _ _ _ _ _ ht
+  · rwa [Set.uIcc_of_le hab]
+  · rw [Set.uIcc_of_le hab]
+    exact fun p hp => abs_pos.mp (hδ.trans_le (hs p hp))
+
 /-- A uniformly bounded off-shell weight has vanishing width-scaled integral as the
 width tends to zero, even when the offset and weight depend on the limiting parameter. -/
 theorem tendsto_width_mul_integral_offShell_zero
@@ -196,13 +213,17 @@ theorem tendsto_width_mul_integral_offShell_zero
     (hc : ∀ᶠ t in l, ContinuousOn (offset t) (Set.Icc a b))
     (hweight : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, ‖weight t p‖ ≤ C)
     (hsep : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, δ ≤ |offset t p|) :
+    have _hi := eventually_intervalIntegrable_offShell weight offset width a b δ hab hδ hi hc hsep
     Tendsto (fun t => (width t : ℂ) * ∫ p in a..b,
       weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹) l (nhds 0) := by
+  intro hwint
   have hupper : Tendsto (fun t => (b - a) * (|width t| * C / δ ^ 2)) l (nhds 0) := by
     simpa using (((hwidth.abs.mul_const C).div_const (δ ^ 2)).const_mul (b - a))
   apply (tendsto_zero_iff_norm_tendsto_zero).2
-  refine squeeze_zero' (Filter.Eventually.of_forall fun _ => norm_nonneg _) ?_ hupper
-  filter_upwards [hi, hc, hweight, hsep] with t ht ho hw hs
+  refine squeeze_zero' ?_ ?_ hupper
+  · filter_upwards [hsep, hwint] with t hs _hint
+    exact norm_nonneg _
+  filter_upwards [hi, hc, hweight, hsep, hwint] with t ht ho hw hs _hint
   exact norm_width_mul_integral_offShell_le (weight t) (offset t) a b (width t) δ C
     hab hδ ht ho hw hs
 

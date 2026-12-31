@@ -150,7 +150,8 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
     apply eventually_all.mpr
     intro j
     have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s i j hv hh hP hmetal hcut
-    filter_upwards [Metric.tendstoUniformly_iff.mp hg t htpos] with q h r _
+    refine (Metric.tendstoUniformly_iff.mp hg t htpos).mp (hpos.mono ?_)
+    intro q hq h r _
     exact le_of_lt (by simpa only [dist_comm (0 : ℂ), dist_zero_right, G,
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix] using h r)
   filter_upwards [hx, hy, hpos, small .retarded, small .advanced] with q hX hY hW hG hA
@@ -202,17 +203,23 @@ private theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l :
     (hu : TendstoUniformly f (fun _ => 0) l) (hf : ∀ᶠ q in l, Continuous (f q)) :
     Tendsto (fun q => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
       (ρ : ℂ) * f q (polarPoint2D ρ θ)) l (nhds 0) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
+  intro U hU
+  obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hU
   have _hc : R * (2 * Real.pi) * R + 1 ≠ 0 := by positivity
   let c := ε / (R * (2 * Real.pi) * R + 1)
   have hc : 0 < c := by dsimp [c]; positivity
-  filter_upwards [Metric.tendstoUniformly_iff.mp hu c hc, hf] with q hq hfq
-  rw [dist_zero_right]
+  refine (hf.and (Metric.tendstoUniformly_iff.mp hu c hc)).mono ?_
+  intro q h
+  have hfq := h.1
+  have hq := h.2
+  have _hi := intervalIntegrable_polar_radius hfq R
+  have _ha := intervalIntegrable_polar_angle hfq
+  apply hsub
+  rw [Metric.mem_ball, dist_zero_right]
   apply lt_of_le_of_lt (disk_le _ R c hR hfq (fun r => le_of_lt (by simpa [dist_comm (0 : ℂ)] using hq r))) _
   have he : (R * (2 * Real.pi) * R + 1) * c = ε := by
     dsimp [c]; field_simp
-  linarith
+  exact lt_of_lt_of_eq (mul_lt_mul_of_pos_right (lt_add_one _) hc) he
 
 /-- On each *fixed* physical displacement disk the integrated X/Ψ orientation error
 vanishes after the ordered regulator limits. No estimate uniform in disk radius, no
@@ -434,7 +441,8 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
     apply eventually_all.mpr
     intro k
     have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s j k hv hh hP hmetal hcut
-    filter_upwards [Metric.tendstoUniformly_iff.mp hg t htpos] with q h r _
+    refine (Metric.tendstoUniformly_iff.mp hg t htpos).mp (hpos.mono ?_)
+    intro q hq h r _
     exact le_of_lt (by simpa only [dist_comm (0 : ℂ), dist_zero_right, G,
       Matrix.smul_apply, smul_eq_mul, finiteCutoffContinuumBornDysonRealSpaceGreenMatrix] using h r)
   filter_upwards [ha0, ha1, hb, hpos, hw1, small .retarded, small .advanced] with q h0 h1 hδ hW h1W hR hA

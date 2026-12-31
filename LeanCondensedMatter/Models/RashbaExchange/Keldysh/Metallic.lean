@@ -109,16 +109,27 @@ theorem HasRadialPole.tendsto {f : ℝ → ℝ → ℂ} {c : ℂ} (h : HasRadial
   have _hR := doublePole R hR 1 one_ne_zero
   have _hS := doublePole S hS (-1) (neg_ne_zero.mpr one_ne_zero)
   have ha := Lorentzian.tendsto_integral_spectralKernel_mul A 1 one_pos ⟨ε, hε, hA⟩
-  obtain ⟨hr, hir⟩ := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero R 1 1
+  have _hpos (n : ℝ) (hn : 0 < n) (x : ℝ) :=
+    shifted_energy_ne_zero x n 1 hn.ne' one_ne_zero
+  have _hneg (n : ℝ) (hn : 0 < n) (x : ℝ) :=
+    shifted_energy_ne_zero x n (-1) hn.ne' (neg_ne_zero.mpr one_ne_zero)
+  have hr := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero R 1 1
     (by norm_num) one_pos ⟨ε, hε, hR⟩
-  obtain ⟨hs, his⟩ := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero S (-1) 1
+  have hs := Lorentzian.tendsto_integral_width_mul_inv_sq_mul_zero S (-1) 1
     (by norm_num) one_pos ⟨ε, hε, hS⟩
   rw [hc, Complex.real_smul] at ha
-  have ht := (ha.add hr).add hs
+  have ht := (ha.add hr.1).add hs.1
   rw [add_zero, add_zero] at ht
   refine ht.congr' ?_
-  filter_upwards [Ioo_mem_nhdsGT hε, hir, his] with n hn ir is
+  have hsmall : ∀ᶠ n in 𝓝[>] (0 : ℝ), n ∈ Set.Ioo 0 ε := Ioo_mem_nhdsGT hε
+  refine hsmall.mono ?_
+  intro n hn
+  have _hrNonzero := _hpos n hn.1
+  have _haNonzero := _hneg n hn.1
   have ia := _hi n hn.1 hn.2
+  have ir := _hR n hn.1 hn.2
+  have is := _hS n hn.1 hn.2
+  dsimp only
   rw [← intervalIntegral.integral_add ia ir, ← intervalIntegral.integral_add (ia.add ir) is]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (hf n hn) ((ia.add ir).add is)
 
@@ -301,8 +312,24 @@ private theorem loop_endpoints {D : ℝ → FieldResponse} {ρ : ℝ → ℝ →
   obtain ⟨hr₀, he₀⟩ := h₀
   obtain ⟨hr₁, he₁⟩ := h₁
   intro hr
-  rw [he₀, he₁]
-  simp [loop, RashbaExchange.localGreenMatrix]
+  let X := { D n with cutoff := 0 }
+  have hzero : X.loop .retarded μ hr₀ j j = 0 := by
+    have _hr (g : ℝ → ℂ) : IntervalIntegrable g volume 0 X.cutoff :=
+      IntervalIntegrable.refl
+    have _ha (p : ℝ) (hp : p ∈ Set.uIcc 0 X.cutoff) :
+        IntervalIntegrable (fun θ =>
+          (QuantumTheory.Transport.spectralParameter .retarded μ X.broadening •
+              (1 : InternalSpace.PauliMatrix) -
+            hamiltonian X.params (p * Real.cos θ) (p * Real.sin θ) - X.selfEnergy .retarded μ)⁻¹ j j)
+          volume 0 (2 * Real.pi) := by
+      have hp₀ : p = 0 := by simpa only [X, Set.uIcc_self, Set.mem_singleton_iff] using hp
+      have _hs := hr₀ p hp
+      subst p
+      simp only [zero_mul]
+      exact intervalIntegrable_const
+    apply mul_eq_zero_of_right
+    apply intervalIntegral.integral_same
+  rw [he₀, he₁, hzero, sub_zero]
 
 /-- A regular retarded loop in the same radial coordinate. Subtract
 the simple pole before passing to zero density. The regular remainder
@@ -372,11 +399,10 @@ theorem HasLoopPole.tendsto {f : ℝ → ℝ → ℂ} {weight G : ℝ}
   rw [hR₀, hA₀, ← mul_assoc] at ht
   apply ht.congr'
   have hnpos : ∀ᶠ n in 𝓝[>] (0 : ℝ), 0 < n := self_mem_nhdsWithin
-  refine (hnpos.and hf).mono ?_
-  intro n hdata
-  have hn : 0 < n := hdata.1
+  refine hf.mp (hnpos.mono ?_)
+  intro n hn
   have _hd (x : ℝ) := retarded_energy_ne_zero x n hn.ne'
-  have hfn := hdata.2
+  intro hfn
   have hc : Continuous (fun x : ℝ => ((x : ℂ) - n * Complex.I)⁻¹) := by
     refine (Complex.continuous_ofReal.sub continuous_const).inv₀ ?_
     exact fun x => retarded_energy_ne_zero x n (show 0 < n from hn).ne'

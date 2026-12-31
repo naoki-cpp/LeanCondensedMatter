@@ -111,43 +111,51 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
     (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
+    let kernel (radius : ℝ) := (radius : ℂ) *
+        (let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+            0 v m probeEnergy broadening disorderStrength hbar pMax radius
+         let Jy := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+            1 v m probeEnergy broadening disorderStrength hbar pMax radius
+         let GR := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
+            .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+         let GA := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
+            .advanced v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+         let a := InternalSpace.pauliScalarCoefficient Jx
+         let b := InternalSpace.pauliScalarCoefficient GR
+         let c := InternalSpace.pauliScalarCoefficient Jy
+         let d := InternalSpace.pauliScalarCoefficient GA
+         let u := InternalSpace.pauliVectorCoefficient Jx
+         let vr := InternalSpace.pauliVectorCoefficient GR
+         let w := InternalSpace.pauliVectorCoefficient Jy
+         let va := InternalSpace.pauliVectorCoefficient GA
+         2 * Complex.I *
+           ((a * w .y - c * u .y) * (vr .x * va .z - vr .z * va .x) +
+             (b * va .z - d * vr .z) * (w .y * u .x + (u .y) ^ 2) +
+             (d * vr .x - b * va .x) * (w .y * u .z - u .y * w .z)))
+    have heq (radius : ℝ) : (radius : ℂ) *
+        ((finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+            .x v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
+          finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+            .x v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) =
+        kernel radius := by
+      rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors
+        v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+      dsimp only [kernel]
+      ring
+    have _hi : IntervalIntegrable kernel MeasureTheory.volume 0 rMax :=
+      (intervalIntegrable_gaussianCrossed_antisymmetric .x v m probeEnergy broadening
+        disorderStrength hbar pMax rMax hbroadening hdisorder hpMax).congr (fun r _ => heq r)
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .x e v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax =
       (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
         (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) *
-        ∫ radius in (0 : ℝ)..rMax,
-          (radius : ℂ) *
-            (let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-                0 v m probeEnergy broadening disorderStrength hbar pMax radius
-             let Jy := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-                1 v m probeEnergy broadening disorderStrength hbar pMax radius
-             let GR := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-                .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-             let GA := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-                .advanced v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-             let a := InternalSpace.pauliScalarCoefficient Jx
-             let b := InternalSpace.pauliScalarCoefficient GR
-             let c := InternalSpace.pauliScalarCoefficient Jy
-             let d := InternalSpace.pauliScalarCoefficient GA
-             let u := InternalSpace.pauliVectorCoefficient Jx
-             let vr := InternalSpace.pauliVectorCoefficient GR
-             let w := InternalSpace.pauliVectorCoefficient Jy
-             let va := InternalSpace.pauliVectorCoefficient GA
-             2 * Complex.I *
-               ((a * w .y - c * u .y) * (vr .x * va .z - vr .z * va .x) +
-                 (b * va .z - d * vr .z) * (w .y * u .x + (u .y) ^ 2) +
-                 (d * vr .x - b * va .x) * (w .y * u .z - u .y * w .z))) := by
+        ∫ radius in (0 : ℝ)..rMax, kernel radius := by
+  intro kernel heq hi
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
   refine congrArg (fun z : ℂ => _ * z) ?_
-  apply intervalIntegral.integral_congr
-  intro radius _
-  dsimp only
-  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors
-    v m probeEnergy broadening disorderStrength hbar pMax radius
-    hbroadening hdisorder hpMax]
-  ring
+  exact intervalIntegral.integral_congr fun r _ => heq r
 
 /-- The physically normalized finite-regulator X conductivity, after
 eliminating all three retarded/advanced Green Pauli minors in favor of
@@ -274,34 +282,46 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_e
     (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
+    let kernel (radius : ℝ) := (radius : ℂ) *
+        (let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+            0 v m probeEnergy broadening disorderStrength hbar pMax radius
+         let Jy := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+            1 v m probeEnergy broadening disorderStrength hbar pMax radius
+         let GR := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
+            .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
+         let a := InternalSpace.pauliScalarCoefficient Jx
+         let b := InternalSpace.pauliScalarCoefficient GR
+         let c := InternalSpace.pauliScalarCoefficient Jy
+         let gx := InternalSpace.pauliVectorCoefficient GR .x
+         let gz := InternalSpace.pauliVectorCoefficient GR .z
+         let u := InternalSpace.pauliVectorCoefficient Jx
+         let w := InternalSpace.pauliVectorCoefficient Jy
+         let amplitude := 8 * Complex.I * gz *
+            (gx * (a * w .y - c * u .y) -
+              b * ((u .y) ^ 2 + u .x * w .y))
+         (amplitude + (starRingEnd ℂ) amplitude) / 2)
+    have heq (radius : ℝ) : (radius : ℂ) *
+        ((finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+            .psi v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
+          finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+            .psi v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) =
+        kernel radius := by
+      rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors
+        v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+    have _hi : IntervalIntegrable kernel MeasureTheory.volume 0 rMax :=
+      (intervalIntegrable_gaussianCrossed_antisymmetric .psi v m probeEnergy broadening
+        disorderStrength hbar pMax rMax hbroadening hdisorder hpMax).congr (fun r _ => heq r)
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax =
       (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
         (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) *
-        ∫ radius in (0 : ℝ)..rMax,
-          (radius : ℂ) *
-            (let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-                0 v m probeEnergy broadening disorderStrength hbar pMax radius
-             let Jy := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-                1 v m probeEnergy broadening disorderStrength hbar pMax radius
-             let GR := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-                .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-             let a := InternalSpace.pauliScalarCoefficient Jx
-             let b := InternalSpace.pauliScalarCoefficient GR
-             let c := InternalSpace.pauliScalarCoefficient Jy
-             let gx := InternalSpace.pauliVectorCoefficient GR .x
-             let gz := InternalSpace.pauliVectorCoefficient GR .z
-             let u := InternalSpace.pauliVectorCoefficient Jx
-             let w := InternalSpace.pauliVectorCoefficient Jy
-             let amplitude := 8 * Complex.I * gz *
-                (gx * (a * w .y - c * u .y) -
-                  b * ((u .y) ^ 2 + u .x * w .y))
-             (amplitude + (starRingEnd ℂ) amplitude) / 2) := by
+        ∫ radius in (0 : ℝ)..rMax, kernel radius := by
+  intro kernel heq hi
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+  refine congrArg (fun z : ℂ => _ * z) ?_
+  exact intervalIntegral.integral_congr fun r _ => heq r
 
 /-- The physically normalized regulated Psi crossed Hall conductivity is
 the radial integral of a *real-valued* minor kernel. In contrast to the
@@ -312,33 +332,45 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_e
     (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
+    let kernel (radius : ℝ) := (radius : ℂ) *
+        (let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+            0 v m probeEnergy broadening disorderStrength hbar pMax radius
+         let Jy := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+            1 v m probeEnergy broadening disorderStrength hbar pMax radius
+         let GR := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
+            .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
+         let a := InternalSpace.pauliScalarCoefficient Jx
+         let b := InternalSpace.pauliScalarCoefficient GR
+         let c := InternalSpace.pauliScalarCoefficient Jy
+         let gx := InternalSpace.pauliVectorCoefficient GR .x
+         let gz := InternalSpace.pauliVectorCoefficient GR .z
+         let u := InternalSpace.pauliVectorCoefficient Jx
+         let w := InternalSpace.pauliVectorCoefficient Jy
+         let minor := gx * (a * w .y - c * u .y) -
+           b * ((u .y) ^ 2 + u .x * w .y)
+         ((-8 * (gz.re * minor.im + gz.im * minor.re) : ℝ) : ℂ))
+    have heq (radius : ℝ) : (radius : ℂ) *
+        ((finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+            .psi v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
+          finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+            .psi v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2) =
+        kernel radius := by
+      rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor
+        v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+    have _hi : IntervalIntegrable kernel MeasureTheory.volume 0 rMax :=
+      (intervalIntegrable_gaussianCrossed_antisymmetric .psi v m probeEnergy broadening
+        disorderStrength hbar pMax rMax hbroadening hdisorder hpMax).congr (fun r _ => heq r)
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax =
       (((bastinStredaTraceConductivityPrefactor hbar * (e * v) ^ 2 : ℝ) : ℂ)) *
         (((disorderStrength ^ 2 : ℝ) : ℂ)) * (((2 * Real.pi : ℝ) : ℂ)) *
-        ∫ radius in (0 : ℝ)..rMax,
-          (radius : ℂ) *
-            (let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-                0 v m probeEnergy broadening disorderStrength hbar pMax radius
-             let Jy := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-                1 v m probeEnergy broadening disorderStrength hbar pMax radius
-             let GR := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
-                .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-             let a := InternalSpace.pauliScalarCoefficient Jx
-             let b := InternalSpace.pauliScalarCoefficient GR
-             let c := InternalSpace.pauliScalarCoefficient Jy
-             let gx := InternalSpace.pauliVectorCoefficient GR .x
-             let gz := InternalSpace.pauliVectorCoefficient GR .z
-             let u := InternalSpace.pauliVectorCoefficient Jx
-             let w := InternalSpace.pauliVectorCoefficient Jy
-             let minor := gx * (a * w .y - c * u .y) -
-               b * ((u .y) ^ 2 + u .x * w .y)
-             ((-8 * (gz.re * minor.im + gz.im * minor.re) : ℝ) : ℂ)) := by
+        ∫ radius in (0 : ℝ)..rMax, kernel radius := by
+  intro kernel heq hi
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+  refine congrArg (fun z : ℂ => _ * z) ?_
+  exact intervalIntegral.integral_congr fun r _ => heq r
 
 /-- The finite-regulator physical Psi Hall integrand is expressed entirely in
 K0/K1/K2 radial momentum moments, including the retarded Green scalar/z
