@@ -80,6 +80,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       have hd : 0 < (d : ℝ) := d.property
       change 0 < continuumBornRADenominatorWidth v m probeEnergy d hbar
       unfold continuumBornRADenominatorWidth continuumBornDampingScale
+      have hv := NeZero.ne v
       positivity
   have hcenter (p : ℝ) : Tendsto (fun d : Set.Ioi (0 : ℝ) => continuumBornRADenominatorCenter v m p probeEnergy d hbar)
       atBot (nhds (probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2)) := by

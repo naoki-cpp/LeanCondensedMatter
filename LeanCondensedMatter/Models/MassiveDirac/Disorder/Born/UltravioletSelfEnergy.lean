@@ -109,7 +109,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot
 
 private theorem bornScalarNormalization_ne_zero
     (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) (hhbar : 0 < hbar) :
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) (_hhbar : 0 < hbar) :
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening ≠ 0 := by
   refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
@@ -143,7 +143,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized
 
 private theorem bornMassNormalization_ne_zero
     (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
-    (hm : m ≠ 0) (hdisorder : 0 < disorderStrength) (hhbar : 0 < hbar) :
+    (hm : m ≠ 0) (hdisorder : 0 < disorderStrength) (_hhbar : 0 < hbar) :
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .z side m probeEnergy broadening ≠ 0 := by
   exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
