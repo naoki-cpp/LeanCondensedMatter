@@ -400,7 +400,8 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
     return match x.getAppFn.constName with
-      | `HSub.hSub => #[``sub_nonneg, `le_of_lt]
+      -- A local strict bound on the difference avoids comparing its operands.
+      | `HSub.hSub => #[`le_of_lt, ``sub_nonneg]
       | `Nat.cast => #[``Nat.cast_le, `le_refl, `le_of_lt]
       | `abs => #[`abs_nonneg, `le_of_lt, ``abs_le_abs_of_nonneg, ``le_abs]
       | `Max.max => #[`le_max_left, `le_max_right, `le_of_lt]
