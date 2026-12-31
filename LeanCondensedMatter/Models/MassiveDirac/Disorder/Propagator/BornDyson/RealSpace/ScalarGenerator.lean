@@ -425,7 +425,7 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenera
           side v m probeEnergy broadening disorderStrength hbar pMax *
         finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening disorderStrength hbar pMax radius) •
-        (1 : Matrix2) +
+        (1 : InternalSpace.PauliMatrix) +
       ((-Complex.I * (((hbar * v : ℝ) : ℂ))) *
         deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
           side v m probeEnergy broadening disorderStrength hbar pMax r) radius) •
@@ -436,7 +436,7 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenera
           side v m probeEnergy broadening disorderStrength hbar pMax radius) •
         InternalSpace.pauliZ := by
   letI : NeZero hbar := ⟨hhbar⟩
-  let G : Matrix2 := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
+  let G : InternalSpace.PauliMatrix := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
     side v m probeEnergy broadening disorderStrength hbar pMax radius
   have hs := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
     side v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -450,7 +450,7 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenera
     side v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax
   calc
-    _ = InternalSpace.pauliScalarCoefficient G • (1 : Matrix2) +
+    _ = InternalSpace.pauliScalarCoefficient G • (1 : InternalSpace.PauliMatrix) +
         InternalSpace.pauliCombination (InternalSpace.pauliVectorCoefficient G) :=
       InternalSpace.eq_pauliAffine_coefficients G
     _ = _ := by
@@ -459,7 +459,7 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenera
       change
         finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
             side v m probeEnergy broadening disorderStrength hbar pMax radius •
-            (1 : Matrix2) +
+            (1 : InternalSpace.PauliMatrix) +
           (finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
               side v m probeEnergy broadening disorderStrength hbar pMax radius) •
             InternalSpace.pauliX +

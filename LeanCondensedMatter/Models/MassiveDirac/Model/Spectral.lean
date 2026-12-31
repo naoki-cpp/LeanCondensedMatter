@@ -29,9 +29,9 @@ noncomputable section
 
 /-- Gauge-independent spectral projector candidate
 `P_s = 1/2 (I + s H₀/E)` for the massive-Dirac band with sign `s`. -/
-def bandProjector (band : TwoBand) (v m px py : ℝ) : Matrix2 :=
+def bandProjector (band : TwoBand) (v m px py : ℝ) : InternalSpace.PauliMatrix :=
   (1 / 2 : ℂ) •
-    ((1 : Matrix2) +
+    ((1 : InternalSpace.PauliMatrix) +
       (projectorCoefficient band (energy v m px py) : ℂ) • hamiltonian v m px py)
 
 /-- Pauli/Bloch form of the massive-Dirac band projector. This is the canonical spectral-layer
@@ -40,11 +40,11 @@ theorem bandProjector_eq_pauliCombination
     (band : TwoBand) (v m px py : ℝ) :
     bandProjector band v m px py =
       (1 / 2 : ℂ) •
-        ((1 : Matrix2) +
+        ((1 : InternalSpace.PauliMatrix) +
           InternalSpace.pauliCombination
             ((projectorCoefficient band (energy v m px py) : ℂ) •
               diracPauliCoefficients v m px py)) := by
-  simp [bandProjector, hamiltonian_eq_pauliCombination]
+  simp [bandProjector, hamiltonian]
 
 /-- Each massive-Dirac band projector has trace one. -/
 @[simp] theorem trace_bandProjector (band : TwoBand) (v m px py : ℝ) :
@@ -125,16 +125,16 @@ theorem forceMatrixTraceNumerator_xy_eq (band : TwoBand) (v m px py : ℝ)
       (bandProjector band v m px py) (velocity 1 v) =
       -(((v ^ 4 * px * py / energy v m px py ^ 2 : ℝ) : ℂ)) -
         (((bandSign band * m * v ^ 2 / energy v m px py : ℝ) : ℂ)) * Complex.I := by
-  let u : PauliAxis → ℂ :=
+  let u : InternalSpace.PauliAxis → ℂ :=
     ((bandSign band / energy v m px py : ℝ) : ℂ) •
       diracPauliCoefficients v m px py
   have hEc : (((energy v m px py : ℝ) : ℂ)) ≠ 0 := by
     exact_mod_cast hE
-  let x : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis (v : ℂ) 0 0
-  let y : PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis 0 (v : ℂ) 0
-  have hx : InternalSpace.pauliCombination x = (v : ℂ) • sigmaX := by
+  let x : InternalSpace.PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis (v : ℂ) 0 0
+  let y : InternalSpace.PauliAxis → ℂ := fun axis => InternalSpace.pauliAxisComponent axis 0 (v : ℂ) 0
+  have hx : InternalSpace.pauliCombination x = (v : ℂ) • InternalSpace.pauliX := by
     simp [x, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
-  have hy : InternalSpace.pauliCombination y = (v : ℂ) • sigmaY := by
+  have hy : InternalSpace.pauliCombination y = (v : ℂ) • InternalSpace.pauliY := by
     simp [y, InternalSpace.pauliCombination_eq_components, InternalSpace.pauliAxisComponent]
   have h := InternalSpace.trace_oppositePauliProjectors u x y 0 0
   simp only [hx, hy, zero_smul, zero_add] at h

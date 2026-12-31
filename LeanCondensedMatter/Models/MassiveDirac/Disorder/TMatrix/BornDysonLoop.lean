@@ -27,7 +27,7 @@ already contains the physical momentum measure, so downstream T-matrix data must
 again. -/
 noncomputable def finiteCutoffContinuumBornDysonGreenLoopMatrix
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Matrix2 :=
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : InternalSpace.PauliMatrix :=
   finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
     side v m probeEnergy broadening disorderStrength hbar pMax (polarPoint2D 0 0)
 
@@ -62,9 +62,9 @@ private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disord
         side v m probeEnergy broadening 0 hbar pMax 0 p i j =
       ((2 * Real.pi : ℝ) : ℂ) *
         ((continuumBornRadialIntegrandOfRegulator
-              .scalar v m probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening) p • (1 : Matrix2) +
+              .scalar v m probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening) p • (1 : InternalSpace.PauliMatrix) +
             continuumBornRadialIntegrandOfRegulator
-              .z v m probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening) p • sigmaZ) i j) := by
+              .z v m probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening) p • InternalSpace.pauliZ) i j) := by
   have _hclean : pauliGreenDenominatorOfRegulator v m p 0 probeEnergy (side.regulator broadening) ≠ 0 :=
     pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy _ (side.regulator_ne_zero hbroadening)
   have _hd : finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy broadening 0 hbar pMax ≠ 0 := by
@@ -115,14 +115,14 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
   have _hangular := _hi.congr fun {p} _ =>
     finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius
       side v m probeEnergy broadening hbar pMax p i j hbroadening
-  have _hsum := ((hchannel .scalar).mul_const ((1 : Matrix2) i j)).add
-    ((hchannel .z).mul_const (sigmaZ i j))
+  have _hsum := ((hchannel .scalar).mul_const ((1 : InternalSpace.PauliMatrix) i j)).add
+    ((hchannel .z).mul_const (InternalSpace.pauliZ i j))
   have _hscaled : IntervalIntegrable
       (fun p : ℝ => ((2 * Real.pi : ℝ) : ℂ) *
         (continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy
-            (side.regulator broadening) hregulator p * (1 : Matrix2) i j +
+            (side.regulator broadening) hregulator p * (1 : InternalSpace.PauliMatrix) i j +
          continuumBornRadialIntegrandOfRegulator .z v m probeEnergy
-            (side.regulator broadening) hregulator p * sigmaZ i j))
+            (side.regulator broadening) hregulator p * InternalSpace.pauliZ i j))
       MeasureTheory.volume 0 pMax := _hsum.const_mul _
   rw [finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral
     side v m probeEnergy broadening 0 hbar pMax i j _hi]

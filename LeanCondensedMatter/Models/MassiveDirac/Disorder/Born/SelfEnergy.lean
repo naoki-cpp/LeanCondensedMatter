@@ -78,7 +78,7 @@ private theorem continuumBornRadialGreenKernelOfRegulator_eq
         continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy regulator hregulator p •
             (1 : DiracHilbert →L[ℂ] DiracHilbert) +
           continuumBornRadialIntegrandOfRegulator .z v m probeEnergy regulator hregulator p •
-            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ := by
   funext p
   rw [continuumBornRadialGreenKernelOfRegulator,
     inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
@@ -233,7 +233,7 @@ theorem finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
       finiteCutoffContinuumBornIntegralOfRegulator .scalar
           v m probeEnergy regulator pMax hregulator • 1 +
         finiteCutoffContinuumBornIntegralOfRegulator .z
-          v m probeEnergy regulator pMax hregulator • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+          v m probeEnergy regulator pMax hregulator • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ := by
   have hchannelOp (channel : BornSelfEnergyChannel)
       (op : DiracHilbert →L[ℂ] DiracHilbert) :
       IntervalIntegrable
@@ -243,14 +243,14 @@ theorem finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
       channel v m probeEnergy regulator hregulator).smul continuous_const).intervalIntegrable
         0 pMax
   have _hsum := (hchannelOp .scalar 1).add
-    (hchannelOp .z ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ))
+    (hchannelOp .z ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ))
   have _hi := (continuous_continuumBornRadialGreenKernelOfRegulator v m probeEnergy regulator
     hregulator).intervalIntegrable (μ := volume) 0 pMax
   unfold finiteCutoffContinuumBornGreenIntegralOfRegulator
   dsimp only
   rw [continuumBornRadialGreenKernelOfRegulator_eq]
   rw [intervalIntegral.integral_add (hchannelOp .scalar 1)
-    (hchannelOp .z ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ))]
+    (hchannelOp .z ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ))]
   rw [intervalIntegral.integral_smul_const, intervalIntegral.integral_smul_const]
   rfl
 
@@ -321,7 +321,7 @@ noncomputable def finiteCutoffContinuumBornSelfEnergy
       side v m probeEnergy broadening disorderStrength hbar pMax • 1 +
     finiteCutoffContinuumBornSelfEnergyCoefficient .z
       side v m probeEnergy broadening disorderStrength hbar pMax •
-        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ
+        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ
 
 /-- At nonzero broadening the physical self-energy equals the integral of the signed Green kernel. -/
 theorem finiteCutoffContinuumBornSelfEnergy_eq_ofRegulator
@@ -346,7 +346,7 @@ theorem finiteCutoffContinuumBornSelfEnergy_eq
       finiteCutoffContinuumBornSelfEnergyCoefficient .scalar
           side v m probeEnergy broadening disorderStrength hbar pMax • 1 +
         finiteCutoffContinuumBornSelfEnergyCoefficient .z
-          side v m probeEnergy broadening disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+          side v m probeEnergy broadening disorderStrength hbar pMax • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ := by
   rfl
 
 /-- Physical-side adjunction, retained for downstream Born-Dyson consumers. -/

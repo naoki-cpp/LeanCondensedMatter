@@ -75,7 +75,7 @@ theorem intervalIntegrable_radialIntegrand
   have hG (s : SpectralSide) : Continuous (fun z : ℝ × ℝ =>
       finiteCutoffContinuumBornDysonGreenOperator s v m (z.1 * Real.cos z.2) (z.1 * Real.sin z.2)
         probeEnergy broadening disorderStrength hbar pMax) := by
-    let L := (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).toAlgEquiv.toLinearEquiv.toLinearMap
+    let L := (Matrix.toEuclideanCLM : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).toAlgEquiv.toLinearEquiv.toLinearMap
     have h := continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m probeEnergy
       broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
     have hp : Continuous (fun z : ℝ × ℝ => ![z.1 * Real.cos z.2, z.1 * Real.sin z.2]) := by

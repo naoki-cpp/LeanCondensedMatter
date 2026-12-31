@@ -49,7 +49,7 @@ theorem continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
 /-- At finite broadening, every radial Born-Dyson Pauli coefficient is continuous in radial
 momentum. -/
 theorem continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
@@ -81,7 +81,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenEntryKernel
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
   (p : ℂ) *
     (!![k0 * (data.scalar + data.z), k1 * data.x;
-        k1 * data.x, k0 * (data.scalar - data.z)] : Matrix2) i j
+        k1 * data.x, k0 * (data.scalar - data.z)] : InternalSpace.PauliMatrix) i j
 
 /-- In the finite-broadening finite-cutoff regime, every radial Green entry kernel is
 continuous in radial momentum. -/
@@ -140,7 +140,7 @@ nonintegrable entry is extended by zero. At finite width the entrywise integrabi
 above gives its actual integral. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) : Matrix2 :=
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) : InternalSpace.PauliMatrix :=
   fun i j =>
     (momentumMeasurePrefactor hbar : ℂ) *
       polarIntegral pMax fun p =>
@@ -157,7 +157,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
 
 /-- Axis-indexed Pauli coefficient of the positive-axis radial Born-Dyson Green matrix. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) : ℂ :=
   InternalSpace.pauliVectorCoefficient
     (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
@@ -186,7 +186,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenScalarKernel
 
 /-- Pointwise Pauli-vector kernel of the positive-axis radial Born-Dyson Green integrand. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialGreenPauliKernel
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ) : ℂ :=
   let data := finiteCutoffContinuumBornDysonRadialPauliData
     side v m p probeEnergy broadening disorderStrength hbar pMax
@@ -216,7 +216,7 @@ theorem intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenScalarKernel
 
 /-- All three Pauli channels are integrable at fixed nonzero broadening. -/
 theorem intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenPauliKernel
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
@@ -255,7 +255,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoeffici
 /-- The pointwise radial Green entry kernel carries the first angular Fourier channel in the
 in-plane x component, no y component on the radial axis, and the zeroth channel in z. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ) :
     InternalSpace.pauliVectorCoefficient
         (fun i j =>
@@ -318,7 +318,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKern
 /-- In the finite-broadening finite-cutoff regime, every radial Green Pauli component is the momentum
 measure prefactor times the integral of its explicit pointwise Pauli-vector kernel. -/
 theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
-    (axis : PauliAxis) (side : SpectralSide)
+    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
@@ -351,14 +351,14 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) :
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax (-radius) =
-      sigmaZ *
+      InternalSpace.pauliZ *
         finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
           side v m probeEnergy broadening disorderStrength hbar pMax radius *
-        sigmaZ := by
+        InternalSpace.pauliZ := by
   have harg (p : ℝ) : p * (-radius) / hbar = -(p * radius / hbar) := by ring
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply,
+    simp only [InternalSpace.pauliZ, Matrix.mul_apply,
       Fin.sum_univ_two,
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix,
       finiteCutoffContinuumBornDysonRadialGreenEntryKernel, harg,

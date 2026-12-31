@@ -421,7 +421,7 @@ factor `-i ℏ v` and hence is **anti**-conjugate at the same signed radius. -/
 def finiteCutoffBornDysonRadialGreenCleanBoundary
     (side : SpectralSide) (v m E hbar : ℝ) [_hv_ne : NeZero v] [_hbar_ne : NeZero hbar]
     (P : ℝ) (hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2))
-    (r : ℝ) : Matrix2 :=
+    (r : ℝ) : InternalSpace.PauliMatrix :=
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
     (NeZero.ne v) hshell
   let select (z : ℂ) := match side with
@@ -429,7 +429,7 @@ def finiteCutoffBornDysonRadialGreenCleanBoundary
     | .advanced => conj z
   let M₀ := select (moment _ (radialShellZeroth_regular v hbar r (NeZero.ne v) hshell.1))
   let M₁ := select (moment _ (radialShellFirst_regular v hbar r (NeZero.ne v) hshell.1))
-  ((E : ℂ) * M₀) • (1 : Matrix2) +
+  ((E : ℂ) * M₀) • (1 : InternalSpace.PauliMatrix) +
     ((-Complex.I * (((hbar * v : ℝ) : ℂ))) * M₁) • InternalSpace.pauliX +
     ((m : ℂ) * M₀) • InternalSpace.pauliZ
 
@@ -482,7 +482,7 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
       exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
         v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP).symm
   obtain ⟨_, heff⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hv hh hP hmetal hcut
-  have h0 := ((heff side).1.mul hs).smul (tendsto_const_nhds (x := (1 : Matrix2)))
+  have h0 := ((heff side).1.mul hs).smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))
   have hx := (hd.const_mul (-Complex.I * (((hbar * v : ℝ) : ℂ)))).smul
     (tendsto_const_nhds (x := InternalSpace.pauliX))
   have hz := ((heff side).2.mul hs).smul (tendsto_const_nhds (x := InternalSpace.pauliZ))
@@ -899,7 +899,7 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     obtain ⟨C₁, hC₁⟩ := (isCompact_Icc (a := -R) (b := R)).bddAbove_image hL₁.norm.continuousOn
     let b₀ := max 0 C₀ + 1
     let b₁ := max 0 C₁ + 1
-    let C := ((‖(E : ℂ)‖ + 1) * b₀) * ‖(1 : Matrix2)‖ +
+    let C := ((‖(E : ℂ)‖ + 1) * b₀) * ‖(1 : InternalSpace.PauliMatrix)‖ +
       (‖k‖ * b₁) * ‖InternalSpace.pauliX‖ + ((‖(m : ℂ)‖ + 1) * b₀) * ‖InternalSpace.pauliZ‖
     refine ⟨C, ?_⟩
     refine (Metric.tendstoUniformlyOn_iff.mp hU₁ 1 zero_lt_one).mp ?_
@@ -941,7 +941,7 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       · exact (hq s).2
       · exact (hnorm s).1
   · intro s
-    let C (r : ℝ) := ((E : ℂ) * select s (L₀ r)) • (1 : Matrix2) +
+    let C (r : ℝ) := ((E : ℂ) * select s (L₀ r)) • (1 : InternalSpace.PauliMatrix) +
       (k * select s (L₁ r)) • InternalSpace.pauliX + ((m : ℂ) * select s (L₀ r)) • InternalSpace.pauliZ
     have hc : Continuous C := by
       have h₀ := (hselect s).comp hL₀

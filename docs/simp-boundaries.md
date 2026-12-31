@@ -215,7 +215,6 @@ The following current simp boundaries are Green:
 - `finiteCutoffContinuumBornRetardedAdvancedPauliXRadialCoefficient_y_massless`
 - `finiteCutoffContinuumBornDysonDenominator_zero_disorder`
 - `finiteCutoffContinuumBornDysonGreenOperator_zero_disorder`
-- `hamiltonian_eq_pauliCombination`
 - `AheScalingParameters.finiteBroadeningPair_sxx`
 - `AheScalingParameters.zeroBroadeningPairAtDisorder_sxx`
 - `Lorentzian.strictThresholdPoleWeight_of_below`

@@ -34,10 +34,11 @@ variable (p : HamiltonianParameters)
 private theorem spinHamiltonian_eq_dirac (px py : ℝ) :
     spinHamiltonian p px py =
       MassiveDirac.hamiltonian (-p.rashbaVelocity) p.exchangeSplitting (-py) px := by
-  rw [spinHamiltonian, MassiveDirac.hamiltonian_eq_pauliCombination]
+  rw [spinHamiltonian, MassiveDirac.hamiltonian]
   congr 1
   funext a
-  cases a <;> simp [rashbaPauliCoefficients, MassiveDirac.diracPauliCoefficients]
+  cases a <;> simp [rashbaPauliCoefficients, MassiveDirac.diracPauliCoefficients,
+    InternalSpace.pauliAxisComponent]
 
 /-- The parabolic dispersion adds a scalar to the rotated Dirac Hamiltonian. -/
 theorem hamiltonian_eq_parabolic_add_dirac (px py : ℝ) :

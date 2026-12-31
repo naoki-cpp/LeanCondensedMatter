@@ -59,7 +59,7 @@ theorem pauliGreenScalarCoefficientOfRegulator_polar
 /-- Polar-angle dependence of every Pauli-vector Green coefficient. The `y` channel shares the
 positive-x-axis radial amplitude of the `x` channel, while the `z` channel is angle independent. -/
 theorem pauliGreenPauliCoefficientOfRegulator_polar
-    (axis : PauliAxis) (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    (axis : InternalSpace.PauliAxis) (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     pauliGreenPauliCoefficientOfRegulator
         axis v m (p * Real.cos θ) (p * Real.sin θ) probeEnergy regulator hregulator =
       match axis with
@@ -82,10 +82,10 @@ theorem pauliGreenOperatorOfRegulator_polar_eq
       inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator hregulator +
         (((Real.cos θ : ℝ) : ℂ) •
           (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
-            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX)) +
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliX)) +
         (((Real.sin θ : ℝ) : ℂ) •
           (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
-            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY)) := by
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliY)) := by
   rw [inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
   rw [pauliGreenOperatorOfRegulator]
   rw [pauliGreenScalarCoefficientOfRegulator_polar,
@@ -124,10 +124,10 @@ theorem continuumAngularGreenIntegralOfRegulator_eq
     inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator hregulator
   let xPart : DiracHilbert →L[ℂ] DiracHilbert :=
     pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliX
   let yPart : DiracHilbert →L[ℂ] DiracHilbert :=
     pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliY
   let harmonics : (ℤ →₀ (DiracHilbert →L[ℂ] DiracHilbert)) :=
     Finsupp.ofQuadratic (even)
       ![xPart, 0]

@@ -93,13 +93,13 @@ private noncomputable def continuumBornPauliGreenOperator
     (continuumBornPauliGreenDenominator_ne_zero_of_product side hd)
   (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
     (continuumBornPauliGreenScalarCoefficient
-        side v m px py probeEnergy disorderStrength hbar hden • (1 : Matrix2) +
+        side v m px py probeEnergy disorderStrength hbar hden • (1 : InternalSpace.PauliMatrix) +
       continuumBornPauliGreenPauliCoefficient .x
-        side v m px py probeEnergy disorderStrength hbar hden • sigmaX +
+        side v m px py probeEnergy disorderStrength hbar hden • InternalSpace.pauliX +
       continuumBornPauliGreenPauliCoefficient .y
-        side v m px py probeEnergy disorderStrength hbar hden • sigmaY +
+        side v m px py probeEnergy disorderStrength hbar hden • InternalSpace.pauliY +
       continuumBornPauliGreenPauliCoefficient .z
-        side v m px py probeEnergy disorderStrength hbar hden • sigmaZ)
+        side v m px py probeEnergy disorderStrength hbar hden • InternalSpace.pauliZ)
 
 /-- At a regular radius the Cartesian propagator reduces to the shared polar Pauli form. -/
 private theorem continuumBornPauliGreenOperator_polar_eq
@@ -155,7 +155,7 @@ private theorem continuous_continuumBornPauliXSandwich
     (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :
     Continuous (fun θ : ℝ =>
       continuumBornPauliGreenOperator .retarded v m p θ probeEnergy disorderStrength hbar hd *
-        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX *
+        (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliX *
         continuumBornPauliGreenOperator .advanced v m p θ probeEnergy disorderStrength hbar hd) := by
   simp_rw [fun side θ => continuumBornPauliGreenOperator_polar_eq
     side v m p θ probeEnergy disorderStrength hbar hd]
@@ -172,7 +172,7 @@ noncomputable def continuumBornAngularRetardedAdvancedPauliXIntegral
     v m p probeEnergy disorderStrength hbar hd).intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     continuumBornPauliGreenOperator .retarded v m p θ probeEnergy disorderStrength hbar hd *
-      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX *
+      (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliX *
       continuumBornPauliGreenOperator .advanced v m p θ probeEnergy disorderStrength hbar hd
 
 /-- The full Born-dressed Green-product `x`-current rung closes exactly in the in-plane Pauli span. -/
@@ -184,7 +184,7 @@ theorem continuumBornAngularRetardedAdvancedPauliXIntegral_eq
       inPlanePauliOperator
         (continuumBornRetardedAdvancedPauliXAngularCoefficient
           v m p probeEnergy disorderStrength hbar hd) := by
-  have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX = inPlanePauliOperator (![1, 0] : Fin 2 → ℂ) := by
+  have hbare : (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliX = inPlanePauliOperator (![1, 0] : Fin 2 → ℂ) := by
     rw [inPlanePauliOperator_eq_toEuclideanCLM]
     simp [Matrix.cons_val_zero, Matrix.cons_val_one]
   have hc := continuous_continuumBornPauliXSandwich v m p probeEnergy disorderStrength hbar hd

@@ -29,13 +29,13 @@ open QuantumTheory.Transport
 finite-cutoff Born-Dyson shift `(z_s - Σ₀)I - vpₓσₓ - vpᵧσᵧ - (m + Σ_z)σ_z`. -/
 noncomputable def finiteCutoffContinuumBornDysonShiftMatrix
     (side : SpectralSide)
-    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : Matrix2 :=
+    (v m px py probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : InternalSpace.PauliMatrix :=
   finiteCutoffContinuumBornEffectiveEnergy
-      side v m probeEnergy broadening disorderStrength hbar pMax • (1 : Matrix2) -
-    (((v * px : ℝ) : ℂ)) • sigmaX -
-    (((v * py : ℝ) : ℂ)) • sigmaY -
+      side v m probeEnergy broadening disorderStrength hbar pMax • (1 : InternalSpace.PauliMatrix) -
+    (((v * px : ℝ) : ℂ)) • InternalSpace.pauliX -
+    (((v * py : ℝ) : ℂ)) • InternalSpace.pauliY -
     finiteCutoffContinuumBornEffectiveMass
-      side v m probeEnergy broadening disorderStrength hbar pMax • sigmaZ
+      side v m probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliZ
 
 theorem finiteCutoffContinuumBornDysonShiftMatrix_det
     (side : SpectralSide)
@@ -46,8 +46,7 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_det
         side v m px py probeEnergy broadening disorderStrength hbar pMax := by
   rw [Matrix.det_fin_two]
   simp [finiteCutoffContinuumBornDysonShiftMatrix,
-    finiteCutoffContinuumBornDysonDenominator, sigmaX, sigmaY, sigmaZ,
-    InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+    finiteCutoffContinuumBornDysonDenominator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
   ring_nf
   rw [Complex.I_sq]
   ring
@@ -80,11 +79,11 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
         (finiteCutoffContinuumBornDysonDenominator
           side v m px py probeEnergy broadening disorderStrength hbar pMax)⁻¹ •
           (finiteCutoffContinuumBornEffectiveEnergy
-              side v m probeEnergy broadening disorderStrength hbar pMax • (1 : Matrix2) +
-            (((v * px : ℝ) : ℂ)) • sigmaX +
-            (((v * py : ℝ) : ℂ)) • sigmaY +
+              side v m probeEnergy broadening disorderStrength hbar pMax • (1 : InternalSpace.PauliMatrix) +
+            (((v * px : ℝ) : ℂ)) • InternalSpace.pauliX +
+            (((v * py : ℝ) : ℂ)) • InternalSpace.pauliY +
             finiteCutoffContinuumBornEffectiveMass
-              side v m probeEnergy broadening disorderStrength hbar pMax • sigmaZ) := by
+              side v m probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliZ) := by
     simp [finiteCutoffContinuumBornDysonGreenMatrix,
       finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
@@ -93,11 +92,11 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
       finiteCutoffContinuumBornDysonShiftMatrix
           side v m px py probeEnergy broadening disorderStrength hbar pMax =
         finiteCutoffContinuumBornEffectiveEnergy
-            side v m probeEnergy broadening disorderStrength hbar pMax • (1 : Matrix2) -
-          ((((v * px : ℝ) : ℂ)) • sigmaX +
-            (((v * py : ℝ) : ℂ)) • sigmaY +
+            side v m probeEnergy broadening disorderStrength hbar pMax • (1 : InternalSpace.PauliMatrix) -
+          ((((v * px : ℝ) : ℂ)) • InternalSpace.pauliX +
+            (((v * py : ℝ) : ℂ)) • InternalSpace.pauliY +
             finiteCutoffContinuumBornEffectiveMass
-              side v m probeEnergy broadening disorderStrength hbar pMax • sigmaZ) := by
+              side v m probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliZ) := by
     unfold finiteCutoffContinuumBornDysonShiftMatrix
     module
   have hnormal := ne_of_eq_of_ne hdenEq hden
@@ -166,7 +165,7 @@ theorem star_finiteCutoffContinuumBornDysonDenominator
       side v m px py probeEnergy broadening disorderStrength hbar pMax) =
       finiteCutoffContinuumBornDysonDenominator
         side.opposite v m px py probeEnergy broadening disorderStrength hbar pMax := by
-  let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
+  let φ : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
   have hstar := star_finiteCutoffContinuumBornDysonShiftOperator
     side v m px py probeEnergy broadening disorderStrength hbar pMax hbroadening
   rw [finiteCutoffContinuumBornDysonShiftOperator_eq_matrix

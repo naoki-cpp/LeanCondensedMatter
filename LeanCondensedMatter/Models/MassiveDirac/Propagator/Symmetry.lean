@@ -22,7 +22,7 @@ noncomputable section
 open QuantumTheory.Transport
 
 /-- Sign acquired by a Pauli-vector coefficient under simultaneous in-plane momentum inversion. -/
-def pauliAxisMomentumInversionSign : PauliAxis → ℝ
+def pauliAxisMomentumInversionSign : InternalSpace.PauliAxis → ℝ
   | .x => -1
   | .y => -1
   | .z => 1
@@ -41,7 +41,7 @@ def pauliAxisMomentumInversionSign : PauliAxis → ℝ
   simp [pauliGreenScalarCoefficientOfRegulator]
 
 theorem pauliGreenPauliCoefficientOfRegulator_neg_momentum
-    (axis : PauliAxis) (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    (axis : InternalSpace.PauliAxis) (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     pauliGreenPauliCoefficientOfRegulator
         axis v m (-px) (-py) probeEnergy regulator hregulator =
       ((pauliAxisMomentumInversionSign axis : ℝ) : ℂ) *
@@ -61,7 +61,7 @@ theorem pauliGreenOperatorOfRegulator_add_neg_momentum
       (2 : ℂ) •
         (pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator hregulator • 1 +
           pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator hregulator •
-            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ) := by
+            (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ) := by
   simp [pauliGreenOperatorOfRegulator, pauliGreenPauliCoefficientOfRegulator_neg_momentum,
     pauliAxisMomentumInversionSign, two_smul]
   module
@@ -80,7 +80,7 @@ theorem inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels
     inversionSymmetrizedPauliGreenOperatorOfRegulator v m px py probeEnergy regulator hregulator =
       pauliGreenScalarCoefficientOfRegulator v m px py probeEnergy regulator hregulator • 1 +
         pauliGreenPauliCoefficientOfRegulator .z v m px py probeEnergy regulator hregulator •
-          (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaZ := by
+          (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ := by
   unfold inversionSymmetrizedPauliGreenOperatorOfRegulator
   rw [pauliGreenOperatorOfRegulator_add_neg_momentum]
   module

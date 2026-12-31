@@ -16,17 +16,13 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-/-- Massive-Dirac band energy regarded as a function on two-dimensional physical momentum. -/
-def bandEnergyOnMomentum (v m : ℝ) (band : TwoBand) (p : ℝ × ℝ) : ℝ :=
-  bandEnergy band v m p.1 p.2
-
 /-- Any massive-Dirac lower band is filled when the Fermi energy is positive. -/
 theorem lowerBand_isFilled_of_pos_fermiEnergy
     (v m fermiEnergy : ℝ) (hfermi : 0 < fermiEnergy) :
-    IsFilledBand (bandEnergyOnMomentum v m) fermiEnergy .lower := by
+    IsFilledBand (fun band (p : ℝ × ℝ) => bandEnergy band v m p.1 p.2) fermiEnergy .lower := by
   intro p
-  simp only [bandEnergyOnMomentum, bandEnergy_lower]
-  have henergy : 0 ≤ energy v m p.1 p.2 := Real.sqrt_nonneg _
+  simp only [bandEnergy_lower]
+  have henergy := energy_nonneg v m p.1 p.2
   linarith
 
 /-- The occupied upper-band radial region on the nonnegative axis ends at the

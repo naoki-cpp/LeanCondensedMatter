@@ -90,7 +90,7 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
       side v m px py probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
   let M := finiteCutoffContinuumBornDysonShiftMatrix
     side v m px py probeEnergy broadening disorderStrength hbar pMax
-  let φ : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
+  let φ : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert) := (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
   have hmatrixUnit : IsUnit M := by
     apply (isUnit_map_iff φ M).mp
     change IsUnit ((Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) M)

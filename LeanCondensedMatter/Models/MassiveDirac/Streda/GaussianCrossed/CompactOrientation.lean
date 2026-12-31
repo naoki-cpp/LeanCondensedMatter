@@ -24,7 +24,7 @@ noncomputable section
 open Filter MeasureTheory PolarRadialKernels QuantumTheory.Transport
 open scoped Interval Matrix.Norms.Operator
 
-private theorem entry_mul_bound (A B : Matrix2) {a b : ℝ}
+private theorem entry_mul_bound (A B : InternalSpace.PauliMatrix) {a b : ℝ}
     (ha : ∀ i j, ‖A i j‖ ≤ a) (hb : ∀ i j, ‖B i j‖ ≤ b) (i j : Fin 2) :
     ‖(A * B) i j‖ ≤ 2 * a * b := by
   have ht (k : Fin 2) : ‖A i k * B k j‖ ≤ a * b := by
@@ -33,7 +33,7 @@ private theorem entry_mul_bound (A B : Matrix2) {a b : ℝ}
   rw [Matrix.mul_apply, Fin.sum_univ_two]
   exact (norm_add_le _ _).trans (by linarith only [ht 0, ht 1])
 
-private theorem trace_four_bound (A B C D : Matrix2) {a b c d : ℝ}
+private theorem trace_four_bound (A B C D : InternalSpace.PauliMatrix) {a b c d : ℝ}
     (ha : ∀ i j, ‖A i j‖ ≤ a) (hb : ∀ i j, ‖B i j‖ ≤ b)
     (hc : ∀ i j, ‖C i j‖ ≤ c) (hd : ∀ i j, ‖D i j‖ ≤ d) :
     ‖Matrix.trace (A * B * C * D)‖ ≤ 16 * a * b * c * d := by
@@ -43,7 +43,7 @@ private theorem trace_four_bound (A B C D : Matrix2) {a b c d : ℝ}
   exact (norm_add_le _ _).trans (by linarith only [h 0 0, h 1 1])
 
 private theorem norm_crossed_le_of_entries {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
-    (G A X Y : R → Matrix2) (r : R) (a b t : ℝ)
+    (G A X Y : R → InternalSpace.PauliMatrix) (r : R) (a b t : ℝ)
     (hx : ∀ r i j, ‖X r i j‖ ≤ a) (hy : ∀ r i j, ‖Y r i j‖ ≤ b)
     (hg : ∀ r i j, ‖G r i j‖ ≤ t) (ha : ∀ r i j, ‖A r i j‖ ≤ t) :
     ‖gaussianCrossedTraceKernel d G A ![X,Y] r‖ ≤ 32 * a * b * t^2 := by
@@ -62,7 +62,7 @@ private theorem norm_crossed_le_of_entries {R : Type*} [Neg R] (d : GaussianCros
     exact (add_le_add h h).trans_eq (by ring)
 
 private theorem norm_weighted_crossed_sub_le {R : Type*} [Neg R] (d : GaussianCrossedDiagram)
-    (G A X Y Z : R → Matrix2) (r : R) (W : ℝ) (hW : 0 ≤ W) (a b t : ℝ)
+    (G A X Y Z : R → InternalSpace.PauliMatrix) (r : R) (W : ℝ) (hW : 0 ≤ W) (a b t : ℝ)
     (hx : ∀ r i j, ‖(W : ℂ) * X r i j‖ ≤ a) (hy : ∀ r i j, ‖Y r i j - Z r i j‖ ≤ b)
     (hg : ∀ r i j, ‖((√W : ℝ) : ℂ) * G r i j‖ ≤ t)
     (ha : ∀ r i j, ‖((√W : ℝ) : ℂ) * A r i j‖ ≤ t) :
@@ -251,7 +251,7 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
   filter_upwards [(hpos.prod_mk hpos).filter_mono curry_le_prod] with q hq
   exact hc q hq.1 hq.2
 
-private def inPlaneLadderPauliSource (S : Fin 2 → ℂ) (i : Fin 2) : Matrix2 :=
+private def inPlaneLadderPauliSource (S : Fin 2 → ℂ) (i : Fin 2) : InternalSpace.PauliMatrix :=
   ((Matrix.planarRotationBlock S).transpose i 0) • InternalSpace.inPlanePauli 0 +
     ((Matrix.planarRotationBlock S).transpose i 1) • InternalSpace.inPlanePauli 1
 
@@ -259,14 +259,14 @@ private def inPlaneLadderPauliSource (S : Fin 2 → ℂ) (i : Fin 2) : Matrix2 :
 The chosen spectral side orders the two sandwich propagators; it does not change
 the rung from which the local vertex is obtained. -/
 def bornDysonFullDressedFourierCurrent (s : SpectralSide) (i : Fin 2)
-    (v m E η W ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → Matrix2 :=
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → InternalSpace.PauliMatrix :=
   finiteCutoffContinuumBornDysonFourierVertex s
     (inPlaneLadderPauliSource (finiteCutoffContinuumBornDysonLadderSolvedVector v m E η W ℏ P) i)
     v m E η W ℏ P
 
 /-- Fourier sandwich with only the diagonal ladder factor, in the same side convention. -/
 def bornDysonDiagonalDressedFourierCurrent (s : SpectralSide) (i : Fin 2)
-    (v m E η W ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → Matrix2 :=
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → InternalSpace.PauliMatrix :=
   finiteCutoffContinuumBornDysonFourierVertex s
     (finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W ℏ P •
       InternalSpace.inPlanePauli i) v m E η W ℏ P
@@ -392,7 +392,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
         F q • InternalSpace.inPlanePauli i) r from
       (finiteCutoffContinuumBornDysonFourierVertex_sub (side i) _ _ v m E q.2 q.1 ℏ P r
         hp.2.ne' hp.1.le hP).symm, show _ = (q.1 : ℂ) • A from h]
-    exact congrArg (fun M : Matrix2 => M j k)
+    exact congrArg (fun M : InternalSpace.PauliMatrix => M j k)
       (finiteCutoffContinuumBornDysonFourierVertex_smul (side i) (q.1 : ℂ) A v m E q.2 q.1 ℏ P r
         hp.2.ne' hp.1.le hP)
   rw [he]

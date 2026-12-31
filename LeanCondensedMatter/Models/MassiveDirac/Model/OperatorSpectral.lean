@@ -54,7 +54,7 @@ theorem bandProjectorOperator_completeOrthogonalIdempotents
     CompleteOrthogonalIdempotents
       (fun band : TwoBand => bandProjectorOperator band v m px py) := by
   exact (bandProjector_completeOrthogonalIdempotents v m px py hE).map
-    (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).toRingEquiv.toRingHom
+    (Matrix.toEuclideanCLM : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).toRingEquiv.toRingHom
 
 /-- The Hamiltonian acts on each operator projector with its band energy. -/
 theorem hamiltonianOperator_mul_bandProjectorOperator

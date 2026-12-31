@@ -47,64 +47,29 @@ open QuantumTheory.TwoBand
 
 noncomputable section
 
-/-- Complex two-band matrices. -/
-abbrev Matrix2 := InternalSpace.PauliMatrix
-
-/-- Massive-Dirac notation for the common Pauli matrix `σₓ`. -/
-abbrev sigmaX : Matrix2 := InternalSpace.pauliX
-
-/-- Massive-Dirac notation for the common Pauli matrix `σᵧ`. -/
-abbrev sigmaY : Matrix2 := InternalSpace.pauliY
-
-/-- Massive-Dirac notation for the common Pauli matrix `σ_z`. -/
-abbrev sigmaZ : Matrix2 := InternalSpace.pauliZ
-
-/-- Massive-Dirac notation for the model-independent Pauli-basis axis. -/
-abbrev PauliAxis := InternalSpace.PauliAxis
-
 /-- Axis-indexed coefficient vector `d(p) = (v pₓ, v pᵧ, m)` of the clean Dirac Hamiltonian. -/
-def diracPauliCoefficients (v m px py : ℝ) : PauliAxis → ℂ
-  | .x => ((v * px : ℝ) : ℂ)
-  | .y => ((v * py : ℝ) : ℂ)
-  | .z => ((m : ℝ) : ℂ)
+def diracPauliCoefficients (v m px py : ℝ) : InternalSpace.PauliAxis → ℂ :=
+  fun axis => ((InternalSpace.pauliAxisComponent axis (v * px) (v * py) m : ℝ) : ℂ)
 
 /-- Clean two-dimensional massive Dirac Hamiltonian
 `H₀(p) = v (pₓ σₓ + pᵧ σᵧ) + m σ_z`. -/
-def hamiltonian (v m px py : ℝ) : Matrix2 :=
-  ((v * px : ℝ) : ℂ) • sigmaX +
-    ((v * py : ℝ) : ℂ) • sigmaY +
-      ((m : ℝ) : ℂ) • sigmaZ
-
-/-- The clean Hamiltonian is the Pauli synthesis `d(p) · σ`. -/
-@[simp] theorem hamiltonian_eq_pauliCombination (v m px py : ℝ) :
-    hamiltonian v m px py =
-      InternalSpace.pauliCombination (diracPauliCoefficients v m px py) := by
-  simp [hamiltonian, InternalSpace.pauliCombination_eq_components,
-    diracPauliCoefficients]
+def hamiltonian (v m px py : ℝ) : InternalSpace.PauliMatrix :=
+  InternalSpace.pauliCombination (diracPauliCoefficients v m px py)
 
 /-- The explicit massive-Dirac Hamiltonian matrix is Hermitian. -/
 theorem hamiltonian_isHermitian (v m px py : ℝ) :
     (hamiltonian v m px py).IsHermitian := by
-  rw [hamiltonian_eq_pauliCombination]
-  let u : PauliAxis → ℝ
-    | .x => v * px
-    | .y => v * py
-    | .z => m
-  have hcoefficients :
-      diracPauliCoefficients v m px py = fun axis => (u axis : ℂ) := by
-    funext axis
-    cases axis <;> rfl
-  rw [hcoefficients]
-  exact InternalSpace.pauliCombination_ofReal_isHermitian u
+  exact InternalSpace.pauliCombination_ofReal_isHermitian
+    (fun axis => InternalSpace.pauliAxisComponent axis (v * px) (v * py) m)
 
 /-- Velocity operator `v_μ = ∂H₀/∂p_μ = v σ_μ`. -/
-def velocity (direction : Fin 2) (v : ℝ) : Matrix2 :=
+def velocity (direction : Fin 2) (v : ℝ) : InternalSpace.PauliMatrix :=
   ((v : ℝ) : ℂ) • InternalSpace.inPlanePauli direction
 
 /-- Concrete massive-Dirac realization `j_μ = -e v_μ` of the canonical charge-like current
 representative. The parameter `e > 0` denotes the elementary-charge magnitude, so the electron
 charge is `-e`. -/
-def current (direction : Fin 2) (e v : ℝ) : Matrix2 :=
+def current (direction : Fin 2) (e v : ℝ) : InternalSpace.PauliMatrix :=
   (((-e : ℝ) : ℂ)) • velocity direction v
 
 /-- Positive energy squared of the clean massive Dirac dispersion. -/
@@ -157,14 +122,14 @@ theorem energy_pos_of_mass_ne_zero (v m px py : ℝ) (hm : m ≠ 0) :
 /-- The massive-Dirac Hamiltonian squares to `E² I`. -/
 theorem hamiltonian_mul_self (v m px py : ℝ) :
     hamiltonian v m px py * hamiltonian v m px py =
-      ((energySq v m px py : ℝ) : ℂ) • (1 : Matrix2) := by
+      ((energySq v m px py : ℝ) : ℂ) • (1 : InternalSpace.PauliMatrix) := by
   have hdot :
       dotProduct (diracPauliCoefficients v m px py) (diracPauliCoefficients v m px py) =
         ((energySq v m px py : ℝ) : ℂ) := by
     rw [InternalSpace.dotProduct_pauliAxis]
-    simp [diracPauliCoefficients, energySq]
+    simp [diracPauliCoefficients, InternalSpace.pauliAxisComponent, energySq]
     ring
-  rw [hamiltonian_eq_pauliCombination, InternalSpace.pauliCombination_mul_self, hdot]
+  rw [hamiltonian, InternalSpace.pauliCombination_mul_self, hdot]
 
 @[simp] theorem bandEnergy_lower (v m px py : ℝ) :
     bandEnergy .lower v m px py = -energy v m px py := by

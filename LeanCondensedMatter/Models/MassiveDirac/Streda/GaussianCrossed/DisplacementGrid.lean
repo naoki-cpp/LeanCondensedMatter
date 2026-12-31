@@ -66,7 +66,7 @@ theorem tendsto_gaussianCrossedDisplacementGrid_weightedRealSpaceIntegral
   rw [integral_momentumDisk_eq_polar rMax hrMax F hF] at h
   exact h
 
-private def mixedBornDysonTrace (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
+private def mixedBornDysonTrace (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix)
     (v m μ η g ℏ P : ℝ) [NeZero ℏ] : (Fin 2 → ℝ) → ℂ :=
   let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
   gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
@@ -74,7 +74,7 @@ private def mixedBornDysonTrace (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
       (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g ℏ P)
 
 private theorem continuous_mixedBornDysonTrace
-    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P : ℝ) [NeZero ℏ]
+    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P : ℝ) [NeZero ℏ]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
     Continuous (mixedBornDysonTrace d Vx Vy v m μ η g ℏ P) := by
   let G (s : SpectralSide) := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
@@ -91,7 +91,7 @@ vertex lies between Gᴬ and Gᴿ, and the y vertex between Gᴿ and Gᴬ.
 The target is the regulated polar displacement integral of that very trace,
 not an identification with the same-order diagonal model. -/
 theorem tendsto_gaussianCrossedMixedDisplacementGrid_integral
-    (diagram : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g hbar pMax rMax : ℝ) [NeZero hbar]
+    (diagram : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g hbar pMax rMax : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) (hrMax : 0 ≤ rMax) :
     let G (side : SpectralSide) :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
@@ -133,7 +133,7 @@ private theorem displacementIndex_spec (c R : ℝ) (M : ℕ) (hM : M ≠ 0) (q :
 The dimensionless coordinate `q` runs over the integer mesh in the disk of radius
 `rMax/(2πℏ)`, so the physical displacement is `(2πℏ) q`. Integer offsets are lifted to this window and
 evaluated periodically; this is not a sum over all distinct torus displacements. -/
-def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : Matrix2)
+def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix)
     (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ] (_hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
@@ -146,7 +146,7 @@ def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : 
       (displacementIndex (M+1) q)
 
 private theorem inner_finiteSiteMixedCrossedDisplacementSum
-    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
+    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P)
     (M : ℕ) (hM : 2 * P < ((M + 1 : ℕ) : ℝ)) :
     let c : ℝ := 2 * Real.pi * ℏ
@@ -171,7 +171,7 @@ private theorem inner_finiteSiteMixedCrossedDisplacementSum
       Tendsto (fun n => w * B n (displacementIndex (M+1) q)) atTop (𝓝 (w * T (c • q.val))) := by
     let z := displacementIndex (M+1) q
     let pos (t : ℤ × ℤ) := ![a * (t.1 : ℝ), a * (t.2 : ℝ)]
-    let B' (F : (Fin 2 → ℝ) → Matrix2) (t : ℤ × ℤ) := FiniteSiteFourier.polarCutoffKernel P ℏ F (pos t)
+    let B' (F : (Fin 2 → ℝ) → InternalSpace.PauliMatrix) (t : ℤ × ℤ) := FiniteSiteFourier.polarCutoffKernel P ℏ F (pos t)
     have h := FiniteSiteFourier.tendsto_crossed_finite_displacement_sum d (M+1) P ℏ hP hℏ.ne' hM
       (fun _ => Vx) (G .retarded) (fun _ => Vy) (G .advanced) continuous_const (hG .retarded)
       continuous_const (hG .advanced) ((g ^ 2 : ℝ) : ℂ) {z}
@@ -198,7 +198,7 @@ is A X R, the source R Y A; the second limit refines displacement *after* the fi
 limit. Inner convergence holds for sufficiently fine outer grids.
 Neither an unbounded-displacement nor a weak-disorder/DC limit is asserted. -/
 theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
-    (d : GaussianCrossedDiagram) (Vx Vy : Matrix2) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
+    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
     (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P) (hr : 0 ≤ rMax) :
     let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
     let T := gaussianCrossedTraceKernel d (G .retarded) (G .advanced)

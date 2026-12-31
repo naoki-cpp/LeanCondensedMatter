@@ -25,26 +25,26 @@ open Set (Ioi Ici)
 open Filter MeasureTheory QuantumTheory.Transport PolarRadialKernels
 open scoped Topology ComplexConjugate Matrix.Norms.Elementwise
 
-private def radialTrace (d : GaussianCrossedDiagram) (r : ℝ) (G A X Y : Matrix2) : ℂ :=
-  let R := sigmaZ * G * sigmaZ
+private def radialTrace (d : GaussianCrossedDiagram) (r : ℝ) (G A X Y : InternalSpace.PauliMatrix) : ℂ :=
+  let R := InternalSpace.pauliZ * G * InternalSpace.pauliZ
   let T := match d with
-    | .x => Matrix.trace ((X * R * Y - Y * R * X) * (sigmaZ * A * sigmaZ))
+    | .x => Matrix.trace ((X * R * Y - Y * R * X) * (InternalSpace.pauliZ * A * InternalSpace.pauliZ))
     | .psi =>
-      let a := Matrix.trace (X * R * G * (-(sigmaZ * Y * sigmaZ)) -
-        Y * R * G * (-(sigmaZ * X * sigmaZ)))
+      let a := Matrix.trace (X * R * G * (-(InternalSpace.pauliZ * Y * InternalSpace.pauliZ)) -
+        Y * R * G * (-(InternalSpace.pauliZ * X * InternalSpace.pauliZ)))
       a + conj a
   (r : ℂ) * (T / 2)
 
 private theorem continuous_radialTrace (d : GaussianCrossedDiagram) :
-    Continuous (fun z : ℝ × Matrix2 × Matrix2 × Matrix2 × Matrix2 =>
+    Continuous (fun z : ℝ × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix =>
       radialTrace d z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2) := by
-  let Z := ℝ × Matrix2 × Matrix2 × Matrix2 × Matrix2
+  let Z := ℝ × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix
   have hG : Continuous (fun z : Z => z.2.1) := continuous_snd.fst
   have hA : Continuous (fun z : Z => z.2.2.1) := continuous_snd.snd.fst
   have hX : Continuous (fun z : Z => z.2.2.2.1) := continuous_snd.snd.snd.fst
   have hY : Continuous (fun z : Z => z.2.2.2.2) := continuous_snd.snd.snd.snd
-  have hz {F : Z → Matrix2} (h : Continuous F) :
-      Continuous (fun z => sigmaZ * F z * sigmaZ) :=
+  have hz {F : Z → InternalSpace.PauliMatrix} (h : Continuous F) :
+      Continuous (fun z => InternalSpace.pauliZ * F z * InternalSpace.pauliZ) :=
     (continuous_const.matrix_mul h).matrix_mul continuous_const
   have hr : Continuous (fun z : Z => (z.1 : ℂ)) := Complex.continuous_ofReal.comp continuous_fst
   have hx := hX.matrix_mul (hz hG)
@@ -82,7 +82,7 @@ private theorem continuous_shell_current (m E b k : ℝ) (hE : 0 < E) (i : Fin 2
       continuous_iff_continuousAt.mpr fun x =>
         (BesselHypergeometric.besselJ_nat_hasDerivAt n (x : ℂ)).comp_ofReal.continuousAt
     exact hc.comp (continuous_const.mul continuous_id)
-  have term (c : ℂ) (A : Matrix2) {f : ℝ → ℂ} (hf : Continuous f) :
+  have term (c : ℂ) (A : InternalSpace.PauliMatrix) {f : ℝ → ℂ} (hf : Continuous f) :
       Continuous fun r => (c * f r / ((E : ℂ)^2 + 3 * (m : ℂ)^2)) • A :=
     by
       apply continuous_matrix
@@ -93,9 +93,9 @@ private theorem continuous_shell_current (m E b k : ℝ) (hE : 0 < E) (i : Fin 2
   dsimp only
   split
   · exact ((term (2 * Complex.I * b * E) 1 (hJ 1)).add
-      (term ((b : ℂ)^2) sigmaX ((hJ 0).sub (hJ 2)))).add
-      (term (2 * Complex.I * b * m) sigmaZ (hJ 1))
-  · exact term ((b : ℂ)^2) sigmaY ((hJ 0).add (hJ 2))
+      (term ((b : ℂ)^2) InternalSpace.pauliX ((hJ 0).sub (hJ 2)))).add
+      (term (2 * Complex.I * b * m) InternalSpace.pauliZ (hJ 1))
+  · exact term ((b : ℂ)^2) InternalSpace.pauliY ((hJ 0).add (hJ 2))
 
 /-- Positive disorder and width, in that order, approach the same two
 right limits as the real-valued parameters in the Green functions. -/
@@ -137,7 +137,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r
   let U (q : ℝ × ℝ) (r : ℝ) := (r, g q .retarded r, g q .advanced r, j q 0 r, j q 1 r)
   let V (r : ℝ) := (r, G .retarded r, G .advanced r, J r 0, J r 1)
-  let T (z : ℝ × Matrix2 × Matrix2 × Matrix2 × Matrix2) :=
+  let T (z : ℝ × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix) :=
     radialTrace d z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2
   have hT : Continuous T := continuous_radialTrace d
   have hG (s : SpectralSide) : Continuous (G s) := by
@@ -265,14 +265,14 @@ private theorem rescale_radial_integral {k R : ℝ} {A C : ℂ} {g f : ℝ → �
 
 private theorem radialTrace_x (r : ℝ) (E m g h z t a u w : ℂ) :
     radialTrace .x r
-      ((E * g) • (1 : Matrix2) + z • sigmaX + (m * g) • sigmaZ)
-      ((E * h) • (1 : Matrix2) + t • sigmaX + (m * h) • sigmaZ)
-      ((a * E) • (1 : Matrix2) + u • sigmaX + (a * m) • sigmaZ)
-      (w • sigmaY) =
+      ((E * g) • (1 : InternalSpace.PauliMatrix) + z • InternalSpace.pauliX + (m * g) • InternalSpace.pauliZ)
+      ((E * h) • (1 : InternalSpace.PauliMatrix) + t • InternalSpace.pauliX + (m * h) • InternalSpace.pauliZ)
+      ((a * E) • (1 : InternalSpace.PauliMatrix) + u • InternalSpace.pauliX + (a * m) • InternalSpace.pauliZ)
+      (w • InternalSpace.pauliY) =
     4 * Complex.I * E * m * a * w * (r * (g * t - h * z)) := by
   simp only [radialTrace, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Matrix.mul_apply,
     Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  simp [sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+  simp [InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
   ring
 
 open BesselRadialMoments BesselHypergeometric
@@ -326,11 +326,11 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
   let t := Complex.besselJ 0 s + Complex.besselJ 2 s
   let u := b ^ 2 * (Complex.besselJ 0 s - Complex.besselJ 2 s) / D
   let w := b ^ 2 * t / D
-  have hX : J 0 = (a * E) • (1 : Matrix2) + u • sigmaX + (a * m) • sigmaZ := by
+  have hX : J 0 = (a * E) • (1 : InternalSpace.PauliMatrix) + u • InternalSpace.pauliX + (a * m) • InternalSpace.pauliZ := by
     simp only [J, onShellRadialCurrent, ite_true, Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat]
     dsimp only [a, b, u, D]
     congr 3 <;> rw [div_mul_eq_mul_div, mul_right_comm]
-  have hY : J 1 = w • sigmaY := by
+  have hY : J 1 = w • InternalSpace.pauliY := by
     simp only [J, onShellRadialCurrent, one_ne_zero, ite_false, Nat.cast_zero, Nat.cast_ofNat]
     rfl
   have hm := finiteCutoffRetardedRadialShellMoment_minor v ℏ P p r hv hh.ne' hP hp (by positivity)
@@ -431,21 +431,21 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
   rw [← heq]
   exact h
 
-private theorem radialTrace_psi (r : ℝ) (A : Matrix2) (E m g z a u w : ℂ) :
+private theorem radialTrace_psi (r : ℝ) (A : InternalSpace.PauliMatrix) (E m g z a u w : ℂ) :
     let t := 8 * Complex.I * E * m * g * w * (a * z - g * u)
     radialTrace .psi r
-      ((E * g) • (1 : Matrix2) + z • sigmaX + (m * g) • sigmaZ) A
-      ((a * E) • (1 : Matrix2) + u • sigmaX + (a * m) • sigmaZ) (w • sigmaY) =
+      ((E * g) • (1 : InternalSpace.PauliMatrix) + z • InternalSpace.pauliX + (m * g) • InternalSpace.pauliZ) A
+      ((a * E) • (1 : InternalSpace.PauliMatrix) + u • InternalSpace.pauliX + (a * m) • InternalSpace.pauliZ) (w • InternalSpace.pauliY) =
     (r : ℂ) * ((t + conj t) / 2) := by
   intro t
-  let G := (E * g) • (1 : Matrix2) + z • sigmaX + (m * g) • sigmaZ
-  let X := (a * E) • (1 : Matrix2) + u • sigmaX + (a * m) • sigmaZ
-  let Y := w • sigmaY
-  have he : Matrix.trace (X * (sigmaZ * G * sigmaZ) * G * (-(sigmaZ * Y * sigmaZ)) -
-      Y * (sigmaZ * G * sigmaZ) * G * (-(sigmaZ * X * sigmaZ))) = t := by
+  let G := (E * g) • (1 : InternalSpace.PauliMatrix) + z • InternalSpace.pauliX + (m * g) • InternalSpace.pauliZ
+  let X := (a * E) • (1 : InternalSpace.PauliMatrix) + u • InternalSpace.pauliX + (a * m) • InternalSpace.pauliZ
+  let Y := w • InternalSpace.pauliY
+  have he : Matrix.trace (X * (InternalSpace.pauliZ * G * InternalSpace.pauliZ) * G * (-(InternalSpace.pauliZ * Y * InternalSpace.pauliZ)) -
+      Y * (InternalSpace.pauliZ * G * InternalSpace.pauliZ) * G * (-(InternalSpace.pauliZ * X * InternalSpace.pauliZ))) = t := by
     simp only [G, X, Y, t, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Matrix.mul_apply,
       Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.neg_apply, smul_eq_mul]
-    simp [sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+    simp [InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
     ring
   rw [← he]
   rfl
@@ -563,11 +563,11 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
   let a := 2 * Complex.I * b * w / D
   let U := b ^ 2 * (u - t) / D
   let Y := b ^ 2 * (u + t) / D
-  have hX : J 0 = (a * E) • (1 : Matrix2) + U • sigmaX + (a * m) • sigmaZ := by
+  have hX : J 0 = (a * E) • (1 : InternalSpace.PauliMatrix) + U • InternalSpace.pauliX + (a * m) • InternalSpace.pauliZ := by
     simp only [J, onShellRadialCurrent, ite_true, Nat.cast_one, Nat.cast_zero, Nat.cast_ofNat]
     dsimp only [a, b, U, D, u, w, t]
     congr 3 <;> rw [div_mul_eq_mul_div, mul_right_comm]
-  have hY : J 1 = Y • sigmaY := by
+  have hY : J 1 = Y • InternalSpace.pauliY := by
     simp only [J, onShellRadialCurrent, one_ne_zero, ite_false, Nat.cast_zero, Nat.cast_ofNat]
     rfl
   let L := P / p

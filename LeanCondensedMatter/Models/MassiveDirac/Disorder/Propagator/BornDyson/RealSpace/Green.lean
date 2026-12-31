@@ -39,7 +39,7 @@ open PolarRadialKernels
 noncomputable def finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (r : Fin 2 → ℝ) : Matrix2 :=
+    (r : Fin 2 → ℝ) : InternalSpace.PauliMatrix :=
   fun i j =>
     finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ =>
@@ -91,10 +91,10 @@ noncomputable def finiteCutoffContinuumBornDysonAngularGreenEntryKernel
     side v m p probeEnergy broadening disorderStrength hbar pMax
   (p : ℂ) *
     (polarFourierAngularKernel 0 (p * radius / hbar) *
-        (data.scalar • (1 : Matrix2) + data.z • sigmaZ) i j +
+        (data.scalar • (1 : InternalSpace.PauliMatrix) + data.z • InternalSpace.pauliZ) i j +
       polarFourierAngularKernel 1 (p * radius / hbar) *
-        (((Real.cos angle : ℝ) : ℂ) * (data.x • sigmaX) i j +
-          (((Real.sin angle : ℝ) : ℂ)) * (data.x • sigmaY) i j))
+        (((Real.cos angle : ℝ) : ℂ) * (data.x • InternalSpace.pauliX) i j +
+          (((Real.sin angle : ℝ) : ℂ)) * (data.x • InternalSpace.pauliY) i j))
 
 /-- The actual full-angle finite-cutoff Born-Dyson Green momentum kernel
 is the spinor conjugate of its radial-axis Pauli K0/K1 kernel. The
@@ -144,10 +144,10 @@ private theorem realSpaceGreen_polar
   let data := fun p : ℝ =>
     finiteCutoffContinuumBornDysonRadialPauliData
       side v m p probeEnergy broadening disorderStrength hbar pMax
-  let harmonics : ℝ → (ℤ →₀ Matrix2) := fun p =>
-    Finsupp.ofQuadratic ((data p).scalar • (1 : Matrix2) + (data p).z • sigmaZ)
-      ![(data p).x • sigmaX, 0]
-      ![(data p).x • sigmaY, 0]
+  let harmonics : ℝ → (ℤ →₀ InternalSpace.PauliMatrix) := fun p =>
+    Finsupp.ofQuadratic ((data p).scalar • (1 : InternalSpace.PauliMatrix) + (data p).z • InternalSpace.pauliZ)
+      ![(data p).x • InternalSpace.pauliX, 0]
+      ![(data p).x • InternalSpace.pauliY, 0]
   let entryHarmonics (i j : Fin 2) (p : ℝ) :=
     (harmonics p).mapRange (Matrix.entryLinearMap ℂ ℂ i j) (map_zero (Matrix.entryLinearMap ℂ ℂ i j))
   have hfield (p θ : ℝ) :
@@ -165,7 +165,7 @@ private theorem realSpaceGreen_polar
           probeEnergy broadening disorderStrength hbar pMax i j =
         (entryHarmonics i j p).fourierSum AngularHarmonics.quadraticModes θ := by
     simpa only [entryHarmonics, Finsupp.fourierSum_mapRange,
-      Matrix.entryLinearMap_apply] using congrArg (fun M : Matrix2 => M i j) (hfield p θ)
+      Matrix.entryLinearMap_apply] using congrArg (fun M : InternalSpace.PauliMatrix => M i j) (hfield p θ)
   change
     finiteCutoffMomentumPolarInverseFourier hbar pMax
         (fun p θ =>
@@ -217,8 +217,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq
     simp [finiteCutoffContinuumBornDysonAngularGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialPauliData,
-      sigmaX, sigmaY, sigmaZ, InternalSpace.pauliX, InternalSpace.pauliY,
-      InternalSpace.pauliZ, sub_eq_add_neg]
+      InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ, sub_eq_add_neg]
 
 /-- The finite-cutoff Born-Dyson Green matrix is the SO(2) spinor conjugate
 of its canonical one-dimensional radial Green matrix. This follows from
@@ -235,13 +234,13 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
           side v m probeEnergy broadening disorderStrength hbar pMax radius *
         inPlaneSpinRotation (-angle) := by
   rw [← finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq]
-  let base : ℝ → Matrix2 := fun p =>
+  let base : ℝ → InternalSpace.PauliMatrix := fun p =>
     let data := finiteCutoffContinuumBornDysonRadialPauliData
       side v m p probeEnergy broadening disorderStrength hbar pMax
     let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
     let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
     (p : ℂ) • polarPauliMatrix (k0 * data.scalar) (k1 * data.x) (k0 * data.z) 0
-  let angular : ℝ → ℝ → Matrix2 := fun θ p =>
+  let angular : ℝ → ℝ → InternalSpace.PauliMatrix := fun θ p =>
     fun i j =>
       finiteCutoffContinuumBornDysonAngularGreenEntryKernel
         side v m probeEnergy broadening disorderStrength hbar pMax
@@ -269,7 +268,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
   have hentry (p : ℝ) :
       angular angle p i j = inPlaneSpinRotation angle i i * angular 0 p i j *
         inPlaneSpinRotation (-angle) j j := by
-    have h := congrArg (fun M : Matrix2 => M i j) (hpoint angle p)
+    have h := congrArg (fun M : InternalSpace.PauliMatrix => M i j) (hpoint angle p)
     rw [inPlaneSpinRotation_conjugate_apply, ← hpoint0 p] at h
     exact h
   simp_rw [hentry]
