@@ -67,18 +67,7 @@ theorem elementaryFourPointCumulant_eq_zero
     w (T a * (T b * (T c * T d))) - w (T a * T b) * w (T c * T d) +
       w (T a * T c) * w (T b * T d) - w (T a * T d) * w (T b * T c) = 0 := by
   intro ξ w a b c d T
-  have hcomm := qCommutator_evolvedLadderOperator energy a
-  have he := Common.finiteGibbsExpectation_four_point (fermionEnergy ξ) (Real.log 2)
-    (Common.LadderLabel.energyShift ξ a.2) (Common.Statistics.fermion.zetaInt : ℂ)
-    _ _ _ (T a) (T b) (T c) (T d) (heisenbergEvolve_evolvedLadderOperator energy ξ (Real.log 2) a)
-    (hcomm b) (hcomm c) (hcomm d) (by norm_num)
-    (by simpa [Common.Statistics.zetaInt_fermion] using
-      Complex.one_add_exp_ofReal_ne_zero (Common.LadderLabel.energyShift ξ a.2 * Real.log 2))
-  simp only [Common.Statistics.zetaInt_fermion, Int.cast_neg, Int.cast_one, neg_one_mul] at he
-  rw [show w (T a * (T b * (T c * T d))) =
-    w (T a * T b) * w (T c * T d) - w (T a * T c) * w (T b * T d) +
-      w (T a * T d) * w (T b * T c) by simpa only [sub_eq_add_neg, neg_mul] using he]
-  ring
+  exact grandCanonicalFourPointCumulant_eq_zero energy (Real.log 2) 0 a b c d
 
 /-- The zero-coupling connected diagram coefficient records the displayed order at
 coincident times. Neither ordering has an equal-energy particle–hole zero mode. -/
