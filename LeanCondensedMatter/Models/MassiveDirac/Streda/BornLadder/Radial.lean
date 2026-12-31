@@ -43,10 +43,10 @@ def radialCoefficient
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
   let bare := Matrix.transpose (Matrix.planarRotationBlock (![1, 0] : Fin 2 → ℂ)) source
-  let a (s : SpectralSide) := finiteCutoffContinuumBornDysonScalarCoefficient
-    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let d (s : SpectralSide) := finiteCutoffContinuumBornDysonPauliCoefficient .z
-    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  let a (s : SpectralSide) :=
+    (bornDysonRadialCoefficients s v m p probeEnergy broadening disorderStrength hbar pMax).1
+  let d (s : SpectralSide) :=
+    (bornDysonRadialCoefficients s v m p probeEnergy broadening disorderStrength hbar pMax).2 .z
   let rung (l r : SpectralSide) := Matrix.planarRotationBlock
     (integratedPauliSandwichCoefficients (a l) (a r) (d l) (d r))
   2 * q ^ 2 *
@@ -67,12 +67,12 @@ theorem angularTraceIntegral_eq_radialCoefficient
     finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector
       source v m probeEnergy broadening disorderStrength hbar pMax
   let bare := Matrix.transpose (Matrix.planarRotationBlock (![1, 0] : Fin 2 → ℂ)) source
-  let a (s : SpectralSide) := finiteCutoffContinuumBornDysonScalarCoefficient
-    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let d (s : SpectralSide) := finiteCutoffContinuumBornDysonPauliCoefficient .z
-    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let b (s : SpectralSide) := finiteCutoffContinuumBornDysonPauliCoefficient .x
-    s v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  let a (s : SpectralSide) :=
+    (bornDysonRadialCoefficients s v m p probeEnergy broadening disorderStrength hbar pMax).1
+  let d (s : SpectralSide) :=
+    (bornDysonRadialCoefficients s v m p probeEnergy broadening disorderStrength hbar pMax).2 .z
+  let b (s : SpectralSide) :=
+    (bornDysonRadialCoefficients s v m p probeEnergy broadening disorderStrength hbar pMax).2 .x
   have hmeasured : currentOperator measured e v =
       q • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (inPlanePauli measured) := by
     simp only [currentOperator_eq_charge_smul_velocityOperator, velocityOperator,

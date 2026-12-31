@@ -35,15 +35,14 @@ theorem continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     Continuous fun p : ℝ =>
-      finiteCutoffContinuumBornDysonScalarCoefficient
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax := by
+      (bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).1 := by
   have hinv := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     side v m probeEnergy broadening disorderStrength hbar pMax
     hbroadening hdisorder hpMax
   have hrec (p : ℝ) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero side v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax)
-  simp only [finiteCutoffContinuumBornDysonScalarCoefficient, hrec]
+  simp only [bornDysonRadialCoefficients, diracGreenPauliCoefficients, hrec]
   exact hinv.mul continuous_const
 
 /-- At finite broadening, every radial Born-Dyson Pauli coefficient is continuous in radial
@@ -54,15 +53,14 @@ theorem continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     Continuous fun p : ℝ =>
-      finiteCutoffContinuumBornDysonPauliCoefficient
-        axis side v m p 0 probeEnergy broadening disorderStrength hbar pMax := by
+      (bornDysonRadialCoefficients side v m p probeEnergy broadening disorderStrength hbar pMax).2 axis := by
   have hinv := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     side v m probeEnergy broadening disorderStrength hbar pMax
     hbroadening hdisorder hpMax
   have hrec (p : ℝ) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero side v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax)
-  simp only [finiteCutoffContinuumBornDysonPauliCoefficient, hrec]
+  simp only [bornDysonRadialCoefficients, diracGreenPauliCoefficients, hrec]
   apply hinv.mul
   cases axis
   · exact Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)
@@ -75,7 +73,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenEntryKernel
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ)
     (i j : Fin 2) : ℂ :=
-  let data := finiteCutoffContinuumBornDysonRadialPauliData
+  let data := bornDysonRadialCoefficients
     side v m p probeEnergy broadening disorderStrength hbar pMax
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)
@@ -111,8 +109,7 @@ theorem continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel
   have hk1 := (continuous_polarFourierAngularKernel 1).comp harg
   fin_cases i <;> fin_cases j <;>
     unfold finiteCutoffContinuumBornDysonRadialGreenEntryKernel <;>
-    dsimp <;>
-    simp only [finiteCutoffContinuumBornDysonRadialPauliData]
+    dsimp
   · exact Complex.continuous_ofReal.mul (hk0.mul (ha.add hd))
   · exact Complex.continuous_ofReal.mul (hk1.mul hb)
   · exact Complex.continuous_ofReal.mul (hk1.mul hb)
@@ -179,7 +176,7 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_y_eq_zero
 noncomputable def finiteCutoffContinuumBornDysonRadialGreenScalarKernel
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ) : ℂ :=
-  let data := finiteCutoffContinuumBornDysonRadialPauliData
+  let data := bornDysonRadialCoefficients
     side v m p probeEnergy broadening disorderStrength hbar pMax
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   (p : ℂ) * (k0 * data.1)
@@ -188,7 +185,7 @@ noncomputable def finiteCutoffContinuumBornDysonRadialGreenScalarKernel
 noncomputable def finiteCutoffContinuumBornDysonRadialGreenPauliKernel
     (axis : InternalSpace.PauliAxis) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius p : ℝ) : ℂ :=
-  let data := finiteCutoffContinuumBornDysonRadialPauliData
+  let data := bornDysonRadialCoefficients
     side v m p probeEnergy broadening disorderStrength hbar pMax
   let k0 := polarFourierAngularKernel 0 (p * radius / hbar)
   let k1 := polarFourierAngularKernel 1 (p * radius / hbar)

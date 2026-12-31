@@ -69,10 +69,10 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKer
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
      v m probeEnergy broadening disorderStrength hbar pMax
   let advanced := fun p : ℝ =>
-     finiteCutoffContinuumBornDysonRadialPauliData
+     bornDysonRadialCoefficients
        .advanced v m p probeEnergy broadening disorderStrength hbar pMax
   let retarded := fun p : ℝ =>
-     finiteCutoffContinuumBornDysonRadialPauliData
+     bornDysonRadialCoefficients
        .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let currentMoments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
@@ -169,7 +169,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
       hbroadening hdisorder hpMax
   dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient] at hs hz hdiag
-  dsimp only [finiteCutoffContinuumBornDysonRadialPauliData] at hz ⊢
   rw [hs, hz]
   rw [hdiag.1, hdiag.2]
   have hxz :=
@@ -204,10 +203,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
   dsimp only [finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient,
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient] at hscalar hz hux
-  dsimp only [finiteCutoffContinuumBornDysonRadialGreenScalarKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData] at hscalar
-  dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData] at hz
+  dsimp only [finiteCutoffContinuumBornDysonRadialGreenScalarKernel] at hscalar
+  dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel] at hz
   rw [hscalar .retarded, hscalar .advanced, hz .retarded, hz .advanced, hux]
   ring
 
