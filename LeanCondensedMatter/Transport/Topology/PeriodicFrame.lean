@@ -207,7 +207,7 @@ theorem chernIntegral_eq_one_of_winding
         ((hasDerivAt_const y x).prodMk (hasDerivAt_id' y))
     let c : ℂ := 2 * Real.pi * Complex.I
     let z := Complex.exp (y * c)
-    have hz : star z * z = 1 := by
+    have hz : (starRingEnd ℂ) z * z = 1 := by
       change starRingEnd ℂ (Complex.exp (y * c)) * Complex.exp (y * c) = 1
       rw [← Complex.exp_conj, ← Complex.exp_add]
       norm_num [c, mul_assoc, map_ofNat]
@@ -249,7 +249,52 @@ theorem chernIntegral_eq_one_of_winding
     intervalIntegral.integral_const]
   simp only [sub_zero, one_smul]
   field_simp [Real.pi_ne_zero]
-  <;> ring
+  ring
+
+/-- Spectral flattening with energies −1 on the occupied space and +1
+on its orthogonal complement. -/
+def flattenedSystem (P : PeriodicBlochProjector (H := H) Lrect) :
+    GappedBlochSystem (H := H) Lrect where
+  blochHamiltonian :=
+    { hamiltonian := fun k => 1 - (P.projector k + P.projector k)
+      selfAdjoint := fun k => IsSelfAdjoint.one.sub
+        ((P.isStarProjection k).isSelfAdjoint.add (P.isStarProjection k).isSelfAdjoint)
+      periodic := fun G k => by rw [P.periodic G k]
+      smooth := contDiff_const.sub (P.smooth.add P.smooth) }
+  fermiLevel := 0
+  fermiGap := by
+    intro k
+    let p := P.projector k
+    have hp : p * p = p := (P.isStarProjection k).isIdempotentElem
+    rw [Complex.ofReal_zero, spectrum.zero_notMem_iff]
+    have hi : (1 - (p + p)) * (1 - (p + p)) = 1 := by
+      simp only [sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, hp]
+      abel
+    exact ⟨⟨_, _, hi, hi⟩, rfl⟩
+  occupiedProjector := P
+  occupiedProjector_apply_eigenvector := by
+    intro k E x h
+    let p := P.projector k
+    have hp : p * p = p := (P.isStarProjection k).isIdempotentElem
+    have hpx : p (p x) = p x := DFunLike.congr_fun hp x
+    change x - (p x + p x) = (E : ℂ) • x at h
+    have ht := congrArg p h
+    rw [map_sub, map_add, hpx, map_smul] at ht
+    change p x = if E < 0 then x else 0
+    split
+    · rename_i he
+      have hne : (E : ℂ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast (ne_of_lt (he.trans zero_lt_one)))
+      have hz : ((E : ℂ) - 1) • (x - p x) = 0 := by
+        rw [sub_smul, one_smul, smul_sub, ← h, ← ht]
+        abel
+      exact (sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_left hne)).symm
+    · rename_i he
+      have hne : (E : ℂ) + 1 ≠ 0 := by
+        exact_mod_cast (show E + 1 ≠ 0 by linarith)
+      have hz : ((E : ℂ) + 1) • p x = 0 := by
+        rw [add_smul, one_smul, ← ht]
+        abel
+      exact (smul_eq_zero.mp hz).resolve_left hne
 
 namespace WindingModel
 
@@ -300,6 +345,7 @@ private theorem mode_smooth (f : ℝ → ℝ) (c : ℝ) (hf : ContDiff ℝ ∞ f
   have hu : k.1 + c < (m : ℝ) + 1 := Int.lt_floor_add_one _
   have hc : ContDiff ℝ ∞ (fun y : ℝ × ℝ => (f y.1 : ℂ) * phase m y.2) := by
     unfold phase
+    have hr : ContDiff ℝ ∞ Complex.ofReal := Complex.ofRealCLM.contDiff
     fun_prop
   apply hc.contDiffAt.congr_of_eventuallyEq
   have ht : Continuous (fun y : ℝ × ℝ => y.1 + c) := continuous_fst.add continuous_const
@@ -355,7 +401,8 @@ theorem frame_norm (u v : H) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (ho : ⟪u, v
     rw [inner_smul_left, inner_smul_right, ho, mul_zero, mul_zero]
   have hn : ‖frame u v k‖ ^ 2 = 1 := by
     unfold frame
-    rw [norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (horth _ _)]
+    rw [sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero ℂ _ _ (horth _ _),
+      ← sq, ← sq]
     simp only [norm_smul, mode, norm_mul, phase_norm, hu, hv, mul_one,
       Complex.norm_real, Real.norm_eq_abs, sq_abs]
     exact Real.cos_sq_add_sin_sq _
@@ -379,7 +426,7 @@ private theorem periodic (u v : H) (G : lattice) (k : ℝ × ℝ) :
         let z := Complex.exp ((y : ℂ) * (2 * Real.pi * Complex.I))
         have hz : star z * z = 1 := by
           have he : ‖z‖ = 1 := by simp [z, Complex.norm_exp, Complex.mul_re, Complex.mul_im]
-          rw [Complex.star_def, Complex.conj_mul', he]
+          rw [Complex.conj_mul', he]
           norm_num
         ext w
         change ⟪z • frame u v (x, y), w⟫_ℂ • (z • frame u v (x, y)) = _
@@ -389,7 +436,6 @@ private theorem periodic (u v : H) (G : lattice) (k : ℝ × ℝ) :
         rintro ⟨x, y⟩
         change rankOne ℂ (frame u v (x + 0, y + 1)) (frame u v (x + 0, y + 1)) = _
         rw [add_zero, frame_y]
-        rfl
     | zero => intro x; rw [add_zero]
     | add a b _ _ ha hb => exact ha.add_period hb
     | smul n a _ ha => exact ha.zsmul n
@@ -403,16 +449,18 @@ private theorem smooth_projector (u v : H) :
     constructor
     · intro a b c
       ext w
-      simp [rankOne_apply, smul_add]
+      simp [rankOne_apply]
     · intro r a b
       ext w
       simp [rankOne_apply, smul_comm r]
     · intro a b c
       ext w
-      simp [rankOne_apply, inner_add_left, add_smul]
+      simp [rankOne_apply]
     · intro r a b
       ext w
-      simp [rankOne_apply, Complex.real_smul, inner_smul_left, mul_smul]
+      simp only [rankOne_apply, ContinuousLinearMap.smul_apply]
+      rw [← Complex.coe_smul, inner_smul_left, Complex.conj_ofReal, mul_smul,
+        Complex.coe_smul]
     · exact ⟨1, one_pos, fun x y => by simp [norm_rankOne]⟩
   exact hb.contDiff.comp ((frame_smooth u v).prodMk (frame_smooth u v))
 
