@@ -232,34 +232,6 @@ theorem polarFourierZerothMoments_summable (z : ℝ) :
   rw [mul_comm (2 * Real.pi)]
   exact mul_le_mul_of_nonneg_left (fullAngleCosineMoment_norm_le n) (by positivity)
 
-/-- The coefficient of each even Fourier moment agrees with the corresponding
-coefficient in the zeroth Bessel series. -/
-private theorem polarFourierZerothMoment_even_eq_bessel (z : ℝ) (n : ℕ) :
-    (Complex.I * (z : ℂ)) ^ (2 * n) / (Nat.factorial (2 * n) : ℂ) *
-      (fullAngleCosineMoment (2 * n) : ℂ) =
-      ((2 * Real.pi : ℝ) : ℂ) *
-        (Complex.regularizedHGFunCoeff 0 {(1 : ℂ)} n *
-          (-((z : ℂ) / 2) ^ 2) ^ n) := by
-  have hcoeff := regularizedHGFunCoeff_zero_singleton_nat_add_one 0 n
-  norm_num only [Nat.add_zero] at hcoeff
-  rw [fullAngleCosineMoment_even_factorial, hcoeff, ← pow_two]
-  push_cast
-  have hI : (Complex.I * (z : ℂ)) ^ (2 * n) = (-(z : ℂ) ^ 2) ^ n := by
-    rw [pow_mul, mul_pow, Complex.I_sq]
-    ring
-  have hdiv : (-((z : ℂ) / 2) ^ 2) ^ n =
-      (-(z : ℂ) ^ 2) ^ n / (4 : ℂ) ^ n := by
-    rw [← div_pow]
-    congr 1
-    ring
-  rw [hI, hdiv]
-  have hfac : (Nat.factorial (2 * n) : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (2 * n)
-  have hfacn : (Nat.factorial n : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero n
-  have hfour : (4 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
-  field_simp
-
 /-- The full-angle zeroth Fourier kernel is exactly \(2π J₀\), with Mathlib's Bessel
 function and no restriction on the real radial argument. -/
 private theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
@@ -290,7 +262,26 @@ private theorem polarFourierZerothAngularKernel_eq_besselJ (z : ℝ) :
           (-((z : ℂ) / 2) ^ 2) ^ n) := by
       apply tsum_congr
       intro n
-      exact polarFourierZerothMoment_even_eq_bessel z n
+      dsimp only [f]
+      have hcoeff := regularizedHGFunCoeff_zero_singleton_nat_add_one 0 n
+      norm_num only [Nat.add_zero] at hcoeff
+      rw [fullAngleCosineMoment_even_factorial, hcoeff, ← pow_two]
+      push_cast
+      have hI : (Complex.I * (z : ℂ)) ^ (2 * n) = (-(z : ℂ) ^ 2) ^ n := by
+        rw [pow_mul, mul_pow, Complex.I_sq]
+        ring
+      have hdiv : (-((z : ℂ) / 2) ^ 2) ^ n =
+          (-(z : ℂ) ^ 2) ^ n / (4 : ℂ) ^ n := by
+        rw [← div_pow]
+        congr 1
+        ring
+      rw [hI, hdiv]
+      have hfac : (Nat.factorial (2 * n) : ℂ) ≠ 0 := by
+        exact_mod_cast Nat.factorial_ne_zero (2 * n)
+      have hfacn : (Nat.factorial n : ℂ) ≠ 0 := by
+        exact_mod_cast Nat.factorial_ne_zero n
+      have hfour : (4 : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by norm_num)
+      field_simp
     _ = ((2 * Real.pi : ℝ) : ℂ) *
         (∑' n : ℕ, Complex.regularizedHGFunCoeff 0 {(1 : ℂ)} n *
           (-((z : ℂ) / 2) ^ 2) ^ n) := by

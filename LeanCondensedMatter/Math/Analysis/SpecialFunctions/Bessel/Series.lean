@@ -61,14 +61,6 @@ theorem regularizedHGFunCoeff_index_shift (k n : ℕ) :
     show n + 1 + k = n + (k + 1) by ac_rfl]
   simpa only [mul_comm] using mul_factorial_succ_reciprocal n (n + (k + 1))
 
-/-- Shifting the lower parameter multiplies the coefficient by the corresponding factorial step. -/
-private theorem regularizedHGFunCoeff_parameter_shift (k n : ℕ) :
-    ((n + k + 1 : ℕ) : ℂ) * Complex.regularizedHGFunCoeff 0 {((k + 2 : ℕ) : ℂ)} n =
-      Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)} n := by
-  rw [regularizedHGFunCoeff_zero_singleton_nat_add_one (k + 1) n,
-    regularizedHGFunCoeff_zero_singleton_nat_add_one k n]
-  exact mul_factorial_succ_reciprocal (n + k) n
-
 /-- The scalar series with empty upper parameters is summable at every complex argument. -/
 theorem summable_regularizedHGFun_zero (b : Multiset ℂ) (w : ℂ) :
     Summable (fun n : ℕ => Complex.regularizedHGFunCoeff 0 b n * w ^ n) := by
@@ -113,18 +105,21 @@ private theorem regularizedHGFun_zero_singleton_nat_recurrence (k : ℕ) (w : �
   let c1 : ℕ → ℂ := Complex.regularizedHGFunCoeff 0 {((k + 1 : ℕ) : ℂ)}
   let c2 : ℕ → ℂ := Complex.regularizedHGFunCoeff 0 {((k + 2 : ℕ) : ℂ)}
   let c3 : ℕ → ℂ := Complex.regularizedHGFunCoeff 0 {((k + 3 : ℕ) : ℂ)}
+  have hshift (n : ℕ) : ((n + k + 1 : ℕ) : ℂ) * c2 n = c1 n := by
+    dsimp only [c1, c2]
+    rw [regularizedHGFunCoeff_zero_singleton_nat_add_one (k + 1) n,
+      regularizedHGFunCoeff_zero_singleton_nat_add_one k n]
+    exact mul_factorial_succ_reciprocal (n + k) n
   have hcoeff (n : ℕ) :
       c1 (n + 1) - ((k + 1 : ℕ) : ℂ) * c2 (n + 1) = c3 n := by
-    have h12 : ((n + 1 + k + 1 : ℕ) : ℂ) * c2 (n + 1) = c1 (n + 1) :=
-      regularizedHGFunCoeff_parameter_shift k (n + 1)
+    have h12 := hshift (n + 1)
     have h23 : ((n + 1 : ℕ) : ℂ) * c2 (n + 1) = c3 n :=
       regularizedHGFunCoeff_index_shift (k + 1) n
     simp only [Nat.cast_add, Nat.cast_one] at h12 h23 ⊢
     linear_combination -h12 + h23
   have hzero : c1 0 - ((k + 1 : ℕ) : ℂ) * c2 0 = 0 := by
     apply sub_eq_zero.mpr
-    simpa only [c1, c2, Nat.zero_add] using
-      (regularizedHGFunCoeff_parameter_shift k 0).symm
+    simpa only [Nat.zero_add] using (hshift 0).symm
   have hs1 : Summable (fun n : ℕ => c1 n * w ^ n) :=
     summable_regularizedHGFun_zero {((k + 1 : ℕ) : ℂ)} w
   have hs2 : Summable (fun n : ℕ => c2 n * w ^ n) :=
