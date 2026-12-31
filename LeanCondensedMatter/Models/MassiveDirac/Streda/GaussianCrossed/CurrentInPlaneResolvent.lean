@@ -97,32 +97,21 @@ private theorem gaussianCrossed_GreenGenerator_sub_eq_K0_integral
               .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
              (finiteCutoffContinuumBornDysonDenominator
               .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) := by
-  have harg : Continuous (fun p : ℝ => p * radius / hbar) := by fun_prop
-  have hk0 := (continuous_polarFourierAngularKernel 0).comp harg
   have _hi := intervalIntegrable_gaussianCrossed_K0 v m probeEnergy broadening disorderStrength
     hbar pMax radius hbroadening hdisorder hpMax
-  have _hside (s : SpectralSide) :=
-    (Complex.continuous_ofReal.fun_mul
-      (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-        s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).fun_mul hk0
-  have _hweighted (s : SpectralSide) := ((Complex.continuous_ofReal.mul hk0).mul
-    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-      s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax)).intervalIntegrable
-        (μ := MeasureTheory.volume) 0 pMax
+  have hi (s : SpectralSide) := (continuous_bornDysonRadialGeneratorIntegrand
+    s v m probeEnergy broadening disorderStrength hbar pMax radius
+    hbroadening hdisorder hpMax).intervalIntegrable (μ := MeasureTheory.volume) 0 pMax
+  have _hsub := (hi .retarded).sub (hi .advanced)
   simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
     bornDysonRadialGenerator, radialGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   rw [← mul_sub]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
-  rw [finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
-    v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-    (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * radius / hbar))
-    (Complex.continuous_ofReal.mul hk0)]
-  apply congrArg₂ (fun a b : ℂ => a - b)
-  all_goals
-    apply intervalIntegral.integral_congr
-    intro p _
-    ring
+  rw [← intervalIntegral.integral_sub (hi .retarded) (hi .advanced)]
+  apply intervalIntegral.integral_congr
+  intro p _
+  ring
 
 /-- General K0 spectral-gap bridge. This reduces an *actual finite*
 current integral to the physical scalar Green difference, assuming
