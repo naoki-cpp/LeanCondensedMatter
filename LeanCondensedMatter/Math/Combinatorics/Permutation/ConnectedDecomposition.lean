@@ -308,7 +308,10 @@ theorem singleCycleContribution_univ_eq_sum_isCycleOn [Nonempty α]
 theorem permutationSum_univ_eq_sum_perm {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) :
     permutationSum ζ K univ =
-      ∑ σ : Equiv.Perm α, ζ ^ (Fintype.card α - (orbitFinpartition σ).parts.card) * ∏ i : α, K i (σ i) := by
+      ∑ σ : Equiv.Perm α,
+        have _h : (orbitFinpartition σ).parts.card ≤ Fintype.card α := by
+          simpa only [Finset.card_univ] using (orbitFinpartition σ).card_parts_le_card
+        ζ ^ (Fintype.card α - (orbitFinpartition σ).parts.card) * ∏ i : α, K i (σ i) := by
   classical
   let e := univLabels α
   symm
