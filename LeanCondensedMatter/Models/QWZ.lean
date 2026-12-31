@@ -239,7 +239,7 @@ def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand)
     simp only [Complex.coe_smul]
     have hratio := (contDiff_const (c := band.bandSign)).div he fun k => (energy_pos hgap k).ne'
     exact (contDiff_const (c := (1 / 2 : ℂ))).smul
-      (contDiff_const.add (hratio.smul (blochHamiltonian m).smooth))
+      (contDiff_const.add ((hratio.of_le le_top).smul (blochHamiltonian m).smooth))
 
 section PointwiseCurvature
 

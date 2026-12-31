@@ -299,10 +299,16 @@ projector with its action on eigenvectors.
 `QuantumTheory.Transport.Topology.PeriodicBlochHamiltonian.exists_uniform_fermi_gap`
 gives a uniform resolvent disk on a supplied compact momentum cell. A pointwise
 gap by itself on noncompact momentum space does not give that disk.
-Construct the smooth occupied projector by spectral calculus; internal
-degeneracies within the occupied subspace need not close its Fermi gap. Then:
+Constructing the smooth projector from the gap alone remains separate.
 
-1. Prove integrality, for example by winding of the transition determinant.
+1. `PeriodicBlochProjector.exists_int_chernIntegral_parallelogram`
+   proves integrality by transporting a frame over the square and tracking
+   its transition determinants. The frame on the cover need not be periodic.
+   `chernIntegral_on_quotient` descends the curvature to the additive quotient.
+   Use primitive periods for a single Brillouin zone. A larger period cell
+   counts multiple copies. The Jacobian for volume is absolute, while
+   the curvature evaluated on the ordered period vectors uses the signed
+   determinant.
    In ordered Cartesian coordinates `PeriodicBlochProjector.chernIntegral`
    is the real integral `C = −∫_F Ω d²k / (2π)`. It is independent of the
    reciprocal fundamental cell for a countable translation group by Mathlib’s
@@ -326,11 +332,18 @@ degeneracies within the occupied subspace need not close its Fermi gap. Then:
    `GappedBlochSystem.interbandHallIntegral_eq_chernIntegral` gives
    `σ_H = (e²/h) C` for this spectral expression, using
    `vᵢ = ∂ᵢH/ℏ`, `d²k/(2π)²` and `h = 2πℏ`.
-   This leaves the generic passage from a regularized Kubo response to the
-   interband formula, and integrality for a general projector, separate.
-
-Check that swapping the axes flips both signs on a lattice model with
-`C ≠ 0` on the Brillouin torus. An isolated continuum Dirac cone is not such a model.
+3. [`GappedBlochSystem.exists_tknn_dc_limit`](../../LeanCondensedMatter/Transport/Topology/Kubo.lean)
+   takes the real antisymmetric part of the static-subtracted finite
+   Lehmann conductivity. At each wave vector the positive regularization
+   tends to zero before integration. No exchange of limit and integral
+   is assumed. The resulting integrable density gives the same signed
+   integer and conductance quantum.
+4. `PeriodicBlochProjector.WindingModel.two_band_hall` checks the positive
+   sign on a smooth two-band lattice Hamiltonian with energies −1 and +1.
+   Its occupied line has a single phase winding across the square and
+   gives `C = 1` and `σ_H = e²/h`. The construction uses smooth plateaus,
+   so the projector requires smoothness of all orders without analyticity.
+   An isolated continuum Dirac cone does not satisfy the periodic hypotheses.
 
 ## Proved model-specific checkpoints
 
