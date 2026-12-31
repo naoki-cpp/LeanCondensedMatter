@@ -15,8 +15,8 @@ The tensor is already physically normalized. No isotropy, reality or scaling law
 namespace QuantumTheory.Transport
 noncomputable section
 
-/-- Rescale an already-normalized sheet conductivity by `h/e²`. The physical
-unit requires nonzero charge and positive ℏ. -/
+/-- Rescale an already-normalized sheet conductivity by `h/e²`. Nonzero charge
+suffices for this linear map. The physical unit uses positive ℏ. -/
 def dimensionlessSheetConductivity (e hbar : ℝ) (_he : e ≠ 0) : ℂ →L[ℂ] ℂ :=
   ((planckConstantFromReduced hbar / e ^ 2 : ℝ) : ℂ) • ContinuousLinearMap.id ℂ ℂ
 
