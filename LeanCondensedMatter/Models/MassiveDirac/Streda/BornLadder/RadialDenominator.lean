@@ -66,8 +66,7 @@ theorem radialCoefficient_xx_eq_denominatorForm
     Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   unfold InternalSpace.integratedPauliSandwichCoefficients InternalSpace.pauliSandwichInPlaneCoefficients
-    finiteCutoffContinuumBornDysonScalarCoefficient
-    finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.pauliAxisComponent
+    bornDysonRadialCoefficients diracGreenPauliCoefficients InternalSpace.pauliAxisComponent
   simp only [diracGreenReciprocal_of_ne_zero hretarded, diracGreenReciprocal_of_ne_zero hadvanced,
     Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
   push_cast

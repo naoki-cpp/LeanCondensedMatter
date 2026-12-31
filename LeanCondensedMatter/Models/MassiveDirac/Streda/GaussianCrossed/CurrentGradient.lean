@@ -114,9 +114,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel,
       finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel]
   all_goals
-    simp only [finiteCutoffContinuumBornDysonRadialPauliData,
-      finiteCutoffContinuumBornDysonScalarCoefficient,
-      finiteCutoffContinuumBornDysonPauliCoefficient, hinv,
+    simp only [bornDysonRadialCoefficients, diracGreenPauliCoefficients, hinv,
       InternalSpace.pauliAxisComponent]
     by_cases hs : source = 0
     · simp only [ite_eq_left hs]

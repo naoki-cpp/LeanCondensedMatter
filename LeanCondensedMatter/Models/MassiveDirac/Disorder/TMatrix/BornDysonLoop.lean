@@ -72,9 +72,8 @@ private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disord
     exact _hclean
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
-      finiteCutoffContinuumBornDysonRadialPauliData,
       polarFourierZerothAngularKernel_zero, polarFourierFirstCosineAngularKernel_zero,
-      finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
+      bornDysonRadialCoefficients, diracGreenPauliCoefficients,
       finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
       finiteCutoffContinuumBornDysonDenominator_zero_disorder, diracGreenReciprocal_of_ne_zero _hclean,
       finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder,
