@@ -49,7 +49,7 @@
   "R048": "A homogeneous Ward identity fixes the charge insertion at zero momentum, not the diffusion coefficient.",
   "R049": "For unitary free evolution and V_I(s) uniformly bounded on [0,t], t ≥ 0, the Dyson amplitude has derivative a₁ = −(i/ℏ) ⟨f,(∫₀ᵗ V_I(s) ds)i⟩ at zero real coupling. Orthogonality gives lim_(λ→0,…",
   "R050": "The exchange drive, its localized spin flux and the static interface resolvent are separate results. Deriving a pumped current requires a state, a response calculation and an interface…",
-  "R051": "For a clean 2D band insulator, derive the quantized Hall conductivity from the occupied subspace without choosing a global eigenbasis.",
+  "R051": "For a clean 2D finite-band insulator with a smooth occupied projector, the dc Hall conductivity equals (e²/h) C with integer C. A two-band lattice model realizes C = 1.",
   "R052": "FiniteCollision conserves the unweighted sum for every input iff total incoming and outgoing weights agree at each state (sum_finiteCollision_eq_zero_iff). Symmetry suffices but is not…",
   "R053": "For a self-adjoint operator A, Stone evolution gives a strongly continuous unitary group U(t) = exp(−itA). The generator domain consists exactly of the vectors whose orbits are differentiable at…",
   "R054": "Multiply scalar integrals by summing over all interleavings that preserve the order within each factor. Both the binary and finite-family identities hold for real β.",

@@ -1186,15 +1186,15 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Periodic curvature for supplied smooth, strictly periodic orthogonal projectors; rank-one identity given local eigenvector derivative formulas"
+          "scope": "Periodic projector curvature and its rank-one formula. For a clean 2D finite-band insulator with a supplied smooth occupied projector, the Chern integral is an integer and the pointwise dc Hall limit integrates to (e²/h) C. A two-band lattice model realizes C = 1"
         },
         {
           "status": "idea",
-          "scope": "Construct the smooth occupied projector from a Fermi gap; prove Chern integrality and derive clean 2D Hall quantization, including a nonzero lattice example"
+          "scope": "Construct the smooth periodic occupied projector from a smooth periodic Bloch Hamiltonian with a Fermi gap"
         }
       ],
       "details": {
-        "label": "clean TKNN target",
+        "label": "clean TKNN theorem",
         "path": "docs/roadmaps/transport.md#clean-tknn-target"
       }
     },
@@ -1383,11 +1383,11 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Square-lattice gap criterion; Weyl curvature and integrability of the regulated Středa I kernel; Rashba–exchange diagonal Hall cancellation and isolated target-pole limit for a continuous occupation"
+          "scope": "QWZ gap criterion, Chern numbers and Hall convergence, with cancellation for time-reversed blocks. Weyl curvature and integrability of the regulated Středa I kernel. Rashba–exchange Hall limits for continuous occupations on windows around one or both bands, including the reversed pair after energy integration"
         },
         {
           "status": "idea",
-          "scope": "Derive square-lattice Chern responses and time-reversed block cancellation; compute the Weyl-node II term and control the reversed Rashba–exchange pair"
+          "scope": "Compute the Weyl-node Středa II term and extend the Rashba–exchange pole limits to a discontinuous Fermi occupation"
         }
       ],
       "details": {
