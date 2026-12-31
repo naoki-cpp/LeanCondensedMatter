@@ -399,12 +399,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
+    dsimp only
     rw [finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
       v m p probeEnergy broadening disorderStrength hbar pMax (hden p)]
   · rw [h.2]
     apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
     apply intervalIntegral.integral_congr
     intro p _
+    dsimp only
     rw [finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
       v m p probeEnergy broadening disorderStrength hbar pMax (hden p)]
 
