@@ -373,7 +373,8 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
   | `Star.star => #[``star_ne_zero]
   | `DFunLike.coe => #[``conjNe, ``normSqNe, ``algebraMapNe]
   | `Norm.norm => #[``norm_ne_zero_iff]
-  | `Real.sqrt => #[``sqrtNe]
+  -- A local strict bound can certify the root without expanding its radicand.
+  | `Real.sqrt => #[`ne_of_gt, ``sqrtNe]
   | `Nat.rawCast => #[`normNum, ``rawTwoNe, ``rawNe]
   | `Int.rawCast => #[``rawNegOneNe]
   | `Inv.inv => #[`inv_ne_zero]
@@ -450,7 +451,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   let mut rs := nonzeroHeadRules α x
   if numeral? x == some 4 then rs := #[``fourNe] ++ rs
   if α.isConstOf `Real then
-    unless x.isAppOf `HAdd.hAdd do rs := rs.push ``realPosNe
+    unless x.isAppOf `HAdd.hAdd || x.isAppOf `Real.sqrt do rs := rs.push ``realPosNe
     if x.isFVar then rs := rs.push ``squareOneNe
   return rs ++ #[`ne_of_gt, `ne_of_lt]
 
