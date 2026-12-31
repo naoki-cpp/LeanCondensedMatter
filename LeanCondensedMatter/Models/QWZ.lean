@@ -385,14 +385,6 @@ theorem trace_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
     ← map_smul, ContinuousLinearMap.finiteDimensionalOperatorTrace_toEuclideanCLM, ← map_smul]
   exact trace_half_one_add_pauliCombination _
 
-/-- The two projectors resolve the bands of energy `±|d|` pointwise. -/
-theorem hamiltonian_mul_bandProjector (band : TwoBand) (k : ℝ × ℝ) :
-    (blochHamiltonian m).hamiltonian k * (bandProjector hgap band).projector k =
-      ((band.bandSign * √(energySq m k) : ℝ) : ℂ) • (bandProjector hgap band).projector k := by
-  simpa [bandProjector] using TwoBand.shifted_mul_quadraticProjector ((blochHamiltonian m).hamiltonian k)
-    0 (√(energySq m k)) band (energy_pos hgap k).ne'
-    (by rw [Real.sq_sqrt (energySq_nonneg m k), ← sq, hamiltonian_sq])
-
 private theorem bandProjector_oppositeBand_eq_complement (band : TwoBand) :
     bandProjector hgap band.oppositeBand = (bandProjector hgap band).complement := by
   unfold PeriodicBlochProjector.complement bandProjector
@@ -413,7 +405,12 @@ def gappedBlochSystem : GappedBlochSystem (H := EuclideanSpace ℂ (Fin 2)) reci
   occupiedProjector_apply_eigenvector k E x hx := by
     have vanish (b : TwoBand) (hne : E ≠ b.bandSign * √(energySq m k)) :
         (bandProjector hgap b).projector k x = 0 := by
-      have h := DFunLike.congr_fun (congrArg star (hamiltonian_mul_bandProjector hgap b k)) x
+      have heig : (blochHamiltonian m).hamiltonian k * (bandProjector hgap b).projector k =
+          ((b.bandSign * √(energySq m k) : ℝ) : ℂ) • (bandProjector hgap b).projector k := by
+        simpa [bandProjector] using TwoBand.shifted_mul_quadraticProjector
+          ((blochHamiltonian m).hamiltonian k) 0 (√(energySq m k)) b (energy_pos hgap k).ne'
+          (by rw [Real.sq_sqrt (energySq_nonneg m k), ← sq, hamiltonian_sq])
+      have h := DFunLike.congr_fun (congrArg star heig) x
       rw [star_mul, star_smul, ((blochHamiltonian m).selfAdjoint k).star_eq,
         ((bandProjector hgap b).isStarProjection k).isSelfAdjoint.star_eq, Complex.star_def,
         Complex.conj_ofReal, mul_apply_eq_comp, hx, map_smul, smul_apply] at h
