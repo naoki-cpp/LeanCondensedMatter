@@ -1,6 +1,10 @@
 module
 
 import Mathlib.Algebra.Star.BigOperators
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.Trace
@@ -264,3 +268,72 @@ end InnerProduct
 end
 
 end ContinuousLinearMap
+
+/-- Jacobi's formula at the identity, with scalar differentiability of
+the entries. In the permutation expansion all nonidentity terms vanish
+to first order. -/
+theorem Matrix.hasDerivAt_det_of_eq_one {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M : ℝ → Matrix ι ι ℂ} {D : Matrix ι ι ℂ} {t : ℝ} (h : M t = 1)
+    (hd : ∀ i j, HasDerivAt (fun s => M s i j) (D i j) t) :
+    HasDerivAt (fun s => (M s).det) D.trace t := by
+  classical
+  let d (σ : Equiv.Perm ι) := ∑ i : ι,
+    (∏ j ∈ Finset.univ.erase i, M t (σ j) j) • D (σ i) i
+  have hprod (σ : Equiv.Perm ι) :
+      HasDerivAt (fun s => ∏ i, M s (σ i) i) (d σ) t :=
+    HasDerivAt.fun_finsetProd (f := fun i s => M s (σ i) i)
+      (f' := fun i => D (σ i) i) (fun i _ => hd (σ i) i)
+  have hzero (σ : Equiv.Perm ι) (hne : σ ≠ 1) : d σ = 0 := by
+    apply Finset.sum_eq_zero
+    intro i _
+    have hex : ∃ j, j ≠ i ∧ σ j ≠ j := by
+      by_contra! hall
+      apply hne
+      ext j
+      change σ j = j
+      by_cases hj : j = i
+      · subst j
+        by_contra hm
+        exact hm (σ.injective (hall (σ i) hm))
+      exact hall j hj
+    obtain ⟨j, hji, hj⟩ := hex
+    rw [Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hji, Finset.mem_univ _⟩)
+      (by rw [h, Matrix.one_apply_ne hj]), zero_smul]
+  have hs := HasDerivAt.fun_sum (u := Finset.univ)
+    (fun (σ : Equiv.Perm ι) _ => (hprod σ).const_mul ((Equiv.Perm.sign σ : ℤ) : ℂ))
+  rw [Finset.sum_eq_single (1 : Equiv.Perm ι) (fun σ _ hn => by rw [hzero σ hn, mul_zero])
+    (by simp)] at hs
+  simpa [Matrix.det_apply', d, h, Matrix.one_apply, Matrix.trace] using hs
+
+/-- Jacobi's determinant derivative for an operator path at a point with
+a supplied two-sided inverse. -/
+theorem ContinuousLinearMap.hasDerivAt_det {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℂ H] [FiniteDimensional ℂ H]
+    {F : ℝ → H →L[ℂ] H} {D : H →L[ℂ] H} {t : ℝ} (hd : HasDerivAt F D t)
+    (G : H →L[ℂ] H) (hFG : F t * G = 1) (hGF : G * F t = 1) :
+    HasDerivAt (fun s => LinearMap.det (F s : H →ₗ[ℂ] H))
+      (LinearMap.trace ℂ H (D * G : H →L[ℂ] H) * LinearMap.det (F t : H →ₗ[ℂ] H)) t := by
+  classical
+  let b := Module.finBasis ℂ H
+  let M (s : ℝ) := LinearMap.toMatrix b b (F s * G : H →L[ℂ] H)
+  let N := LinearMap.toMatrix b b (D * G : H →L[ℂ] H)
+  have ht : M t = 1 := by
+    unfold M
+    rw [hFG]
+    exact LinearMap.toMatrix_one b
+  have hentry (i j) : HasDerivAt (fun s => M s i j) (N i j) t := by
+    let T := ((b.coord i).toContinuousLinearMap.comp
+      (ContinuousLinearMap.apply ℂ H (b j))).restrictScalars ℝ
+    simp only [M, N, LinearMap.toMatrix_apply]
+    exact T.hasFDerivAt.comp_hasDerivAt t (hd.mul_const G)
+  have h := (Matrix.hasDerivAt_det_of_eq_one ht hentry).mul_const
+    (LinearMap.det (F t : H →ₗ[ℂ] H))
+  have hm (s : ℝ) : (M s).det * LinearMap.det (F t : H →ₗ[ℂ] H) =
+      LinearMap.det (F s : H →ₗ[ℂ] H) := by
+    unfold M
+    rw [LinearMap.det_toMatrix, ← map_mul]
+    change LinearMap.det ((F s * G * F t : H →L[ℂ] H) : H →ₗ[ℂ] H) = _
+    rw [mul_assoc, hGF, mul_one]
+  simp_rw [hm] at h
+  rw [LinearMap.trace_eq_matrix_trace ℂ b]
+  exact h
