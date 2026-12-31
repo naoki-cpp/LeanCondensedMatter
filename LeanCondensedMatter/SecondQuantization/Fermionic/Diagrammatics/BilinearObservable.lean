@@ -402,11 +402,10 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
         (leftKernel i j * rightKernel k l) *
           sourceVertexDysonCoefficient (E := 2) ε β μ g
             (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') n) =
-      Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun i => ε i - μ))
+      Common.dysonInsertionTraceCoeff (fermionEnergy (fun i => ε i - μ))
         (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
-        (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
-        (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel))
-        (β - τ) (τ - τ') τ' n := by
+        [(β - τ, Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel)),
+          (τ - τ', Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel))] τ' n := by
   classical
   let δ : Mode → ℝ := fun i => ε i - μ
   let energy := fermionEnergy δ
@@ -420,9 +419,9 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
   rw [← hsource]
   change Z * intervalIntegral.orderedSimplexIntegral n β
     (bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel) =
-      Common.dysonTwoInsertionTraceCoeff energy V
-        (Common.finiteContinuousOperatorAlgEquiv A) (Common.finiteContinuousOperatorAlgEquiv B)
-        (β - τ) (τ - τ') τ' n
+      Common.dysonInsertionTraceCoeff energy V
+        [(β - τ, Common.finiteContinuousOperatorAlgEquiv A),
+          (τ - τ', Common.finiteContinuousOperatorAlgEquiv B)] τ' n
   apply Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n
     (Common.twoPointExternalTimes τ τ') h0 horder hβ _ hreg
   intro σ _
@@ -444,10 +443,9 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     (QuantumTheory.eigenbasisPartitionFunction (fermionEnergy (fun k => ε k - μ)) β : ℂ) *
       sourceVertexDysonCoefficient (E := 1) ε β μ g
         (creationAnnihilationSourceLabels (i, j)) (fun _ => τ) n =
-      Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+      Common.dysonInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
-        (Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j))
-        (β - τ) τ n := by
+        [(β - τ, Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j))] τ n := by
   classical
   let δ : Mode → ℝ := fun k => ε k - μ
   let energy := fermionEnergy δ
@@ -463,8 +461,8 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
     hphase, one_mul]
   let f := sourceVertexDysonIntegrand (E := 1) (n := n) δ β 0 g labels (fun _ => τ)
   change Z * intervalIntegral.orderedSimplexIntegral n β f =
-    Common.dysonOneInsertionTraceCoeff energy V (Common.finiteContinuousOperatorAlgEquiv A)
-      (β - τ) τ n
+    Common.dysonInsertionTraceCoeff energy V
+        [(β - τ, Common.finiteContinuousOperatorAlgEquiv A)] τ n
   have hf : intervalIntegral.MeasurableLocallyBounded f :=
     measurableLocallyBounded_sourceVertexDysonIntegrand (E := 1) (n := n) δ β 0 g labels (fun _ => τ)
   rw [← intervalIntegral.orderedSimplexIntegral_smul n β Z f hf]
@@ -525,12 +523,12 @@ private theorem dysonOneInsertionTraceCoeff_occupationDgamma
     (energy : Occupation Mode → ℝ)
     (V : Module.End ℂ (OccupationFock Mode)) (kernel : Mode → Mode → ℂ)
     (a b : ℝ) (n : ℕ) :
-    Common.dysonOneInsertionTraceCoeff energy V
-      (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel)) a b n =
+    Common.dysonInsertionTraceCoeff energy V
+        [(a, Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel))] b n =
       ∑ i : Mode, ∑ j : Mode, kernel i j *
-        Common.dysonOneInsertionTraceCoeff energy V
-          (Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j)) a b n := by
-  simp only [Common.dysonOneInsertionTraceCoeff, AlgebraicFock.occupationDgamma_eq_sum,
+        Common.dysonInsertionTraceCoeff energy V
+        [(a, Common.finiteContinuousOperatorAlgEquiv (create i * annihilate j))] b n := by
+  simp only [Common.dysonInsertionTraceCoeff, List.foldr_cons, List.foldr_nil, AlgebraicFock.occupationDgamma_eq_sum,
     map_sum, map_smul, Finset.mul_sum,
     Finset.sum_mul, smul_mul_assoc, mul_smul_comm, smul_eq_mul]
   rw [Finset.sum_comm]
@@ -545,10 +543,9 @@ theorem normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (kernel : Mode → Mode → ℂ) :
     normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
       creationAnnihilationSourceLabels (fun _ => τ) (fun p => kernel p.1 p.2) =
-      PowerSeries.mk (Common.dysonOneInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+      PowerSeries.mk (Common.dysonInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
-        (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel))
-        (β - τ) τ) *
+        [(β - τ, Common.finiteContinuousOperatorAlgEquiv (occupationDgamma kernel))] τ) *
       (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
         (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
   unfold normalizedWeightedSourceDysonSeries
@@ -576,11 +573,10 @@ theorem normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv
     normalizedWeightedSourceDysonSeries (E := 2) ε β μ g
       pairedObservableExternalLabels (Common.pairedExternalTimes τ τ')
       (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) =
-      PowerSeries.mk (Common.dysonTwoInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
+      PowerSeries.mk (Common.dysonInsertionTraceCoeff (fermionEnergy (fun k => ε k - μ))
         (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
-        (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
-        (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel))
-        (β - τ) (τ - τ') τ') *
+        [(β - τ, Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel)),
+          (τ - τ', Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel))] τ') *
       (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
         (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))⁻¹ := by
   unfold normalizedWeightedSourceDysonSeries
@@ -608,9 +604,9 @@ theorem weightedGroupedSourceCumulantSeries_pair_eq_traceSeries
     weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
         pairedObservableExternalLabels (Common.pairedExternalTimes τ τ') observablePairPartition
         (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) =
-      PowerSeries.mk (Common.dysonTwoInsertionTraceCoeff energy V A B (β - τ) (τ - τ') τ') * Z⁻¹ -
-        (PowerSeries.mk (Common.dysonOneInsertionTraceCoeff energy V A (β - τ) τ) * Z⁻¹) *
-          (PowerSeries.mk (Common.dysonOneInsertionTraceCoeff energy V B (β - τ') τ') * Z⁻¹) := by
+      PowerSeries.mk (Common.dysonInsertionTraceCoeff energy V [(β - τ, A), (τ - τ', B)] τ') * Z⁻¹ -
+        (PowerSeries.mk (Common.dysonInsertionTraceCoeff energy V [(β - τ, A)] τ) * Z⁻¹) *
+          (PowerSeries.mk (Common.dysonInsertionTraceCoeff energy V [(β - τ', B)] τ') * Z⁻¹) := by
   dsimp only
   rw [weightedGroupedSourceCumulantSeries_pair_eq_covariance ε β μ τ τ' (h0.trans (horder.trans hβ)),
     normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv

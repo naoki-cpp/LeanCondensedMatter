@@ -35,91 +35,44 @@ noncomputable section
 
 variable {Config : Type*} [Fintype Config]
 
-/-- The coefficient of the unnormalized thermal trace with one fixed
-operator between two propagation intervals. -/
-def dysonOneInsertionTraceCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (A : FiniteContinuousOperator Config) (a b : ℝ) (n : ℕ) : ℂ :=
+/-- Each pair gives the propagation interval before its insertion. The last
+interval follows all insertions. The list order also fixes ties at zero separation. -/
+def dysonInsertionTraceCoeff (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config))
+    (xs : List (ℝ × FiniteContinuousOperator Config)) (b : ℝ) (n : ℕ) : ℂ :=
   ContinuousLinearMap.finiteDimensionalOperatorTrace
-    (∑ k ∈ Finset.range (n + 1), dysonPropagatorCoeff energy V a k * A *
-      dysonPropagatorCoeff energy V b (n - k))
+    (xs.foldr (fun x (tail : ℕ → FiniteContinuousOperator Config) m => ∑ k ∈ Finset.range (m + 1),
+      dysonPropagatorCoeff energy V x.1 k * x.2 * tail (m - k))
+      (dysonPropagatorCoeff energy V b) n)
 
-/-- The unnormalized one-insertion trace is the sum of its Dyson
-coefficients, preserving the operator order. -/
-theorem hasSum_dysonOneInsertionTraceCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (A : FiniteContinuousOperator Config)
-    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (lam : ℂ) :
-    HasSum (fun n => lam ^ n * dysonOneInsertionTraceCoeff energy V A a b n)
-      (ContinuousLinearMap.finiteDimensionalOperatorTrace
-        (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
-          NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam))) := by
-  let M := ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config)
-  have hAll := hasSum_pow_smul_cauchy lam (M.comp (M.flip A))
-    (hasSum_dysonPropagatorCoeff energy V ha lam) (hasSum_dysonPropagatorCoeff energy V hb lam)
-  exact hAll.1.map_weighted ContinuousLinearMap.finiteDimensionalOperatorTrace
-
-/-- The coefficient of the unnormalized thermal trace with two fixed
-operators between three propagation intervals. -/
-def dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (A B : FiniteContinuousOperator Config) (a b c : ℝ) (n : ℕ) : ℂ :=
-  ContinuousLinearMap.finiteDimensionalOperatorTrace
-    (∑ k ∈ Finset.range (n + 1),
-      (∑ j ∈ Finset.range (k + 1), dysonPropagatorCoeff energy V a j * A *
-        (dysonPropagatorCoeff energy V b (k - j) * B)) *
-          dysonPropagatorCoeff energy V c (n - k))
-
-/-- The unnormalized trace with two fixed operators between three thermal
-intervals is the sum of the convolution of the three propagator coefficient
-families. The operator order is preserved; no commutation of the observables
-with the Hamiltonian is assumed. -/
-theorem hasSum_dysonTwoInsertionTraceCoeff (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (A B : FiniteContinuousOperator Config)
-    {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (lam : ℂ) :
-    HasSum (fun n => lam ^ n * dysonTwoInsertionTraceCoeff energy V A B a b c n)
-      (ContinuousLinearMap.finiteDimensionalOperatorTrace
-        (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
-          (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam) * B) *
-          NormedSpace.exp ((-c) • continuousInteractingHamiltonian energy V lam))) := by
-  let M := ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config)
-  have hAB := hasSum_pow_smul_cauchy lam (M.bilinearComp (M.flip A) (M.flip B))
-    (hasSum_dysonPropagatorCoeff energy V ha lam) (hasSum_dysonPropagatorCoeff energy V hb lam)
-  have hAll := hasSum_pow_smul_cauchy lam M hAB (hasSum_dysonPropagatorCoeff energy V hc lam)
-  exact hAll.1.map_weighted ContinuousLinearMap.finiteDimensionalOperatorTrace
-
-/-- The actual one-insertion thermal trace has the Dyson convolution as
-its Taylor series at zero coupling. -/
-theorem hasFPowerSeriesAt_dysonOneInsertionTrace
-    (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (A : FiniteContinuousOperator Config) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
-    HasFPowerSeriesAt
-      (fun lam => ContinuousLinearMap.finiteDimensionalOperatorTrace
-        (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
-          NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam)))
-      (FormalMultilinearSeries.ofScalars ℂ (dysonOneInsertionTraceCoeff energy V A a b)) 0 :=
-  (HasFPowerSeriesOnBall.of_hasSum_pow_mul
-    (hasSum_dysonOneInsertionTraceCoeff energy V A ha hb)).hasFPowerSeriesAt
-
-/-- The actual two-insertion thermal trace has the Dyson convolution as
-its Taylor series at zero coupling. The partition-function normalization
-and connected subtraction are not included in this identity. -/
-theorem hasFPowerSeriesAt_dysonTwoInsertionTrace
-    (energy : Config → ℝ)
-    (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
-    (A B : FiniteContinuousOperator Config)
-    {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
-    HasFPowerSeriesAt
-      (fun lam => ContinuousLinearMap.finiteDimensionalOperatorTrace
-        (NormedSpace.exp ((-a) • continuousInteractingHamiltonian energy V lam) * A *
-          (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam) * B) *
-          NormedSpace.exp ((-c) • continuousInteractingHamiltonian energy V lam)))
-      (FormalMultilinearSeries.ofScalars ℂ
-        (dysonTwoInsertionTraceCoeff energy V A B a b c)) 0 :=
-  (HasFPowerSeriesOnBall.of_hasSum_pow_mul
-    (hasSum_dysonTwoInsertionTraceCoeff energy V A B ha hb hc)).hasFPowerSeriesAt
+/-- Ordered thermal traces with any finite number of insertions have the
+Dyson convolution as their Taylor series. Each step preserves absolute convergence. -/
+theorem hasFPowerSeriesAt_dysonInsertionTrace (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config))
+    (xs : List (ℝ × FiniteContinuousOperator Config)) {b : ℝ}
+    (hx : ∀ x ∈ xs, 0 ≤ x.1) (hb : 0 ≤ b) :
+    HasFPowerSeriesAt (fun lam => ContinuousLinearMap.finiteDimensionalOperatorTrace
+      (xs.foldr (fun x tail =>
+        NormedSpace.exp ((-x.1) • continuousInteractingHamiltonian energy V lam) * x.2 * tail)
+        (NormedSpace.exp ((-b) • continuousInteractingHamiltonian energy V lam))))
+      (.ofScalars ℂ (dysonInsertionTraceCoeff energy V xs b)) 0 := by
+  refine (HasFPowerSeriesOnBall.of_hasSum_pow_mul fun lam => ?_).hasFPowerSeriesAt
+  let H := continuousInteractingHamiltonian energy V lam
+  let C (ys : List (ℝ × FiniteContinuousOperator Config)) :=
+    ys.foldr (fun x (tail : ℕ → FiniteContinuousOperator Config) m => ∑ k ∈ Finset.range (m + 1),
+      dysonPropagatorCoeff energy V x.1 k * x.2 * tail (m - k))
+      (dysonPropagatorCoeff energy V b)
+  have h : HasSum (fun n => lam ^ n • C xs n)
+      (xs.foldr (fun x tail => NormedSpace.exp ((-x.1) • H) * x.2 * tail)
+        (NormedSpace.exp ((-b) • H))) ∧ Summable (fun n => ‖lam ^ n • C xs n‖) := by
+    induction xs with
+    | nil => exact hasSum_dysonPropagatorCoeff energy V hb lam
+    | cons x ys ih =>
+      let M := ContinuousLinearMap.mul ℂ (FiniteContinuousOperator Config)
+      exact hasSum_pow_smul_cauchy lam (M.comp (M.flip x.2))
+        (hasSum_dysonPropagatorCoeff energy V (hx x (by simp)) lam)
+        (ih fun y hy => hx y (List.mem_cons_of_mem _ hy))
+  exact h.1.map_weighted ContinuousLinearMap.finiteDimensionalOperatorTrace
 
 private theorem analyticDysonPartitionFunction_zero_ne_zero [Nonempty Config]
     (energy : Config → ℝ) (β : ℝ) (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config) :
@@ -187,14 +140,14 @@ theorem hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace [Nonempty Config]
     (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (A : FiniteContinuousOperator Config) {β : ℝ} (hβ : 0 ≤ β) :
-    let S := PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A β 0) *
+    let S := PowerSeries.mk (dysonInsertionTraceCoeff energy V [(β, A)] 0) *
       (dysonTraceSeries energy β V)⁻¹
     HasFPowerSeriesAt (analyticNormalizedOneInsertionTrace energy V A β)
       (.ofScalars ℂ fun n => PowerSeries.coeff n S) 0 := by
   have hF := hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V
   have hF0 := analyticDysonPartitionFunction_zero_ne_zero energy β V
-  have hA := hasFPowerSeriesAt_dysonOneInsertionTrace energy V A hβ (le_refl 0)
-  simp only [neg_zero, zero_smul, NormedSpace.exp_zero, mul_one] at hA
+  have hA := hasFPowerSeriesAt_dysonInsertionTrace energy V [(β, A)] (by simpa using hβ) (le_refl 0)
+  simp only [List.foldr_cons, List.foldr_nil, neg_zero, zero_smul, NormedSpace.exp_zero, mul_one] at hA
   exact hasFPowerSeriesAt_normalizedTrace hA hF hF0
 
 /-- The connected thermal correlation of two operators at ordered imaginary
@@ -223,19 +176,23 @@ theorem hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace [Nonempty Config]
     (A B : FiniteContinuousOperator Config) {β τ τ' : ℝ}
     (h0 : 0 ≤ τ') (horder : τ' ≤ τ) (hβ : τ ≤ β) :
     let Z := dysonTraceSeries energy β V
-    let S := PowerSeries.mk (dysonTwoInsertionTraceCoeff energy V A B (β - τ) (τ - τ') τ') * Z⁻¹ -
-        (PowerSeries.mk (dysonOneInsertionTraceCoeff energy V A (β - τ) τ) * Z⁻¹) *
-          (PowerSeries.mk (dysonOneInsertionTraceCoeff energy V B (β - τ') τ') * Z⁻¹)
+    let S := PowerSeries.mk (dysonInsertionTraceCoeff energy V [(β - τ, A), (τ - τ', B)] τ') * Z⁻¹ -
+        (PowerSeries.mk (dysonInsertionTraceCoeff energy V [(β - τ, A)] τ) * Z⁻¹) *
+          (PowerSeries.mk (dysonInsertionTraceCoeff energy V [(β - τ', B)] τ') * Z⁻¹)
     HasFPowerSeriesAt (analyticConnectedTwoInsertionTrace energy V A B β τ τ')
       (.ofScalars ℂ fun n => PowerSeries.coeff n S) 0 := by
   have hF := hasFPowerSeriesAt_analyticDysonPartitionFunction energy
     (h0.trans (horder.trans hβ)) V
-  have hA := hasFPowerSeriesAt_dysonOneInsertionTrace energy V A
-    (sub_nonneg.mpr hβ) (h0.trans horder)
-  have hB := hasFPowerSeriesAt_dysonOneInsertionTrace energy V B
-    (sub_nonneg.mpr (horder.trans hβ)) h0
-  have hAB := hasFPowerSeriesAt_dysonTwoInsertionTrace energy V A B
-    (sub_nonneg.mpr hβ) (sub_nonneg.mpr horder) h0
+  have hA := hasFPowerSeriesAt_dysonInsertionTrace energy V [(β - τ, A)]
+    (by simpa using sub_nonneg.mpr hβ) (h0.trans horder)
+  have hB := hasFPowerSeriesAt_dysonInsertionTrace energy V [(β - τ', B)]
+    (by simpa using sub_nonneg.mpr (horder.trans hβ)) h0
+  have hAB := hasFPowerSeriesAt_dysonInsertionTrace energy V [(β - τ, A), (τ - τ', B)]
+    (by
+        rw [List.forall_mem_cons, List.forall_mem_cons]
+        exact ⟨sub_nonneg.mpr hβ, sub_nonneg.mpr horder, by simp⟩) h0
+  simp only [List.foldr_cons, List.foldr_nil, ← mul_assoc] at hAB
+  simp only [analyticConnectedTwoInsertionTrace, ← mul_assoc]
   have hF0 := analyticDysonPartitionFunction_zero_ne_zero energy β V
   obtain ⟨ha, ea⟩ := PowerSeries.hasFPowerSeriesAt_coeff_iff.mp
     (hasFPowerSeriesAt_normalizedTrace hA hF hF0)
@@ -447,7 +404,8 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
         (continuousDiagonalEvolution energy (-β) *
           ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod))) :
     intervalIntegral.orderedSimplexIntegral n β f =
-      dysonOneInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A) (β - c) c n := by
+      dysonInsertionTraceCoeff energy V
+        [(β - c, finiteContinuousOperatorAlgEquiv A)] c n := by
   let branch (k : ℕ) (σ : Fin n → ℝ) :=
     let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
     ContinuousLinearMap.finiteDimensionalOperatorTrace
@@ -463,8 +421,7 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
       (((hprod (l.take k)).mul continuous_const).mul (hprod (l.drop k)))
   rw [intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hcβ f
     branch (fun k _ => hbranch k) h]
-  unfold dysonOneInsertionTraceCoeff
-  rw [map_sum]
+  simp only [dysonInsertionTraceCoeff, List.foldr_cons, List.foldr_nil, map_sum]
   apply Finset.sum_congr rfl
   intro k hk
   exact orderedSimplexCutIntegral_interactionPicture_trace energy V A n k
@@ -487,8 +444,9 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
             (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
               (xs.drop (k + m)).prod)))) :
     intervalIntegral.orderedSimplexIntegral n β f =
-      dysonTwoInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A)
-        (finiteContinuousOperatorAlgEquiv B) (β - d) (d - c) c n := by
+      dysonInsertionTraceCoeff energy V
+        [(β - d, finiteContinuousOperatorAlgEquiv A),
+          (d - c, finiteContinuousOperatorAlgEquiv B)] c n := by
   have _hcut := fun σ : Fin n → ℝ => intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
   let branch (k m : ℕ) (σ : Fin n → ℝ) :=
     let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
@@ -508,33 +466,16 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
         (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m)))))
   rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f
     branch (fun k m _ => hbranch k m) h]
-  calc
-    _ = ∑ k ∈ Finset.range (n + 1), ∑ m ∈ Finset.range (n + 1 - k),
-        ContinuousLinearMap.finiteDimensionalOperatorTrace
-          (dysonPropagatorCoeff energy V (β - d) k * finiteContinuousOperatorAlgEquiv A *
-            (dysonPropagatorCoeff energy V (d - c) m * finiteContinuousOperatorAlgEquiv B *
-              dysonPropagatorCoeff energy V c (n - k - m))) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [show n - k + 1 = n + 1 - k by have := Finset.mem_range.mp hk; omega]
-      apply Finset.sum_congr rfl
-      intro m hm
-      have hk' := Finset.mem_range.mp hk
-      have hm' := Finset.mem_range.mp hm
-      have hkm : k + m ≤ n := by omega
-      exact orderedSimplexTwoCutIntegral_interactionPicture_trace energy V A B n k m hkm c d β
-    _ = _ := by
-      rw [← Finset.sum_range_diag_flip]
-      unfold dysonTwoInsertionTraceCoeff
-      simp only [Finset.sum_mul, map_sum]
-      apply Finset.sum_congr rfl
-      intro s hs
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hk' := Finset.mem_range.mp hk
-      have hsub : n - k - (s - k) = n - s := by omega
-      rw [hsub]
-      simp only [mul_assoc]
+  simp only [dysonInsertionTraceCoeff, List.foldr_cons, List.foldr_nil, Finset.mul_sum, map_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [show n - k + 1 = n + 1 - k by have := Finset.mem_range.mp hk; omega]
+  apply Finset.sum_congr rfl
+  intro m hm
+  have hk' := Finset.mem_range.mp hk
+  have hm' := Finset.mem_range.mp hm
+  have hkm : k + m ≤ n := by omega
+  exact orderedSimplexTwoCutIntegral_interactionPicture_trace energy V A B n k m hkm c d β
 
 /-- Two arbitrary observables in stable time order give the thermal Dyson trace.
 Equal times retain A before B. Only the open ordered chamber contributes. -/
@@ -551,8 +492,9 @@ theorem orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff [Nonempty Config]
         (((Combinatorics.stableEventOrder t σ).map (Sum.elim ext vertex)).prod)) :
     (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) *
         intervalIntegral.orderedSimplexIntegral n β f =
-      dysonTwoInsertionTraceCoeff energy V (finiteContinuousOperatorAlgEquiv A)
-        (finiteContinuousOperatorAlgEquiv B) (β - t 0) (t 0 - t 1) (t 1) n := by
+      dysonInsertionTraceCoeff energy V
+        [(β - t 0, finiteContinuousOperatorAlgEquiv A),
+          (t 0 - t 1, finiteContinuousOperatorAlgEquiv B)] (t 1) n := by
   rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ f hf]
   apply orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 ht hβ
   intro σ hσ _
