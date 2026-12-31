@@ -512,6 +512,9 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
   have hcomm (w : K) :
       P.directionalDerivative k w = A w k * P.projector k - P.projector k * A w k := by
     have hp := P.smooth.differentiable (by simp) k
+    have _hpU : DifferentiableAt ℝ (fun y => P.projector y * U y) k := hp.mul hu
+    have _hUp : DifferentiableAt ℝ (fun y => U y * p) k := hu.mul (differentiableAt_const p)
+    have _hc : DifferentiableAt ℝ (fun _ : K => p) k := differentiableAt_const p
     have he := congrArg (fun F : K → H →L[ℂ] H => fderiv ℝ F k w) (funext hP)
     rw [fderiv_fun_mul' hp hu, fderiv_fun_mul' hu (differentiableAt_const p),
       fderiv_const_apply] at he
@@ -528,6 +531,9 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
   apply P.berryCurvature_eq_fderiv_trace k u v (A u) (A v) (hA u) (hA v) (hcomm u) (hcomm v)
   have hcross (w r : K) :
       A w k * d r k + fderiv ℝ (A w) k r * U k = fderiv ℝ (fderiv ℝ U) k r w := by
+    have _hAU : DifferentiableAt ℝ (fun y => A w y * U y) k := (hA w).mul hu
+    have _hdw := hdw w
+    have _hc : DifferentiableAt ℝ (fun _ : K => w) k := differentiableAt_const w
     have he := congrArg (fun F : K → H →L[ℂ] H => fderiv ℝ F k r) (funext (hAU w))
     unfold d at he
     rw [fderiv_fun_mul' (hA w) hu, fderiv_clm_apply hd (differentiableAt_const w),
@@ -768,6 +774,11 @@ private theorem trace_frame_derivative
     finiteDimensionalOperatorTrace (P.projector x * (fderiv ℝ U x v * V x)) =
       P.frameTraceConnection U V hU v x * Complex.I := by
   intro hd
+  have _hv := hV x
+  have _hp : DifferentiableAt ℝ (fun q => U q * V q) x := hd.mul (hV x)
+  have _hc : DifferentiableAt ℝ (fun _ : ℝ × ℝ => (1 : H →L[ℂ] H)) x :=
+    differentiableAt_const _
+  have _hs : DifferentiableAt ℝ (fun q => star (U q)) x := hd.star
   have h := fderiv_fun_mul' hd (hV x)
   rw [funext hUV, fderiv_const_apply] at h
   have ht := DFunLike.congr_fun h.symm v
@@ -815,6 +826,12 @@ private theorem hasDerivAt_occupiedTransitionDet
   have hdet := ContinuousLinearMap.hasDerivAt_det hd _ (hi _ _ he) (hi _ _ he.symm)
   let X := x t
   let Y := y t
+  have _hx := hu X
+  have _hy := hu Y
+  have _hv := hV X
+  have _hp : DifferentiableAt ℝ (fun q => V q * U q) X := (hV X).mul (hu X)
+  have _hc : DifferentiableAt ℝ (fun _ : ℝ × ℝ => (1 : H →L[ℂ] H)) X :=
+    differentiableAt_const _
   let A := fderiv ℝ V X v
   let B := fderiv ℝ U Y v
   have hv (a : ℝ × ℝ) : p * V a = V a * P.projector a := by
@@ -828,7 +845,8 @@ private theorem hasDerivAt_occupiedTransitionDet
         (P.isStarProjection X).isIdempotentElem, hP, ← mul_assoc, hVU, one_mul]
   have hred : p * (V Y * U X * p + (1 - p)) = V Y * U X * p := by
     rw [mul_add, mul_sub, mul_one, hp, sub_self, add_zero,
-      ← mul_assoc p (V Y * U X), ← mul_assoc p (V Y), hv, mul_assoc, ← he, hP, ← mul_assoc, mul_assoc _ p p, hp]
+      ← mul_assoc p (V Y * U X), ← mul_assoc p (V Y), hv, mul_assoc (V Y) (P.projector Y) (U X),
+      ← he, hP, ← mul_assoc (V Y) (U X) p, mul_assoc _ p p, hp]
   have hdx := fderiv_fun_mul' (hV X) (hu X)
   rw [funext hVU, fderiv_const_apply] at hdx
   have hdx' := DFunLike.congr_fun hdx.symm v
@@ -865,13 +883,13 @@ theorem exists_int_chernIntegral_of_frame
     (hstar : ∀ x, star (U x) = V x)
     (hP : ∀ x, P.projector x * U x = U x * p)
     (hx : (1, 0) ∈ Lstar) (hy : (0, 1) ∈ Lstar) :
-    let z := fun t => occupiedTransitionDet U V p (0, t) (1, t)
-    let w := fun t => occupiedTransitionDet U V p (t, 0) (t, 1)
     let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1))
         (Set.Icc (0, 0) (1, 1)) :=
       (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
     ∃ n : ℤ, P.chernIntegral (Set.Icc (0, 0) (1, 1)) hi = (n : ℝ) := by
-  intro z w hi
+  intro hi
+  let z := fun t => occupiedTransitionDet U V p (0, t) (1, t)
+  let w := fun t => occupiedTransitionDet U V p (t, 0) (t, 1)
   have hX (t : ℝ) : P.projector (1, t) = P.projector (0, t) := by
     have h := P.periodic ⟨(1, 0), hx⟩ (0, t)
     change P.projector (1 + 0, 0 + t) = _ at h
