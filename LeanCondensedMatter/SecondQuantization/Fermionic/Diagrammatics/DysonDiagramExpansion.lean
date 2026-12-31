@@ -12,8 +12,7 @@ set_option linter.style.header false
 Ordered vacuum diagrams are interaction-vertex label sequences with dependent pairings.
 Their integrated sum is the normalized Dyson partition coefficient. Summing over
 all labelled vertex orders instead gives the factorial-normalized moment of the
-same multiplicatively weighted diagrams, as used in the replica and inversion
-proofs of the linked-cluster theorem.
+same multiplicatively weighted diagrams used in the linked-cluster theorem.
 -/
 
 namespace SecondQuantization

@@ -15,10 +15,10 @@ The finite interaction family allows label-dependent even widths. Evenness impli
 neither particle-number conservation nor self-adjointness.
 
 [`dysonPartitionSeriesMoment_eq_momentFromCumulant`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion.lean)
-supplies the common moment identity. The public theorem uses replica counting;
-the [independent inversion proof](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/Inversion.lean)
-is a checked example. At order zero both give zero: the normalized series starts at one
-and there is no connected diagram on the empty vertex set.
+expresses each moment as a partition sum of connected amplitudes. The fermionic and
+bosonic proofs both apply [cumulant inversion](../../LeanCondensedMatter/Math/RingTheory/PowerSeries/Cumulant.lean)
+through `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution`.
+At order zero the normalized series starts at one and the connected sum is empty.
 
 ### Analytic log-partition theorem
 
@@ -264,7 +264,7 @@ block. The empty partition has zero blocks and weight one, so it normalizes the 
 series and contributes no linear term. This proves `Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica`
 without analytic continuation in `N` ([White, §3, (33)–(34)](https://arxiv.org/pdf/1507.02167#page=17)).
 The [source topology rules](../../scripts/architecture/source_topology.json)
-keep the replica and inversion proof imports independent.
+keep the two mathematical proofs independent and the fermionic theorem free of replica imports.
 
 ## Arbitrary finite external insertions and source cumulants
 
