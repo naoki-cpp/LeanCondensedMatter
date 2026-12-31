@@ -53,7 +53,16 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
           (T.energy i - T.energy j) ^ 2) =
       (e / hbar) ^ 2 * (G X Y i j - G Y X j i) := by
     by_cases he : E i = E j
-    · simp [T, blochCurrentTable, G, he]
+    · rw [if_pos (show T.energy i = T.energy j from he)]
+      have hz (A B : ι → ι → ℂ) (m n : ι) (hmn : E m = E n) : G A B m n = 0 := by
+        unfold G
+        split
+        · rename_i hm
+          rw [dite_eq_left (hmn ▸ hm : E n < S.fermiLevel)]
+        · rfl
+      rw [hz X Y i j he, hz Y X j i he.symm, sub_self, mul_zero]
+    have _hd : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr he)
+    have _hr : (E j - E i) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr he.symm)
     by_cases hi : E i < S.fermiLevel <;> by_cases hj : E j < S.fermiLevel <;>
       simp [T, blochCurrentTable, G, X, Y, hi, hj, he, Complex.mul_im, Complex.mul_re] <;>
       ring
@@ -74,6 +83,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
       · simp [hi, hj, G]
       · have _hd : E i - E j ≠ 0 :=
           sub_ne_zero.mpr (ne_of_lt (hi.trans_le (le_of_not_gt hj)))
+        have _hd2 : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ _hd
         simp only [G, dite_eq_left hi, dite_eq_right hj, X, Y, ← Complex.ofReal_sub,
           ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
           Complex.mul_im, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im]
