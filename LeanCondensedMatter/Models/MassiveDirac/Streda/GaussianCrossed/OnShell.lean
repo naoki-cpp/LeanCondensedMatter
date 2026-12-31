@@ -70,14 +70,16 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
 /-- Both Cartesian source currents at fixed signed radius, including their first and
 second angular harmonics. The two limits are ordered at fixed metallic cutoff. -/
 theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
+    (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let p := metallicFermiRadius v m E hv hmetal.le
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock (_hbar_ne := ⟨hh⟩)
         i v m E q.2 q.1 ℏ P r) (l.curry l)
       (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal) i)) := by
+  intro hv
   letI : NeZero v := ⟨hv⟩
   letI : NeZero ℏ := ⟨hh⟩
   intro p l
@@ -140,7 +142,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     simp_rw [hph, hn]
     exact _hκ
   have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
-    (polarPoint2D r 0) hv hP hmetal hcut
+    (polarPoint2D r 0) hP hmetal hcut
   dsimp only at ht
   change Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r j k)

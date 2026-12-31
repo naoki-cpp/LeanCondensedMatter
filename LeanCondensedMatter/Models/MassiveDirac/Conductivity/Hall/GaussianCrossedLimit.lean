@@ -114,8 +114,9 @@ set_option maxHeartbeats 600000 in
 /-- Ordered clean limit of the canonical conductivity at fixed cutoffs, for both
 topologies. Each of the two disorder correlators has been absorbed into a current. -/
 private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ P R : ℝ) [NeZero ℏ]
-    (hv : v ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)
+    (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let p := metallicFermiRadius v m E hv hmetal.le
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
       (_hv_ne := ⟨hv⟩) s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
@@ -128,6 +129,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
           (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le hP) (atBot.curry atBot)
       (𝓝 (((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * ∫ r in (0 : ℝ)..R,
         radialTrace d r (G .retarded r) (G .advanced r) (J r 0) (J r 1))) := by
+  intro hv
   have hh := NeZero.ne ℏ
   letI : NeZero v := ⟨hv⟩
   intro p G J
@@ -144,7 +146,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     apply continuous_iff_continuousAt.mpr
     intro r
     exact ((bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P (|r| + 1)
-      hv hh hP hmetal hcut).2 s).continuousAt
+      hh hP hmetal hcut).2 s).continuousAt
       (Icc_mem_nhds (by linarith [neg_abs_le r]) (by linarith [le_abs_self r]))
   have hJ (i : Fin 2) : Continuous fun r => J r i := by
     simpa only [J, div_mul_eq_mul_div] using continuous_shell_current m E (v * p) (p / ℏ) ((abs_nonneg m).trans_lt hmetal) i
@@ -177,10 +179,10 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
       exact (h.comp hx).const_smul (q.1 : ℂ)
     exact continuous_id.prodMk ((hg _).prodMk ((hg _).prodMk ((hj 0).prodMk (hj 1))))
   have hc : ∀ᶠ q in l.curry l, Continuous (U q) := hpos.mono hcont
-  obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hv hh hP hmetal hcut).1
+  obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hh hP hmetal hcut).1
   have hcurrent (i : Fin 2) : ∃ C : ℝ, ∀ᶠ q in l.curry l, ∀ r, ‖j q i r‖ ≤ C := by
     obtain ⟨C, hC⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
-      v m E ℏ P i hv hP hmetal hcut
+      v m E ℏ P i hP hmetal hcut
     refine ⟨max 0 C, ?_⟩
     filter_upwards [hC] with q hq
     intro r
@@ -218,8 +220,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
         (hy r).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))⟩
     · refine Eventually.of_forall fun r => ?_
       have hg (s : SpectralSide) := tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
-        s v m E ℏ P r hv hh hP hmetal hcut
-      have hj (i : Fin 2) := tendsto_weightedRadialCurrent_ordered v m E ℏ P r i hv hh hP hmetal hcut
+        s v m E ℏ P r hh hP hmetal hcut
+      have hj (i : Fin 2) := tendsto_weightedRadialCurrent_ordered v m E ℏ P r i hh hP hmetal hcut
       exact (hT.tendsto (V r)).comp (tendsto_const_nhds.prodMk_nhds
         ((hg .retarded).prodMk_nhds ((hg .advanced).prodMk_nhds ((hj 0).prodMk_nhds (hj 1)))))
   have hreg (i : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
@@ -410,7 +412,7 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
   have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
     rw [← hpsq]
     exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-  obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ P R hv hP'.le hR hmetal hinside
+  obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ P R hP'.le hR hmetal hinside
   let f (s : ℝ) := g s * hankelShellProjection (P / p) s
   have hf : IntervalIntegrable f volume 0 (k * R) := _hproj (P / p) R
   change Tendsto _ _ (𝓝 (C * ∫ s in (0 : ℝ)..k * R, f s))
@@ -657,7 +659,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
     have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
       rw [← hpsq]
       exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-    obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ P R hv (hp.trans hP).le hR hmetal hinside
+    obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ P R (hp.trans hP).le hR hmetal hinside
     have hcutEq (s : ℝ) : f P s = radialPV (P / p) (mixedBesselKernel s)
         ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP)) := by
       have he (a b : ℝ) (ha : 1 < a) (hb : 1 < b) (hab : a = b) :

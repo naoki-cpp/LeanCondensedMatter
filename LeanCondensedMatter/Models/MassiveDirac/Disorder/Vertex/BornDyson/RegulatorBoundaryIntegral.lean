@@ -338,7 +338,8 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_
           regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax)) := by
   rw [tendsto_pi_nhds]
   intro output
-  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hvelocity, hhbar,
+  have hvelocity := regime.velocity_ne_zero
+  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hhbar,
     hdisorder, hmetal, hcutoff⟩
   letI : NeZero hbar := ⟨hhbar⟩
   apply
