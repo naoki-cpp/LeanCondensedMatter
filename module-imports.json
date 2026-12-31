@@ -1299,7 +1299,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.OrbitPartition",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Permutation/OrbitPartition.lean",
       "imports": [],
-      "externalImportCount": 4
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Permutation.PairingBridge",
@@ -3558,14 +3558,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteWickValidation",
-      "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/FiniteSiteWickValidation.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison"
-      ],
-      "externalImportCount": 4
-    },
-    {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.BlockDefect",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/BlockDefect.lean",
       "imports": [
@@ -3765,7 +3757,6 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.ZeroBroadeningWeakDisorder",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteFourierHallComparison",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteHallComparison",
-        "LeanCondensedMatter.Models.MassiveDirac.Streda.FiniteSiteWickValidation",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentGradient",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent",
@@ -4194,9 +4185,9 @@
         "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Skew",
         "LeanCondensedMatter.Models.RashbaExchange.Keldysh.TMatrix",
         "LeanCondensedMatter.Models.RashbaExchange.Keldysh.Vertex",
+        "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.Transport.Core.ConductivityScaling",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Keldysh.Disk"
       ],
       "externalImportCount": 5
@@ -4239,8 +4230,8 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.Keldysh.Disk"
       ],
@@ -4267,6 +4258,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Keldysh",
@@ -4448,6 +4440,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
+        "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
         "LeanCondensedMatter.Transport.Resolvent.Basic"
@@ -5792,6 +5785,12 @@
       "externalImportCount": 1
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Scattering/TMatrix.lean",
+      "imports": [],
+      "externalImportCount": 11
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.TwoBand",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/TwoBand.lean",
       "imports": [
@@ -5813,6 +5812,7 @@
         "LeanCondensedMatter.QuantumTheory.POVM",
         "LeanCondensedMatter.QuantumTheory.PlanckConstant",
         "LeanCondensedMatter.QuantumTheory.Postulates",
+        "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 0
@@ -7770,88 +7770,6 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/GappedTwoSiteDimer.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/OrderedBubbleResponse.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
-        "LeanCondensedMatter.Transport.FiniteConductivityTable"
-      ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoLevelExplicit.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Resolvent.Spectral",
-        "LeanCondensedMatter.Transport.Streda.TraceSpectral"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimer.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimerLehmann.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.FiniteConductivityTable"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteDimerOperatorBridge.lean",
-      "imports": [
-        "LeanCondensedMatter.QuantumTheory.Postulates",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation/TwoSiteOrbitalResponse.lean",
-      "imports": [
-        "LeanCondensedMatter.Models.OrbitalTransport.TwoSite",
-        "LeanCondensedMatter.QuantumTheory.DensityOperator.Finite",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
-        "LeanCondensedMatter.QuantumTheory.Gibbs.State",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Response.Symmetry",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
-      ],
-      "externalImportCount": 2
-    },
-    {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Validation",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Validation.lean",
-      "imports": [
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.GappedTwoSiteDimer",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoLevelExplicit",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimer",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerLehmann",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteDimerOperatorBridge",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.TwoSiteOrbitalResponse"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic.lean",
       "imports": [
@@ -7861,9 +7779,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Validation.OrderedBubbleResponse"
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Transport"
       ],
       "externalImportCount": 0
     },
@@ -8186,8 +8102,10 @@
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TMatrix",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/TMatrix.lean",
-      "imports": [],
-      "externalImportCount": 11
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix"
+      ],
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
