@@ -234,7 +234,7 @@ def bandProjector (hgap : (blochHamiltonian m).IsFermiGapped 0) (band : TwoBand)
     simp only [(blochHamiltonian m).periodic G k,
       Complex.ofReal_injective (smul_left_injective ℂ one_ne_zero h.symm)]
   smooth := by
-    have hs : ContDiff ℝ ⊤ (energySq m) := by unfold energySq; fun_prop
+    have hs : ContDiff ℝ ∞ (energySq m) := by unfold energySq; fun_prop
     have he := hs.sqrt fun k => (sqrt_pos.mp (energy_pos hgap k)).ne'
     simp only [Complex.coe_smul]
     have hratio := (contDiff_const (c := band.bandSign)).div he fun k => (energy_pos hgap k).ne'
@@ -1625,7 +1625,7 @@ theorem bhz_chernIntegrals :
 section FiniteHall
 
 open QuantumTheory.Transport
-open scoped BigOperators
+open scoped BigOperators ContDiff
 
 /-- Square Brillouin-zone midpoint grid in the centered fundamental cell `[-π,π)²`.
 The first index belongs to the measured x axis, the second to y. -/

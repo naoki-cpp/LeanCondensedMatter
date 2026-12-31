@@ -507,8 +507,18 @@ theorem two_band_hall (e hbar : ℝ) (hhbar : 0 < hbar) :
   have hx : ((1, 0) : ℝ × ℝ) ∈ lattice := Submodule.subset_span (by simp)
   have hy : ((0, 1) : ℝ × ℝ) ∈ lattice := Submodule.subset_span (by simp)
   have ht := B.exists_tknn_dc_limit (ContinuousLinearEquiv.refl ℝ (ℝ × ℝ)) hx hy e hbar hhbar
-  simp only [ContinuousLinearEquiv.coe_refl, Set.image_id] at ht
   obtain ⟨C, σ, hC, hdc, hi, hσ⟩ := ht
+  have hcell : (ContinuousLinearEquiv.refl ℝ (ℝ × ℝ)) '' Icc (0, 0) (1, 1) =
+      Icc (0, 0) (1, 1) := by
+    change id '' (Icc (0, 0) (1, 1) : Set (ℝ × ℝ)) = _
+    rw [Set.image_id]
+  have _hi : IntegrableOn (fun k => B.occupiedProjector.berryCurvature k (1, 0) (0, 1))
+      (Icc (0, 0) (1, 1)) :=
+    (B.occupiedProjector.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
+  have _hi' : IntegrableOn (fun k => B.occupiedProjector.berryCurvature k (1, 0) (0, 1))
+      ((ContinuousLinearEquiv.refl ℝ (ℝ × ℝ)) '' Icc (0, 0) (1, 1)) := by rwa [hcell]
+  unfold chernIntegral at hC
+  rw [hcell] at hC hi hσ
   have hc : (C : ℝ) = 1 := hC.symm.trans (chernIntegral_projector u v hu hv ho)
   exact ⟨B, σ, hdc, hi, by rwa [hc, mul_one] at hσ⟩
 
