@@ -22,6 +22,36 @@ open scoped Interval
 def integratedPauliSandwichCoefficients (aR aA dR dA : ℂ) : Fin 2 → ℂ :=
   fun i => ((2 * Real.pi : ℝ) : ℂ) * pauliSandwichInPlaneCoefficients aR aA dR dA i
 
+/-- Interchanging the two propagators preserves the longitudinal coefficient
+and reverses the transverse coefficient, even without a conjugacy assumption. -/
+theorem pauliSandwichInPlane_swap (z w M N : ℂ) :
+    Matrix.planarRotationBlock (pauliSandwichInPlaneCoefficients w z N M) =
+      (Matrix.planarRotationBlock (pauliSandwichInPlaneCoefficients z w M N)).transpose := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.planarRotationBlock, pauliSandwichInPlaneCoefficients] <;> ring
+
+/-- For conjugate spectral data the two current coefficients are real.
+The oriented yx component measures the relative phase of energy and mass. -/
+theorem pauliSandwichInPlane_conj (z M : ℂ) :
+    pauliSandwichInPlaneCoefficients z (star z) M (star M) =
+      ![((Complex.normSq z - Complex.normSq M : ℝ) : ℂ),
+        ((2 * (z * star M).im : ℝ) : ℂ)] := by
+  funext i
+  fin_cases i <;> apply Complex.ext <;>
+    simp [pauliSandwichInPlaneCoefficients, Complex.normSq_apply,
+      Complex.mul_re, Complex.mul_im] <;> ring
+
+/-- Scalar propagator factors multiply both channels of the full angular response equally. -/
+theorem integratedPauliSandwich_scaled (i j : Fin 2) (r a z w M N : ℂ) :
+    Matrix.planarRotationBlock
+        (integratedPauliSandwichCoefficients (r * z) (a * w) (r * M) (a * N)) i j =
+      ((2 * Real.pi : ℝ) : ℂ) * (r * a) *
+        Matrix.planarRotationBlock (pauliSandwichInPlaneCoefficients z w M N) i j := by
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.planarRotationBlock, integratedPauliSandwichCoefficients,
+      pauliSandwichInPlaneCoefficients] <;> ring
+
 /-- Integrating a polar Pauli sandwich acts on the in-plane coefficients by a planar block. -/
 theorem integral_polarPauliOperator_inPlane_sandwich
     (aR aA bR bA dR dA : ℂ) (coefficients : Fin 2 → ℂ) :
