@@ -168,10 +168,13 @@ private theorem bilinearObservableDysonIntegrand_eq_four_ladders
   intro q _
   ring
 
-/-- Integrating the weighted four-point expansion gives the composite coefficient. -/
+/-- The weighted four-point expansion gives both regularity of the composite
+integrand and the formula for its ordered integral. -/
 private theorem integral_bilinearObservableDysonIntegrand
     (ε : Mode → ℝ) (β μ τ τ' : ℝ)
     (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ) (n : ℕ) :
+    intervalIntegral.MeasurableLocallyBounded
+      (bilinearObservableDysonIntegrand (n := n) ε β μ τ τ' g leftKernel rightKernel) ∧
       intervalIntegral.orderedSimplexIntegral n β
         (bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel) =
         ∑ i : Mode, ∑ j : Mode, ∑ k : Mode, ∑ l : Mode,
@@ -180,16 +183,20 @@ private theorem integral_bilinearObservableDysonIntegrand
               (pairedObservableExternalLabels ((i, j), (k, l))) (Common.pairedExternalTimes τ τ') n := by
   classical
   have h := bilinearObservableDysonIntegrand_eq_four_ladders (n := n) ε β μ τ τ' g leftKernel rightKernel
+  have hsource (p : (Mode × Mode) × (Mode × Mode)) :=
+    measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) (n := n) ε β μ g
+      (pairedObservableExternalLabels p) (Common.pairedExternalTimes τ τ')
   have hterm (p : (Mode × Mode) × (Mode × Mode)) :=
     (intervalIntegral.measurableLocallyBounded_const
-      (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul
-      (measurableLocallyBounded_sourceVertexDysonIntegrand (E := 2) (n := n) ε β μ g
-        (pairedObservableExternalLabels p)
-        (Common.pairedExternalTimes τ τ'))
-  rw [intervalIntegral.orderedSimplexIntegral_congr h,
-    intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
+      (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)).mul (hsource p)
+  rw [funext h]
+  refine ⟨intervalIntegral.MeasurableLocallyBounded.finsetSum Finset.univ _ (fun p _ => hterm p), ?_⟩
+  rw [intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded
       Finset.univ n β _ (fun p _ => hterm p)]
-  simp_rw [intervalIntegral.orderedSimplexIntegral_smul]
+  have hscale (p : (Mode × Mode) × (Mode × Mode)) :=
+    intervalIntegral.orderedSimplexIntegral_smul n β
+      (leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2) _ (hsource p)
+  simp_rw [hscale]
   simp only [Fintype.sum_prod_type, sourceVertexDysonCoefficient]
 
 omit [LinearOrder Mode] [Fintype Mode] in
@@ -409,7 +416,7 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
   let Z : ℂ := QuantumTheory.eigenbasisPartitionFunction energy β
   simp_rw [sourceVertexDysonCoefficient_eq_shiftedDispersion (E := 2) ε β μ,
     insertionChemicalPotentialFactor_pairedObservable (Mode := Mode) μ τ τ', one_mul]
-  have hsource := integral_bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel n
+  obtain ⟨hreg, hsource⟩ := integral_bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel n
   rw [← hsource]
   change Z * intervalIntegral.orderedSimplexIntegral n β
     (bilinearObservableDysonIntegrand δ β 0 τ τ' g leftKernel rightKernel) =
@@ -417,7 +424,7 @@ theorem weightedPairedSourceDysonCoefficient_mul_partition_eq_trace
         (Common.finiteContinuousOperatorAlgEquiv A) (Common.finiteContinuousOperatorAlgEquiv B)
         (β - τ) (τ - τ') τ' n
   apply Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n
-    (Common.twoPointExternalTimes τ τ') h0 horder hβ
+    (Common.twoPointExternalTimes τ τ') h0 horder hβ _ hreg
   intro σ _
   let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
     if e = 0 then imaginaryTimeEvolve δ τ A else imaginaryTimeEvolve δ τ' B
@@ -458,7 +465,9 @@ theorem sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace
   change Z * intervalIntegral.orderedSimplexIntegral n β f =
     Common.dysonOneInsertionTraceCoeff energy V (Common.finiteContinuousOperatorAlgEquiv A)
       (β - τ) τ n
-  rw [← intervalIntegral.orderedSimplexIntegral_smul]
+  have hf : intervalIntegral.MeasurableLocallyBounded f :=
+    measurableLocallyBounded_sourceVertexDysonIntegrand (E := 1) (n := n) δ β 0 g labels (fun _ => τ)
+  rw [← intervalIntegral.orderedSimplexIntegral_smul n β Z f hf]
   apply Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff energy V A n h0 hβ
   · intro σ hσ _
     let ext : Fin 2 → Module.End ℂ (OccupationFock Mode) := fun e =>
@@ -626,6 +635,29 @@ theorem hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair
   rw [weightedGroupedSourceCumulantSeries_pair_eq_traceSeries ε β μ τ τ' h0 horder hβ]
   exact Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace _ _ _ _ h0 horder hβ
 
+/-- The connected diagram coefficient is integrable against any continuous
+thermal-time weight. The Taylor expansion identifies it on the whole interval. -/
+theorem intervalIntegrable_weightedGroupedSourceCumulantSeries_pair
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : Common.NumberConservingVertexLabel Mode r → ℂ) (leftKernel rightKernel : Mode → Mode → ℂ)
+    (w : ℝ → ℂ) (hw : Continuous w) (n : ℕ) :
+    IntervalIntegrable (fun t => w t * PowerSeries.coeff n
+      (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
+        pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
+        (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)))
+      MeasureTheory.volume 0 β := by
+  refine (Common.intervalIntegrable_coeff_analyticConnectedTwoInsertionTrace
+    (fermionEnergy (fun k => ε k - μ))
+    (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
+    (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma leftKernel))
+    (Common.finiteContinuousOperatorAlgEquiv (occupationDgamma rightKernel)) hβ w hw n).congr_ae ?_
+  apply MeasureTheory.ae_restrict_of_forall_mem measurableSet_uIoc
+  intro t ht
+  rw [Set.uIoc_of_le hβ] at ht
+  exact congrArg (fun S : PowerSeries ℂ => w t * PowerSeries.coeff n S)
+    (PowerSeries.hasFPowerSeriesAt_coeff_iff.mp (hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair
+      ε β μ t 0 le_rfl ht.1.le ht.2 g leftKernel rightKernel)).2
+
 /-- The imaginary-time weighted response coefficient is obtained by
 integrating the connected linked-cluster diagram coefficient. This
 includes the positive bosonic Matsubara phase as a continuous weight. -/
@@ -644,7 +676,11 @@ theorem coeff_taylorSeries_integral_eq_weightedGroupedSourceCumulantSeries_pair
         (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
           pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
           (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)) := by
-  dsimp only
+  intro energy V A B
+  have _hint := Common.intervalIntegrable_analyticConnectedTwoInsertionTrace energy V A B β w hw
+  have _hc := Common.intervalIntegrable_coeff_analyticConnectedTwoInsertionTrace energy V A B hβ w hw n
+  have _hs := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair
+    ε β μ hβ g leftKernel rightKernel w hw n
   rw [(Common.analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertionTrace
     _ _ _ _ hβ w hw n).2]
   apply intervalIntegral.integral_congr
@@ -683,7 +719,7 @@ private theorem constantCoeff_weightedSourceDysonSeries
   letI : Unique (Fin 0 → Common.NumberConservingVertexLabel Mode r) := Pi.uniqueOfIsEmpty _
   rw [← PowerSeries.coeff_zero_eq_constantCoeff]
   simp only [map_sum, PowerSeries.coeff_C_mul, sourceVertexDysonSeries, PowerSeries.coeff_mk]
-  rw [← integral_bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel 0,
+  rw [← (integral_bilinearObservableDysonIntegrand ε β μ τ τ' g leftKernel rightKernel 0).2,
     intervalIntegral.orderedSimplexIntegral_zero]
   unfold bilinearObservableDysonIntegrand
   rw [Fintype.sum_unique]
@@ -719,6 +755,9 @@ theorem constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs
       creationAnnihilationSourceLabels (fun _ => τ) (fun p => j p.1 p.2)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (imaginaryTimeEvolve ε τ (occupationDgamma j)) := by
+  have _hZ := Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero
+    (energy := fermionEnergy (fun k => ε k - μ)) (β := β)
+    (V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
   unfold normalizedWeightedSourceDysonSeries
   simp only [Fintype.sum_prod_type]
   rw [map_mul, PowerSeries.constantCoeff_inv,
@@ -748,6 +787,9 @@ theorem constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs
   rw [weightedGroupedSourceCumulantSeries_pair_eq_covariance ε β μ τ τ' hβ, map_sub, map_mul,
     constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ τ,
     constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ τ']
+  have _hZ := Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero
+    (energy := fermionEnergy (fun k => ε k - μ)) (β := β)
+    (V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
   unfold normalizedWeightedSourceDysonSeries
   simp only [Fintype.sum_prod_type]
   rw [map_mul,

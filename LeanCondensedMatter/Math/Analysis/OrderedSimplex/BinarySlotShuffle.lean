@@ -49,12 +49,17 @@ theorem orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable
   let w : ℝ → ℂ := fun t => u t * v t
   let w' : ℝ → ℂ := fun t => u' t * v t + u t * v' t
   have hwAC : AbsolutelyContinuousOnInterval w 0 β := huAC.smul hvAC
+  have huD := huInt.ae_hasDerivAt_of_eq_primitive (F := u) (c := 0) (by simp) (fun _ _ => rfl)
+  have hvD := hvInt.ae_hasDerivAt_of_eq_primitive (F := v) (c := 0) (by simp) (fun _ _ => rfl)
   have hwDeriv : ∀ᵐ t, t ∈ Set.uIcc (0 : ℝ) β → HasDerivAt w (w' t) t := by
-    filter_upwards [huInt.ae_hasDerivAt_integral, hvInt.ae_hasDerivAt_integral] with t ht hs hmem
-    exact (ht hmem 0 (by simp)).mul (hs hmem 0 (by simp))
+    filter_upwards [huD, hvD] with t ht hs hmem
+    exact (ht hmem).mul (hs hmem)
   have hwInt : IntervalIntegrable w' volume 0 β :=
     (huInt.mul_continuousOn hvAC.continuousOn).add (hvInt.continuousOn_mul huAC.continuousOn)
-  have hw0 : w 0 = 0 := by simp [w, u, v, orderedSimplexIntegral_succ]
+  have hw0 : w 0 = 0 := by
+    have _hzero : IntervalIntegrable u' volume 0 0 := IntervalIntegrable.refl
+    change (∫ t in (0 : ℝ)..0, u' t) * v 0 = 0
+    rw [intervalIntegral.integral_same, zero_mul]
   change w β = ∫ t in (0 : ℝ)..β, w' t
   rw [hwAC.integral_eq_sub_of_ae_hasDerivAt hwInt hwDeriv, hw0, sub_zero]
 
@@ -133,13 +138,18 @@ private theorem orderedSimplexIntegral_consRight_boundary {m n : ℕ}
 private theorem integral_of_boundary {N k : ℕ} (h : N = k + 1)
     {F : (Fin N → ℝ) → ℂ} {v : ℝ → ℂ} (β : ℝ)
     (hv : ∀ t, v t = orderedSimplexIntegral k t (fun rest =>
-      F (fun i => (Fin.cons t rest : Fin (k + 1) → ℝ) (Fin.cast h i)))) :
+      F (fun i => (Fin.cons t rest : Fin (k + 1) → ℝ) (Fin.cast h i))))
+    (hi : IntervalIntegrable v volume 0 β) :
     orderedSimplexIntegral N β F = ∫ t in (0 : ℝ)..β, v t := by
-  rw [orderedSimplexIntegral_cast h, orderedSimplexIntegral_succ]
+  have _hboundary : IntervalIntegrable (fun t => orderedSimplexIntegral k t (fun rest =>
+      F (fun i => (Fin.cons t rest : Fin (k + 1) → ℝ) (Fin.cast h i)))) volume 0 β :=
+    hi.congr (fun t _ => hv t)
+  rw [orderedSimplexIntegral_cast h, orderedSimplexIntegral_succ k β
+    (fun τ => F (fun i => τ (Fin.cast h i))) _hboundary]
   exact intervalIntegral.integral_congr fun t _ => (hv t).symm
 
 private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n)
-    (β : ℝ) (f : (Fin 0 → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) :
+    (β : ℝ) (f : (Fin 0 → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) (hg : MeasurableLocallyBounded g) :
     orderedSimplexIntegral (0 + n) β (σ.integrand f g) =
       f Fin.elim0 * orderedSimplexIntegral n β g := by
   rw [orderedSimplexIntegral_cast (Nat.zero_add n) β (σ.integrand f g)]
@@ -154,10 +164,10 @@ private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n
       · apply congrArg g
         funext j
         exact congrArg τ (σ.strictMonoRight.fin_cast_apply (Nat.zero_add n) j)
-    _ = _ := orderedSimplexIntegral_smul n β _ g
+    _ = _ := orderedSimplexIntegral_smul n β _ g hg
 
 private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 0)
-    (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin 0 → ℝ) → ℂ) :
+    (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin 0 → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
     orderedSimplexIntegral (m + 0) β (σ.integrand f g) =
       orderedSimplexIntegral m β f * g Fin.elim0 := by
   rw [orderedSimplexIntegral_cast (Nat.add_zero m) β (σ.integrand f g)]
@@ -173,7 +183,7 @@ private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 
         exact congrArg τ (σ.strictMonoLeft.fin_cast_apply (Nat.add_zero m) i)
       · apply congrArg g
         exact Subsingleton.elim _ _
-    _ = _ := (orderedSimplexIntegral_smul m β _ f).trans (mul_comm _ _)
+    _ = _ := (orderedSimplexIntegral_smul m β _ f hf).trans (mul_comm _ _)
 
 /-- The finite sum of explicit binary-shuffle contributions equals the product of the two local
 ordered-simplex integrals under measurable local boundedness. -/
@@ -182,17 +192,12 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
       MeasurableLocallyBounded f → MeasurableLocallyBounded g →
       (∑ σ : SlotShuffle m n, orderedSimplexIntegral (m + n) β (σ.integrand f g)) =
         orderedSimplexIntegral m β f * orderedSimplexIntegral n β g
-  | 0, n, β, f, g, _hf, _hg => by
-      simp [orderedSimplexIntegral_zero_left, card_eq_choose]
-  | m + 1, 0, β, f, g, _hf, _hg => by
-      simp [orderedSimplexIntegral_zero_right, card_eq_choose]
+  | 0, n, β, f, g, _hf, hg => by
+      simp [fun σ => orderedSimplexIntegral_zero_left σ β f g hg, card_eq_choose]
+  | m + 1, 0, β, f, g, hf, _hg => by
+      simp [fun σ => orderedSimplexIntegral_zero_right σ β f g hf, card_eq_choose]
   | m + 1, n + 1, β, f, g, hf, hg => by
       rw [sum_succ_succ]
-      have left (σ : SlotShuffle m (n + 1)) := integral_of_boundary (by lia) β
-        (fun t => orderedSimplexIntegral_consLeft_boundary σ t f g)
-      have right (σ : SlotShuffle (m + 1) n) := integral_of_boundary (by lia) β
-        (fun t => orderedSimplexIntegral_consRight_boundary σ t f g)
-      simp_rw [left, right]
       have hleft := fun t : ℝ =>
         sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
           m (n + 1) t (fun rest => f (Fin.cons t rest)) g (hf.finCons t) hg
@@ -213,6 +218,11 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
         simp_rw [orderedSimplexIntegral_consRight_boundary]
         exact ((measurableLocallyBounded_slotShuffleIntegrand (consRight σ) f g hf hg).comp_finCoordinateSelection
           (Fin.cast (by lia))).intervalIntegrable_orderedSimplexIntegral_boundary β
+      have left (σ : SlotShuffle m (n + 1)) := integral_of_boundary (by lia) β
+        (fun t => orderedSimplexIntegral_consLeft_boundary σ t f g) (hIntLeft σ)
+      have right (σ : SlotShuffle (m + 1) n) := integral_of_boundary (by lia) β
+        (fun t => orderedSimplexIntegral_consRight_boundary σ t f g) (hIntRight σ)
+      simp_rw [left, right]
       rw [orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable m n β f g
         (hf.intervalIntegrable_orderedSimplexIntegral_boundary β)
         (hg.intervalIntegrable_orderedSimplexIntegral_boundary β)]

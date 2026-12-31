@@ -98,9 +98,8 @@ theorem commutatorSusceptibility_oneParticleFock
   rw [← map_sub, LinearIsometry.inner_map_map]
 
 /-- The full-Fock susceptibility of any normalized one-particle state
-equals the original one-particle susceptibility. This is a pointwise
-kernel identity and hence a transform identity, without an eigenbasis,
-stationarity, or a positive-rate assumption on the totalized integral. -/
+equals the original one-particle susceptibility at a positive switching rate.
+The pointwise kernel identity requires neither stationarity nor an eigenbasis. -/
 theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (one : BoundedFreeSystem (EuclideanSpace ℂ Site))
     (many : BoundedFreeSystem (Common.FiniteHilbertFock (Occupation Site)))
@@ -108,15 +107,26 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock
     (hhbar : many.hbar = one.hbar)
     (ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1))
     (A B : EuclideanSpace ℂ Site →L[ℂ] EuclideanSpace ℂ Site)
-    (ω η : ℝ) :
+    (ω η : ℝ) (hη : 0 < η) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).expectation
-      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
+      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η
+      (adiabaticIntegrable_of_bounded_pos many _ _ _ _ _ hη).integrable =
       adiabaticFrequencyDomainSusceptibility (freePropagatorGroup one) one.hbar
-        (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η := by
-  simp only [adiabaticFrequencyDomainSusceptibility, adiabaticFrequencySusceptibilityIntegrand,
-    retardedSusceptibility, commutatorSusceptibility_oneParticleFock one many hH hhbar ψ A B]
+        (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η
+        (adiabaticIntegrable_of_bounded_pos one _ _ _ _ _ hη).integrable := by
+  have hm := (adiabaticIntegrable_of_bounded_pos many
+    (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
+      (oneParticleFockState (Site := Site) ψ)).expectation
+    (finiteSecondQuantization A) (finiteSecondQuantization B) ω η hη).integrable
+  have ho := (adiabaticIntegrable_of_bounded_pos one
+    (QuantumTheory.pure (H := EuclideanSpace ℂ Site) ψ).expectation A B ω η hη).integrable
+  unfold adiabaticFrequencyDomainSusceptibility
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards with t
+  simp only [adiabaticFrequencySusceptibilityIntegrand, retardedSusceptibility,
+    commutatorSusceptibility_oneParticleFock one many hH hhbar ψ A B]
 
 /-- The full-Fock fixed-rate mixed susceptibility of a single-electron
 state is the existing finite one-particle Lehmann table, for a supplied
@@ -139,13 +149,14 @@ theorem adiabaticFrequencyDomainSusceptibility_oneParticleFock_eq_finiteLehmannT
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup many) many.hbar
       (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
         (oneParticleFockState (Site := Site) ψ)).expectation
-      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η =
+      (finiteSecondQuantization A) (finiteSecondQuantization B) ω η
+      (adiabaticIntegrable_of_bounded_pos many _ _ _ _ _ hη).integrable =
       finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data A B) := by
   intro ψ
   have hρ : eigenbasisDensityOperator one data = QuantumTheory.pure ψ := by
     apply QuantumTheory.DensityOperator.eq_pure_of_apply_eq_self
     simp only [ψ, eigenbasisDensityOperator_apply_basis, hoccupied, Complex.ofReal_one, one_smul]
-  rw [adiabaticFrequencyDomainSusceptibility_oneParticleFock one many hH hhbar,
+  rw [adiabaticFrequencyDomainSusceptibility_oneParticleFock one many hH hhbar ψ A B ω η hη,
     ← hρ,
     finiteLehmannTableResponse_ofEigenbasis]
   exact adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_lehmannSeries
@@ -168,13 +179,14 @@ theorem displacementConductivity_oneParticleFock_eq_finiteLehmannTable
     let ψ : ↥(Metric.sphere (0 : EuclideanSpace ℂ Site) 1) :=
       ⟨data.basis occupied, by simpa only [Metric.mem_sphere, dist_zero_right] using
         data.basis.orthonormal.1 occupied⟩
-    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+    QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
       (ResponseChannel.infiniteTimeAdiabaticResponse
         (ResponseChannel.ofDisplacement many.hbar many.hamiltonian.1
           (finiteSecondQuantization D) (finiteSecondQuantization B) 1)
         (freePropagatorGroup many) many.hbar
         (QuantumTheory.pure (H := Common.FiniteHilbertFock (Occupation Site))
-          (oneParticleFockState (Site := Site) ψ)).expectation ω η) =
+          (oneParticleFockState (Site := Site) ψ)).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag) =
       -finiteLehmannTableResponse one.hbar ω η (finiteLehmannTableOfEigenbasis one data D B) /
         (volume.volume : ℂ) := by
   intro ψ

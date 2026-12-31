@@ -55,7 +55,8 @@ def continuumBornPauliGreenDenominator
 /-- Identity coefficient of the Born-dressed Pauli propagator. -/
 def continuumBornPauliGreenScalarCoefficient
     (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
+    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
+    (_hden : continuumBornPauliGreenDenominator side v m px py probeEnergy disorderStrength hbar ≠ 0) : ℂ :=
   (continuumBornPauliGreenDenominator
       side v m px py probeEnergy disorderStrength hbar)⁻¹ *
     continuumBornEffectiveEnergy side v probeEnergy disorderStrength hbar
@@ -63,7 +64,8 @@ def continuumBornPauliGreenScalarCoefficient
 /-- Direction-indexed Pauli-vector coefficient of the Born-dressed propagator. -/
 def continuumBornPauliGreenPauliCoefficient
     (axis : PauliAxis) (side : SpectralSide)
-    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar] : ℂ :=
+    (v m px py probeEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
+    (_hden : continuumBornPauliGreenDenominator side v m px py probeEnergy disorderStrength hbar ≠ 0) : ℂ :=
   (continuumBornPauliGreenDenominator
       side v m px py probeEnergy disorderStrength hbar)⁻¹ *
     InternalSpace.pauliAxisComponent axis

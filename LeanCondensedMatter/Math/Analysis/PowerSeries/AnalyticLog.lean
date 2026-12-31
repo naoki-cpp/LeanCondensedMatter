@@ -34,8 +34,12 @@ theorem taylorSeries_clog {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) (hF0 : F 0
     rw [hF0]
     exact Complex.one_mem_slitPlane
   have hZ : constantCoeff (taylorSeries F) = 1 := (constantCoeff_taylorSeries F).trans hF0
+  have hdF : ∀ᶠ z in 𝓝 (0 : ℂ), DifferentiableAt ℂ F z :=
+    hF.eventually_analyticAt.mono fun _ h => h.differentiableAt
+  have _hdG : ∀ᶠ z in 𝓝 (0 : ℂ), DifferentiableAt ℂ G z :=
+    (hF.clog hslit).eventually_analyticAt.mono fun _ h => h.differentiableAt
   have hderiv : deriv G * F =ᶠ[𝓝 (0 : ℂ)] deriv F := by
-    filter_upwards [hF.eventually_analyticAt.mono (fun _ h => h.differentiableAt),
+    filter_upwards [hdF,
       hF.continuousAt.eventually (Complex.isOpen_slitPlane.mem_nhds hslit)] with z hz hs
     have _hne := Complex.slitPlane_ne_zero hs
     exact (congrArg (· * F z) (hz.hasDerivAt.clog hs).deriv).trans

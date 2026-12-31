@@ -69,6 +69,8 @@ private theorem norm_green_le_of_scbaShift_mul_eq_one
     (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
     (hG : scbaShift H₀ side energy broadening selfEnergy * G = 1) :
     ‖G‖ ≤ |side.regulator broadening|⁻¹ := by
+  have _habs : |(spectralParameter side energy broadening).im| ≠ 0 :=
+    abs_ne_zero.mpr (by simpa only [spectralParameter_im] using hγ)
   simpa only [spectralParameter_im] using
     (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
       H₀.1 selfEnergy G H₀.2
@@ -230,12 +232,13 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
       |side.regulator broadening|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment +
         2 * |side.regulator broadening|⁻¹ ^ 5 * ‖ensemble.secondMoment‖ ^ 2 := by
   let γ := side.regulator broadening
+  have hγ : γ ≠ 0 := side.regulator_ne_zero (ne_of_gt solution.broadening_pos)
+  have _hwidth : |side.regulator broadening| ≠ 0 := abs_ne_zero.mpr hγ
   let B : ℝ := |γ|⁻¹
   let G₀ := ensemble.freeGreenOfRegulator energy γ
   let G := solution.green side
   let C := ensemble.secondMoment
   let P := G₀ + G₀ * C G₀ * G₀
-  have hγ : γ ≠ 0 := side.regulator_ne_zero (ne_of_gt solution.broadening_pos)
   have hfree : ‖G₀‖ ≤ B :=
     ensemble.norm_freeGreenOfRegulator_le energy γ hγ
   have hG : ‖G‖ ≤ B :=

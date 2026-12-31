@@ -1,4 +1,6 @@
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 set_option linter.style.header false
 
@@ -22,8 +24,27 @@ namespace QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson
 
 noncomputable section
 
-open MeasureTheory
+open MeasureTheory QuantumTheory.Transport
 open scoped Interval
+
+/-- At fixed radius the Green operators are trigonometric polynomials in the
+angle. The angular trace is therefore integrable independently of radial regularity. -/
+theorem intervalIntegrable_surfaceTrace
+    (measured source : Fin 2)
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    IntervalIntegrable (fun θ =>
+      surfaceTrace measured source e v m (p * Real.cos θ) (p * Real.sin θ)
+        probeEnergy broadening disorderStrength hbar pMax) volume 0 (2 * Real.pi) := by
+  have hG (s : SpectralSide) : Continuous (fun θ =>
+      finiteCutoffContinuumBornDysonGreenOperator s v m (p * Real.cos θ) (p * Real.sin θ)
+        probeEnergy broadening disorderStrength hbar pMax) := by
+    simp only [finiteCutoffContinuumBornDysonGreenOperator_polar_eq]
+    exact InternalSpace.continuous_polarPauliOperator _ _ _
+  apply Continuous.intervalIntegrable
+  simp only [surfaceTrace, sameSideVertexTraceRemainder]
+  exact (continuous_twoGreenVertexTraceKernel _ _ (hG .retarded) (hG .advanced)).sub
+    (continuous_const.mul ((continuous_twoGreenVertexTraceKernel _ _ (hG .retarded)
+      (hG .retarded)).add (continuous_twoGreenVertexTraceKernel _ _ (hG .advanced) (hG .advanced))))
 
 /-- Full polar-angle integral of the finite-`η` RA-dressed Středa surface trace bridge at fixed
 radial momentum for the requested measured/source pair. -/
@@ -42,11 +63,47 @@ def radialIntegrand
     (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   (p : ℂ) * angularTraceIntegral measured source e v m p probeEnergy broadening disorderStrength hbar pMax
 
+/-- The regulated Green matrices are continuous on the full momentum disk.
+Angular integration and the polar Jacobian preserve radial continuity. -/
+theorem intervalIntegrable_radialIntegrand
+    (measured source : Fin 2)
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    IntervalIntegrable (fun p =>
+      radialIntegrand measured source e v m p probeEnergy broadening disorderStrength hbar pMax)
+      volume 0 pMax := by
+  have hG (s : SpectralSide) : Continuous (fun z : ℝ × ℝ =>
+      finiteCutoffContinuumBornDysonGreenOperator s v m (z.1 * Real.cos z.2) (z.1 * Real.sin z.2)
+        probeEnergy broadening disorderStrength hbar pMax) := by
+    let L := (Matrix.toEuclideanCLM : Matrix2 ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert)).toAlgEquiv.toLinearEquiv.toLinearMap
+    have h := continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m probeEnergy
+      broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+    have hp : Continuous (fun z : ℝ × ℝ => ![z.1 * Real.cos z.2, z.1 * Real.sin z.2]) := by
+      apply continuous_pi
+      intro i
+      fin_cases i
+      · exact continuous_fst.mul (Real.continuous_cos.comp continuous_snd)
+      · exact continuous_fst.mul (Real.continuous_sin.comp continuous_snd)
+    have hL := L.continuous_of_finiteDimensional.comp (h.comp hp)
+    exact hL
+  apply Continuous.intervalIntegrable
+  unfold radialIntegrand
+  apply Complex.continuous_ofReal.mul
+  unfold angularTraceIntegral
+  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+  simp only [surfaceTrace, sameSideVertexTraceRemainder]
+  exact (continuous_twoGreenVertexTraceKernel _ _ (hG .retarded) (hG .advanced)).sub
+    (continuous_const.mul ((continuous_twoGreenVertexTraceKernel _ _ (hG .retarded)
+      (hG .retarded)).add (continuous_twoGreenVertexTraceKernel _ _ (hG .advanced) (hG .advanced))))
+
 /-- Finite-cutoff polar momentum integral of the finite-`η` pair-indexed Středa surface response
 before the Bastin/Středa trace prefactor and physical momentum-measure prefactor are attached. -/
 def momentumIntegral
     (measured source : Fin 2)
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
+  have _hi := intervalIntegrable_radialIntegrand measured source e v m probeEnergy broadening
+    disorderStrength hbar pMax hbroadening hdisorder hpMax
   ∫ p in (0 : ℝ)..pMax,
     radialIntegrand measured source e v m p probeEnergy broadening disorderStrength hbar pMax
 

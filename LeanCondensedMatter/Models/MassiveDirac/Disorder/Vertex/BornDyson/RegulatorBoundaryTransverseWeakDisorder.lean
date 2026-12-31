@@ -30,7 +30,10 @@ open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
 private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0) :
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary
         v m probeEnergy disorderStrength hbar pMax 1 *
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -39,8 +42,11 @@ private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
         v m probeEnergy disorderStrength hbar pMax 0 *
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
         1 0 v m probeEnergy disorderStrength hbar pMax := by
+  have _hweight := (continuousOn_bornDysonBoundaryRadialWeight v m probeEnergy disorderStrength hbar
+    pMax hden).intervalIntegrable (μ := volume)
   simp only [finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
-    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral]
+    fun i => finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral
+      i 0 v m probeEnergy disorderStrength hbar pMax hden]
   ring
 
 /-- At fixed cutoff beyond the metallic shell, the transverse zero-broadening current-rung
@@ -130,14 +136,19 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     field_simp [hvC, hgapC, hsumC, hquarticC]
   rw [htarget] at hclosed
   apply Tendsto.congr' ?_ hclosed
-  filter_upwards [self_mem_nhdsWithin, hxNe] with disorderStrength hdisorder hxNonzero
+  have hren := tendsto_finiteCutoffContinuumBornBoundaryRealRenormalization_disorder_zero v m probeEnergy hbar pMax
+  filter_upwards [self_mem_nhdsWithin, hxNe, hren.eventually (Iio_mem_nhds zero_lt_one)]
+    with disorderStrength hdisorder hxNonzero hrenorm
   have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt hdisorder
   have hcross :=
     currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
-      v m probeEnergy disorderStrength hbar pMax
+      v m probeEnergy disorderStrength hbar pMax (fun p _ =>
+        finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
+          v m p probeEnergy disorderStrength hbar pMax hvelocity hhbar
+          hdisorder hmetal hcutoff hrenorm)
   have hy := finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
-    v m probeEnergy disorderStrength hbar pMax hvelocity
+    v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
   rw [hy] at hcross
   have hcross' :
       ry disorderStrength * x disorderStrength =

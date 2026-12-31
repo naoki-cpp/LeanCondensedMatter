@@ -22,10 +22,16 @@ open scoped Topology Pointwise
 def momentumDisk (R : ℝ) : Set (Fin 2 → ℝ) :=
   Complex.measurableEquivPi '' Metric.closedBall (0 : ℂ) R
 
-/-- Cartesian momenta in a fixed disk whose two coordinates are multiples of `1/n`. -/
+/-- Cartesian momenta in a fixed disk whose two coordinates are multiples of `1/n`.
+The grid is empty when there is no positive mesh index. -/
 def cutoffMomentumGrid (R : ℝ) (n : ℕ) : Set (Fin 2 → ℝ) :=
-  momentumDisk R ∩ (n : ℝ)⁻¹ •
-    (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ))
+  momentumDisk R ∩ (if n = 0 then ∅ else (n : ℝ)⁻¹ •
+    (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ)))
+
+theorem cutoffMomentumGrid_eq (R : ℝ) {n : ℕ} (hn : n ≠ 0) :
+    cutoffMomentumGrid R n = momentumDisk R ∩ (n : ℝ)⁻¹ •
+      (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ)) := by
+  rw [cutoffMomentumGrid, ite_eq_right hn]
 
 /-- Centered Cartesian coordinates of a torus momentum label, in units of the
 mesh spacing `1/n`. At the Nyquist tie the positive representative is used. -/
@@ -48,6 +54,7 @@ private theorem abs_coord_le_of_mem_disk {p : Fin 2 → ℝ} {R : ℝ} (hp : p �
 
 private theorem centered_mem_grid {N : ℕ} (n : ℕ) (hn : 0 < n) (R : ℝ) (k : ZMod N × ZMod N)
     (hk : centeredMomentum n hn k ∈ momentumDisk R) : centeredMomentum n hn k ∈ cutoffMomentumGrid R n := by
+  rw [cutoffMomentumGrid_eq R hn.ne']
   refine ⟨hk, ?_⟩
   have h : ![(k.1.valMinAbs : ℝ), (k.2.valMinAbs : ℝ)] ∈
       Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) := by
@@ -71,6 +78,7 @@ private theorem centered_injective {N : ℕ} {n : ℕ} (hn : 0 < n) :
 private theorem exists_centered_of_mem_grid {N n : ℕ} [NeZero N] (hn : 0 < n) {R : ℝ}
     (hNyquist : 2 * R * (n : ℝ) < (N : ℝ)) {p : Fin 2 → ℝ}
     (hp : p ∈ cutoffMomentumGrid R n) : ∃ k : ZMod N × ZMod N, centeredMomentum n hn k = p := by
+  rw [cutoffMomentumGrid_eq R hn.ne'] at hp
   obtain ⟨v, hv, he⟩ := hp.2
   choose q hq using (mem_integer_span v).mp hv
   have coord (j : Fin 2) : (q j : ℝ) / n = p j := by
@@ -121,16 +129,31 @@ private theorem volume_frontier_momentumDisk (R : ℝ) : volume (frontier (momen
     (Complex.volume_preserving_equiv_pi.symm _).measure_preimage_equiv]
   exact measure_mono_null Metric.frontier_closedBall_subset_sphere (Measure.addHaar_sphere _ _ _)
 
-/-- The cutoff grid is finite, since every scalar dilation of the lattice has finite intersection with the disk. -/
-theorem finite_cutoffMomentumGrid (R : ℝ) (n : ℕ) :
-    (cutoffMomentumGrid R n).Finite := by
-  unfold cutoffMomentumGrid
-  generalize (n : ℝ)⁻¹ = c
+theorem integrableOn_momentumDisk {E : Type*} [NormedAddCommGroup E]
+    {f : (Fin 2 → ℝ) → E} (hf : Continuous f) (R : ℝ) :
+    IntegrableOn f (momentumDisk R) :=
+  hf.continuousOn.integrableOn_compact (isCompact_momentumDisk R)
+
+/-- A scalar dilation of the integer lattice meets a bounded disk in a finite set. -/
+instance (R c : ℝ) : Finite ↥(momentumDisk R ∩ c •
+    (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 2))) : Set (Fin 2 → ℝ))) := by
+  apply Set.Finite.to_subtype
   by_cases hc : c = 0
   · rw [hc]
     exact (Set.subsingleton_zero_smul_set _).finite.subset Set.inter_subset_right
   rw [← Submodule.coe_pointwise_smul, ZSpan.smul _ hc]
   exact ZSpan.setFinite_inter _ (isCompact_momentumDisk R).isBounded
+
+/-- Every cutoff grid is finite. -/
+theorem finite_cutoffMomentumGrid (R : ℝ) (n : ℕ) :
+    (cutoffMomentumGrid R n).Finite := by
+  by_cases hn : n = 0
+  · simp [cutoffMomentumGrid, hn]
+  rw [cutoffMomentumGrid_eq R hn]
+  exact Set.finite_coe_iff.mp inferInstance
+
+instance (R : ℝ) (n : ℕ) : Finite (cutoffMomentumGrid R n) :=
+  (finite_cutoffMomentumGrid R n).to_subtype
 
 /-- With cell area `1/n²`, an unweighted complex-valued disk mesh converges to
 the two-dimensional Lebesgue integral. The same result applies in displacement coordinates. -/
@@ -147,6 +170,8 @@ theorem tendsto_cutoffMomentumGrid_integral (R : ℝ) (f : (Fin 2 → ℝ) → �
   rw [← setIntegral_re_add_im (hf.continuousOn.integrableOn_compact hs)]
   apply h.congr'
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  simp only [Function.comp_apply]
+  rw [← cutoffMomentumGrid_eq R hn.ne']
   letI := (finite_cutoffMomentumGrid R n).fintype
   have hsum := (hasSum_fintype (fun k : cutoffMomentumGrid R n => f k)).summable
   change ((↑((∑' k : cutoffMomentumGrid R n, (f k).re) / (n : ℝ) ^ Fintype.card (Fin 2)) : ℂ) +
@@ -164,35 +189,69 @@ theorem integral_momentumDisk_eq_polar (R : ℝ) (hR : 0 ≤ R)
   have hg : Continuous g := by
     dsimp [g, polarPoint2D]
     fun_prop (disch := assumption)
-  rw [momentumDisk, Complex.volume_preserving_equiv_pi.setIntegral_image_emb
-    Complex.measurableEquivPi.measurableEmbedding, ← integral_indicator Metric.isClosed_closedBall.measurableSet,
-    ← Complex.integral_comp_polarCoord_symm]
+  let B := Metric.closedBall (0 : ℂ) R
+  have _hdisk : Integrable f (volume.restrict (Complex.measurableEquivPi '' B)) :=
+    integrableOn_momentumDisk hf R
+  have he : Continuous Complex.measurableEquivPi :=
+    Complex.basisOneI.equivFun.toContinuousLinearEquiv.continuous
+  have hB : Integrable (fun z => f (Complex.measurableEquivPi z)) (volume.restrict B) :=
+    (hf.comp he).continuousOn.integrableOn_compact (isCompact_closedBall _ _)
+  have _hi := (integrable_indicator_iff Metric.isClosed_closedBall.measurableSet).2 hB
   let cut : Set (ℝ × ℝ) := {q | q.1 ≤ R}
   have hcut : MeasurableSet cut := measurable_fst measurableSet_Iic
   have hh : polarCoord.target ∩ cut = Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi := by
     ext q
     simp [polarCoord_target, cut, and_assoc, and_comm, and_left_comm]
+  have heq (q : ℝ × ℝ) (hq : q ∈ polarCoord.target) :
+      q.1 • B.indicator (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q) =
+        cut.indicator g q := by
+    have hpos : 0 < q.1 := hq.1
+    have hmem : Complex.polarCoord.symm q ∈ Metric.closedBall (0 : ℂ) R ↔ q.1 ≤ R := by
+      simp [Metric.mem_closedBall, abs_of_pos hpos]
+    by_cases hc : q.1 ≤ R
+    · rw [Set.indicator_of_mem (hmem.mpr hc), Set.indicator_of_mem (show q ∈ cut from hc)]
+      change q.1 • f (polarPoint2D q.1 q.2) = (q.1 : ℂ) * f (polarPoint2D q.1 q.2)
+      exact RCLike.real_smul_eq_coe_mul _ _
+    · rw [Set.indicator_of_notMem (mt hmem.mp hc),
+        Set.indicator_of_notMem (show q ∉ cut from hc), smul_zero]
+  have hprod : Integrable g (volume.restrict (Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi)) := by
+    apply (hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    exact Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioo_subset_Icc_self
+  have hinter : Integrable g (volume.restrict (polarCoord.target ∩ cut)) := by
+    rw [hh]
+    exact hprod
+  have hgcut : Integrable (cut.indicator g) (volume.restrict polarCoord.target) := by
+    rw [integrable_indicator_iff hcut, IntegrableOn, Measure.restrict_restrict hcut, Set.inter_comm]
+    exact hinter
+  have _hp : Integrable (fun q : ℝ × ℝ =>
+      q.1 • B.indicator (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q))
+      (volume.restrict polarCoord.target) :=
+    hgcut.congr ((ae_restrict_mem polarCoord.open_target.measurableSet).mono fun q hq => (heq q hq).symm)
+  have _hangle (p a b : ℝ) : IntervalIntegrable (fun θ => g (p, θ)) volume a b :=
+    (hg.comp (continuous_const.prodMk continuous_id)).intervalIntegrable _ _
+  have _hradial : IntervalIntegrable (fun p => ∫ θ in (0 : ℝ)..(2 * Real.pi), g (p, θ)) volume 0 R := by
+    apply Continuous.intervalIntegrable
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    exact hg
+  have _hradialIoc := _hradial.1
+  have _hangleIoc (p : ℝ) := (_hangle p (-Real.pi) Real.pi).1
+  have _hin (p : ℝ) : Integrable (fun θ => g (p, θ)) (volume.restrict (Set.Ioo (-Real.pi) Real.pi)) :=
+    ((hg.comp (continuous_const.prodMk continuous_id)).integrableOn_Icc).mono_set Set.Ioo_subset_Icc_self
+  have _ho : Integrable (fun p => ∫ θ in Set.Ioo (-Real.pi) Real.pi, g (p, θ))
+      (volume.restrict (Set.Ioc (0 : ℝ) R)) := by
+    apply Integrable.integral_prod_left (f := g)
+    rw [Measure.prod_restrict]
+    exact hprod
+  rw [momentumDisk, Complex.volume_preserving_equiv_pi.setIntegral_image_emb
+    Complex.measurableEquivPi.measurableEmbedding, ← integral_indicator Metric.isClosed_closedBall.measurableSet,
+    ← Complex.integral_comp_polarCoord_symm]
   calc
-    _ = ∫ q in polarCoord.target, cut.indicator g q := by
-      apply setIntegral_congr_fun polarCoord.open_target.measurableSet
-      intro q hq
-      change q.1 • (Metric.closedBall (0 : ℂ) R).indicator
-        (fun x => f (Complex.measurableEquivPi x)) (Complex.polarCoord.symm q) = cut.indicator g q
-      have hpos : 0 < q.1 := hq.1
-      have hmem : Complex.polarCoord.symm q ∈ Metric.closedBall (0 : ℂ) R ↔ q.1 ≤ R := by
-        simp [Metric.mem_closedBall, abs_of_pos hpos]
-      by_cases hc : q.1 ≤ R
-      · rw [Set.indicator_of_mem (hmem.mpr hc), Set.indicator_of_mem (show q ∈ cut from hc)]
-        change q.1 • f (polarPoint2D q.1 q.2) = (q.1 : ℂ) * f (polarPoint2D q.1 q.2)
-        exact RCLike.real_smul_eq_coe_mul _ _
-      · rw [Set.indicator_of_notMem (mt hmem.mp hc),
-          Set.indicator_of_notMem (show q ∉ cut from hc), smul_zero]
+    _ = ∫ q in polarCoord.target, cut.indicator g q :=
+      setIntegral_congr_fun polarCoord.open_target.measurableSet heq
     _ = ∫ q in Set.Ioc (0 : ℝ) R ×ˢ Set.Ioo (-Real.pi) Real.pi, g q := by
       rw [setIntegral_indicator hcut, hh]
     _ = ∫ p in Set.Ioc (0 : ℝ) R, ∫ θ in Set.Ioo (-Real.pi) Real.pi, g (p, θ) := by
-      apply setIntegral_prod
-      apply (hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      exact Set.prod_mono Set.Ioc_subset_Icc_self Set.Ioo_subset_Icc_self
+      exact setIntegral_prod g hprod
     _ = _ := by
       rw [intervalIntegral.integral_of_le hR]
       apply setIntegral_congr_fun measurableSet_Ioc

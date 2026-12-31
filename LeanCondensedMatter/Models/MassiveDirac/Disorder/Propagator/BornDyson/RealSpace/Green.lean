@@ -130,7 +130,7 @@ theorem finiteCutoffContinuumBornDysonAngularGreenEntryKernel_eq_spinRotation
 Green matrix reduces entrywise to the canonical `K0`/`K1` channels.
 This is the full-angle counterpart of the existing radial-axis identity
 and does not assume an SO(2) rotation law. -/
-theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral
+private theorem realSpaceGreen_polar
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius angle : ℝ)
     (i j : Fin 2) :
@@ -138,7 +138,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
         side v m probeEnergy broadening disorderStrength hbar pMax
         (polarPoint2D radius angle) i j =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
+        polarIntegral pMax fun p =>
           finiteCutoffContinuumBornDysonAngularGreenEntryKernel
             side v m probeEnergy broadening disorderStrength hbar pMax radius angle p i j := by
   let data := fun p : ℝ =>
@@ -178,8 +178,25 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angul
     entryHarmonics, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply, harmonics, data,
     finiteCutoffContinuumBornDysonRadialPauliData, Matrix.zero_apply,
     smul_eq_mul] using
-    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics AngularHarmonics.quadraticModes
+    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics_extended AngularHarmonics.quadraticModes
       hbar pMax radius angle (entryHarmonics i j))
+
+/-- The angular kernel gives the actual integral for every integrable entry. -/
+theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral
+    (side : SpectralSide)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius angle : ℝ)
+    (i j : Fin 2)
+    (hi : IntervalIntegrable (fun p => finiteCutoffContinuumBornDysonAngularGreenEntryKernel
+      side v m probeEnergy broadening disorderStrength hbar pMax radius angle p i j)
+      MeasureTheory.volume 0 pMax) :
+    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
+        side v m probeEnergy broadening disorderStrength hbar pMax
+        (polarPoint2D radius angle) i j =
+      (momentumMeasurePrefactor hbar : ℂ) *
+        ∫ p in (0 : ℝ)..pMax,
+          finiteCutoffContinuumBornDysonAngularGreenEntryKernel
+            side v m probeEnergy broadening disorderStrength hbar pMax radius angle p i j := by
+  rw [realSpaceGreen_polar, polarIntegral_eq_integral hi]
 
 /-- The radial-axis Green matrix follows by setting the polar angle to zero in the
 full-angle Fourier representation, using the same K0/K1 entry kernels. -/
@@ -192,11 +209,10 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq
       finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax radius := by
   ext i j
-  rw [finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral,
-    finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral]
-  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
-  apply intervalIntegral.integral_congr
-  intro p _
+  rw [realSpaceGreen_polar,
+    finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix]
+  apply congrArg (fun f => (momentumMeasurePrefactor hbar : ℂ) * polarIntegral pMax f)
+  funext p
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonAngularGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
@@ -241,14 +257,14 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
   have hpoint0 (p : ℝ) : angular 0 p = base p := by
     simpa only [neg_zero, hU0, one_mul, mul_one] using hpoint 0 p
   ext i j
-  rw [finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral,
+  rw [realSpaceGreen_polar,
     inPlaneSpinRotation_conjugate_apply,
-    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_angularKernel_integral]
+    realSpaceGreen_polar]
   change (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-      (∫ p in (0 : ℝ)..pMax, angular angle p i j) =
+      (polarIntegral pMax fun p => angular angle p i j) =
     inPlaneSpinRotation angle i i *
       ((((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax, angular 0 p i j) *
+        polarIntegral pMax fun p => angular 0 p i j) *
       inPlaneSpinRotation (-angle) j j
   have hentry (p : ℝ) :
       angular angle p i j = inPlaneSpinRotation angle i i * angular 0 p i j *
@@ -257,7 +273,7 @@ theorem finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radia
     rw [inPlaneSpinRotation_conjugate_apply, ← hpoint0 p] at h
     exact h
   simp_rw [hentry]
-  rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
+  rw [polarIntegral_mul_const, polarIntegral_const_mul]
   ring
 
 end

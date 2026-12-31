@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
 
 set_option linter.style.header false
@@ -85,6 +86,27 @@ def weightedCrossedOrientationError (d : GaussianCrossedDiagram)
     ![J .advanced 0, J .retarded 1] r -
     finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m E η W ℏ P r)
 
+/-- Both trace orientations are continuous in displacement on the regulated domain. -/
+theorem continuous_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    Continuous (weightedCrossedOrientationError d v m E η W ℏ P) := by
+  let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W ℏ P
+  let F := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W ℏ P
+  let J s i := finiteCutoffContinuumBornDysonFourierVertex s
+    (F • InternalSpace.inPlanePauli i) v m E η W ℏ P
+  have hG (s : SpectralSide) : Continuous (G s) :=
+    continuous_bornDysonRealSpaceGreen s v m E η W ℏ P hη hW hP
+  have hJ (s : SpectralSide) (i : Fin 2) : Continuous (J s i) :=
+    continuous_finiteCutoffContinuumBornDysonFourierVertex s _ v m E η W ℏ P hη hW hP
+  have hC := continuous_crossedTrace d G ![J .advanced 0, J .retarded 1] hG
+    (by
+      intro i
+      fin_cases i
+      · exact hJ .advanced 0
+      · exact hJ .retarded 1)
+  exact (hC.sub (continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+    d v m E η W ℏ P hη hW hP)).const_mul _
+
 /-- The error of the complete trace, weights and conjugate Ψ word included, tends
 uniformly to zero at fixed momentum cutoff. Uniformity alone does not imply an
 all-space integrated limit. -/
@@ -121,14 +143,15 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
       (show l ≤ nhds (0 : ℝ) from inf_le_left)
   obtain ⟨t, htε, htpos⟩ := ((ht.eventually (Iio_mem_nhds hε)).and
     (self_mem_nhdsWithin : ∀ᶠ t : ℝ in l, t ∈ Set.Ioi 0)).exists
-  have small (s : SpectralSide) : ∀ᶠ q in l.curry l, ∀ i j r,
+  have small (s : SpectralSide) : ∀ᶠ q in l.curry l, ∀ i j r, 0 ≤ q.1 →
       ‖((√q.1 : ℝ) : ℂ) * G q s r i j‖ ≤ t := by
     apply eventually_all.mpr
     intro i
     apply eventually_all.mpr
     intro j
     have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s i j hv hh hP hmetal hcut
-    filter_upwards [Metric.tendstoUniformly_iff.mp hg t htpos] with q h r
+    refine (Metric.tendstoUniformly_iff.mp hg t htpos).mp (hpos.mono ?_)
+    intro q hq h r _
     exact le_of_lt (by simpa only [dist_comm (0 : ℂ), dist_zero_right, G,
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix] using h r)
   filter_upwards [hx, hy, hpos, small .retarded, small .advanced] with q hX hY hW hG hA
@@ -141,12 +164,33 @@ theorem tendstoUniformly_weightedCrossedOrientationError (d : GaussianCrossedDia
   rw [eqJ]
   exact norm_weighted_crossed_sub_le d (G q .retarded) (G q .advanced)
     (J q .advanced 0) (J q .retarded 1) (J q .advanced 1) r q.1 hW a b t hX hY
-    (fun x i j => hG i j x) (fun x i j => hA i j x)
+    (fun x i j => hG i j x hW) (fun x i j => hA i j x hW)
+
+/-- A continuous displacement integrand is integrable on each angular slice,
+including the polar Jacobian. -/
+theorem intervalIntegrable_polar_angle {f : (Fin 2 → ℝ) → ℂ}
+    (hf : Continuous f) (ρ : ℝ) :
+    IntervalIntegrable (fun θ => (ρ : ℂ) * f (polarPoint2D ρ θ)) volume 0 (2 * Real.pi) :=
+  ((hf.comp (continuous_polarPoint2D (continuous_const (y := ρ)) continuous_id)).const_mul
+    (ρ : ℂ)).intervalIntegrable _ _
+
+/-- The angular integral of a continuous displacement integrand is integrable
+over each finite radius interval. -/
+theorem intervalIntegrable_polar_radius {f : (Fin 2 → ℝ) → ℂ}
+    (hf : Continuous f) (R : ℝ) :
+    IntervalIntegrable (fun ρ => ∫ θ in (0 : ℝ)..2 * Real.pi,
+      (ρ : ℂ) * f (polarPoint2D ρ θ)) volume 0 R := by
+  apply Continuous.intervalIntegrable
+  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+  exact (Complex.continuous_ofReal.comp continuous_fst).mul
+    (hf.comp (continuous_polarPoint2D continuous_fst continuous_snd))
 
 private theorem disk_le (f : (Fin 2 → ℝ) → ℂ) (R c : ℝ) (hR : 0 ≤ R)
-    (h : ∀ r, ‖f r‖ ≤ c) :
+    (hf : Continuous f) (h : ∀ r, ‖f r‖ ≤ c) :
     ‖∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi, (ρ : ℂ) * f (polarPoint2D ρ θ)‖ ≤
       R * (2 * Real.pi) * R * c := by
+  have _hi := intervalIntegrable_polar_radius hf R
+  have _ha := intervalIntegrable_polar_angle hf
   have hc : 0 ≤ c := (norm_nonneg _).trans (h 0)
   apply (intervalIntegral.norm_integral_le_of_norm_le_const (C := R * c * (2 * Real.pi)) ?_).trans_eq
   · rw [sub_zero, abs_of_nonneg hR]; ring
@@ -158,22 +202,30 @@ private theorem disk_le (f : (Fin 2 → ℝ) → ℂ) (R c : ℝ) (hR : 0 ≤ R)
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hρ.1.le]
   exact mul_le_mul hρ.2 (h _) (norm_nonneg _) hR
 
-private theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l : Filter Q}
+/-- Uniform convergence to zero controls the polar integral on every fixed disk
+once the integrands are eventually continuous. -/
+theorem tendsto_integral_polar_of_tendstoUniformly_zero {Q : Type*} {l : Filter Q}
     {f : Q → (Fin 2 → ℝ) → ℂ} {R : ℝ} (hR : 0 ≤ R)
-    (hu : TendstoUniformly f (fun _ => 0) l) :
+    (hu : TendstoUniformly f (fun _ => 0) l) (hf : ∀ᶠ q in l, Continuous (f q)) :
     Tendsto (fun q => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
       (ρ : ℂ) * f q (polarPoint2D ρ θ)) l (nhds 0) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
+  intro U hU
+  obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hU
   have _hc : R * (2 * Real.pi) * R + 1 ≠ 0 := by positivity
   let c := ε / (R * (2 * Real.pi) * R + 1)
   have hc : 0 < c := by dsimp [c]; positivity
-  filter_upwards [Metric.tendstoUniformly_iff.mp hu c hc] with q hq
-  rw [dist_zero_right]
-  apply lt_of_le_of_lt (disk_le _ R c hR (fun r => le_of_lt (by simpa [dist_comm (0 : ℂ)] using hq r))) _
+  refine (hf.and (Metric.tendstoUniformly_iff.mp hu c hc)).mono ?_
+  intro q h
+  have hfq := h.1
+  have hq := h.2
+  have _hi := intervalIntegrable_polar_radius hfq R
+  have _ha := intervalIntegrable_polar_angle hfq
+  apply hsub
+  rw [Metric.mem_ball, dist_zero_right]
+  apply lt_of_le_of_lt (disk_le _ R c hR hfq (fun r => le_of_lt (by simpa [dist_comm (0 : ℂ)] using hq r))) _
   have he : (R * (2 * Real.pi) * R + 1) * c = ε := by
     dsimp [c]; field_simp
-  linarith
+  exact lt_of_lt_of_eq (mul_lt_mul_of_pos_right (lt_add_one _) hc) he
 
 /-- On each *fixed* physical displacement disk the integrated X/Ψ orientation error
 vanishes after the ordered regulator limits. No estimate uniform in disk radius, no
@@ -187,8 +239,17 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
       (l.curry l) (nhds 0) := by
   letI : NeZero v := ⟨hv⟩
   intro l
+  have hc (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
+    continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hη.ne' hW.le hP
+  have _ha (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
+    intervalIntegrable_polar_angle (hc q hW hη)
+  have _hr (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
+    intervalIntegrable_polar_radius (hc q hW hη) R
   have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hv hh hP hmetal hcut
-  exact tendsto_integral_polar_of_tendstoUniformly_zero hR hu
+  refine tendsto_integral_polar_of_tendstoUniformly_zero hR hu ?_
+  have hpos : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+  filter_upwards [(hpos.prod_mk hpos).filter_mono curry_le_prod] with q hq
+  exact hc q hq.1 hq.2
 
 private def inPlaneLadderPauliSource (S : Fin 2 → ℂ) (i : Fin 2) : Matrix2 :=
   ((Matrix.planarRotationBlock S).transpose i 0) • InternalSpace.inPlanePauli 0 +
@@ -220,6 +281,22 @@ def weightedCrossedDressingError (d : GaussianCrossedDiagram) (side : Fin 2 → 
     (fun i => bornDysonFullDressedFourierCurrent (side i) i v m E η W ℏ P) r -
     gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
       (fun i => bornDysonDiagonalDressedFourierCurrent (side i) i v m E η W ℏ P) r)
+
+/-- The full and diagonal ladder traces vary continuously with displacement
+at nonzero regulator and nonnegative disorder and cutoff. -/
+theorem continuous_weightedCrossedDressingError (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide)
+    (v m E η W ℏ P : ℝ) [NeZero ℏ] (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    Continuous (weightedCrossedDressingError d side v m E η W ℏ P) := by
+  let U s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W ℏ P
+  let D i := bornDysonDiagonalDressedFourierCurrent (side i) i v m E η W ℏ P
+  let F i := bornDysonFullDressedFourierCurrent (side i) i v m E η W ℏ P
+  have hG (s : SpectralSide) : Continuous (U s) :=
+    continuous_bornDysonRealSpaceGreen s v m E η W ℏ P hη hW hP
+  have hF (i : Fin 2) : Continuous (F i) :=
+    continuous_finiteCutoffContinuumBornDysonFourierVertex (side i) _ v m E η W ℏ P hη hW hP
+  have hJ (i : Fin 2) : Continuous (D i) :=
+    continuous_finiteCutoffContinuumBornDysonFourierVertex (side i) _ v m E η W ℏ P hη hW hP
+  exact ((continuous_crossedTrace d U F hG hF).sub (continuous_crossedTrace d U D hG hJ)).const_mul _
 
 private theorem pauliSource_sub_eq_weighted
     (S : Fin 2 → ℂ) (F w : ℂ) (hw : w ≠ 0) (i : Fin 2) :
@@ -316,7 +393,8 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
       (finiteCutoffContinuumBornDysonFourierVertex_sub (side i) _ _ v m E q.2 q.1 ℏ P r
         hp.2.ne' hp.1.le hP).symm, show _ = (q.1 : ℂ) • A from h]
     exact congrArg (fun M : Matrix2 => M j k)
-      (finiteCutoffContinuumBornDysonFourierVertex_smul (side i) (q.1 : ℂ) A v m E q.2 q.1 ℏ P r)
+      (finiteCutoffContinuumBornDysonFourierVertex_smul (side i) (q.1 : ℂ) A v m E q.2 q.1 ℏ P r
+        hp.2.ne' hp.1.le hP)
   rw [he]
   exact (hqc (side i) A r j k).trans (mul_le_mul (le_max_right _ _)
     ((norm_inPlaneLadderPauliSource_le x y i).trans (hqb.trans (le_max_right _ _)))
@@ -362,14 +440,15 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
     simpa using H.continuousAt.tendsto.mono_left (show l ≤ nhds (0 : ℝ) from inf_le_left)
   obtain ⟨t, htε, htpos⟩ := ((ht.eventually (Iio_mem_nhds hε)).and
     (self_mem_nhdsWithin : ∀ᶠ t : ℝ in l, t ∈ Set.Ioi 0)).exists
-  have small (s : SpectralSide) : ∀ᶠ q in l.curry l, ∀ j k r,
+  have small (s : SpectralSide) : ∀ᶠ q in l.curry l, ∀ j k r, 0 ≤ q.1 →
       ‖(((√q.1 : ℝ) : ℂ) • G q s r) j k‖ ≤ t := by
     apply eventually_all.mpr
     intro j
     apply eventually_all.mpr
     intro k
     have hg := tendstoUniformly_sqrtDisorder_fourierGreen_ordered v m E ℏ P s j k hv hh hP hmetal hcut
-    filter_upwards [Metric.tendstoUniformly_iff.mp hg t htpos] with q h r
+    refine (Metric.tendstoUniformly_iff.mp hg t htpos).mp (hpos.mono ?_)
+    intro q hq h r _
     exact le_of_lt (by simpa only [dist_comm (0 : ℂ), dist_zero_right, G,
       Matrix.smul_apply, smul_eq_mul, finiteCutoffContinuumBornDysonRealSpaceGreenMatrix] using h r)
   filter_upwards [ha0, ha1, hb, hpos, hw1, small .retarded, small .advanced] with q h0 h1 hδ hW h1W hR hA
@@ -392,9 +471,9 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
   dsimp only
   apply lt_of_le_of_lt ((norm_add_le _ _).trans (add_le_add ?_ ?_)) htε
   · exact norm_crossed_le_of_entries d _ _ _ _ r (a + b) b t hU (hδ 1)
-      (fun x j k => hR j k x) (fun x j k => hA j k x)
+      (fun x j k => hR j k x hW.1.le) (fun x j k => hA j k x hW.1.le)
   · exact norm_crossed_le_of_entries d _ _ _ _ r b a t (hδ 0)
-      (fun x j k => (h1 x j k).trans (le_max_right _ _)) (fun x j k => hR j k x) (fun x j k => hA j k x)
+      (fun x j k => (h1 x j k).trans (le_max_right _ _)) (fun x j k => hR j k x hW.1.le) (fun x j k => hA j k x hW.1.le)
 
 /-- The full and diagonal-only dressings have the same ordered weak-disorder
 limit on every fixed displacement disk in the sense that their X/Ψ difference
@@ -410,8 +489,17 @@ theorem tendsto_integral_weightedCrossedDressingError (d : GaussianCrossedDiagra
       (l.curry l) (nhds 0) := by
   letI : NeZero v := ⟨hv⟩
   intro l
-  exact tendsto_integral_polar_of_tendstoUniformly_zero hR
-    (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hv hh hP hmetal hcut)
+  have hc (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
+    continuous_weightedCrossedDressingError d side v m E q.2 q.1 ℏ P hη.ne' hW.le hP
+  have _ha (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
+    intervalIntegrable_polar_angle (hc q hW hη)
+  have _hr (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
+    intervalIntegrable_polar_radius (hc q hW hη) R
+  refine tendsto_integral_polar_of_tendstoUniformly_zero hR
+    (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hv hh hP hmetal hcut) ?_
+  have hpos : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+  filter_upwards [(hpos.prod_mk hpos).filter_mono curry_le_prod] with q hq
+  exact hc q hq.1 hq.2
 
 end
 end QuantumTheory.Models.MassiveDirac

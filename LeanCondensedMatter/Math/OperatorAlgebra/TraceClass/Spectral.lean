@@ -34,13 +34,14 @@ theorem tsum_eigenvectorIndex_eq_tsum_mul_finrank {S : H →L[ℂ] H}
     ∑' a : EigenvectorIndex hcompact, a.1.1 =
       ∑' μ : { ν : ℝ // ν ≠ 0 },
         (Module.finrank ℂ (Module.End.eigenspace (S : H →ₗ[ℂ] H) (μ.1 : ℂ)) : ℝ) * μ.1 := by
-  have hsplit : ∑' a : EigenvectorIndex hcompact, a.1.1 =
-      ∑' (μ : { ν : ℝ // ν ≠ 0 }) (i : Fin (Module.finrank ℂ
-        (Module.End.eigenspace (S : H →ₗ[ℂ] H) (μ.1 : ℂ)))), (⟨μ, i⟩ : EigenvectorIndex hcompact).1.1 :=
-    hS.tsum_sigma
-  rw [hsplit]
-  refine tsum_congr fun μ => ?_
-  simp [tsum_fintype, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hsum : HasSum (fun μ : { ν : ℝ // ν ≠ 0 } =>
+      (Module.finrank ℂ (Module.End.eigenspace (S : H →ₗ[ℂ] H) (μ.1 : ℂ)) : ℝ) * μ.1)
+      (∑' a : EigenvectorIndex hcompact, a.1.1) := by
+    refine hS.hasSum.sigma fun μ => ?_
+    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using
+      (hasSum_fintype (fun _ : Fin (Module.finrank ℂ
+        (Module.End.eigenspace (S : H →ₗ[ℂ] H) (μ.1 : ℂ))) => μ.1))
+  exact hsum.tsum_eq.symm
 
 end ContinuousLinearMap
 

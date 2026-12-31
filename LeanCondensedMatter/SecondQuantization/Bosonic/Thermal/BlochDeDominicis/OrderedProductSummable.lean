@@ -38,13 +38,14 @@ private theorem orderedProduct_basisState_bound_aux
       Common.ladderProduct create annihilate fields (basisState n) = c • basisState m ∧
       particleNumber m ≤ particleNumber n + fields.length ∧
       ‖c‖ ≤ Real.sqrt ((particleNumber n + K : ℕ) : ℝ) ^ fields.length := by
+  have _hbound : (0 : ℝ) ≤ (particleNumber n : ℝ) + (K : ℝ) := by positivity
   induction fields with
   | nil => exact ⟨1, n, by simp, by simp, by simp⟩
   | cons field fields ih =>
     rw [List.length_cons] at hK ⊢
     obtain ⟨c, m, haction, hm, hc⟩ := ih (by omega)
     rw [orderedProduct_cons, LinearMap.comp_apply, haction, map_smul]
-    have step (x : ℝ) (hx : x ≤ ((particleNumber n + K : ℕ) : ℝ)) :
+    have step (x : ℝ) (_hx₀ : 0 ≤ x) (hx : x ≤ ((particleNumber n + K : ℕ) : ℝ)) :
         ‖c * (Real.sqrt x : ℂ)‖ ≤
           Real.sqrt ((particleNumber n + K : ℕ) : ℝ) ^ (fields.length + 1) := by
       rw [Complex.norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), pow_succ]
@@ -52,7 +53,7 @@ private theorem orderedProduct_basisState_bound_aux
     cases field with
     | creation i =>
       rw [show (LadderLabel.creation i).ladderOperator create annihilate = create i from rfl, create_basisState_eq, smul_smul]
-      refine ⟨_, _, rfl, ?_, step _ ?_⟩
+      refine ⟨_, _, rfl, ?_, step _ (by positivity) ?_⟩
       · rw [particleNumber_createOccupation]; omega
       · have := occupation_le_particleNumber m i
         exact_mod_cast (show m i + 1 ≤ particleNumber n + K by omega)
@@ -62,7 +63,7 @@ private theorem orderedProduct_basisState_bound_aux
       · rw [annihilate_basisState_of_zero hi]
         exact ⟨0, m, by simp, by omega, by rw [norm_zero]; positivity⟩
       rw [annihilate_basisState_eq, smul_smul]
-      refine ⟨_, _, rfl, ?_, step _ ?_⟩
+      refine ⟨_, _, rfl, ?_, step _ (by positivity) ?_⟩
       · have := particleNumber_removeOccupation_of_pos hi
         omega
       · have := occupation_le_particleNumber m i

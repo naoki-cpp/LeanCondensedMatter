@@ -62,7 +62,9 @@ theorem twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonP
     twoPointDysonSeries ε β μ g i j τ τ' =
       connectedTwoPointDysonSeries ε β μ g i j τ τ' *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
+          (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
+            (Common.ladderInteractionOn Finset.univ create annihilate
+              Common.NumberConservingVertexLabel.localLeg g)) := by
   unfold twoPointDysonSeries connectedTwoPointDysonSeries
   rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
       ε β μ hβ, insertionChemicalPotentialFactor_twoPoint,
@@ -77,7 +79,7 @@ theorem twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_no
         connectedTwoPointDysonCoefficient ε β μ g i j τ τ' m *
           PowerSeries.coeff (n - m)
             (PowerSeries.normalizeByConstantCoeff
-              (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ))
+              (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ))
                 β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
   have h := congrArg (PowerSeries.coeff n)
     (twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries

@@ -7,6 +7,8 @@ import LeanCondensedMatter.Math.Analysis.Calculus.EntrywiseIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
+import LeanCondensedMatter.Transport.Analysis.PolarFourier
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 
 set_option linter.style.header false
 
@@ -201,17 +203,33 @@ noncomputable def finiteCutoffContinuumBornDysonFourierVertex
             probeEnergy broadening disorderStrength hbar pMax) i j)
       r
 
+/-- The polar momentum symbol of a two-Green vertex is continuous at finite width. -/
+theorem continuous_bornDyson_polar_sandwich
+    (s t : SpectralSide) (V : Matrix2) (v m E η W hbar P : ℝ) [NeZero hbar] (i j : Fin 2)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    let G := fun u p θ => finiteCutoffContinuumBornDysonGreenMatrix u v m
+      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
+    Continuous (Function.uncurry fun p θ => (G s p θ * V * G t p θ) i j) := by
+  intro G
+  have hG (u : SpectralSide) : Continuous (fun q : ℝ × ℝ => G u q.1 q.2) := by
+    have hc := continuous_finiteCutoffContinuumBornDysonGreenMatrix u v m E η W hbar P hη hW hP
+    simpa only [Function.comp_def, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one,
+      G] using hc.comp (continuous_polarPoint2D continuous_fst continuous_snd)
+  have hv := ((hG s).mul (continuous_const (y := V))).mul (hG t)
+  exact (continuous_apply j).comp ((continuous_apply i).comp hv)
+
 /-- Constant vertex weights factor out before any trace or conjugation, also when the
 weight vanishes. In particular, diagonal ladder dressing is not a change of Fourier measure. -/
 theorem finiteCutoffContinuumBornDysonFourierVertex_smul
     (side : SpectralSide) (c : ℂ) (V : Matrix2)
-    (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ) (r : Fin 2 → ℝ) :
+    (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ) (r : Fin 2 → ℝ)
+    (_hη : η ≠ 0) (_hW : 0 ≤ W) (_hP : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonFourierVertex side (c • V) v m E η W hbar pMax r =
       c • finiteCutoffContinuumBornDysonFourierVertex side V v m E η W hbar pMax r := by
   ext i j
   simp only [finiteCutoffContinuumBornDysonFourierVertex, finiteCutoffMomentumPolarInverseFourier,
     mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul]
-  simp_rw [mul_left_comm _ c, intervalIntegral.integral_const_mul]
+  simp_rw [mul_left_comm _ c, polarIntegral_const_mul]
   exact mul_left_comm _ _ _
 
 /-- Even the clean massive Dirac propagator has a finite-regulator orientation defect
@@ -219,17 +237,22 @@ before Fourier transformation. At zero momentum the bare y-current difference is
 x-polarized, with numerator `−4mη` and the two resolvent denominators. This is a statement
 about the integrand, not a lower bound on the integrated Hall signal. -/
 theorem clean_zeroMomentum_yCurrent_orientation_defect
-    (v m E η hbar pMax : ℝ) [NeZero hbar] :
+    (v m E η hbar pMax : ℝ) [NeZero hbar] (hη : η ≠ 0) (hP : 0 ≤ pMax) :
     let G := fun s => finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax
     let D := fun s => finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax
     G .retarded * sigmaY * G .advanced - G .advanced * sigmaY * G .retarded =
       ((D .retarded)⁻¹ * (D .advanced)⁻¹ * (-4 * (m : ℂ) * η)) • sigmaX := by
   let D := fun s => finiteCutoffContinuumBornDysonDenominator s v m 0 0 E η 0 hbar pMax
+  have _hd (s : SpectralSide) : D s ≠ 0 :=
+    finiteCutoffContinuumBornDysonDenominator_ne_zero s v m 0 0 E η 0 hbar pMax hη le_rfl hP
+  have _hclean (s : SpectralSide) : pauliGreenDenominator s v m 0 0 E η ≠ 0 :=
+    pauliGreenDenominatorOfRegulator_ne_zero v m 0 0 E _ (s.regulator_ne_zero hη)
   let N := fun s => spectralParameter s E η • (1 : Matrix2) + (m : ℂ) • sigmaZ
   have hG (s : SpectralSide) :
       finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax = (D s)⁻¹ • N s := by
     simp [finiteCutoffContinuumBornDysonGreenMatrix, finiteCutoffContinuumBornDysonScalarCoefficient,
-      finiteCutoffContinuumBornDysonPauliCoefficient, pauliAxisComponent, N, D, smul_add,
+      finiteCutoffContinuumBornDysonPauliCoefficient, bornDysonReciprocal_of_ne_zero (_hclean s),
+      pauliAxisComponent, N, D, smul_add,
       smul_smul, finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
       -Complex.coe_smul]
   have hN : N .retarded * sigmaY * N .advanced - N .advanced * sigmaY * N .retarded =
@@ -255,13 +278,45 @@ private theorem fourierVertex_reflectedGreen
   fin_cases i <;> fin_cases j <;>
     simp [polarPauliMatrix, pauliX, pauliY, pauliZ, Real.sin_two_pi_sub, Real.cos_two_pi_sub]
 
+private theorem polarIntegral_reflect (P : ℝ) (f g : ℝ → ℝ → ℂ)
+    (hf : Continuous (Function.uncurry f)) (hg : Continuous (Function.uncurry g))
+    (he : ∀ p θ : ℝ, g p (2 * Real.pi - θ) = f p θ) :
+    (∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..(2 * Real.pi), f p θ) =
+      ∫ p in (0 : ℝ)..P, ∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ := by
+  have _hr := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (μ := volume) hg 0 (2 * Real.pi)
+  have _hl := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (μ := volume) hf 0 (2 * Real.pi)
+  apply intervalIntegral.integral_congr
+  intro p _
+  have hgc : Continuous (g p) := hg.comp ((continuous_const (y := p)).prodMk continuous_id)
+  have _hfr := hgc.comp ((continuous_const (y := 2 * Real.pi)).sub continuous_id)
+  have h : (∫ θ in (0 : ℝ)..(2 * Real.pi), g p (2 * Real.pi - θ)) =
+      ∫ θ in (0 : ℝ)..(2 * Real.pi), g p θ := by
+    simpa using (intervalIntegral.integral_comp_sub_left (f := g p)
+      (a := (0 : ℝ)) (b := 2 * Real.pi) (2 * Real.pi))
+  exact (intervalIntegral.integral_congr (fun θ _ => (he p θ).symm)).trans h
+
+private theorem polarInverseFourier_reflect (hbar P : ℝ) [NeZero hbar] (r : Fin 2 → ℝ)
+    (f g : ℝ → ℝ → ℂ) (hf : Continuous (Function.uncurry f)) (hg : Continuous (Function.uncurry g))
+    (he : ∀ p θ : ℝ, g p (2 * Real.pi - θ) = f p θ) :
+    finiteCutoffMomentumPolarInverseFourier hbar P f r =
+      finiteCutoffMomentumPolarInverseFourier hbar P g ![r 0, -r 1] := by
+  rw [finiteCutoffMomentumPolarInverseFourier_eq_integral _ _ _ _ hf,
+    finiteCutoffMomentumPolarInverseFourier_eq_integral _ _ _ _ hg]
+  apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
+  refine polarIntegral_reflect P _ _ (continuous_polarFourierIntegrand hbar r f hf)
+    (continuous_polarFourierIntegrand hbar ![r 0, -r 1] g hg) ?_
+  intro p θ
+  simp [he, dotProduct, Fin.sum_univ_two, polarPoint2D, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
+
 /-- Reversing the two Green legs of a massive-Dirac current requires transposing the vertex
 and the result, and reflecting the separation in the x axis. This is a transpose, **not**
 an adjoint: the phase stays positive and a complex dressing factor is not conjugated.
 There is no regulator limit, on-shell replacement, or discarded transverse harmonic. -/
 theorem finiteCutoffContinuumBornDysonFourierVertex_opposite
     (side : SpectralSide) (V : Matrix2) (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax : ℝ) (r : Fin 2 → ℝ) :
+    (pMax : ℝ) (r : Fin 2 → ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonFourierVertex side.opposite V v m E η W hbar pMax r =
       (finiteCutoffContinuumBornDysonFourierVertex side V.transpose v m E η W hbar pMax
         ![r 0, -r 1]).transpose := by
@@ -270,31 +325,16 @@ theorem finiteCutoffContinuumBornDysonFourierVertex_opposite
   have hG (s : SpectralSide) (p θ : ℝ) :
       G s p (2 * Real.pi - θ) = (G s p θ).transpose :=
     fourierVertex_reflectedGreen s v m E η W hbar pMax p θ
-  have hd (p θ : ℝ) :
-      dotProduct (polarPoint2D p (2 * Real.pi - θ)) ![r 0, -r 1] =
-        dotProduct (polarPoint2D p θ) r := by
-    simp [dotProduct, Fin.sum_univ_two, polarPoint2D, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
   ext i j
   change finiteCutoffMomentumPolarInverseFourier hbar pMax
     (fun p θ => (G side.opposite p θ * V * G side.opposite.opposite p θ) i j) r =
     finiteCutoffMomentumPolarInverseFourier hbar pMax
       (fun p θ => (G side p θ * V.transpose * G side.opposite p θ) j i) ![r 0, -r 1]
-  unfold finiteCutoffMomentumPolarInverseFourier
-  apply congrArg (((momentumMeasurePrefactor hbar : ℝ) : ℂ) * ·)
-  apply intervalIntegral.integral_congr
-  intro p _
-  let f θ := ((p : ℂ) * Complex.exp (Complex.I *
-    ((dotProduct (polarPoint2D p θ) ![r 0, -r 1] / hbar : ℝ) : ℂ))) *
-    (G side p θ * V.transpose * G side.opposite p θ) j i
-  have hf : (∫ θ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
-      ∫ θ in (0 : ℝ)..(2 * Real.pi), f θ := by
-    simpa using (intervalIntegral.integral_comp_sub_left (f := f)
-      (a := (0 : ℝ)) (b := 2 * Real.pi) (2 * Real.pi))
-  refine Eq.trans ?_ hf
-  apply intervalIntegral.integral_congr
-  intro θ _
-  dsimp only [f]
-  rw [hd, hG, hG, ← Matrix.transpose_mul, ← Matrix.transpose_mul]
+  apply polarInverseFourier_reflect
+  · exact continuous_bornDyson_polar_sandwich side.opposite side.opposite.opposite V v m E η W hbar pMax i j hη hW hP
+  · exact continuous_bornDyson_polar_sandwich side side.opposite V.transpose v m E η W hbar pMax j i hη hW hP
+  intro p θ
+  rw [hG, hG, ← Matrix.transpose_mul, ← Matrix.transpose_mul]
   simp [Matrix.mul_assoc]
 
 /-- Source-indexed finite-cutoff finite-`η` Gaussian-crossed real-space current block.
@@ -312,17 +352,14 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentB
       v m probeEnergy broadening disorderStrength hbar pMax • inPlanePauli source)
     v m probeEnergy broadening disorderStrength hbar pMax r
 
-/-- One-dimensional radial-kernel representation of the Gaussian crossed current block on the
-positive real-space radial axis. Only the zeroth, first-cosine, and second-cosine channels survive. -/
+/-- Restriction of the Gaussian crossed current block to the radial axis.
+Its entrywise kernel representation retains exactly the first three cosine channels. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
     (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ) : Matrix2 :=
-  fun i j =>
-    (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-      ∫ p in (0 : ℝ)..pMax,
-        finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-          source v m probeEnergy broadening disorderStrength hbar pMax radius p i j
+  finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
+    source v m probeEnergy broadening disorderStrength hbar pMax (polarPoint2D radius 0)
 
 /-- Scalar Pauli coefficient of a positive-radius Gaussian-crossed current block. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
@@ -494,20 +531,47 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pa
   ring_nf
   simp
 
-/-- Each entry of the Gaussian-crossed radial current block is the physical momentum-measure
-prefactor times the integral of its scalar radial kernel. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral
+private theorem continuous_radialCurrentEntryMatrix
     (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (pMax radius : ℝ)
-    (i j : Fin 2) :
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
-        source v m probeEnergy broadening disorderStrength hbar pMax radius i j =
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-            source v m probeEnergy broadening disorderStrength hbar pMax radius p i j := by
-  rfl
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    Continuous (fun p : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius p) :=
+  continuous_matrix fun i j =>
+    continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius
+      hbroadening hdisorder hpMax i j
+
+/-- The scalar projection of the regulated radial current kernel is continuous in momentum. -/
+theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
+    (source : Fin 2)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    Continuous (fun p : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
+      source v m probeEnergy broadening disorderStrength hbar pMax radius p) := by
+  let L := InternalSpace.pauliScalarCoefficient
+  have hentry := continuous_radialCurrentEntryMatrix
+    source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  exact (L.continuous_of_finiteDimensional.comp hentry).congr fun q =>
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient
+      source v m probeEnergy broadening disorderStrength hbar pMax radius q
+
+/-- The pauli projection of the regulated radial current kernel is continuous in momentum. -/
+theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+    (axis : PauliAxis) (source : Fin 2)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    Continuous (fun p : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+      axis source v m probeEnergy broadening disorderStrength hbar pMax radius p) := by
+  let L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient
+  have hentry := continuous_radialCurrentEntryMatrix
+    source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  exact (L.continuous_of_finiteDimensional.comp hentry).congr fun q =>
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliVectorCoefficient
+      axis source v m probeEnergy broadening disorderStrength hbar pMax radius q
 
 /-- Physical momentum-space radial kernel of the Gaussian-crossed current block at
 an arbitrary polar real-space angle. In addition to K0 and K1 it contains the
@@ -624,7 +688,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
         source v m probeEnergy broadening disorderStrength hbar pMax
         (polarPoint2D radius angle) i j =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
+        polarIntegral pMax fun p =>
           finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel
             source v m probeEnergy broadening disorderStrength hbar pMax
             radius angle p i j := by
@@ -681,7 +745,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     finiteCutoffContinuumBornDysonRadialPauliData,
     factor, coefficients, harmonics, entryHarmonics, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange, Finsupp.mapRange_apply,
     advanced, retarded] using
-    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics AngularHarmonics.quadraticModes
+    (finiteCutoffMomentumPolarInverseFourier_polarPoint2D_harmonics_extended AngularHarmonics.quadraticModes
       hbar pMax radius angle (entryHarmonics i j))
 
 
@@ -696,27 +760,46 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radia
         (polarPoint2D radius 0) =
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
         source v m probeEnergy broadening disorderStrength hbar pMax radius := by
-  ext i j
-  rw [finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral]
-  change
-    (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        (∫ p in (0 : ℝ)..pMax,
-          finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel
-            source v m probeEnergy broadening disorderStrength hbar pMax
-            radius 0 p i j) =
+  rfl
+
+/-- The radial-axis restriction integrates the scalar radial kernel entrywise,
+with the same zero extension as the full angular formula. -/
+theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral
+    (source : Fin 2)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
+    (pMax radius : ℝ)
+    (i j : Fin 2) :
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+        source v m probeEnergy broadening disorderStrength hbar pMax radius i j =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        (∫ p in (0 : ℝ)..pMax,
+        polarIntegral pMax fun p =>
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
-            source v m probeEnergy broadening disorderStrength hbar pMax
-            radius p i j)
-  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
-  apply intervalIntegral.integral_congr
-  intro p _
+            source v m probeEnergy broadening disorderStrength hbar pMax radius p i j := by
+  rw [← finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq,
+    finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral]
+  apply congrArg (fun f => (momentumMeasurePrefactor hbar : ℂ) * polarIntegral pMax f)
+  funext p
   simp [finiteCutoffContinuumBornDysonGaussianCrossedAngularCurrentEntryKernel,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel,
     polarFourierSum_quadratic, Finsupp.cosMode_mapRange, Finsupp.sinMode_mapRange,
     Finsupp.mapRange_apply, Matrix.entryLinearMap_apply,
     Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, mul_add]
+
+/-- In the regulated domain each entry is the integral of its radial harmonic kernel. -/
+theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_eq_integral
+    (source : Fin 2) (v m E η W ℏ : ℝ) [NeZero ℏ] (P r : ℝ)
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
+        source v m E η W ℏ P r =
+      fun i j => (momentumMeasurePrefactor ℏ : ℂ) *
+        ∫ p in (0 : ℝ)..P,
+          finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+            source v m E η W ℏ P r p i j := by
+  ext i j
+  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral,
+    polarIntegral_eq_integral
+      (intervalIntegrable_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel
+        source v m E η W ℏ P r hη hW hP i j)]
 
 /-- The exact finite-cutoff Gaussian-crossed real-space current is covariant
 under SO(2), including the oriented rotation of its Cartesian source index.
@@ -773,13 +856,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
   ext i j
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_eq_angularKernel_integral,
     inPlaneSpinRotation_conjugate_apply]
-  change prefactor * (∫ p in (0 : ℝ)..pMax, angular p i j) = _
+  change prefactor * polarIntegral pMax (fun p => angular p i j) = _
   have hradial (src : Fin 2) :
       finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
           src v m probeEnergy broadening disorderStrength hbar pMax radius i j =
-        prefactor * ∫ p in (0 : ℝ)..pMax, radial src p i j :=
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral
-      src v m probeEnergy broadening disorderStrength hbar pMax radius i j
+        prefactor * ∫ p in (0 : ℝ)..pMax, radial src p i j := by
+    rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_eq_integral
+      _ _ _ _ _ _ _ _ _ hbroadening hdisorder hpMax]
   have hentry (p : ℝ) :
       angular p i j = inPlaneSpinRotation angle i i *
         (if source = 0 then c * radial 0 p i j - s * radial 1 p i j
@@ -789,14 +872,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polar
     rw [inPlaneSpinRotation_conjugate_apply] at h
     split_ifs at h ⊢ <;> exact h
   simp_rw [hentry]
-  rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
+  rw [polarIntegral_mul_const, polarIntegral_const_mul]
   split_ifs
-  · rw [intervalIntegral.integral_sub ((hradialInt 0 i j).const_mul c)
+  · rw [polarIntegral_eq_integral (((hradialInt 0 i j).const_mul c).sub
+      ((hradialInt 1 i j).const_mul s)), intervalIntegral.integral_sub ((hradialInt 0 i j).const_mul c)
       ((hradialInt 1 i j).const_mul s),
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
     simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hradial]
     ring
-  · rw [intervalIntegral.integral_add ((hradialInt 0 i j).const_mul s)
+  · rw [polarIntegral_eq_integral (((hradialInt 0 i j).const_mul s).add
+      ((hradialInt 1 i j).const_mul c)), intervalIntegral.integral_add ((hradialInt 0 i j).const_mul s)
       ((hradialInt 1 i j).const_mul c),
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hradial]
@@ -840,7 +925,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
     Fin.sum_univ_two,
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_apply_eq_entryKernel_integral]
   change (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-    (∫ p in (0 : ℝ)..pMax, kernel (-radius) p i j) = _
+    polarIntegral pMax (fun p => kernel (-radius) p i j) = _
   simp_rw [hkernel]
   fin_cases i <;> fin_cases j <;>
     simp only [sigmaZ, InternalSpace.pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
@@ -885,7 +970,7 @@ justify diagonal dressing at leading weak disorder. This is not an equality of t
 quartic coefficient and a resummed weak-disorder conductivity. -/
 theorem gaussianCrossed_mixedOrientation_eq_ado_add_defect
     (diagram : GaussianCrossedDiagram) (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax : ℝ) (r : Fin 2 → ℝ) :
+    (pMax : ℝ) (r : Fin 2 → ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
     let G := fun s => finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E η W hbar pMax
     let F := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax
     let J := fun s => finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
@@ -910,8 +995,8 @@ theorem gaussianCrossed_mixedOrientation_eq_ado_add_defect
       finiteCutoffContinuumBornDysonFourierVertex .retarded (F • inPlanePauli 1)
         v m E η W hbar pMax ρ = -(J 1 ![ρ 0, -ρ 1]).transpose := by
     rw [show SpectralSide.retarded = SpectralSide.advanced.opposite by rfl,
-      finiteCutoffContinuumBornDysonFourierVertex_opposite, hV,
-      finiteCutoffContinuumBornDysonFourierVertex_smul]
+      finiteCutoffContinuumBornDysonFourierVertex_opposite _ _ _ _ _ _ _ _ _ _ hη hW hP, hV,
+      finiteCutoffContinuumBornDysonFourierVertex_smul _ _ _ _ _ _ _ _ _ _ _ hη hW hP]
     simp [J, finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock, F]
   exact crossedTrace_right_defect diagram _ _ J _ _ r hY
 
@@ -930,6 +1015,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoeffici
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
             source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
+  have _hc := continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarKernel
+    source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  unfold finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
+  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_eq_integral
+    _ _ _ _ _ _ _ _ _ hbroadening hdisorder hpMax]
   exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := InternalSpace.pauliScalarCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))
@@ -956,6 +1046,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
         ∫ p in (0 : ℝ)..pMax,
           finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
             axis source v m probeEnergy broadening disorderStrength hbar pMax radius p := by
+  have _hc := continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
+    axis source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  unfold finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+  rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_eq_integral
+    _ _ _ _ _ _ _ _ _ hbroadening hdisorder hpMax]
   exact LinearMap.prefactor_entrywise_intervalIntegral
     (L := (LinearMap.proj axis).comp InternalSpace.pauliVectorCoefficient)
     (prefactor := (((momentumMeasurePrefactor hbar : ℝ) : ℂ)))

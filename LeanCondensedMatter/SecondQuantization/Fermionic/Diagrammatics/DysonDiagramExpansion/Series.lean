@@ -92,7 +92,9 @@ noncomputable def partitionFunctionNormalizedSourceDysonSeries {r E : ℕ}
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   sourceDysonSeries ε β g externalLabel externalTime *
     (PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹
+      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
+        (Common.ladderInteractionOn Finset.univ create annihilate
+          Common.NumberConservingVertexLabel.localLeg g)))⁻¹
 
 /-- Order-`n` vacuum-free Wick diagrams with fixed external labels, weighted by
 the number of connected components that meet the external sector. -/

@@ -32,10 +32,7 @@ theorem hasDerivAt_totalProbability1D
     {s : Set ℝ} {bound : ℝ → ℝ}
     {ψ ψt : ℝ → ℝ → ℂ}
     (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable (fun x => probabilityDensityValue (ψ τ x)) volume)
-    (hDensityIntegrable : Integrable
-      (fun x => probabilityDensityValue (ψ t x)) volume)
+    (hDensity : ∀ τ, Integrable (fun x => probabilityDensityValue (ψ τ x)) volume)
     (hDensityRateMeas : AEStronglyMeasurable
       (fun x => probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x)) volume)
     (hBound : ∀ x, ∀ τ ∈ s,
@@ -44,12 +41,15 @@ theorem hasDerivAt_totalProbability1D
     (htime : ∀ x, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ) :
     HasDerivAt
-      (fun τ => totalProbability1D (ψ τ))
+      (fun τ => totalProbability1D (ψ τ) (hDensity τ))
       (∫ x, probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x)) t := by
+  have _hrate := hBoundIntegrable.mono' hDensityRateMeas
+    (Filter.Eventually.of_forall fun x => hBound x t (mem_of_mem_nhds hs))
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x => probabilityDensityValue (ψ τ x))
     (F' := fun τ x => probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x))
-    hs (Filter.Eventually.mono hs hDensityMeas) hDensityIntegrable hDensityRateMeas
+    hs (Filter.Eventually.of_forall fun τ => (hDensity τ).aestronglyMeasurable)
+    (hDensity t) hDensityRateMeas
     (Filter.Eventually.of_forall hBound) hBoundIntegrable
     (Filter.Eventually.of_forall fun x τ hτ =>
       hasDerivAt_probabilityDensityValue (htime x τ hτ))).2
@@ -61,10 +61,6 @@ theorem hasDerivAt_totalProbability1D_of_schrodinger_schwartz
     {s : Set ℝ} {bound : ℝ → ℝ}
     (ψ : ℝ → SchwartzMap ℝ ℂ) {ψt : ℝ → ℝ → ℂ} {potential : ℝ → ℝ}
     (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable (fun x => probabilityDensityValue (ψ τ x)) volume)
-    (hDensityIntegrable : Integrable
-      (fun x => probabilityDensityValue (ψ t x)) volume)
     (hDensityRateMeas : AEStronglyMeasurable
       (fun x => probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x)) volume)
     (hBound : ∀ x, ∀ τ ∈ s,
@@ -76,9 +72,13 @@ theorem hasDerivAt_totalProbability1D_of_schrodinger_schwartz
       Complex.I * (ℏ : ℂ) * ψt t x =
         -(κ : ℂ) * SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ (ψ t)) x +
           (potential x : ℂ) * ψ t x) :
-    HasDerivAt (fun τ => totalProbability1D (ψ τ)) 0 t := by
+    HasDerivAt (fun τ => totalProbability1D (ψ τ)
+      (integrable_probabilityDensityValue ((ψ τ).memLp 2))) 0 t := by
+  have _hrate := hBoundIntegrable.mono' hDensityRateMeas
+    (Filter.Eventually.of_forall fun x => hBound x t (mem_of_mem_nhds hs))
   have hdensity := hasDerivAt_totalProbability1D
-    (ψ := fun τ x => ψ τ x) (ψt := ψt) t hs hDensityMeas hDensityIntegrable
+    (ψ := fun τ x => ψ τ x) (ψt := ψt) t hs
+      (fun τ => integrable_probabilityDensityValue ((ψ τ).memLp 2))
       hDensityRateMeas hBound hBoundIntegrable htime
   have hzero :=
     integral_probabilityDensityTimeDerivative_of_schrodinger_schwartz_eq_zero

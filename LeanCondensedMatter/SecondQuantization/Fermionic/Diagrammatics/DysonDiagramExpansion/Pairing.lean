@@ -53,9 +53,11 @@ theorem finiteGibbsExpectation_dysonCoeff_ladderInteraction
   rw [Common.dysonCoeff_sum_smul_eq_sum_sequences _ _ _ _
     (Common.continuous_vertexTimeFactor ε legs) hevolve, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
+  have htime := intervalIntegral.Continuous.measurableLocallyBounded
+    (Common.continuous_sequenceTimeFactor _ (Common.continuous_vertexTimeFactor ε legs) q)
   rw [map_smul, smul_eq_mul, Common.dysonSequenceCoeff, mul_assoc,
     mul_comm (intervalIntegral.orderedSimplexIntegral _ _ _), ← mul_assoc ((-1 : ℂ) ^ n),
-    ← intervalIntegral.orderedSimplexIntegral_smul]
+    ← intervalIntegral.orderedSimplexIntegral_smul n t _ _ htime]
   apply congrArg (fun z : ℂ => (-1 : ℂ) ^ n * (∏ i, g (q i)) * z)
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro τ

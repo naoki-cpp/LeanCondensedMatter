@@ -103,6 +103,10 @@ theorem eigenbasisGibbsSummable_freeEigenvalue_iff (ε : Mode → ℝ) (β : ℝ
     by_cases hk : k = 0 <;> simp [g, hk]
   have hrow_sum (i : Mode) :
       (∑' k : ℕ, g (i, k)) = q i / (1 - q i) := by
+    have _htail : Summable fun k : ℕ => g (i, k + 1) :=
+      (hrow i).comp_injective Nat.succ_injective
+    have hgeo := summable_geometric_of_lt_one (hqpos i) (hqlt i)
+    have hshift := hgeo.mul_right (q i)
     rw [(hrow i).tsum_eq_zero_add]
     simp [g, pow_succ, tsum_mul_right, tsum_geometric_of_lt_one (hqpos i) (hqlt i),
       div_eq_inv_mul]
@@ -152,23 +156,42 @@ theorem tsum_boltzmannWeight (ε : Mode → ℝ)
   (hasSum_boltzmannWeight ε β hpos).tsum_eq
 
 open scoped Classical in
-/-- The convergent finite-mode free-boson partition sum is the inverse determinant of
-`1 - K`, with `K` the diagonal matrix of one-particle Boltzmann weights. -/
-theorem tsum_boltzmannWeight_eq_inv_det_one_sub_diagonal_exp
-    (ε : Mode → ℝ) (β : ℝ)
-    (hpos : ∀ i, 0 < β * ε i) :
-    ((∑' n, boltzmannWeight ε β n : ℝ) : ℂ) =
-      (Matrix.det (1 - Matrix.diagonal
-        (fun i : Mode => Complex.exp (-(β : ℂ) * (ε i : ℂ)))))⁻¹ := by
-  rw [tsum_boltzmannWeight ε β hpos]
+private theorem det_one_sub_diagonal_exp (ε : Mode → ℝ) (β : ℝ) :
+    Matrix.det (1 - Matrix.diagonal
+      (fun i : Mode => Complex.exp (-(β : ℂ) * (ε i : ℂ)))) =
+      ((∏ i : Mode, (1 - Real.exp (-β * ε i)) : ℝ) : ℂ) := by
   have hdiag :
       (1 - Matrix.diagonal (fun i : Mode => Complex.exp (-(β : ℂ) * (ε i : ℂ)))
         : Matrix Mode Mode ℂ) =
         Matrix.diagonal (fun i => 1 - Complex.exp (-(β : ℂ) * (ε i : ℂ))) := by
     rw [← Matrix.diagonal_one, Matrix.diagonal_sub]
   rw [hdiag, Matrix.det_diagonal, Complex.ofReal_prod]
-  simp only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_one,
-    Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_neg, Finset.prod_inv_distrib]
+  simp only [Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_exp,
+    Complex.ofReal_mul, Complex.ofReal_neg]
+
+open scoped Classical in
+/-- The convergent finite-mode free-boson partition sum is the inverse determinant of
+`1 - K`, with `K` the diagonal matrix of one-particle Boltzmann weights. -/
+theorem tsum_boltzmannWeight_eq_inv_det_one_sub_diagonal_exp
+    (ε : Mode → ℝ) (β : ℝ)
+    (hpos : ∀ i, 0 < β * ε i) :
+    have _hs := (hasSum_boltzmannWeight ε β hpos).summable
+    have _hd : Matrix.det (1 - Matrix.diagonal
+        (fun i : Mode => Complex.exp (-(β : ℂ) * (ε i : ℂ)))) ≠ 0 := by
+      rw [det_one_sub_diagonal_exp]
+      apply Complex.ofReal_ne_zero.mpr
+      refine Finset.prod_ne_zero_iff.mpr fun i _ => (sub_pos.mpr ?_).ne'
+      rw [Real.exp_lt_one_iff, neg_mul, neg_lt_zero]
+      exact hpos i
+    ((∑' n, boltzmannWeight ε β n : ℝ) : ℂ) =
+      (Matrix.det (1 - Matrix.diagonal
+        (fun i : Mode => Complex.exp (-(β : ℂ) * (ε i : ℂ)))))⁻¹ := by
+  intro hs hd
+  have _hne : ∏ i, (1 - Real.exp (-β * ε i)) ≠ 0 := by
+    rw [det_one_sub_diagonal_exp] at hd
+    exact Complex.ofReal_ne_zero.mp hd
+  rw [det_one_sub_diagonal_exp, tsum_boltzmannWeight ε β hpos,
+    Finset.prod_inv_distrib, Complex.ofReal_inv]
 
 end
 

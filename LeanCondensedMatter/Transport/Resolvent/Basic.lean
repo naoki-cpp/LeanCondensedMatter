@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
@@ -91,9 +92,17 @@ theorem regulator_opposite (side : SpectralSide) (broadening : ℝ) :
 end SpectralSide
 
 /-- Scalar resolvent coefficient associated with a real spectral value. This is the
-representation-independent scalar factor that appears in every finite-projector resolvent. -/
+representation-independent scalar factor that appears in every finite-projector resolvent.
+At a pole the finite spectral sum keeps only the constant Laurent coefficient, with no
+claim of an analytic boundary value. -/
 noncomputable def scalarResolventCoefficient (z : ℂ) (eigenvalue : ℝ) : ℂ :=
-  (z - (eigenvalue : ℂ))⁻¹
+  Complex.simplePoleFinitePart 1 (z - (eigenvalue : ℂ))
+
+/-- Away from its pole the scalar coefficient is the ordinary inverse. -/
+theorem scalarResolventCoefficient_eq_inv (z : ℂ) (eigenvalue : ℝ)
+    (hne : z - (eigenvalue : ℂ) ≠ 0) :
+    scalarResolventCoefficient z eigenvalue = (z - (eigenvalue : ℂ))⁻¹ := by
+  rw [scalarResolventCoefficient, Complex.simplePoleFinitePart_eq_div _ _ hne, one_div]
 
 /-- Spectral parameter `E + iγ` with an arbitrary signed imaginary regulator `γ`. -/
 def spectralParameterOfRegulator (energy regulator : ℝ) : ℂ :=
@@ -208,6 +217,8 @@ theorem norm_resolvent_spectralParameterOfRegulator_le
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     ‖resolvent hamiltonian (spectralParameterOfRegulator energy regulator)‖ ≤
       |regulator|⁻¹ := by
+  have _him : (spectralParameterOfRegulator energy regulator).im ≠ 0 := by
+    simpa using hregulator
   simpa only [spectralParameterOfRegulator_im] using
     (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
       hamiltonian 0 (resolvent hamiltonian (spectralParameterOfRegulator energy regulator))
@@ -308,13 +319,30 @@ theorem spectralResolvent_eq_integral_boundedEvolution
       (-Complex.I * (side.sign : ℂ)) • ∫ t : ℝ in Set.Ioi 0,
         Complex.exp (Complex.I * spectralParameter side energy broadening * ↑(side.sign * t)) •
           LinearPMap.boundedEvolution hamiltonian (side.sign * t) := by
+  have hi := LinearPMap.integrableOn_exp_smul_boundedEvolution hamiltonian hself
+    (spectralParameter side energy broadening) side.sign (by cases side <;> simpa using hη)
   cases side with
   | retarded =>
-    simpa [spectralResolvent] using LinearPMap.resolvent_eq_integral_boundedEvolution
-      hamiltonian hself (spectralParameter .retarded energy broadening) (by simpa using hη)
+    have _hr := LinearPMap.integrableOn_exp_smul_boundedEvolution_Ioi hamiltonian hself
+      (spectralParameterOfRegulator energy broadening) (by simpa using hη)
+    have _hret := LinearPMap.integrableOn_exp_smul_boundedEvolution_Ioi hamiltonian hself
+      (spectralParameter .retarded energy broadening) (by simpa using hη)
+    simpa only [spectralResolvent, SpectralSide.sign_retarded, Complex.ofReal_one, mul_one, one_mul] using
+      LinearPMap.resolvent_eq_integral_boundedEvolution hamiltonian hself
+        (spectralParameter .retarded energy broadening) (by simpa using hη)
   | advanced =>
-    simpa [spectralResolvent] using LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time
-      hamiltonian hself (spectralParameter .advanced energy broadening) (by simpa using hη)
+    simp only [SpectralSide.sign_advanced, neg_one_mul] at hi
+    have _hi : MeasureTheory.IntegrableOn (fun t : ℝ =>
+        Complex.exp (Complex.I * (-spectralParameter .advanced energy broadening) * (t : ℂ)) •
+          LinearPMap.boundedEvolution hamiltonian (-t)) (Set.Ioi 0) := by
+      simpa only [Complex.ofReal_neg, mul_neg, neg_mul] using hi
+    have hp : -Complex.I * (SpectralSide.advanced.sign : ℂ) = Complex.I := by simp
+    rw [spectralResolvent, hp, LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time
+      hamiltonian hself _ (by simpa using hη)]
+    apply congrArg (Complex.I • ·)
+    apply MeasureTheory.integral_congr_ae
+    exact Filter.Eventually.of_forall fun t => by
+      simp only [SpectralSide.sign_advanced, one_mul, Complex.ofReal_neg, mul_neg, neg_mul]
 
 /-- The side-indexed shifted operator multiplied by the canonical spectral resolvent is the
 identity. -/

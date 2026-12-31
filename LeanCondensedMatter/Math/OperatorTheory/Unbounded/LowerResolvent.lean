@@ -155,17 +155,15 @@ theorem HasFormLowerBound.le_of_eigenvector (hm : HasFormLowerBound A m)
 
 /-- The positive lower resolvent acts on a domain eigenvector by the reciprocal energy shift. -/
 theorem lowerResolvent_apply_of_eigenvector (hA : IsSelfAdjoint A) (ha : a < m)
-    (hm : HasFormLowerBound A m) (x : A.domain) (E : ℝ) (hx : A x = (E : ℂ) • (x : H)) :
+    (hm : HasFormLowerBound A m) (x : A.domain) (E : ℝ) (hx : A x = (E : ℂ) • (x : H))
+    (hEa : E - a ≠ 0) :
     lowerResolvent A hA ha hm (x : H) = (((E - a)⁻¹ : ℝ) : ℂ) • (x : H) := by
-  by_cases hzero : (x : H) = 0
-  · simp [hzero]
-  have hEa := sub_pos.mpr (ha.trans_le (hm.le_of_eigenvector x E hx hzero))
   let R := lowerResolvent A hA ha hm
   have he := lowerResolvent_apply_shift hA ha hm x
   rw [hx, ← sub_smul, (lowerResolvent A hA ha hm).map_smul, ← Complex.ofReal_sub] at he
   calc
     R (x : H) = (((E - a)⁻¹ : ℝ) : ℂ) • ((↑(E - a) : ℂ) • R (x : H)) := by
-      rw [smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hEa.ne', Complex.ofReal_one, one_smul]
+      rw [smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hEa, Complex.ofReal_one, one_smul]
     _ = _ := congrArg (_ • ·) he
 
 end

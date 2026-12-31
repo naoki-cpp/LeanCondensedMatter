@@ -103,16 +103,19 @@ def SolvesAt (E : ℝ) : Prop :=
   IsAxialTMatrixSolution D.params D.density D.strength D.hbar D.cutoff
     (spectralParameter .retarded E D.broadening) (D.scalar E) (D.axial E)
 
-/-- Momentum integral in the self-consistent impurity denominator. -/
-def loop (s : SpectralSide) (E : ℝ) : PauliMatrix :=
-  localGreenMatrix D.params (spectralParameter s E D.broadening)
-    (D.selfEnergy s E) D.hbar D.cutoff
+/-- The angular propagator has an inverse throughout the physical radial interval. -/
+def LoopRegular (s : SpectralSide) (E : ℝ) : Prop :=
+  ∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
+    IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)
 
-/-- Inverse conditions and self-energy equation on either spectral side. -/
-theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
-    let G := D.loop s E
-    (∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
-      IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)) ∧
+/-- Momentum integral in the self-consistent impurity denominator. -/
+def loop (s : SpectralSide) (E : ℝ) (h : D.LoopRegular s E) : PauliMatrix :=
+  localGreenMatrix D.params (spectralParameter s E D.broadening)
+    (D.selfEnergy s E) D.hbar D.cutoff h
+
+private theorem loop_equation {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    ∃ hr : D.LoopRegular s E,
+    let G := D.loop s E hr
     ∃ h : IsUnit (1 - (D.strength : ℂ) • G),
       D.selfEnergy s E = scalarImpuritySelfEnergy D.density D.strength G h := by
   unfold SolvesAt at sol
@@ -120,10 +123,23 @@ theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
   · exact (selfConsistentTMatrix_iff _ _ _ _ _ _ _ _).mpr sol
   · exact (selfConsistentTMatrix_iff _ _ _ _ _ _ _ _).mpr sol.opposite
 
+/-- Either spectral side is regular at a solution of the retarded equations. -/
+theorem loopRegular {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : D.LoopRegular s E :=
+  (D.loop_equation sol s).choose
+
+/-- Inverse conditions and self-energy equation on either spectral side. -/
+theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    let G := D.loop s E (D.loopRegular sol s)
+    (∀ p ∈ Set.uIcc 0 D.cutoff, ∀ θ : ℝ,
+      IsUnit (D.shift s (p * Real.cos θ) (p * Real.sin θ) E)) ∧
+    ∃ h : IsUnit (1 - (D.strength : ℂ) • G),
+      D.selfEnergy s E = scalarImpuritySelfEnergy D.density D.strength G h :=
+  ⟨D.loopRegular sol s, (D.loop_equation sol s).choose_spec⟩
+
 /-- Single-impurity amplitude on either side with its inverse supplied by
 the retarded solution and adjoint transport. -/
 def amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) : PauliOperator :=
-  toOp (scalarImpurityTMatrix (D.strength : ℂ) (D.loop s E) (by
+  toOp (scalarImpurityTMatrix (D.strength : ℂ) (D.loop s E (D.loopRegular sol s)) (by
     obtain ⟨h, _⟩ := (D.equilibrium sol s).2
     exact h))
 
@@ -135,9 +151,10 @@ theorem density_smul_amplitude {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide)
   rfl
 
 /-- Ordered field insertion n T₁ (∫ δG) T₂ with one physical disk measure. -/
-def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → PauliOperator) : PauliOperator :=
+def insertion {E : ℝ} (sol : D.SolvesAt E) (s t : SpectralSide) (g : ℝ → ℝ → PauliOperator)
+    (hg : DiskIntegrable D.cutoff g) : PauliOperator :=
   (D.density : ℂ) • (D.amplitude sol s *
-    ((momentumMeasurePrefactor D.hbar : ℂ) • diskIntegral D.cutoff g) *
+    ((momentumMeasurePrefactor D.hbar : ℂ) • diskIntegral D.cutoff g hg) *
     D.amplitude sol t)
 
 /-- Supplied vertex equations (14)–(15). No equality of conductivities or
@@ -150,11 +167,15 @@ structure IsResponseAt {E : ℝ} (sol : D.SolvesAt E) (j : Fin 2) : Prop where
   differentiable : ∀ s p, p ∈ Set.uIcc 0 D.cutoff → ∀ θ : ℝ,
     DifferentiableAt ℝ (D.response.green s (p * Real.cos θ, p * Real.sin θ)) E
   surface_integrable : DiskIntegrable D.cutoff (fun x y => D.response.lesserI j (x, y) E)
-  spectral_integrable : ∀ s, DiskIntegrable D.cutoff (fun x y => D.response.field s j (x, y) E)
   surface : D.surfaceSelfEnergy j E = D.insertion sol .retarded .advanced
-    (fun x y => D.response.lesserI j (x, y) E)
-  spectral : ∀ s, D.fieldSelfEnergy s j E = D.insertion sol s s
-    (fun x y => D.response.field s j (x, y) E)
+    (fun x y => D.response.lesserI j (x, y) E) surface_integrable
+  /-- The field correction is fixed only on the integration disk. The same integrable
+  representative enters the self-energy equation. -/
+  spectral : ∀ s, ∃ G : ℝ → ℝ → PauliOperator,
+    (∀ p (hp : p ∈ Set.uIcc 0 D.cutoff) (θ : ℝ),
+      G (p * Real.cos θ) (p * Real.sin θ) =
+        D.response.field s j (p * Real.cos θ, p * Real.sin θ) E (differentiable s p hp θ)) ∧
+    ∃ hG : DiskIntegrable D.cutoff G, D.fieldSelfEnergy s j E = D.insertion sol s s G hG
 
 /-- The regulated quantum kinetic equation with the RA impurity integral
 inserted explicitly. Both inverse identities follow from the same axial solution. -/
@@ -167,7 +188,7 @@ theorem kinetic {E : ℝ} {sol : D.SolvesAt E} {j : Fin 2} (h : D.IsResponseAt s
     let R := D.response.green .retarded (x, y) E
     let A := D.response.green .advanced (x, y) E
     let J := D.response.current j (x, y)
-    let U := D.insertion sol .retarded .advanced (fun a b => D.response.lesserI j (a, b) E)
+    let U := D.insertion sol .retarded .advanced (fun a b => D.response.lesserI j (a, b) E) h.surface_integrable
     K * D.response.lesserI j (x, y) E - D.response.lesserI j (x, y) E * L =
       U * A - R * U + (Complex.I / 2) •
         ((K - L) * (A * J * A) + (R * J * R) * (K - L) -

@@ -47,7 +47,7 @@ theorem twoLevel_zeroCurrent_streda_sum_zero
 toy. Both levels have the same zero energy, so the outer trace contributes the explicit factor two. -/
 theorem twoLevel_scalarCurrent_spectralTraceSum
     (basis : OrthonormalBasis (Fin 2) ℂ (EuclideanSpace ℂ (Fin 2)))
-    (energy broadening : ℝ) :
+    (energy broadening : ℝ) (_hb : broadening ≠ 0) :
     regularizedBastinSpectralTraceSum
         basis (fun _ => 0)
         twoLevelScalarCurrent twoLevelScalarCurrent energy broadening =
@@ -57,8 +57,13 @@ theorem twoLevel_scalarCurrent_spectralTraceSum
         (((spectralParameter .retarded energy broadening)⁻¹) ^ 2 -
           ((spectralParameter .advanced energy broadening)⁻¹) ^ 2) := by
   classical
+  have hr : spectralParameterOfRegulator energy broadening ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero energy broadening 0 _hb
+  have ha : spectralParameterOfRegulator energy (-broadening) ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero energy (-broadening) 0 (neg_ne_zero.mpr _hb)
   simp [regularizedBastinSpectralTraceSum, scalarBastinBandPairContribution,
     scalarSpectralDifferenceCoefficient, Fintype.sum_prod_type, scalarResolventCoefficient,
+    Complex.simplePoleFinitePart_eq_div _ _ hr, Complex.simplePoleFinitePart_eq_div _ _ ha, one_div,
     twoLevelScalarCurrent, orthonormal_iff_ite.mp basis.orthonormal]
   ring
 
@@ -68,11 +73,15 @@ theorem twoLevel_scalarCurrent_spectralTraceSum_one_one
     regularizedBastinSpectralTraceSum
         basis (fun _ => 0)
         twoLevelScalarCurrent twoLevelScalarCurrent 1 1 = -2 := by
+  have hr : spectralParameterOfRegulator 1 1 ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero 1 1 0 one_ne_zero
+  have ha : spectralParameterOfRegulator 1 (-1) ≠ 0 := by
+    simpa using spectralParameterOfRegulator_sub_real_ne_zero 1 (-1) 0 (neg_ne_zero.mpr one_ne_zero)
   have _hd : Complex.normSq (QuantumTheory.Transport.spectralParameterOfRegulator 1 1) ≠ 0 := by
     norm_num [QuantumTheory.Transport.spectralParameterOfRegulator, Complex.normSq_apply]
   have _hd' : Complex.normSq (QuantumTheory.Transport.spectralParameterOfRegulator 1 (-1)) ≠ 0 := by
     norm_num [QuantumTheory.Transport.spectralParameterOfRegulator, Complex.normSq_apply]
-  rw [twoLevel_scalarCurrent_spectralTraceSum]
+  rw [twoLevel_scalarCurrent_spectralTraceSum _ _ _ one_ne_zero]
   apply Complex.ext <;> norm_num [Complex.normSq, pow_two]
 
 /-- The canonical ordinary-trace Bastin integrand has the same explicit nonzero value. -/

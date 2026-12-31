@@ -49,6 +49,10 @@ noncomputable def eigenbasisTimeDomainTerm
 noncomputable def eigenbasisTimeDomainSeries
     (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (τ : ℝ) : ℂ :=
+  have _hs : Summable (eigenbasisTimeDomainTerm system data A B τ) := by
+    apply Summable.of_norm
+    simpa only [eigenbasisTimeDomainTerm, LehmannTransitionData.norm_timeTerm] using
+      summable_norm_eigenbasisTransitionWeight system data A B
   ∑' mn : ι × ι, eigenbasisTimeDomainTerm system data A B τ mn
 
 /-- The physical commutator susceptibility equals the countable time-domain Lehmann series. -/

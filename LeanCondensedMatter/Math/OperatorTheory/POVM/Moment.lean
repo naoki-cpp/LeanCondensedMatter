@@ -25,7 +25,7 @@ namespace POVM
 agree with the scalar spectral integrals for all vectors. This is an explicit representation
 condition, not an assumed existence theorem. -/
 def RepresentsFirstMoment (P : POVM H Ω) (f : Ω → ℝ) (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) : Prop :=
-  ∀ x : H, Integrable f (P.vectorMeasure x) ∧
+  ∀ x : H, ∃ _ : Integrable f (P.vectorMeasure x),
     (∫ y, f y ∂P.vectorMeasure x) = diagonalExpectationValue A.1 A.2 x
 
 /-- A represented first moment is uniquely determined by the scalar integrals. -/
@@ -35,23 +35,29 @@ theorem RepresentsFirstMoment.unique {P : POVM H Ω} {f : Ω → ℝ} {A B : { T
   apply ContinuousLinearMap.coe_injective
   apply (ext_inner_map _ _).mp
   intro x
+  obtain ⟨hi, ha⟩ := hA x
+  obtain ⟨_, hb⟩ := hB x
   change inner ℂ (A.1 x) x = inner ℂ (B.1 x) x
   rw [← coe_diagonalExpectationValue A.1 A.2 x,
-    ← coe_diagonalExpectationValue B.1 B.2 x, ← (hA x).2, (hB x).2]
+    ← coe_diagonalExpectationValue B.1 B.2 x, ← ha, hb]
 
 /-- Measurable relabeling transports both integrability and the represented first moment. -/
 theorem RepresentsFirstMoment.map_iff {N : Type*} [MeasurableSpace N]
     {P : POVM H Ω} {g : Ω → N} (hg : Measurable g) {f : N → ℝ}
     (hf : StronglyMeasurable f) {A : { T : H →L[ℂ] H // IsSelfAdjoint T }} :
     (P.map g hg).RepresentsFirstMoment f A ↔ P.RepresentsFirstMoment (f ∘ g) A := by
-  unfold RepresentsFirstMoment
-  apply forall_congr'
-  intro x
-  change (Integrable f (Measure.map g (P.vectorMeasure x)) ∧
-    (∫ y, f y ∂Measure.map g (P.vectorMeasure x)) = _) ↔ _
-  rw [integrable_map_measure hf.aestronglyMeasurable hg.aemeasurable,
-    integral_map hg.aemeasurable hf.aestronglyMeasurable]
-  rfl
+  constructor
+  · intro h x
+    obtain ⟨hi, hval⟩ := h x
+    have hmap : Integrable f (Measure.map g (P.vectorMeasure x)) := hi
+    have hcomp := (integrable_map_measure hf.aestronglyMeasurable hg.aemeasurable).mp hmap
+    refine ⟨hcomp, ?_⟩
+    exact (integral_map hg.aemeasurable hf.aestronglyMeasurable).symm.trans hval
+  · intro h x
+    obtain ⟨hi, hval⟩ := h x
+    have hmap := (integrable_map_measure hf.aestronglyMeasurable hg.aemeasurable).mpr hi
+    refine ⟨hmap, ?_⟩
+    exact (integral_map hg.aemeasurable hf.aestronglyMeasurable).trans hval
 
 /-- POVMs with regular scalar measures agree if compactly supported
 continuous test functions have common first-moment representations. -/
@@ -69,7 +75,9 @@ theorem eq_of_common_firstMoments
   letI := hQ x
   apply Measure.ext_of_integral_eq_on_compactlySupported
   intro f
-  exact ((hPA f x).2).trans (hQA f x).2.symm
+  obtain ⟨hiP, hPval⟩ := hPA f x
+  obtain ⟨hiQ, hQval⟩ := hQA f x
+  exact hPval.trans hQval.symm
 
 variable {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
 

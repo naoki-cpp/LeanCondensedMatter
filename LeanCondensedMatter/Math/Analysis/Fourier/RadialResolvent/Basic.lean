@@ -37,13 +37,19 @@ theorem center_sub_mul_inv_mul (s t x : ℂ) (hs : s - x ≠ 0) (ht : t - x ≠ 
     (t - s) * ((s - x)⁻¹ * (t - x)⁻¹) = (s - x)⁻¹ - (t - x)⁻¹ := by
   simpa only [sub_sub_sub_cancel_right, div_eq_mul_inv, mul_inv] using (inv_sub_inv hs ht).symm
 
-/-- The first resolvent identity integrated against an arbitrary weight with a common shift.
-No continuity of the weight or division by the center difference is needed for this
-pointwise-to-integral identity; splitting the right-hand integral requires integrability. -/
+/-- The first resolvent identity with an interval-integrable weight. Both kernels
+are continuous on the integration interval, even when the two centers coincide. -/
 theorem center_sub_mul_integral_inv_mul (s t : ℂ) (a b : ℝ) (d f : ℝ → ℂ)
+    (hd : ContinuousOn d [[a, b]]) (hf : IntervalIntegrable f volume a b)
     (hs : ∀ p, s - d p ≠ 0) (ht : ∀ p, t - d p ≠ 0) :
     (t - s) * (∫ p in a..b, f p * ((s - d p)⁻¹ * (t - d p)⁻¹)) =
       ∫ p in a..b, f p * ((s - d p)⁻¹ - (t - d p)⁻¹) := by
+  have hc (u : ℂ) (hu : ∀ p, u - d p ≠ 0) :
+      ContinuousOn (fun p => (u - d p)⁻¹) [[a, b]] :=
+    (continuousOn_const.sub hd).inv₀ (fun p _ => hu p)
+  have hprod := hf.mul_continuousOn ((hc s hs).mul (hc t ht))
+  have _hscaled := hprod.const_mul (t - s)
+  have _hdiff := hf.mul_continuousOn ((hc s hs).sub (hc t ht))
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
@@ -65,6 +71,11 @@ theorem hasDerivAt_denominator (v p : ℝ) (s : ℂ) :
   push_cast
   ring
 
+private theorem continuous_radialResolvent (v : ℝ) (s : ℂ) (hs : s.im ≠ 0) :
+    Continuous (fun p : ℝ => (p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) := by
+  have hd : Continuous (fun p : ℝ => s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  exact Complex.continuous_ofReal.mul (hd.inv₀ fun p => sub_ofReal_ne_zero s hs _)
+
 /-- The path stays off the principal logarithm's cut when the spectral parameter is nonreal. -/
 theorem integral_eq_log
     (v pMax : ℝ) (s : ℂ)
@@ -74,14 +85,7 @@ theorem integral_eq_log
       -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
         (Complex.log (s - ((v ^ 2 * pMax ^ 2 : ℝ) : ℂ)) -
           Complex.log (s - ((v ^ 2 * 0 ^ 2 : ℝ) : ℂ))) := by
-  have hdenNe (p : ℝ) := sub_ofReal_ne_zero s hcenter (v ^ 2 * p ^ 2)
-  have hdenCont :
-      Continuous (fun p : ℝ => (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-    fun_prop
-  have hkernelCont :
-      Continuous (fun p : ℝ => ((p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)) := by
-    exact (Complex.continuous_ofReal.comp continuous_id).mul
-      (hdenCont.inv₀ hdenNe)
+  have hkernelCont := continuous_radialResolvent v s hcenter
   have hlogDeriv (p : ℝ) :
       HasDerivAt
         (fun q : ℝ => Complex.log (s - ((v ^ 2 * q ^ 2 : ℝ) : ℂ)))
@@ -94,8 +98,7 @@ theorem integral_eq_log
       simpa only [Complex.sub_im, Complex.ofReal_im, sub_zero] using hcenter
     have hlog := (hasDerivAt_denominator v p s).clog_real hslit
     convert hlog using 1
-    rw [div_eq_mul_inv]
-    ring
+    simp only [div_eq_mul_inv, mul_assoc]
   have hint : IntervalIntegrable
       (fun p : ℝ =>
         ((-2 : ℂ) * (v : ℂ) ^ 2) *
@@ -125,6 +128,10 @@ theorem tendsto_integral_re_atBot (v : ℝ) (s : ℂ) (hv : v ≠ 0) (hs : s.im 
     Tendsto (fun R : ℝ =>
       (∫ p in (0 : ℝ)..R, (p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹).re)
       atTop atBot := by
+  have _hk := continuous_radialResolvent v s hs
+  have _hns : 0 < ‖s‖ := norm_pos_iff.mpr fun h => hs (by simp [h])
+  have _hnd (p : ℝ) : 0 < ‖s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖ :=
+    norm_pos_iff.mpr (sub_ofReal_ne_zero s hs _)
   have hsq : Tendsto (fun p : ℝ => v ^ 2 * p ^ 2) atTop atTop :=
     (tendsto_pow_atTop (by norm_num)).const_mul_atTop (sq_pos_of_ne_zero hv)
   have hnorm : Tendsto (fun p : ℝ => ‖s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖) atTop atTop := by
@@ -143,7 +150,8 @@ theorem tendsto_integral_re_atBot (v : ℝ) (s : ℂ) (hv : v ≠ 0) (hs : s.im 
   rw [integral_eq_log v R s hv hs,
     show -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) = ((-(((2 : ℝ) * v ^ 2)⁻¹) : ℝ) : ℂ)
       from by push_cast; rfl, Complex.re_ofReal_mul, Complex.sub_re, Complex.log_re, Complex.log_re]
-  simp [sub_eq_add_neg]
+  rw [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero, Complex.ofReal_zero, sub_zero,
+    sub_eq_add_neg (Real.log _) (Real.log _)]
 
 /-- A pole-free quadratic radial denominator with positive real spectral
 parameter has nonzero imaginary part. This uses only the radial pole

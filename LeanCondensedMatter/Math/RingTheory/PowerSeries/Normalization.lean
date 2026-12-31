@@ -17,34 +17,35 @@ section ConstantCoeff
 
 variable {R : Type*} [Field R]
 
-/-- Normalize a power series by multiplying it by the inverse of its constant coefficient. -/
-noncomputable def normalizeByConstantCoeff (Z : PowerSeries R) : PowerSeries R :=
+/-- Normalize a power series by the inverse of its nonzero constant coefficient. -/
+noncomputable def normalizeByConstantCoeff {Z : PowerSeries R}
+    (_hZ : constantCoeff Z ≠ 0) : PowerSeries R :=
   C (constantCoeff Z)⁻¹ * Z
 
 /-- A power series normalized by a nonzero constant coefficient has constant coefficient `1`. -/
 theorem constantCoeff_normalizeByConstantCoeff {Z : PowerSeries R}
     (hZ : constantCoeff Z ≠ 0) :
-    constantCoeff (normalizeByConstantCoeff Z) = 1 := by
+    constantCoeff (normalizeByConstantCoeff hZ) = 1 := by
   rw [normalizeByConstantCoeff, map_mul, constantCoeff_C, inv_mul_cancel₀ hZ]
 
 /-- A numerator expressed in free-state-normalized units has the same
 quotient as the unnormalized numerator divided by the original series. -/
 theorem mul_inv_normalizeByConstantCoeff {Z D T : PowerSeries R}
     (hZ : constantCoeff Z ≠ 0) (hT : C (constantCoeff Z) * D = T) :
-    D * (normalizeByConstantCoeff Z)⁻¹ = T * Z⁻¹ := by
+    D * (normalizeByConstantCoeff hZ)⁻¹ = T * Z⁻¹ := by
   apply (eq_mul_inv_iff_mul_eq hZ).2
-  have hnorm : constantCoeff (normalizeByConstantCoeff Z) ≠ 0 := by
+  have hnorm : constantCoeff (normalizeByConstantCoeff hZ) ≠ 0 := by
     rw [constantCoeff_normalizeByConstantCoeff hZ]
     exact one_ne_zero
-  have hD : (D * (normalizeByConstantCoeff Z)⁻¹) * normalizeByConstantCoeff Z = D := by
+  have hD : (D * (normalizeByConstantCoeff hZ)⁻¹) * normalizeByConstantCoeff hZ = D := by
     rw [mul_assoc, PowerSeries.inv_mul_cancel _ hnorm, mul_one]
-  have hscale : C (constantCoeff Z) * normalizeByConstantCoeff Z = Z := by
+  have hscale : C (constantCoeff Z) * normalizeByConstantCoeff hZ = Z := by
     rw [normalizeByConstantCoeff, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hZ, map_one, one_mul]
   calc
-    _ = (D * (normalizeByConstantCoeff Z)⁻¹) *
-        (C (constantCoeff Z) * normalizeByConstantCoeff Z) := by rw [hscale]
+    _ = (D * (normalizeByConstantCoeff hZ)⁻¹) *
+        (C (constantCoeff Z) * normalizeByConstantCoeff hZ) := by rw [hscale]
     _ = C (constantCoeff Z) *
-        ((D * (normalizeByConstantCoeff Z)⁻¹) * normalizeByConstantCoeff Z) := by ac_rfl
+        ((D * (normalizeByConstantCoeff hZ)⁻¹) * normalizeByConstantCoeff hZ) := by ac_rfl
     _ = T := by rw [hD, hT]
 
 end ConstantCoeff

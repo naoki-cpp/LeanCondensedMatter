@@ -74,6 +74,7 @@ private theorem hasSum_particleNumberSectors {E : Type*} [NormedAddCommGroup E] 
     {g : (N : ℕ) → Nonempty (ParticleNumberSector Mode Config N) → E}
     (hg : ∀ N hN, HasSum (fun n : ParticleNumberSector Mode Config N => f n.val) (g N hN)) :
     HasSum (fun N => if hN : Nonempty (ParticleNumberSector Mode Config N) then g N hN else 0) s := by
+  have _hs := h.summable
   refine (h.tsum_fiberwise (particleNumber (Mode := Mode))).congr_fun fun N => ?_
   by_cases hN : Nonempty (ParticleNumberSector Mode Config N)
   · simp only [dite_eq_left hN]

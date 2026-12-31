@@ -54,7 +54,7 @@ def radialInterbandCurrentAmplitude
 opposite-band resolvents times the common radial current amplitude. -/
 theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     (band : TwoBand) (e v m p offset broadening : ℝ)
-    (hE : energy v m p 0 ≠ 0) :
+    (hE : energy v m p 0 ≠ 0) (_hb : broadening ≠ 0) :
     targetCenteredInterbandSpectatorCurrentFactor
         band e v m p 0 (offset, broadening) =
       (((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
@@ -62,8 +62,9 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
         ((((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) -
           (broadening : ℂ) * Complex.I)⁻¹) ^ 2) *
         radialInterbandCurrentAmplitude band e v m p hE := by
-  rw [targetCenteredInterbandSpectatorCurrentFactor]
-  unfold interbandPoleRegularFactor spectralParameter spectralParameterOfRegulator
+  rw [targetCenteredInterbandSpectatorCurrentFactor,
+    interbandPoleRegularFactor_eq _ _ _ _ _ (Or.inr _hb)]
+  unfold spectralParameter spectralParameterOfRegulator
   have hxyOpp :=
     bastinXYBandBlockTrace_opposite_source_radial (oppositeBand band) e v m p hE
   simp only [oppositeBand_oppositeBand, bandSign_oppositeBand] at hxyOpp
@@ -72,6 +73,11 @@ theorem targetCenteredInterbandSpectatorCurrentFactor_radial_eq
     hxyOpp]
   simp only [SpectralSide.regulator_retarded, SpectralSide.regulator_advanced]
   unfold radialInterbandCurrentAmplitude
+  simp only [Complex.ofReal_neg, neg_mul, ← sub_eq_add_neg]
+  generalize (((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) +
+    (broadening : ℂ) * Complex.I)⁻¹ = u
+  generalize (((interbandEnergyGap band v m p 0 + offset : ℝ) : ℂ) -
+    (broadening : ℂ) * Complex.I)⁻¹ = w
   push_cast
   ring
 
@@ -92,7 +98,8 @@ theorem norm_radialInterbandCurrentAmplitude_le
 
 /-- Explicit uniform bound for the regular radial spectator/current factor. -/
 def radialInterbandSpectatorUniformBound
-    (e v m radius : ℝ) : ℝ :=
+    (e v m radius : ℝ) (hradius : radius < 2 * |m|) : ℝ :=
+  have _hne := sub_ne_zero.mpr hradius.ne'
   2 * (2 * |m| - radius)⁻¹ ^ 2 * (e ^ 2 * v ^ 2)
 
 /-- The regular radial spectator/current factor is uniformly bounded throughout the fixed target
@@ -102,7 +109,7 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
     (hradius : radius < 2 * |m|) (hoffset : |offset| ≤ radius) :
     ‖targetCenteredInterbandSpectatorCurrentFactor
         band e v m p 0 (offset, broadening)‖ ≤
-      radialInterbandSpectatorUniformBound e v m radius := by
+      radialInterbandSpectatorUniformBound e v m radius hradius := by
   have hm : m ≠ 0 := by
     rintro rfl
     simp at hradius
@@ -120,28 +127,30 @@ theorem norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
 
 /-- Uniform norm bound for the complete energy-integrated radial Bastin pair. -/
 def radialInterbandBastinPairUniformBound
-    (e v m radius : ℝ) : ℝ :=
-  2 * (radialInterbandSpectatorUniformBound e v m radius * Real.pi)
+    (e v m radius : ℝ) (hradius : radius < 2 * |m|) : ℝ :=
+  2 * (radialInterbandSpectatorUniformBound e v m radius hradius * Real.pi)
 
-/-- Radial domination needs only a bounded occupation on the integration window.
+/-- Radial domination uses a bounded, integrable occupation on the integration window.
 This includes the strict zero-temperature Fermi step, even at the target. Unlike the
 continuous-weight pole limit, this estimate alone does not identify its edge value. -/
 theorem norm_targetCenteredInterbandBastinPairIntegral_radial_le
     (band : TwoBand) (e v m p radius broadening : ℝ) (occupation : ℝ → ℝ)
     (hradiusNonneg : 0 ≤ radius) (hradius : radius < 2 * |m|) (hbroadening : 0 < broadening)
+    (hi : IntervalIntegrable (fun offset => (occupation (bandEnergy band v m p 0 + offset) : ℂ))
+      MeasureTheory.volume (-radius) radius)
     (hoccupation : ∀ offset ∈ Set.Ioc (-radius) radius,
       ‖(occupation (bandEnergy band v m p 0 + offset) : ℂ)‖ ≤ 1) :
     ‖targetCenteredInterbandBastinPairIntegral
-        band e v m p 0 radius broadening occupation‖ ≤
-      radialInterbandBastinPairUniformBound e v m radius := by
+        band e v m p 0 radius broadening occupation hi‖ ≤
+      radialInterbandBastinPairUniformBound e v m radius hradius := by
   exact norm_integral_weighted_scalarBastinBandPairContribution_targetCentered_le
     (bandEnergy (oppositeBand band) v m p 0) (bandEnergy band v m p 0)
-    radius broadening (radialInterbandSpectatorUniformBound e v m radius)
+    radius broadening (radialInterbandSpectatorUniformBound e v m radius hradius)
     (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m p 0)
     (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m p 0)
     (fun offset => (occupation (bandEnergy band v m p 0 + offset) : ℂ))
     hradiusNonneg hbroadening (by unfold radialInterbandSpectatorUniformBound; positivity)
-    hoccupation (fun offset hoffset =>
+    hi hoccupation (fun offset hoffset =>
       norm_targetCenteredInterbandSpectatorCurrentFactor_radial_le
         band e v m p offset radius broadening hradius
         (abs_le.mpr ⟨le_of_lt hoffset.1, hoffset.2⟩))

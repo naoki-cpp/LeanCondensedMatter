@@ -61,6 +61,10 @@ The common y translation differentiates in both momenta, not just the outgoing m
 def shiftY (u a : ℝ) (hu : u ≠ 0) (p k : ℝ × ℝ) : ℝ :=
   let v := fun t : ℝ => amplitude u a (p.1, p.2 + t) (k.1, k.2 + t)
   have _hv : v 0 ≠ 0 := fun h => hu (congrArg Complex.re h)
+  have _him : DifferentiableAt ℝ (fun t => (v t).im) 0 := by
+    simp only [v, amplitude]
+    fun_prop
+  have _hre : DifferentiableAt ℝ (fun t => (v t).re) 0 := differentiableAt_const _
   show ℝ from -((v 0).re * deriv (fun t => (v t).im) 0 -
     (v 0).im * deriv (fun t => (v t).re) 0) / Complex.normSq (v 0)
 

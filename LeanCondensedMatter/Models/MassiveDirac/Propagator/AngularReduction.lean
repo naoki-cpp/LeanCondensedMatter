@@ -10,7 +10,7 @@ set_option linter.style.header false
 # Angular reduction of the massive-Dirac continuum Green operator
 
 This file supplies the bridge between the two-dimensional continuum momentum integral and its radial
-form. The analytic owner is the Green operator at an arbitrary signed regulator `γ`. For polar
+form. The analytic owner is the Green operator at a nonzero signed regulator `γ`. For polar
 momentum
 
 ```text
@@ -25,7 +25,7 @@ are proportional to `cos θ` and `sin θ`. Their explicit full-angle interval in
   = 2π (g₀(p,0) I + g_z(p,0) σ_z).
 ```
 
-The reusable coefficient and operator identities are owned at arbitrary signed regulator. Physical
+The coefficient and operator identities assume a nonzero signed regulator. Physical
 retarded/advanced consumers specialize through `SpectralSide.regulator` only where branch semantics
 are actually needed. No radial integration, disorder normalization, UV limit, or zero-broadening
 limit is introduced here.
@@ -49,40 +49,42 @@ theorem pauliGreenDenominatorOfRegulator_polar
   simp [pauliGreenDenominatorOfRegulator]
 
 theorem pauliGreenScalarCoefficientOfRegulator_polar
-    (v m p θ probeEnergy regulator : ℝ) :
+    (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     pauliGreenScalarCoefficientOfRegulator v m (p * Real.cos θ) (p * Real.sin θ)
-        probeEnergy regulator =
-      pauliGreenScalarCoefficientOfRegulator v m p 0 probeEnergy regulator := by
+        probeEnergy regulator hregulator =
+      pauliGreenScalarCoefficientOfRegulator v m p 0 probeEnergy regulator hregulator := by
+  have _hn (x y : ℝ) := pauliGreenDenominatorOfRegulator_ne_zero v m x y probeEnergy regulator hregulator
   simp [pauliGreenScalarCoefficientOfRegulator, pauliGreenDenominatorOfRegulator_polar]
 
 /-- Polar-angle dependence of every Pauli-vector Green coefficient. The `y` channel shares the
 positive-x-axis radial amplitude of the `x` channel, while the `z` channel is angle independent. -/
 theorem pauliGreenPauliCoefficientOfRegulator_polar
-    (axis : PauliAxis) (v m p θ probeEnergy regulator : ℝ) :
+    (axis : PauliAxis) (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     pauliGreenPauliCoefficientOfRegulator
-        axis v m (p * Real.cos θ) (p * Real.sin θ) probeEnergy regulator =
+        axis v m (p * Real.cos θ) (p * Real.sin θ) probeEnergy regulator hregulator =
       match axis with
       | .x => ((Real.cos θ : ℝ) : ℂ) *
-          pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator
+          pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator
       | .y => ((Real.sin θ : ℝ) : ℂ) *
-          pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator
-      | .z => pauliGreenPauliCoefficientOfRegulator .z v m p 0 probeEnergy regulator := by
+          pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator
+      | .z => pauliGreenPauliCoefficientOfRegulator .z v m p 0 probeEnergy regulator hregulator := by
+  have _hn (x y : ℝ) := pauliGreenDenominatorOfRegulator_ne_zero v m x y probeEnergy regulator hregulator
   cases axis <;>
     simp [pauliGreenPauliCoefficientOfRegulator, InternalSpace.pauliAxisComponent,
       pauliGreenDenominatorOfRegulator_polar] <;>
     ring
 
-/-- Exact polar-angle decomposition of the arbitrary-regulator clean Green operator. -/
+/-- Exact polar-angle decomposition of the nonzero-regulator clean Green operator. -/
 theorem pauliGreenOperatorOfRegulator_polar_eq
-    (v m p θ probeEnergy regulator : ℝ) :
+    (v m p θ probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     pauliGreenOperatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ)
-        probeEnergy regulator =
-      inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator +
+        probeEnergy regulator hregulator =
+      inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator hregulator +
         (((Real.cos θ : ℝ) : ℂ) •
-          (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
+          (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
             (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX)) +
         (((Real.sin θ : ℝ) : ℂ) •
-          (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
+          (pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
             (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY)) := by
   rw [inversionSymmetrizedPauliGreenOperatorOfRegulator_eq_evenChannels]
   rw [pauliGreenOperatorOfRegulator]
@@ -92,36 +94,55 @@ theorem pauliGreenOperatorOfRegulator_polar_eq
     pauliGreenPauliCoefficientOfRegulator_polar .z]
   module
 
-/-- Full polar-angle integral of the clean Green operator at fixed radial momentum and arbitrary
+theorem continuous_pauliGreenOperatorOfRegulator_polar (v m p probeEnergy regulator : ℝ)
+    (hregulator : regulator ≠ 0) :
+    Continuous (fun θ : ℝ => pauliGreenOperatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ)
+      probeEnergy regulator hregulator) := by
+  simp_rw [pauliGreenOperatorOfRegulator_polar_eq]
+  fun_prop
+
+/-- Full polar-angle integral of the clean Green operator at fixed radial momentum and nonzero
 signed regulator. -/
 noncomputable def continuumAngularGreenIntegralOfRegulator
-    (v m p probeEnergy regulator : ℝ) : DiracHilbert →L[ℂ] DiracHilbert :=
+    (v m p probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) : DiracHilbert →L[ℂ] DiracHilbert :=
+  have _hi := (continuous_pauliGreenOperatorOfRegulator_polar v m p probeEnergy regulator
+    hregulator).intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   ∫ θ in (0 : ℝ)..(2 * Real.pi),
     pauliGreenOperatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ)
-      probeEnergy regulator
+      probeEnergy regulator hregulator
 
 /-- Explicit angular integration removes both in-plane Pauli channels and produces the factor `2π`
-at arbitrary signed regulator. -/
+at nonzero signed regulator. -/
 theorem continuumAngularGreenIntegralOfRegulator_eq
-    (v m p probeEnergy regulator : ℝ) :
-    continuumAngularGreenIntegralOfRegulator v m p probeEnergy regulator =
+    (v m p probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    continuumAngularGreenIntegralOfRegulator v m p probeEnergy regulator hregulator =
       (2 * Real.pi) •
-        inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator := by
+        inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator hregulator := by
+  have _hi := (continuous_pauliGreenOperatorOfRegulator_polar v m p probeEnergy regulator
+    hregulator).intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   let even : DiracHilbert →L[ℂ] DiracHilbert :=
-    inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator
+    inversionSymmetrizedPauliGreenOperatorOfRegulator v m p 0 probeEnergy regulator hregulator
   let xPart : DiracHilbert →L[ℂ] DiracHilbert :=
-    pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
+    pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
       (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaX
   let yPart : DiracHilbert →L[ℂ] DiracHilbert :=
-    pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator •
+    pauliGreenPauliCoefficientOfRegulator .x v m p 0 probeEnergy regulator hregulator •
       (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) sigmaY
   let harmonics : (ℤ →₀ (DiracHilbert →L[ℂ] DiracHilbert)) :=
     Finsupp.ofQuadratic (even)
       ![xPart, 0]
       ![yPart, 0]
+  have hc : Continuous (fun θ : ℝ => harmonics.fourierSum AngularHarmonics.quadraticModes θ) := by
+    simp_rw [Finsupp.fourierSum_quadratic]
+    fun_prop
+  have _hfourier := hc.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
+  have hpolar : Continuous (fun θ : ℝ =>
+      even + (Real.cos θ : ℂ) • xPart + (Real.sin θ : ℂ) • yPart) := by fun_prop
+  have _hp := hpolar.intervalIntegrable (μ := volume) 0 (2 * Real.pi)
   unfold continuumAngularGreenIntegralOfRegulator
-  simp_rw [pauliGreenOperatorOfRegulator_polar_eq v m p _ probeEnergy regulator]
-  simpa [harmonics, Finsupp.fourierSum_quadratic, even] using harmonics.integral_fourierSum AngularHarmonics.zero_mem_quadraticModes
+  simp_rw [pauliGreenOperatorOfRegulator_polar_eq v m p _ probeEnergy regulator hregulator]
+  simpa [harmonics, Finsupp.fourierSum_quadratic, even, -Complex.ofReal_cos, -Complex.ofReal_sin]
+    using harmonics.integral_fourierSum AngularHarmonics.zero_mem_quadraticModes
 
 end
 

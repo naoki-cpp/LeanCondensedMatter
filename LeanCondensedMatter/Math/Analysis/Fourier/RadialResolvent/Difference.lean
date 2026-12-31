@@ -40,7 +40,9 @@ open scoped Interval
 /-- The absolutely-decaying two-resolvent kernel that occurs in
 the spectral difference of two unit-velocity radial Green functions. -/
 def resolventProductKernel
-    (c : ℝ) (s t : ℂ) (p : ℝ) : ℂ :=
+    (c : ℝ) (s t : ℂ) (hs : s.im ≠ 0) (ht : t.im ≠ 0) (p : ℝ) : ℂ :=
+  have _hs := sub_ofReal_ne_zero s hs (p ^ 2)
+  have _ht := sub_ofReal_ne_zero t ht (p ^ 2)
   (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
     ((s - ((p ^ 2 : ℝ) : ℂ))⁻¹ *
       (t - ((p ^ 2 : ℝ) : ℂ))⁻¹)
@@ -55,6 +57,12 @@ private theorem continuous_unitResolvent (s : ℂ) (hs : s.im ≠ 0) :
   have hden : Continuous (fun p : ℝ => s - ((p ^ 2 : ℝ) : ℂ)) := by fun_prop
   exact hden.inv₀ (fun p => sub_ofReal_ne_zero s hs (p ^ 2))
 
+private theorem continuous_resolventProductKernel (c : ℝ) (s t : ℂ)
+    (hs : s.im ≠ 0) (ht : t.im ≠ 0) :
+    Continuous (resolventProductKernel c s t hs ht) :=
+  (continuous_radialWeight c).fun_mul
+    ((continuous_unitResolvent s hs).mul (continuous_unitResolvent t ht))
+
 /-- The finite-cutoff radial Fourier resolvent difference is exactly
 a two-denominator integral, with no limit or distributional prescription. -/
 theorem fourierIntegral_sub
@@ -67,16 +75,20 @@ theorem fourierIntegral_sub
         (t - ((p ^ 2 : ℝ) : ℂ))⁻¹) =
       (t - s) *
         (∫ p in (0 : ℝ)..b,
-          resolventProductKernel c s t p) := by
+          resolventProductKernel c s t hs ht p) := by
+  have hp := (continuous_resolventProductKernel c s t hs ht).intervalIntegrable (μ := volume) 0 b
+  have _hscaled := hp.const_mul (t - s)
   have hi (u : ℂ) (hu : u.im ≠ 0) : IntervalIntegrable
       (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c) * (u - ((p ^ 2 : ℝ) : ℂ))⁻¹)
       volume 0 b :=
-    ((continuous_radialWeight c).mul (continuous_unitResolvent u hu)).intervalIntegrable 0 b
-  rw [← intervalIntegral.integral_sub (hi s hs) (hi t ht)]
-  simp_rw [← mul_sub]
-  exact (center_sub_mul_integral_inv_mul s t 0 b (fun p => ((p ^ 2 : ℝ) : ℂ))
-    (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c))
-    (fun p => sub_ofReal_ne_zero s hs (p ^ 2)) (fun p => sub_ofReal_ne_zero t ht (p ^ 2))).symm
+    ((continuous_radialWeight c).fun_mul (continuous_unitResolvent u hu)).intervalIntegrable 0 b
+  have _hdiff := (hi s hs).sub (hi t ht)
+  rw [← intervalIntegral.integral_sub (hi s hs) (hi t ht), ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp only [resolventProductKernel]
+  rw [← mul_sub, mul_left_comm (t - s), center_sub_mul_inv_mul s t _
+    (sub_ofReal_ne_zero s hs _) (sub_ofReal_ne_zero t ht _)]
 
 /-- The already-proved Fourier UV limits show that the
 difference of two centers converges to a *single* two-resolvent integral
@@ -91,16 +103,22 @@ theorem tendsto_integral_resolventProductKernel_mul_sub
       (fun b : ℝ =>
         (t - s) *
           (∫ p in (0 : ℝ)..b,
-            resolventProductKernel c s t p))
+            resolventProductKernel c s t hs ht p))
       Filter.atTop
-      (nhds (fourierTransform 1 c s one_ne_zero hc -
-        fourierTransform 1 c t one_ne_zero hc)) := by
+      (nhds (fourierTransform 1 c s one_ne_zero hc (radialDenominator_ne 1 hs) -
+        fourierTransform 1 c t one_ne_zero hc (radialDenominator_ne 1 ht))) := by
+  have _hc := continuous_resolventProductKernel c s t hs ht
+  have hu (u : ℂ) (hu : u.im ≠ 0) :=
+    (continuous_radialWeight c).fun_mul (continuous_unitResolvent u hu)
+  have _hunit (u : ℂ) (h : u.im ≠ 0) : Continuous (fun p : ℝ =>
+      (p : ℂ) * polarFourierAngularKernel 0 (p * c) * (u - ((1 ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) := by
+    simpa only [one_pow, one_mul] using hu u h
   have hUVs :
       Filter.Tendsto
         (fun b : ℝ => ∫ p in (0 : ℝ)..b,
           (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
             (s - ((p ^ 2 : ℝ) : ℂ))⁻¹)
-        Filter.atTop (nhds (fourierTransform 1 c s one_ne_zero hc)) := by
+        Filter.atTop (nhds (fourierTransform 1 c s one_ne_zero hc (radialDenominator_ne 1 hs))) := by
     simpa only [one_pow, one_mul] using
       (tendsto_fourierIntegral
         1 c s (by norm_num) hc hs)
@@ -109,7 +127,7 @@ theorem tendsto_integral_resolventProductKernel_mul_sub
         (fun b : ℝ => ∫ p in (0 : ℝ)..b,
           (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
             (t - ((p ^ 2 : ℝ) : ℂ))⁻¹)
-        Filter.atTop (nhds (fourierTransform 1 c t one_ne_zero hc)) := by
+        Filter.atTop (nhds (fourierTransform 1 c t one_ne_zero hc (radialDenominator_ne 1 ht))) := by
     simpa only [one_pow, one_mul] using
       (tendsto_fourierIntegral
         1 c t (by norm_num) hc ht)
@@ -122,9 +140,9 @@ decays like `p⁻³`, including the radial Jacobian. No asymptotic
 expansion of Bessel functions is needed: the full-angle Fourier
 kernel is uniformly bounded by `2π`. -/
 theorem norm_resolventProductKernel_le
-    (c p : ℝ) (s t : ℂ)
+    (c p : ℝ) (s t : ℂ) (hs : s.im ≠ 0) (ht : t.im ≠ 0)
     (hp : max (max 1 (2 * ‖s‖)) (max 1 (2 * ‖t‖)) ≤ p) :
-    ‖resolventProductKernel c s t p‖ ≤
+    ‖resolventProductKernel c s t hs ht p‖ ≤
       (8 * Real.pi) * p ^ (-3 : ℝ) := by
   have hp1 : (1 : ℝ) ≤ p :=
     ((le_max_left (1 : ℝ) (2 * ‖s‖)).trans
@@ -148,7 +166,7 @@ theorem norm_resolventProductKernel_le
               (max 1 (2 * ‖t‖))).trans hp)))
   have hK := (polarFourierAngularKernel_norm_le 0) (p * c)
   have hnorm :
-      ‖resolventProductKernel c s t p‖ =
+      ‖resolventProductKernel c s t hs ht p‖ =
         p * ‖polarFourierAngularKernel 0 (p * c)‖ *
           ‖(s - ((p ^ 2 : ℝ) : ℂ))⁻¹‖ *
           ‖(t - ((p ^ 2 : ℝ) : ℂ))⁻¹‖ := by
@@ -176,7 +194,7 @@ majorant after cancellation of the leading resolvent term. -/
 theorem integrableOn_resolventProductKernel
     (c : ℝ) (s t : ℂ) (hs : s.im ≠ 0) (ht : t.im ≠ 0) :
     IntegrableOn
-      (resolventProductKernel c s t)
+      (resolventProductKernel c s t hs ht)
       (Set.Ioi (0 : ℝ)) := by
   let a : ℝ := max (max 1 (2 * ‖s‖)) (max 1 (2 * ‖t‖))
   have ha1 : (1 : ℝ) ≤ a := by
@@ -184,11 +202,9 @@ theorem integrableOn_resolventProductKernel
     exact (le_max_left (1 : ℝ) (2 * ‖s‖)).trans
       (le_max_left (max 1 (2 * ‖s‖)) (max 1 (2 * ‖t‖)))
   have ha0 : (0 : ℝ) < a := by linarith
-  have hcont : Continuous (resolventProductKernel c s t) :=
-    (continuous_radialWeight c).mul
-      ((continuous_unitResolvent s hs).mul (continuous_unitResolvent t ht))
+  have hcont := continuous_resolventProductKernel c s t hs ht
   have hnear : IntegrableOn
-      (resolventProductKernel c s t)
+      (resolventProductKernel c s t hs ht)
       (Set.Ioc 0 a) := hcont.integrableOn_Ioc
   have hpow : IntegrableOn (fun p : ℝ => p ^ (-3 : ℝ)) (Set.Ioi a) :=
     integrableOn_Ioi_rpow_of_lt (by norm_num) ha0
@@ -196,12 +212,12 @@ theorem integrableOn_resolventProductKernel
       IntegrableOn (fun p : ℝ => (8 * Real.pi) * p ^ (-3 : ℝ))
         (Set.Ioi a) := hpow.const_mul _
   have htail : IntegrableOn
-      (resolventProductKernel c s t)
+      (resolventProductKernel c s t hs ht)
       (Set.Ioi a) := by
     apply hmajor.mono' hcont.aestronglyMeasurable
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with p hp
     exact norm_resolventProductKernel_le
-      c p s t (by simpa only [a] using (le_of_lt hp))
+      c p s t hs ht (by simpa only [a] using (le_of_lt hp))
   rw [← Set.Ioc_union_Ioi_eq_Ioi ha0.le]
   exact hnear.union htail
 
@@ -219,21 +235,21 @@ remains unproved. -/
 theorem fourierTransform_sub_eq_integral
     (c : ℝ) (s t : ℂ)
     (hc : c ≠ 0) (hs : s.im ≠ 0) (ht : t.im ≠ 0) :
-    fourierTransform 1 c s one_ne_zero hc -
-      fourierTransform 1 c t one_ne_zero hc =
+    fourierTransform 1 c s one_ne_zero hc (radialDenominator_ne 1 hs) -
+      fourierTransform 1 c t one_ne_zero hc (radialDenominator_ne 1 ht) =
         (t - s) *
           (∫ p in Set.Ioi (0 : ℝ),
-            resolventProductKernel c s t p) := by
-  have hint :=
-    integrableOn_resolventProductKernel c s t hs ht
+            resolventProductKernel c s t hs ht p) := by
+  have _hc := continuous_resolventProductKernel c s t hs ht
+  have hint := integrableOn_resolventProductKernel c s t hs ht
   have habs :
       Filter.Tendsto
         (fun b : ℝ =>
           (t - s) * (∫ p in (0 : ℝ)..b,
-            resolventProductKernel c s t p))
+            resolventProductKernel c s t hs ht p))
         Filter.atTop
         (nhds ((t - s) * (∫ p in Set.Ioi (0 : ℝ),
-          resolventProductKernel c s t p))) :=
+          resolventProductKernel c s t hs ht p))) :=
     (intervalIntegral_tendsto_integral_Ioi 0 hint Filter.tendsto_id).const_mul _
   exact tendsto_nhds_unique
     (tendsto_integral_resolventProductKernel_mul_sub c s t hc hs ht)

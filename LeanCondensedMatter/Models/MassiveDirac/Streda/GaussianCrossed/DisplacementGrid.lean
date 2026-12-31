@@ -24,35 +24,6 @@ open scoped Topology Pointwise
 
 noncomputable section
 
-/-- The crossed trace of continuous Green and current blocks is continuous in displacement. -/
-theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
-    (G : SpectralSide → (Fin 2 → ℝ) → Matrix2)
-    (J : Fin 2 → (Fin 2 → ℝ) → Matrix2)
-    (hG : ∀ side, Continuous (G side)) (hJ : ∀ source, Continuous (J source)) :
-    Continuous (gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J) := by
-  have hRn := (hG .retarded).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r)
-  have hAn := (hG .advanced).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r)
-  cases diagram with
-  | x =>
-    exact ((((hJ 0).matrix_mul hRn).matrix_mul (hJ 1)).matrix_mul hAn).matrix_trace
-  | psi =>
-    have h := ((((hJ 0).matrix_mul hRn).matrix_mul (hG .retarded)).matrix_mul
-      ((hJ 1).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r))).matrix_trace
-    exact h.add (Complex.continuous_conj.comp h)
-
-/-- A regulated Born–Dyson Green matrix at finite momentum cutoff is continuous in displacement. -/
-theorem continuous_bornDysonRealSpaceGreen
-    (side : SpectralSide) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
-    Continuous (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax) := by
-  apply continuous_matrix
-  intro i j
-  let f (p : Fin 2 → ℝ) :=
-    finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax i j
-  change Continuous (finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => f (polarPoint2D p θ)))
-  exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax f
-    ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j)
-
 /-- With cutoff, width, and displacement fixed, Cartesian momentum quadrature
 of an actual massive-Dirac Born-Dyson Green entry tends to its existing
 polar inverse-Fourier block. This limit does not identify the Cartesian
@@ -72,42 +43,6 @@ theorem tendsto_massiveDiracGreenEntry_cutoffMomentumGrid
   exact tendsto_cutoffMomentumGrid_inverseFourier hbar pMax hpMax f
     ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j) r
 
-/-- An ordered finite-cutoff current Fourier block is continuous in displacement. -/
-theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
-    (side : SpectralSide) (V : Matrix2) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
-    Continuous (finiteCutoffContinuumBornDysonFourierVertex side V v m μ η g hbar pMax) := by
-  let f (s : SpectralSide) (p : Fin 2 → ℝ) :=
-    finiteCutoffContinuumBornDysonGreenMatrix s v m (p 0) (p 1) μ η g hbar pMax
-  have hf (s : SpectralSide) : Continuous (f s) :=
-    continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m μ η g hbar pMax hη hg hpMax
-  have hv : Continuous (fun p => f side p * V * f side.opposite p) :=
-    ((hf side).matrix_mul continuous_const).matrix_mul (hf side.opposite)
-  apply continuous_matrix
-  intro i j
-  let fᵥ (p : Fin 2 → ℝ) := (f side p * V * f side.opposite p) i j
-  change Continuous (finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => fᵥ (polarPoint2D p θ)))
-  exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax fᵥ (hv.matrix_elem i j)
-
-/-- The massive-Dirac crossed trace is continuous in Cartesian displacement
-at finite momentum cutoff and nonzero broadening. -/
-theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
-    Continuous (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-      diagram v m μ η g hbar pMax) := by
-  let G (side : SpectralSide) :=
-    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
-  let V (source : Fin 2) : Matrix2 :=
-    finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m μ η g hbar pMax • inPlanePauli source
-  let J (source : Fin 2) :=
-    finiteCutoffContinuumBornDysonFourierVertex .advanced (V source) v m μ η g hbar pMax
-  change Continuous (gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J)
-  exact continuous_crossedTrace diagram G J
-    (fun side => continuous_bornDysonRealSpaceGreen side v m μ η g hbar pMax hη hg hpMax)
-    (fun source => continuous_finiteCutoffContinuumBornDysonFourierVertex .advanced (V source)
-      v m μ η g hbar pMax hη hg hpMax)
-
 /-- With both cutoffs, the broadening and the disorder strength held fixed,
 the displacement-grid sum of the regulated crossed trace converges to the
 existing weighted real-space integral. The factor `g²` is the two scalar
@@ -122,7 +57,7 @@ theorem tendsto_gaussianCrossedDisplacementGrid_weightedRealSpaceIntegral
         finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m μ η g hbar pMax r) /
         (n : ℂ) ^ 2)) atTop
       (𝓝 (finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
-        diagram v m μ η g hbar pMax rMax)) := by
+        diagram v m μ η g hbar pMax rMax hη hg hpMax)) := by
   let F := finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m μ η g hbar pMax
   have hF : Continuous F :=
     continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
@@ -178,7 +113,8 @@ private def displacementIndex (M : ℕ) (q : Fin 2 → ℝ) : ℤ × ℤ :=
 
 private theorem displacementIndex_spec (c R : ℝ) (M : ℕ) (hM : M ≠ 0) (q : cutoffMomentumGrid R M) :
     ![c / M * ((displacementIndex M q).1 : ℝ), c / M * ((displacementIndex M q).2 : ℝ)] = c • q.val := by
-  obtain ⟨v, hv, he⟩ := q.property.2
+  have hqmem := (Set.ext_iff.mp (cutoffMomentumGrid_eq R hM) q.val).mp q.property
+  obtain ⟨v, hv, he⟩ := hqmem.2
   have hq : ∀ j, ∃ z : ℤ, (z : ℝ) = v j := by
     simpa only [Pi.basisFun_repr, Set.mem_range, algebraMap_int_eq, Int.coe_castRingHom] using
       ((Pi.basisFun ℝ (Fin 2)).mem_span_iff_repr_mem ℤ v).mp hv
@@ -273,10 +209,20 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
         atTop (𝓝 (S M))) ∧
       Tendsto S atTop (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (ρ : ℂ) * T (polarPoint2D ρ θ))) := by
+  intro G T
   let c : ℝ := 2 * Real.pi * ℏ
-  let T := mixedBornDysonTrace d Vx Vy v m μ η g ℏ P
   have hc : 0 < c := by dsimp [c]; positivity
-  have hT := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
+  have hT : Continuous T := continuous_mixedBornDysonTrace d Vx Vy v m μ η g ℏ P hη hg hP
+  have _ha (ρ : ℝ) : IntervalIntegrable
+      (fun θ => (ρ : ℂ) * T (polarPoint2D ρ θ)) volume 0 (2 * Real.pi) :=
+    ((hT.comp (continuous_polarPoint2D (continuous_const (y := ρ)) continuous_id)).const_mul
+      (ρ : ℂ)).intervalIntegrable _ _
+  have _hi : IntervalIntegrable
+      (fun ρ => ∫ θ in (0 : ℝ)..2 * Real.pi, (ρ : ℂ) * T (polarPoint2D ρ θ)) volume 0 rMax := by
+    apply Continuous.intervalIntegrable
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    exact (Complex.continuous_ofReal.comp continuous_fst).mul
+      (hT.comp (continuous_polarPoint2D continuous_fst continuous_snd))
   have h := ((tendsto_cutoffMomentumGrid_scaledPolarIntegral c rMax hc hr T hT).comp (Filter.tendsto_add_atTop_nat 1)).const_mul
     ((g ^ 2 : ℝ) : ℂ)
   let S := fun M : ℕ => ((g ^ 2 : ℝ) : ℂ) * (((c : ℂ) / ((M + 1 : ℕ) : ℂ)) ^ 2 *
@@ -284,7 +230,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
   refine ⟨S, ?_, h⟩
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (2 * P)] with M hM
   have hNy : 2 * P < ((M + 1 : ℕ) : ℝ) := by push_cast; linarith
-  simpa only [S, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, c] using
+  simpa only [S, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, G, mixedBornDysonTrace, c] using
     inner_finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hη hg hℏ hP M hNy
 
 end

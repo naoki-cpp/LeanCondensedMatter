@@ -34,19 +34,17 @@ theorem summable_norm_inner_and_tsum_le_of_hasSum_norm_sq
     (hx : HasSum (fun i => ‖x i‖ ^ 2) a) (hy : HasSum (fun i => ‖y i‖ ^ 2) b) :
     Summable (fun i => ‖inner 𝕜 (x i) (y i)‖) ∧
       ∑' i, ‖inner 𝕜 (x i) (y i)‖ ≤ Real.sqrt a * Real.sqrt b := by
-  obtain ⟨hsum, hC⟩ :=
-    Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg (p := 2) (q := 2)
-      (f := fun i => ‖x i‖) (g := fun i => ‖y i‖)
-      (by rw [Real.holderConjugate_iff]; norm_num)
-      (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-      (by simpa only [Real.rpow_two] using hx.summable)
-      (by simpa only [Real.rpow_two] using hy.summable)
-  have hle (i : ι) : ‖inner 𝕜 (x i) (y i)‖ ≤ ‖x i‖ * ‖y i‖ :=
-    norm_inner_le_norm (𝕜 := 𝕜) (x i) (y i)
-  have hinner : Summable (fun i => ‖inner 𝕜 (x i) (y i)‖) :=
-    Summable.of_nonneg_of_le (fun i => norm_nonneg _) hle hsum
-  refine ⟨hinner, (hinner.tsum_le_tsum hle hsum).trans ?_⟩
-  simpa only [Real.rpow_two, hx.tsum_eq, hy.tsum_eq, ← Real.sqrt_eq_rpow] using hC
+  have _ha : 0 ≤ a := hx.nonneg fun _ => sq_nonneg _
+  have _hb : 0 ≤ b := hy.nonneg fun _ => sq_nonneg _
+  have hbound (s : Finset ι) :
+      ∑ i ∈ s, ‖inner 𝕜 (x i) (y i)‖ ≤ Real.sqrt a * Real.sqrt b := by
+    refine (Finset.sum_le_sum fun i _ => norm_inner_le_norm (𝕜 := 𝕜) (x i) (y i)).trans ?_
+    refine (Real.sum_mul_le_sqrt_mul_sqrt s (fun i => ‖x i‖) (fun i => ‖y i‖)).trans ?_
+    exact mul_le_mul (Real.sqrt_le_sqrt (sum_le_hasSum s (fun _ _ => sq_nonneg _) hx))
+      (Real.sqrt_le_sqrt (sum_le_hasSum s (fun _ _ => sq_nonneg _) hy))
+      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  have hs := summable_of_sum_le (fun _ => norm_nonneg _) hbound
+  exact ⟨hs, hs.tsum_le_of_sum_le hbound⟩
 
 end Series
 
@@ -104,6 +102,7 @@ theorem OrthogonalIdempotents.exists_orthonormalBasis_rankOne
     obtain ⟨x, hx⟩ : ∃ x : H, P i x ≠ 0 := by
       by_contra! h
       exact hne i (ContinuousLinearMap.ext h)
+    have _hn : (‖P i x‖ : 𝕜) ≠ 0 := RCLike.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hx)
     refine ⟨(‖P i x‖ : 𝕜)⁻¹ • P i x, ?_, ?_⟩
     · rw [norm_smul, norm_inv, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _),
         inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]

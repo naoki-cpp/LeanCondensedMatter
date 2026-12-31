@@ -42,13 +42,32 @@ The split between zeroth and first harmonics is an auxiliary analytic device. -/
 noncomputable def finiteCutoffContinuumBornDysonRadialFrozenUVValue
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pRef radius : ℝ) [NeZero hbar] (hhbar : hbar ≠ 0)
-    (hv : v ≠ 0) (hradius : radius ≠ 0) : ℂ :=
+    (hv : v ≠ 0) (hradius : radius ≠ 0) (hbroadening : broadening ≠ 0)
+    (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) : ℂ :=
   let energy := finiteCutoffContinuumBornEffectiveEnergy
     side v m probeEnergy broadening disorderStrength hbar pRef
   let mass := finiteCutoffContinuumBornEffectiveMass
     side v m probeEnergy broadening disorderStrength hbar pRef
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-    RadialResolvent.fourierTransform v (radius / hbar) (energy ^ 2 - mass ^ 2) hv (div_ne_zero hradius hhbar)
+    RadialResolvent.fourierTransform v (radius / hbar) (energy ^ 2 - mass ^ 2) hv
+      (div_ne_zero hradius hhbar) (by
+        intro p
+        change massiveDiracRadialDenominator v p energy mass ≠ 0
+        dsimp only [energy, mass]
+        rw [finiteCutoffContinuumBornDysonDenominator_eq_radial]
+        exact finiteCutoffContinuumBornDysonDenominator_ne_zero
+          side v m p 0 probeEnergy broadening disorderStrength hbar pRef hbroadening hdisorder hpRef)
+
+private theorem intervalIntegrable_frozenRadialKernel
+    (side : SpectralSide) (v m E η W hbar P r : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) (outer : ℝ) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * r / hbar) *
+      (finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar P)⁻¹) volume 0 outer := by
+  have hk : Continuous (fun p : ℝ => polarFourierAngularKernel 0 (p * r / hbar)) :=
+    (continuous_polarFourierAngularKernel 0).comp (by fun_prop)
+  exact ((Complex.continuous_ofReal.mul hk).mul
+    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+      side v m E η W hbar P hη hW hP)).intervalIntegrable _ _
 
 /-- At a frozen physical Born cutoff, the exact scalar Fourier Green
 kernel converges to an **explicit** UV split-integral expression,
@@ -60,6 +79,8 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) :
+    have _hi := intervalIntegrable_frozenRadialKernel side v m probeEnergy broadening
+      disorderStrength hbar pRef radius hbroadening hdisorder hpRef
     Filter.Tendsto
       (fun outer : ℝ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..outer,
@@ -68,7 +89,9 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
               side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
       Filter.atTop (nhds
         (finiteCutoffContinuumBornDysonRadialFrozenUVValue
-          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar hv hradius)) := by
+          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar hv hradius
+          hbroadening hdisorder hpRef)) := by
+  intro hi
   let energy := finiteCutoffContinuumBornEffectiveEnergy
     side v m probeEnergy broadening disorderStrength hbar pRef
   let mass := finiteCutoffContinuumBornEffectiveMass
@@ -84,6 +107,11 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
     exact finiteCutoffContinuumBornDysonDenominator_ne_zero
       side v m p 0 probeEnergy broadening disorderStrength hbar pRef
       hbroadening hdisorder hpRef
+  have _hrad (p : ℝ) : massiveDiracRadialDenominator v p
+      (finiteCutoffContinuumBornEffectiveEnergy
+        side v m probeEnergy broadening disorderStrength hbar pRef)
+      (finiteCutoffContinuumBornEffectiveMass
+        side v m probeEnergy broadening disorderStrength hbar pRef) ≠ 0 := hden p
   have hlimit := RadialResolvent.tendsto_fourierIntegral_splitIntegral
     v (radius / hbar)
     (max (1 : ℝ) (2 * ‖energy ^ 2 - mass ^ 2‖ / v ^ 2))
@@ -115,19 +143,28 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_t
       (fun pMax : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hhbar⟩)
         side v m probeEnergy broadening 0 hbar pMax radius)
       Filter.atTop (nhds value) := by
+  have _hi := intervalIntegrable_frozenRadialKernel side v m probeEnergy broadening
+    0 hbar 0 radius hbroadening le_rfl le_rfl
   let value := finiteCutoffContinuumBornDysonRadialFrozenUVValue
-    side v m probeEnergy broadening 0 hbar 0 radius hhbar hv hradius
+    side v m probeEnergy broadening 0 hbar 0 radius hhbar hv hradius hbroadening le_rfl le_rfl
   refine ⟨value, ?_⟩
   have hlimit :=
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
       side v m probeEnergy broadening 0 hbar 0 radius
       hv hhbar hradius hbroadening (le_refl (0 : ℝ)) (le_refl (0 : ℝ))
   apply hlimit.congr'
-  refine Filter.Eventually.of_forall fun pMax => ?_
-  unfold finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+  filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with pMax hpMax
+  have _hi' := (continuous_bornDysonRadialGeneratorIntegrand side v m probeEnergy broadening
+    0 hbar pMax radius hbroadening le_rfl hpMax).intervalIntegrable (μ := volume) 0 pMax
+  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator, dite_eq_left hbroadening,
+    dite_eq_left (le_refl (0 : ℝ)), dite_eq_left hpMax]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
+  have _hclean : pauliGreenDenominator side v m p 0 probeEnergy broadening ≠ 0 := by
+    simpa only [finiteCutoffContinuumBornDysonDenominator_zero_disorder] using
+      finiteCutoffContinuumBornDysonDenominator_ne_zero side v m p 0 probeEnergy broadening 0
+        hbar pMax hbroadening le_rfl hpMax
   simp only [finiteCutoffContinuumBornDysonDenominator_zero_disorder]
   ring
 
@@ -180,6 +217,13 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hradius : radius ≠ 0)
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpRef : 0 ≤ pRef) :
+    have _hi := intervalIntegrable_frozenRadialKernel side v m probeEnergy broadening
+      disorderStrength hbar pRef radius hbroadening hdisorder hpRef
+    have _hb (outer : ℝ) : IntervalIntegrable (fun p : ℝ =>
+        (p : ℂ) * (((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 ((p * radius / hbar : ℝ) : ℂ)) *
+          (finiteCutoffContinuumBornDysonDenominator
+            side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹) volume 0 outer := by
+      simpa only [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using _hi outer
     Filter.Tendsto
       (fun outer : ℝ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..outer,
@@ -189,7 +233,9 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
               side v m p 0 probeEnergy broadening disorderStrength hbar pRef)⁻¹)
       Filter.atTop (nhds
         (finiteCutoffContinuumBornDysonRadialFrozenUVValue
-          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar hv hradius)) := by
+          side v m probeEnergy broadening disorderStrength hbar pRef radius hhbar hv hradius
+          hbroadening hdisorder hpRef)) := by
+  intro hi hb
   simpa only [polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
       side v m probeEnergy broadening disorderStrength hbar pRef radius

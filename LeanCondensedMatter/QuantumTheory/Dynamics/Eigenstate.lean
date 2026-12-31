@@ -55,7 +55,7 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
     (hinitial : system.hamiltonian.1 initial = (energyInitial : ℂ) • initial)
     (hfinal : system.hamiltonian.1 final = (energyFinal : ℂ) • final)
     (A : H →L[ℂ] H) (η : ℝ) (hη : 0 < η) :
-    inner ℂ final (backwardHeisenbergLaplaceTransform system η A initial) =
+    inner ℂ final (backwardHeisenbergLaplaceTransform system η hη A initial) =
       ((η : ℂ) + Complex.I * (((energyFinal - energyInitial) / system.hbar : ℝ) : ℂ))⁻¹ *
         inner ℂ final (A initial) := by
   let z : ℂ := (η : ℂ) +
@@ -65,6 +65,12 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
     (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
   have hi : MeasureTheory.IntegrableOn f (Set.Ioi 0) MeasureTheory.volume :=
     integrableOn_backwardHeisenbergLaplaceIntegrand system η hη A
+  have hL : MeasureTheory.IntegrableOn (fun τ => L (f τ)) (Set.Ioi 0) MeasureTheory.volume :=
+    L.integrableOn_comp hi
+  have hz : (-z).re < 0 := by
+    simpa [z] using neg_lt_zero.mpr hη
+  have hexp := integrableOn_exp_mul_complex_Ioi (a := -z) hz 0
+  have hproduct := hexp.mul_const (inner ℂ final (A initial))
   change L (∫ τ in Set.Ioi (0 : ℝ), f τ) = _
   rw [← L.integral_comp_comm hi]
   have hp (τ : ℝ) :
@@ -80,12 +86,11 @@ theorem inner_backwardHeisenbergLaplaceTransform_of_eigenvectors
     ring
   simp_rw [hp]
   rw [MeasureTheory.integral_mul_const]
-  have hz : (-z).re < 0 := by
-    simpa [z] using neg_lt_zero.mpr hη
   have _hz : z ≠ 0 := fun h => by simp [h] at hz
   have _hne : -z ≠ 0 := fun h => by simp [h] at hz
   rw [show (∫ τ : ℝ in Set.Ioi 0, Complex.exp (-z * (τ : ℂ))) = z⁻¹ by
-    simpa using integral_exp_mul_complex_Ioi (a := -z) hz 0]
+    simpa only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, neg_div_neg_eq, one_div] using
+      integral_exp_mul_complex_Ioi (a := -z) hz 0]
 
 end
 end QuantumTheory.LinearResponse

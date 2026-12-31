@@ -72,31 +72,32 @@ noncomputable def orbitalKineticRHS (ℏ : ℝ) [_hbar_ne : NeZero ℏ] (data : 
     (H X : Ω → ComplexOrbitalMatrix) (p : Ω) : ComplexOrbitalMatrix :=
   orbitalPrecession ℏ (H p) (X p) + matrixAngularCollision data X p
 
-/-- Normalized, real bilinear trace moment of an observable field and a density
-field. No Hermiticity is needed to state or transport this real part. -/
-noncomputable def angularTraceMoment (A X : Ω → ComplexOrbitalMatrix) : ℝ :=
+/-- Normalized real bilinear trace moment on a nonempty angular sample.
+No Hermiticity is needed to state or transport this real part. -/
+noncomputable def angularTraceMoment [Nonempty Ω] (A X : Ω → ComplexOrbitalMatrix) : ℝ :=
+  have _hcard : (Fintype.card Ω : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   (Fintype.card Ω : ℝ)⁻¹ * ∑ p, (Matrix.trace (A p * X p)).re
 
-theorem angularTraceMoment_add (A B X : Ω → ComplexOrbitalMatrix) :
+theorem angularTraceMoment_add [Nonempty Ω] (A B X : Ω → ComplexOrbitalMatrix) :
     angularTraceMoment (fun p => A p + B p) X =
       angularTraceMoment A X + angularTraceMoment B X := by
   simp only [angularTraceMoment, add_mul, Matrix.trace_add, Complex.add_re,
     Finset.sum_add_distrib, mul_add]
 
-theorem angularTraceMoment_sub (A B X : Ω → ComplexOrbitalMatrix) :
+theorem angularTraceMoment_sub [Nonempty Ω] (A B X : Ω → ComplexOrbitalMatrix) :
     angularTraceMoment (fun p => A p - B p) X =
       angularTraceMoment A X - angularTraceMoment B X := by
   simp only [angularTraceMoment, sub_mul, Matrix.trace_sub, Complex.sub_re,
     Finset.sum_sub_distrib, mul_sub]
 
-theorem angularTraceMoment_smul (c : ℝ) (A X : Ω → ComplexOrbitalMatrix) :
+theorem angularTraceMoment_smul [Nonempty Ω] (c : ℝ) (A X : Ω → ComplexOrbitalMatrix) :
     angularTraceMoment (fun p => c • A p) X = c * angularTraceMoment A X := by
   simp only [angularTraceMoment, smul_mul_assoc, Matrix.trace_smul, Complex.real_smul,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul,
     sub_zero, ← Finset.mul_sum, mul_left_comm]
 
 @[simp]
-theorem angularTraceMoment_zero (X : Ω → ComplexOrbitalMatrix) :
+theorem angularTraceMoment_zero [Nonempty Ω] (X : Ω → ComplexOrbitalMatrix) :
     angularTraceMoment (fun _ => 0) X = 0 := by simp [angularTraceMoment]
 
 private theorem trace_orbitalPrecession (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
@@ -124,7 +125,7 @@ private theorem trace_matrixAngularCollision (data : AngularKernelMoments Ω)
 /-- Trace duality of the finite kinetic generator. The Hamiltonian term is
 skew with respect to this bilinear pairing, while the symmetric elastic
 collision term transfers to the observable without changing sign. -/
-theorem angularTraceMoment_orbitalKineticRHS (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+theorem angularTraceMoment_orbitalKineticRHS [Nonempty Ω] (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
     (data : AngularKernelMoments Ω)
     (hsym : ∀ p q, data.kernel p q = data.kernel q p)
     (H A X : Ω → ComplexOrbitalMatrix) :
@@ -140,7 +141,7 @@ theorem angularTraceMoment_orbitalKineticRHS (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
 matrix kinetic equation. The output is exact, including all angular modes;
 in particular the unmodeled part of a quadratic observable's precession
 is not dropped. -/
-theorem hasDerivAt_angularTraceMoment_of_orbitalKinetic (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
+theorem hasDerivAt_angularTraceMoment_of_orbitalKinetic [Nonempty Ω] (ℏ : ℝ) [_hbar_ne : NeZero ℏ]
     (data : AngularKernelMoments Ω) (hsym : ∀ p q, data.kernel p q = data.kernel q p)
     (H A : Ω → ComplexOrbitalMatrix) (ρ : ℝ → Ω → ComplexOrbitalMatrix) (t : ℝ)
     (hρ : ∀ p i j, HasDerivAt (fun s => ρ s p i j)

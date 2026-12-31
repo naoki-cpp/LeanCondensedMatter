@@ -45,10 +45,12 @@ theorem bandEnergyMeasure_Iic (μ : ℝ) :
 
 /-- Integrate energy observables by composing with the dispersion. -/
 theorem integral_bandEnergyMeasure (f : ℝ → ℝ)
-    (hf : AEStronglyMeasurable f (bandEnergyMeasure energy states band)) :
+    (hf : Integrable f (bandEnergyMeasure energy states band)) :
     (∫ x, f x ∂bandEnergyMeasure energy states band) =
-      ∫ k, f (energy band k) ∂states :=
-  integral_map henergy hf
+      ∫ k, f (energy band k) ∂states := by
+  have hi : Integrable (fun k => f (energy band k)) states :=
+    Integrable.comp_aemeasurable hf henergy
+  exact integral_map henergy hf.aestronglyMeasurable
 
 omit henergy in
 /-- Only the increasing branch needs an a.e. measurable dispersion. -/

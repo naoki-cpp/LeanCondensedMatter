@@ -38,8 +38,8 @@ variable (D : FieldResponse)
 
 /-- Common denominator after clearing both single-impurity factors in the
 upper circular channel. The diagonal loop is evaluated at the actual density. -/
-def transportDenominator (μ : ℝ) (k : ℂ) : ℂ :=
-  let G := D.loop .retarded μ
+def transportDenominator (μ : ℝ) (k : ℂ) (hr : D.LoopRegular .retarded μ) : ℂ :=
+  let G := D.loop .retarded μ hr
   let u := (D.strength : ℂ)
   (1 - u * G 0 0) * star (1 - u * G 1 1) - u ^ 2 * k
 
@@ -48,19 +48,21 @@ ladder correction plus only the occupied field insertions. The constants
 C, δ and S may be shared over a closed density interval. -/
 theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResponse a μ)
     (hq : D.charge ≠ 0) (hn₀ : 0 < n₀) (hn : n₀ ≤ D.density)
-    (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖)
-    (hC : ‖(D.moments hq a μ).upper‖ ≤ C)
+    (hs : D.response.SeaIntegrable a μ D.cutoff)
+    (hr : D.response.intrinsic.SeaIntegrable a μ D.cutoff)
+    (hδ : 0 < δ) (hd : δ ≤ ‖D.transportDenominator μ (D.upperPair μ hM.pair) (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)‖)
+    (hC : ‖(D.moments hq a μ (hM.momentIntegrable hs)).upper‖ ≤ C)
     (hε : 2 * D.strength ^ 2 * C ≤ ε * (δ * n₀))
-    (hsea : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff -
-      D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff‖ ≤ S) :
-    |D.response.hall a μ D.charge D.hbar D.cutoff hq -
-      D.response.intrinsic.hall a μ D.charge D.hbar D.cutoff hq| ≤
+    (hsea : ∀ i j, ‖D.response.sigmaII i j a μ D.hbar D.cutoff (hs i j) -
+      D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff (hr i j)‖ ≤ S) :
+    |D.response.hall a μ D.charge D.hbar D.cutoff hq hM.surfaceIntegrable hs -
+      D.response.intrinsic.hall a μ D.charge D.hbar D.cutoff hq hM.measured hr| ≤
       ε + ‖dimensionlessSheetConductivity D.charge D.hbar hq‖ * S := by
   have h₂ : (2 : ℂ) ≠ 0 := two_ne_zero
   have hn' := hn₀.trans_le hn
-  let k := D.upperPair μ
-  let m := D.moments hq a μ
-  let G := D.loop .retarded μ
+  let k := D.upperPair μ hM.pair
+  let m := D.moments hq a μ (hM.momentIntegrable hs)
+  let G := D.loop .retarded μ (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)
   let u := (D.strength : ℂ)
   let A := (1 - u * G 0 0) * star (1 - u * G 1 1)
   have ha : D.weight μ * A = u ^ 2 := by
@@ -68,30 +70,30 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
     unfold A
     rw [hw, mul_mul_mul_comm, div_mul_cancel₀ _ h₀, mul_comm (star _), ← star_mul,
       div_mul_cancel₀ _ h₁, show star (D.strength : ℂ) = D.strength by simp, sq]
-  have he : D.transportDenominator μ k = (1 - D.weight μ * k) * A := by
+  have he : D.transportDenominator μ k (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded) = (1 - D.weight μ * k) * A := by
     change A - u ^ 2 * k = _
     rw [sub_mul, one_mul, mul_right_comm (D.weight μ), ha]
-  have hd' : D.transportDenominator μ k ≠ 0 := norm_pos_iff.mp (hδ.trans_le hd)
+  have hd' : D.transportDenominator μ k (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded) ≠ 0 := norm_pos_iff.mp (hδ.trans_le hd)
   rw [he] at hd'
   have hk := left_ne_zero_of_mul hd'
   let z := dressed (D.weight μ) m.upper k
   let L := dimensionlessSheetConductivity D.charge D.hbar hq
-  let T := fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff
-  let T₀ := fun i j => D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff
+  let T := fun i j => D.response.sigmaII i j a μ D.hbar D.cutoff (hs i j)
+  let T₀ := fun i j => D.response.intrinsic.sigmaII i j a μ D.hbar D.cutoff (hr i j)
   let H := fun f : Fin 2 → Fin 2 → ℂ => (L ((f 0 1 - f 1 0) / 2)).re
-  let B := fun i j => D.responseIntegral i (D.surface j μ 0)
+  let B := fun i j => D.responseIntegral i (D.surface j μ 0) (hM.measured i j)
   have scaled (f : Fin 2 → Fin 2 → ℂ) : (D.sheet hq 1 f).re = D.density * H f := by
     change ((D.density : ℂ) * L ((f 0 1 - f 1 0) / 2)).re = _
     simp [H]
-  let R := fun i j => D.response.sigmaI i j μ D.hbar D.cutoff
+  let R := fun i j => D.response.sigmaI i j μ D.hbar D.cutoff (hM.surfaceIntegrable i j)
   have hx : D.density * (H (R + T) - H (B + T₀) - (H T - H T₀)) = 2 * z.im := by
-    have h := congrArg Complex.re (hM.moments_eq_sheet hn' hq hk 1).symm
+    have h := congrArg Complex.re (hM.moments_eq_sheet hn' hq hs hk 1).symm
     change (D.sheet hq 1 (R + T)).re = (D.sheet hq 1 B + -I * z + star (-I * z) + D.sheet hq 1 T).re at h
     have hb := congrArg Complex.re (map_add (D.sheet hq 1) B T₀)
     simp only [Complex.add_re, scaled, Complex.star_def, Complex.conj_re,
       neg_mul, Complex.neg_re, Complex.I_mul_re, neg_neg] at h hb
     linarith only [h, hb]
-  have hz : ‖z‖ * ‖D.transportDenominator μ k‖ = D.strength ^ 2 * ‖m.upper‖ := by
+  have hz : ‖z‖ * ‖D.transportDenominator μ k (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)‖ = D.strength ^ 2 * ‖m.upper‖ := by
     dsimp only [z]
     rw [← norm_mul, he, ← mul_assoc, dressed_mul m.upper hk, mul_right_comm, ha]
     unfold u
@@ -110,7 +112,7 @@ theorem hall_sub_intrinsic_le {a μ n₀ C δ S ε : ℝ} (hM : D.IsMetallicResp
   change |H (R + T) - H (B + T₀)| ≤ _
   have ht := abs_sub_le (H (R + T) - H (B + T₀)) (H T - H T₀) 0
   simp only [sub_zero] at ht
-  exact ht.trans (add_le_add hbound (D.response.hall_sea_le D.charge hq hsea))
+  exact ht.trans (add_le_add hbound (D.response.hall_sea_le D.charge hq hs hr hsea))
 
 /-- A nonempty interval of scattering strengths at fixed scalar potential.
 Write γ for the Born scale per density from
@@ -127,14 +129,17 @@ theorem intrinsic_window {X : ℝ → ℝ → FieldResponse} {params : Hamiltoni
     (hr : ∀ n ∈ Set.Icc n₀ n₁, ∀ᶠ η in 𝓝[>] (0 : ℝ),
       let D := X n η
       D.params = params ∧ D.charge = q ∧ D.hbar = hbar ∧ D.cutoff = P ∧
-      D.strength = u ∧ D.density = n ∧ D.broadening = η ∧ D.IsMetallicResponse a μ ∧
-      δ ≤ ‖D.transportDenominator μ (D.upperPair μ)‖ ∧
-      ‖(D.moments hq a μ).upper‖ ≤ C ∧
-      ∀ i j, D.response.SeaBound i j a μ D.cutoff F)
-    (ht : ∀ n ∈ Set.Icc n₀ n₁, Tendsto
-      (fun η => (X n η).response.hall a μ q hbar P hq) (𝓝[>] 0) (𝓝 (total n)))
-    (hi : ∀ n ∈ Set.Icc n₀ n₁, Tendsto
-      (fun η => (X n η).response.intrinsic.hall a μ q hbar P hq) (𝓝[>] 0) (𝓝 (reference n))) :
+      D.strength = u ∧ D.density = n ∧ D.broadening = η ∧
+      ∃ hM : D.IsMetallicResponse a μ,
+      ∃ hF : ∀ i j, D.response.SeaBound i j a μ D.cutoff F,
+      δ ≤ ‖D.transportDenominator μ (D.upperPair μ hM.pair) (D.loopRegular (hM.equilibrium μ Set.right_mem_uIcc) .retarded)‖ ∧
+      ‖(D.moments hq a μ (hM.momentIntegrable fun i j => (hF i j).total)).upper‖ ≤ C)
+    (ht : ∀ n ∈ Set.Icc n₀ n₁, ∃ f : ℝ → ℝ, Tendsto f (𝓝[>] 0) (𝓝 (total n)) ∧
+      ∀ᶠ η in 𝓝[>] (0 : ℝ), ∃ hI hII,
+        f η = (X n η).response.hall a μ q hbar P hq hI hII)
+    (hi : ∀ n ∈ Set.Icc n₀ n₁, ∃ f : ℝ → ℝ, Tendsto f (𝓝[>] 0) (𝓝 (reference n)) ∧
+      ∀ᶠ η in 𝓝[>] (0 : ℝ), ∃ hI hII,
+        f η = (X n η).response.intrinsic.hall a μ q hbar P hq hI hII) :
     μ - lowerBandMinimum params ∈
       Set.Ioo (resonanceEnergy params - 2 * |params.exchangeSplitting|) (resonanceEnergy params) ∧
     (Set.Ioo (γ * n₀) (γ * n₁)).Nonempty ∧
@@ -151,13 +156,20 @@ theorem intrinsic_window {X : ℝ → ℝ → FieldResponse} {params : Hamiltoni
   intro n hwin
   have hn : n ∈ Set.Icc n₀ n₁ :=
     ⟨le_of_mul_le_mul_left hwin.1 hpos, le_of_mul_le_mul_left hwin.2 hpos⟩
-  apply le_of_tendsto ((ht n hn).sub (hi n hn)).abs
-  filter_upwards [hr n hn] with η h
+  obtain ⟨f, hf, hft⟩ := ht n hn
+  obtain ⟨g, hg, hgt⟩ := hi n hn
+  apply le_of_tendsto (hf.sub hg).abs
+  filter_upwards [hr n hn, hft, hgt] with η h he he'
+  obtain ⟨_, _, he⟩ := he
+  obtain ⟨_, _, he'⟩ := he'
+  change |f η - g η| ≤ _
+  rw [he, he']
   let Y := X n η
-  obtain ⟨_, hq', hh, hP, hu, hd, _, hY, hgap, hC, hF⟩ := h
+  obtain ⟨_, hq', hh, hP, hu, hd, _, hY, hF, hgap, hC⟩ := h
   subst q hbar P u
   have hnY : n₀ ≤ Y.density := by rw [hd]; exact hn.1
-  exact Y.hall_sub_intrinsic_le hY hq hn₀ hnY hδ hgap hC hε fun i j =>
+  exact Y.hall_sub_intrinsic_le hY hq hn₀ hnY (fun i j => (hF i j).total)
+    (fun i j => (hF i j).reference) hδ hgap hC hε fun i j =>
     Y.response.norm_sigmaII_sub_intrinsic_le i j
       (hbar := Y.hbar) (hY.response μ Set.right_mem_uIcc 0).cutoff_pos (hF i j)
 

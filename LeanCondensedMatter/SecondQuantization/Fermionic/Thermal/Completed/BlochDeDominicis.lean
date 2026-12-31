@@ -251,11 +251,12 @@ theorem grandCanonicalGibbsDensityOperator_expectation_create_comp_annihilate
       (Config := Occupation Mode) ε β μ hsum).expectation
         (completedCreate j * completedAnnihilate i) =
       if i = j then (Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) else 0 := by
-  simpa [CompletedThermalLadder.grandCanonicalGibbsExpectation,
-    CompletedThermalLadder.operatorProduct_cons, CompletedThermalLadder.operatorProduct_nil,
-    Common.freeThermalPairValue, eq_comm] using
-    CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
-      ε β μ hsum (.creation j) (.annihilation i)
+  by_cases hij : i = j <;>
+    simpa [CompletedThermalLadder.grandCanonicalGibbsExpectation,
+      CompletedThermalLadder.operatorProduct_cons, CompletedThermalLadder.operatorProduct_nil,
+      Common.freeThermalPairValue, eq_comm, hij] using
+      CompletedThermalLadder.grandCanonicalGibbsExpectation_pair_eq_freeThermalPairValue
+        ε β μ hsum (.creation j) (.annihilation i)
 
 /-- The completed grand-canonical expectation of a one-body observable
 supported on finitely many specified modes has the Fermi-weighted diagonal mean.

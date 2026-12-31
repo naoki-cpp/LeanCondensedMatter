@@ -37,10 +37,10 @@ theorem tendsto_disorder_mul_momentum_integral
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        (disorderStrength : ℂ) *
-          (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).1)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun W : Set.Ioi (0 : ℝ) =>
+        (W.1 : ℂ) *
+          (momentumBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').1)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         (2 * ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) ^ 2 *
           (((momentumMeasurePrefactor hbar : ℝ) : ℂ))⁻¹ *
@@ -51,20 +51,22 @@ theorem tendsto_disorder_mul_momentum_integral
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hmeasure : (momentumMeasurePrefactor hbar : ℂ) ≠ 0 := by
     exact_mod_cast (momentumMeasurePrefactor_pos hbar hhbar).ne'
+  have hval : Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhdsWithin 0 (Set.Ioi 0)) :=
+    Filter.tendsto_comap
   have same (side : SpectralSide) := tendsto_disorder_mul_sameSideBoundary
-    side v m probeEnergy hbar pMax hmetal hcutoff
+    side v m probeEnergy hbar pMax hcutoff
   have haction :=
     tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero
       v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
   have hTotal := (haction.const_mul (2 * q ^ 2 * measure⁻¹)).sub
     (((same .retarded).add (same .advanced)).const_mul ((((2 * Real.pi : ℝ) : ℂ)) * q ^ 2))
   simp only [add_zero, mul_zero, sub_zero] at hTotal
-  apply Tendsto.congr' ?_ (by simpa [q, measure] using hTotal)
-  filter_upwards [self_mem_nhdsWithin] with disorderStrength hdisorder
-  have hdisorderC : (disorderStrength : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt hdisorder
+  apply Tendsto.congr' ?_ (by simpa [q, measure] using hTotal.comp hval)
+  refine Eventually.of_forall fun W => ?_
+  have hdisorderC : (W.1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (show 0 < W.1 from W.2).ne'
   unfold momentumBoundary
-  simp only [Matrix.planarRotationBlock_mulVec_zero,
+  simp only [Function.comp_apply, Matrix.planarRotationBlock_mulVec_zero,
     finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary,
     weightedMomentumMeasurePrefactor]
   push_cast
@@ -82,9 +84,9 @@ theorem tendsto_orderedXY_momentumIntegral
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        (momentumBoundary e v m probeEnergy disorderStrength hbar pMax).2)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun W : Set.Ioi (0 : ℝ) =>
+        (momentumBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').2)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
@@ -105,7 +107,8 @@ theorem tendsto_orderedXY_momentumIntegral
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ)) := by
-    push_cast
+    rw [← Complex.ofReal_add]
+    congr 1
     field_simp [hden]
     ring
   rw [htarget] at total

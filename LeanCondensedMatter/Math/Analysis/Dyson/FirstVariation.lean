@@ -33,23 +33,25 @@ corresponding tail of the factorial majorant. -/
 theorem norm_evolution_sub_partialSum_le_of_bound
     {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
+    (lam : ℂ) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     ‖evolution V lam τ - ∑ n ∈ Finset.range p, lam ^ n • coeff V n τ‖ ≤
       ∑' n : ℕ, (‖lam‖ * M * τ) ^ (n + p) / (n + p).factorial := by
-  have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound hOne h lam hτ)
+  have htail := (hasSum_nat_add_iff' p).2 (hasSum_evolution_of_bound hOne h lam hτ hi)
   have hmajorant := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (‖lam‖ * M * τ))
   exact htail.norm_le_of_bounded hmajorant.hasSum fun n =>
-    norm_term_le_of_bound hOne h lam (n + p) hτ
+    norm_term_le_of_bound hOne h lam (n + p) hτ hi
 
 /-- On the unit coupling ball, the remainder after degrees less than `p` is bounded
 by the coupling norm to power `p` times a coupling-independent factorial tail. -/
 theorem norm_evolution_sub_partialSum_le_pow_mul_of_bound
     {V : ℝ → A} {β M : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ) :
+    (lam : ℂ) (hlam : ‖lam‖ ≤ 1) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) β) (p : ℕ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     ‖evolution V lam τ - ∑ n ∈ Finset.range p, lam ^ n • coeff V n τ‖ ≤
       ‖lam‖ ^ p * ∑' n : ℕ, (M * τ) ^ (n + p) / (n + p).factorial := by
-  refine (norm_evolution_sub_partialSum_le_of_bound hOne h lam hτ p).trans ?_
+  refine (norm_evolution_sub_partialSum_le_of_bound hOne h lam hτ p hi).trans ?_
   have hleft := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (‖lam‖ * M * τ))
   have hbase := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (M * τ))
   rw [← tsum_mul_left]
@@ -64,7 +66,8 @@ theorem norm_evolution_sub_partialSum_le_pow_mul_of_bound
 theorem hasFPowerSeriesOnBall_evolution_of_bound
     {V : ℝ → A} {β M τ : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ) :
+    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     HasFPowerSeriesOnBall (fun x : ℝ => evolution V ((x : ℂ) * κ) τ)
       (fun n => ContinuousMultilinearMap.mkPiRing ℝ (Fin n) (κ ^ n • coeff V n τ)) 0 ⊤ := by
   refine ⟨?_, by simp, ?_⟩
@@ -76,10 +79,10 @@ theorem hasFPowerSeriesOnBall_evolution_of_bound
     rw [ContinuousMultilinearMap.norm_mkPiRing, mul_comm]
     simpa only [norm_smul, norm_pow, norm_mul, mul_pow, Complex.norm_real,
       Real.norm_eq_abs, abs_of_nonneg r.coe_nonneg, mul_assoc] using
-      norm_term_le_of_bound hOne h (((r : ℝ) : ℂ) * κ) n hτ
+      norm_term_le_of_bound hOne h (((r : ℝ) : ℂ) * κ) n hτ hi
   · intro x _
     rw [zero_add]
-    refine (hasSum_evolution_of_bound hOne h ((x : ℂ) * κ) hτ).congr_fun fun n => ?_
+    refine (hasSum_evolution_of_bound hOne h ((x : ℂ) * κ) hτ hi).congr_fun fun n => ?_
     change (∏ _ : Fin n, x) • (κ ^ n • coeff V n τ) = ((x : ℂ) * κ) ^ n • coeff V n τ
     simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     rw [← IsScalarTower.smul_assoc, Complex.real_smul, Complex.ofReal_pow, mul_pow]
@@ -88,11 +91,12 @@ theorem hasFPowerSeriesOnBall_evolution_of_bound
 theorem iteratedDeriv_evolution_linear_coupling_zero_of_bound
     {V : ℝ → A} {β M τ : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ) (n : ℕ) :
+    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ) (n : ℕ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     iteratedDeriv n (fun x : ℝ => evolution V ((x : ℂ) * κ) τ) 0 =
       n.factorial • (κ ^ n • coeff V n τ) := by
   rw [iteratedDeriv_eq_iteratedFDeriv,
-    ← (hasFPowerSeriesOnBall_evolution_of_bound hOne h hτ κ).factorial_smul (1 : ℝ) n]
+    ← (hasFPowerSeriesOnBall_evolution_of_bound hOne h hτ κ hi).factorial_smul (1 : ℝ) n]
   change n.factorial • ((∏ _ : Fin n, (1 : ℝ)) • (κ ^ n • coeff V n τ)) = _
   simp
 
@@ -102,15 +106,18 @@ linear coupling constant. -/
 theorem hasDerivAt_evolution_linear_coupling_zero_of_bound
     {V : ℝ → A} {β M τ : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
     (h : ∀ s ∈ Icc (0 : ℝ) β, ‖V s‖ ≤ M)
-    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ) :
+    (hτ : τ ∈ Icc (0 : ℝ) β) (κ : ℂ)
+    (hi : IntervalIntegrable V MeasureTheory.volume 0 τ) :
     HasDerivAt
       (fun lam : ℝ => evolution V ((lam : ℂ) * κ) τ)
       ((-κ) • ∫ σ in (0 : ℝ)..τ, V σ)
       0 := by
-  have hd := (hasFPowerSeriesOnBall_evolution_of_bound hOne h hτ κ).hasFPowerSeriesAt.analyticAt
-  have h1 := iteratedDeriv_evolution_linear_coupling_zero_of_bound hOne h hτ κ 1
-  rw [iteratedDeriv_one, Nat.factorial_one, one_smul, pow_one, coeff_one, smul_neg, ← neg_smul] at h1
+  have hd := (hasFPowerSeriesOnBall_evolution_of_bound hOne h hτ κ hi).hasFPowerSeriesAt.analyticAt
+  have h1 := iteratedDeriv_evolution_linear_coupling_zero_of_bound hOne h hτ κ 1 hi
+  rw [iteratedDeriv_one, Nat.factorial_one, one_smul, pow_one,
+    coeff_one V τ (Admissible.of_bound h hτ hi), smul_neg, ← neg_smul] at h1
   exact hd.differentiableAt.hasDerivAt.congr_deriv h1
+
 
 end
 end Dyson

@@ -45,8 +45,11 @@ def y (i j : Fin 2) : ℂ :=
 private theorem occupation_eq (i : Fin 2) :
     Common.thermalOccupation .fermion energy (Real.log 2) i =
       if i = 0 then 1 / 2 else 1 / 3 := by
+  have hd := (Common.thermalOccupation_den_ne_zero_iff .fermion (Real.log 2) (energy i)).mpr (by simp)
+  unfold Common.thermalOccupation
+  apply inv_eq_of_mul_eq_one_right
   fin_cases i <;>
-    norm_num [energy, Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
+    norm_num [energy, Common.Statistics.zetaInt_fermion,
       Real.exp_log (by norm_num : (0 : ℝ) < 2)]
 
 /-- The signed elementary fourth cumulant vanishes for each of the elementary
@@ -123,7 +126,7 @@ contact contributes the same term in each order, while the regular response chan
 theorem unitRate_conductivity_swap (contact : ℂ) :
     let vol : PositiveVolume := ⟨1, by norm_num⟩
     let σ := fun (A B : Fin 2 → Fin 2 → ℂ) =>
-      finiteConductivityTableValue vol 1 0 1 ⟨table A B, contact⟩
+      finiteConductivityTableValue vol 1 0 1 (Or.inr one_ne_zero) ⟨table A B, contact⟩
     σ x y = -contact + 1 / 6 ∧ σ y x = -contact - 1 / 6 ∧ σ x y - σ y x = 1 / 3 := by
   have _hm : -1 + Complex.I ≠ 0 := fun h => by simpa using congrArg Complex.im h
   have _hp : 1 + Complex.I ≠ 0 := fun h => by simpa using congrArg Complex.im h
@@ -141,8 +144,12 @@ theorem unitRate_conductivity_swap (contact : ℂ) :
     apply Complex.ext <;> norm_num [Fin.sum_univ_two, energy, x, y,
       Complex.simplePoleFinitePart_eq_div _ _ _hm, Complex.simplePoleFinitePart_eq_div _ _ _hp,
       Complex.div_re, Complex.div_im, Complex.normSq_apply]
-  norm_num [finiteConductivityTableValue, hxy, hyx, finiteVolumeConductivityFromVectorPotential,
-    finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor]
+  intro vol σ
+  have hnorm : finiteVolumeConductivityNormalization vol 0 1 (Or.inr one_ne_zero) = -1 := by
+    simpa [adiabaticElectricFieldFactor, vol] using
+      finiteVolumeConductivityNormalization_cancel_factor vol 0 1 (Or.inr one_ne_zero) (-1)
+  norm_num [σ, finiteConductivityTableValue, hxy, hyx, finiteVolumeConductivityFromVectorPotential,
+    hnorm]
   constructor
 
 end

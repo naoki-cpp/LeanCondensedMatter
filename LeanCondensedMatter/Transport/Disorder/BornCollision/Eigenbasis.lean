@@ -131,6 +131,9 @@ theorem sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM
         (ensemble.freeGreenOfRegulator (energy n) (-(hbar * η))) A (b n)) := by
   let z := spectralParameterOfRegulator (energy n) (hbar * η)
   have hwidth := (mul_pos hhbar hη).ne'
+  have hz (m : ι) : z - (energy m : ℂ) ≠ 0 :=
+    spectralParameterOfRegulator_sub_real_ne_zero _ _ _ hwidth
+  have _hsq (m : ι) := (Complex.normSq_pos.mpr (hz m)).ne'
   have hX (m : ι) :
       (ensemble.freeGreenOfRegulator (energy n) (hbar * η) * A *
         ensemble.freeGreenOfRegulator (energy n) (-(hbar * η))) (b m) =
@@ -141,15 +144,19 @@ theorem sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM
         (heigen m) _ _ hwidth
     have hA : ensemble.freeGreenOfRegulator (energy n) (-(hbar * η)) (b m) =
         starRingEnd ℂ d • b m := by
-      simp only [d, z, map_inv₀, map_sub, starRingEnd_apply,
-        star_spectralParameterOfRegulator]
+      have hstar : starRingEnd ℂ (z - (energy m : ℂ)) =
+          spectralParameterOfRegulator (energy n) (-(hbar * η)) - (energy m : ℂ) := by
+        simp only [z, map_sub, starRingEnd_apply, star_spectralParameterOfRegulator]
+        rfl
+      unfold d
+      rw [map_inv₀, hstar]
       exact resolvent_spectralParameterOfRegulator_apply_eigenvector _ ensemble.baseHamiltonian.2
         (heigen m) _ _ (neg_ne_zero.mpr hwidth)
     simp only [mul_apply_eq_comp, hA, map_smul, hdiag, hR, smul_smul]
     rw [← Complex.normSq_inv, ← Complex.mul_conj]
     change (starRingEnd ℂ d * (f m * d)) • b m = (d * starRingEnd ℂ d * f m) • b m
     congr 1
-    ring
+    ac_rfl
   rw [retardedAdvancedLadderCLM_apply, ensemble.inner_secondMoment_of_diagonal b _ _ hX,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
@@ -173,16 +180,16 @@ theorem inner_regularizedBornCollisionIntegral
     let r := fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹
     let k := fun ω i j => ∑ n : ι,
       (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) =
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) =
       ((1 / hbar ^ 2 : ℝ) : ℂ) * ensemble.average (fun ω =>
         ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)) := by
   intro v a r k
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let W : Ω → Op := fun ω =>
-    backwardHeisenbergLaplaceTransform system η (ensemble.impurityPotential ω).1
+    backwardHeisenbergLaplaceTransform system η hη (ensemble.impurityPotential ω).1
   let F : Ω → Op := fun ω => ⁅(ensemble.impurityPotential ω).1, (⁅W ω, A⁆)⁆
   let L : Op →L[ℂ] ℂ := (innerSL ℂ (b m)).comp (ContinuousLinearMap.apply ℂ H (b l))
-  change L (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A) = _
+  change L (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A) = _
   rw [ensemble.regularizedBornCollisionIntegral_eq_laplaceTransform hbar hbar_pos η hη,
     map_smul]
   change ((1 / hbar ^ 2 : ℝ) : ℂ) • L (ensemble.average F) = _
@@ -215,7 +222,7 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
     (A : Op) (occupation : ι → ℝ)
     (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i) (m l : ι) :
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) =
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) =
       ∑ n : ι, ((1 / hbar ^ 2 : ℝ) : ℂ) *
         inner ℂ (b m) (ensemble.secondMoment (InnerProductSpace.rankOne ℂ (b n) (b n)) (b l)) *
         ((((occupation l : ℂ) - (occupation n : ℂ)) *
@@ -233,11 +240,12 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
     split <;> simp
   have hk (ω : Ω) (i j : ι) :
       k ω i j = ((occupation j : ℂ) - (occupation i : ℂ)) * (r i j * v ω i j) := by
+    rw [sub_mul]
     simp [k, ha, Finset.sum_sub_distrib, mul_ite, ite_mul]
-    ring
+    ac_rfl
   have h := ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη
     b energy heigen A m l
-  change inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b l)) =
+  change inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) =
     ((1 / hbar ^ 2 : ℝ) : ℂ) * ensemble.average (fun ω =>
       ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)) at h
   rw [h]
@@ -251,7 +259,8 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
           (((occupation n : ℂ) - (occupation m : ℂ)) * r m n)) := by
     apply Finset.sum_congr rfl
     intro n _
-    ring
+    rw [mul_sub]
+    congr 1 <;> ac_rfl
   simp_rw [hpoint, ensemble.inner_secondMoment_rankOne]
   simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
     smul_eq_mul, Finset.mul_sum]
@@ -262,7 +271,7 @@ theorem inner_regularizedBornCollisionIntegral_of_diagonal
   apply Finset.sum_congr rfl
   intro ω _
   dsimp only [v, r]
-  ring
+  ac_rfl
 
 /-- On diagonal input the diagonal collision term is loss minus gain,
 the negative of `finiteCollision` (Culcer, Sekine and MacDonald, Eq. (27)).
@@ -274,7 +283,7 @@ theorem inner_regularizedBornCollisionIntegral_diag
     (heigen : ∀ i, ensemble.baseHamiltonian.1 (b i) = (energy i : ℂ) • b i)
     (A : Op) (occupation : ι → ℝ)
     (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i) (m : ι) :
-    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η A (b m)) =
+    inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b m)) =
       -((finiteCollision (ensemble.regularizedBornTransitionRate hbar η hbar_pos.ne' b energy)
         occupation m : ℝ) : ℂ) := by
   classical
@@ -290,9 +299,12 @@ theorem inner_regularizedBornCollisionIntegral_diag
     ensemble.regularizedBornTransitionRate_symm hbar η hbar_pos.ne' b energy m n,
     regularizedBornTransitionRate, regularizedBornRate]
   simp only [ite_mul, one_mul, zero_mul, Fintype.sum_ite_eq]
+  have _hneg : (η : ℂ) + Complex.I * -(((energy n - energy m) / hbar : ℝ) : ℂ) ≠ 0 := by
+    intro h
+    exact hη.ne' (by simpa using congrArg Complex.re h)
   rw [← neg_sub (energy n) (energy m), neg_div, Complex.ofReal_neg, mul_neg,
     ← sub_eq_add_neg, ← neg_sub (occupation m : ℂ) (occupation n : ℂ), neg_mul,
-    sub_neg_eq_add, ← mul_add, Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
+    sub_neg_eq_add, ← mul_add, Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel _ _ hη.ne']
   push_cast
   ring
 
@@ -307,24 +319,37 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
     (hdiag : ∀ i, A (b i) = (occupation i : ℂ) • b i)
     (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
     (X : Op) (m : ι) :
-    ‖inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η X (b m)) +
+    ‖inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη X (b m)) +
       ((finiteCollision (ensemble.regularizedBornTransitionRate hbar η hbar_pos.ne' b energy)
         occupation m : ℝ) : ℂ)‖ ≤ 4 * M ^ 2 / (hbar ^ 2 * η) * ‖X - A‖ := by
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let V := fun ω => (ensemble.impurityPotential ω).1
-  let W := fun ω => backwardHeisenbergLaplaceTransform system η (V ω)
+  let W := fun ω => backwardHeisenbergLaplaceTransform system η hη (V ω)
   have hw (ω : Ω) : ‖W ω‖ ≤ (1 / η) * M := by
+    have hi := integrableOn_backwardHeisenbergLaplaceIntegrand system η hη (V ω)
+    have _hn : Integrable (fun t : ℝ => ‖Complex.exp (-(η : ℂ) * (t : ℂ)) •
+        heisenbergEvolution (freePropagatorGroup system) (-t) (V ω)‖)
+        (volume.restrict (Set.Ioi 0)) := hi.norm
+    have hnorm (t : ℝ) : ‖Complex.exp (-(η : ℂ) * (t : ℂ)) •
+        heisenbergEvolution (freePropagatorGroup system) (-t) (V ω)‖ =
+        Real.exp (-η * t) * ‖V ω‖ := by
+      rw [norm_smul, norm_heisenbergEvolution]
+      simp [Complex.norm_exp]
+    have _hdecay : Integrable (fun t => Real.exp (-η * t)) (volume.restrict (Set.Ioi 0)) :=
+      integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hη) 0
+    have _hexp : Integrable (fun t : ℝ => Real.exp (-η * t) * ‖V ω‖)
+        (volume.restrict (Set.Ioi 0)) := _hdecay.mul_const _
     refine (norm_integral_le_integral_norm _).trans ?_
     have he : (∫ t : ℝ in Set.Ioi 0, ‖Complex.exp (-(η : ℂ) * (t : ℂ)) •
         heisenbergEvolution (freePropagatorGroup system) (-t) (V ω)‖) =
         (1 / η) * ‖V ω‖ := by
-      simp only [norm_smul, norm_heisenbergEvolution]
-      simp [Complex.norm_exp, -neg_mul,
-        integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
+      simp_rw [hnorm]
+      rw [integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
+      simp
     exact he.le.trans (mul_le_mul_of_nonneg_left (hpotential ω) (by positivity))
   have havg := ensemble.norm_average_impurity_lie_le (fun ω => ⁅W ω, X - A⁆) M
     (2 * (1 / η * M) * ‖X - A‖) hpotential (fun ω => norm_lie_le_of_le _ _ (hw ω) le_rfl)
-  let K := ensemble.regularizedBornCollisionIntegral hbar hbar_pos η
+  let K := ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη
   rw [← sub_neg_eq_add, ← ensemble.inner_regularizedBornCollisionIntegral_diag
     hbar hbar_pos η hη b energy heigen A occupation hdiag m, ← inner_sub_right]
   change ‖inner ℂ (b m) ((K X - K A) (b m))‖ ≤ _

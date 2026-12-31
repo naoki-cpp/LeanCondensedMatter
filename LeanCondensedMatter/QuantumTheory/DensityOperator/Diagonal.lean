@@ -21,12 +21,12 @@ variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Comple
 def diagonalDensityOperator (b : HilbertBasis ι ℂ H) (a : ι → ℝ)
     (ha_nonneg : ∀ i, 0 ≤ a i) (ha : Summable a)
     (hZ : 0 < ∑' i, a i) : DensityOperator H := by
-  let p := Real.normalizedWeight a
+  let p := Real.normalizedWeight a ha hZ.ne'
   have hp := Real.summable_norm_normalizedWeight a ha hZ.ne'
   have hpc : Summable fun i => ‖(p i : ℂ)‖ := by simpa only [Complex.norm_real] using hp
-  have hdiag := b.diagonalOp_apply_basis (fun i => (p i : ℂ)) hpc
+  have hdiag := b.diagonalOp_apply_basis (fun i => (p i : ℂ)) (b.summable_diagonalTerm _ hpc)
   have ht := (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 hpc
-  refine ⟨_, b.diagonalOp_isPositive p hp (Real.normalizedWeight_nonneg a ha_nonneg), ht, ?_⟩
+  refine ⟨_, b.diagonalOp_isPositive p hp (Real.normalizedWeight_nonneg a ha_nonneg ha hZ.ne'), ht, ?_⟩
   apply (ht.hasSum_complex_diagonal_weights b _ hdiag).unique
   simpa only [Complex.ofReal_one] using
     Complex.hasSum_ofReal.mpr (Real.hasSum_normalizedWeight a ha hZ.ne')
@@ -71,8 +71,9 @@ theorem diagonalDensityOperator_apply_basis (b : HilbertBasis ι ℂ H) (a : ι 
     (ha_nonneg : ∀ i, 0 ≤ a i) (ha : Summable a)
     (hZ : 0 < ∑' i, a i) (i : ι) :
     (diagonalDensityOperator b a ha_nonneg ha hZ).op (b i) =
-      (Real.normalizedWeight a i : ℂ) • b i :=
-  b.diagonalOp_apply_basis (fun j => (Real.normalizedWeight a j : ℂ))
-    (by simpa only [Complex.norm_real] using Real.summable_norm_normalizedWeight a ha hZ.ne') i
+      (Real.normalizedWeight a ha hZ.ne' i : ℂ) • b i :=
+  b.diagonalOp_apply_basis (fun j => (Real.normalizedWeight a ha hZ.ne' j : ℂ))
+    (b.summable_diagonalTerm _ (by
+      simpa only [Complex.norm_real] using Real.summable_norm_normalizedWeight a ha hZ.ne')) i
 
 end QuantumTheory

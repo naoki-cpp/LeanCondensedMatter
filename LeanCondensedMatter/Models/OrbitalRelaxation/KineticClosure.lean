@@ -89,9 +89,11 @@ theorem quadrupoleAmplitude_eq (t : ℝ) :
 identified from the finite double commutator and the degree-two collision
 eigenvalue. The dynamical coupling is supplied by the named closure. -/
 theorem hasDerivAt_polarization (t : ℝ) :
+    have _hr : data.degreeTwoRate ≠ 0 := closure.degreeTwoRate_pos.ne'
     HasDerivAt closure.polarization
       (-(orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r
           (_hbar_ne := ⟨closure.hbar_pos.ne'⟩) * closure.polarization t)) t := by
+  intro hr
   have _hℏ : ℏ ≠ 0 := closure.hbar_pos.ne'
   convert closure.polarization_dynamics t using 1
   simp only [closure.quadrupoleAmplitude_eq t, orbitalRate]
@@ -101,10 +103,12 @@ theorem hasDerivAt_polarization (t : ℝ) :
 trajectory determined by its value at time zero. This statement is conditional
 on the closure holding at every real time, not an unconditional material law. -/
 theorem polarization_eq_exp (t : ℝ) :
+    have _hr : data.degreeTwoRate ≠ 0 := closure.degreeTwoRate_pos.ne'
     closure.polarization t =
       closure.polarization 0 *
         Real.exp (-(orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r
           (_hbar_ne := ⟨closure.hbar_pos.ne'⟩) * t)) := by
+  intro hr
   letI : NeZero ℏ := ⟨closure.hbar_pos.ne'⟩
   let rate := orbitalRate axis ℏ (data.degreeTwoRate⁻¹) c₁ c₂ r
   simpa only [smul_eq_mul, mul_neg, ← Real.exp_eq_exp_ℝ, mul_comm] using

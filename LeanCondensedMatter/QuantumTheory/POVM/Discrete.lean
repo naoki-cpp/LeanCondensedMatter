@@ -55,7 +55,8 @@ variable [Fintype M]
 /-- The integral over the finite Born measure is its familiar weighted sum. -/
 theorem measurementExpectation_eq_sum (P : POVM H M) (ρ : DensityOperator H)
     (f : M → ℝ) :
-    measurementExpectation P ρ f = ∑ m, f m * (bornProbability P ρ {m} (measurableSet_singleton m) : ℝ) := by
+    measurementExpectation P ρ f Integrable.of_finite =
+      ∑ m, f m * (bornProbability P ρ {m} (measurableSet_singleton m) : ℝ) := by
   classical
   change (∫ m, f m ∂(bornMeasure P ρ)) = _
   rw [integral_fintype Integrable.of_finite]

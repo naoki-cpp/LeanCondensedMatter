@@ -37,7 +37,7 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 The right regulator must be nonzero for the resolvent estimate. -/
 def FiniteDisorderEnsemble.twoGreenInsertionResidualBound [Fintype Ω]
     (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (energyLeft regulatorLeft energyRight regulatorRight : ℝ)
+    (energyLeft regulatorLeft energyRight regulatorRight : ℝ) (_hregRight : regulatorRight ≠ 0)
     (bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen :
       H →L[ℂ] H) : ℝ :=
     ‖ensemble.averagedGreenOfRegulator energyLeft regulatorLeft -
@@ -246,7 +246,7 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
         measuredVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen‖ ≤
       ((Module.finrank ℂ H : ℝ) * ‖measuredVertex‖) *
         ensemble.twoGreenInsertionResidualBound energyLeft regulatorLeft energyRight regulatorRight
-          bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen := by
+          hregRight bareSourceVertex suppliedLeftGreen dressedSourceVertex suppliedRightGreen := by
   unfold twoGreenInsertionResidualBound
   let meanR := ensemble.averagedGreenOfRegulator energyRight regulatorRight
   have hmeanR : ‖meanR‖ ≤ |regulatorRight|⁻¹ := by

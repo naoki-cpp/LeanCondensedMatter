@@ -50,11 +50,16 @@ The one-particle summability condition is required for the genuine Gibbs state. 
 theorem grandCanonicalPartitionFunction_eq_tprod_one_add
     (ε : Mode → ℝ) (β μ : ℝ)
     (hmode : EigenbasisGibbsSummable (fun i => ε i - μ) β) :
-    Common.grandCanonicalPartitionFunction (Config := Occupation Mode) ε β μ =
+    have _hm := multipliable_one_add_of_summable_prod (summable_finsetProd_of_summable_norm hmode)
+    Common.grandCanonicalPartitionFunction (Config := Occupation Mode) ε β μ
+        ((grandCanonicalGibbsSummable_iff_mode ε β μ).mpr hmode) =
       ∏' i : Mode,
         (1 + eigenbasisBoltzmannWeight (fun j => ε j - μ) β i) := by
+  intro hm
   rw [Common.grandCanonicalPartitionFunction_eq_shifted]
-  change eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - μ)) β = _
+  have hs := (Common.grandCanonicalGibbsSummable_iff_shifted ε β μ).mp
+    ((grandCanonicalGibbsSummable_iff_mode ε β μ).mpr hmode)
+  change eigenbasisPartitionFunction (fermionEnergy (fun i => ε i - μ)) β hs = _
   simp only [eigenbasisPartitionFunction, eigenbasisBoltzmannWeight_fermionEnergy_eq_prod]
   exact (tprod_one_add
     (summable_finsetProd_of_summable_norm hmode)).symm

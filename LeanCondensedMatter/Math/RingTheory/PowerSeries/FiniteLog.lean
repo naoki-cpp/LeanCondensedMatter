@@ -47,6 +47,9 @@ private theorem finiteLog_exp_comm {B : Type*} [CommRing B] [Algebra ℚ B]
   have hsub : PowerSeries.HasSubst u := PowerSeries.HasSubst.exp_sub_one
   have hE : PowerSeries.aeval hb' (PowerSeries.exp ℚ) = exp b := by
     obtain ⟨k, hk⟩ := hb
+    have _hs := (PowerSeries.hasSum_aeval hb' (PowerSeries.exp ℚ)).summable
+    have _hfac (i : ℕ) : (RingHom.id ℚ) (i.factorial : ℚ) ≠ 0 := by
+      exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero i)
     rw [PowerSeries.aeval_eq_sum, exp_eq_sum hk, tsum_eq_sum (s := Finset.range k)]
     · simp [PowerSeries.coeff_exp, one_div]
     · intro i hi
@@ -67,6 +70,7 @@ private theorem finiteLog_exp_comm {B : Type*} [CommRing B] [Algebra ℚ B]
   obtain ⟨k, hk⟩ := isNilpotent_exp_sub_one hb
   calc
     _ = PowerSeries.aeval hN (PowerSeries.log ℚ) := by
+      have _hs := (PowerSeries.hasSum_aeval hN (PowerSeries.log ℚ)).summable
       rw [PowerSeries.aeval_eq_sum, finiteLog_eq_sum hk, tsum_eq_sum (s := Finset.range k)]
       · simp only [hu]
       · intro i hi

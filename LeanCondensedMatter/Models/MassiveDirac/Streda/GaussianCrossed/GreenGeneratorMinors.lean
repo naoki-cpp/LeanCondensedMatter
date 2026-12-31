@@ -106,7 +106,11 @@ retarded Green data and physical current blocks remain fixed. -/
 noncomputable def gaussianCrossedXAmplitudeWithAdvancedGenerator
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax)
     (fA dfA : ℂ) : ℂ :=
+  have _hd := (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+    .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+    hbroadening hdisorder hpMax).differentiableAt
   let Jx := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
     0 v m probeEnergy broadening disorderStrength hbar pMax radius
   let Jy := finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
@@ -147,9 +151,13 @@ is introduced. In particular, the retarded/advanced Green arguments
 are `-radius`, as required by the original X topology. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius : ℝ) : ℂ :=
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
+  have _hd := (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+    .advanced v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+    hbroadening hdisorder hpMax).differentiableAt
   gaussianCrossedXAmplitudeWithAdvancedGenerator
-    v m probeEnergy broadening disorderStrength hbar pMax radius
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
     (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .advanced v m probeEnergy broadening disorderStrength hbar pMax (-radius))
     (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -169,7 +177,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
       finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor (_hbar_ne := ⟨hhbar⟩) .x
         v m probeEnergy broadening disorderStrength hbar pMax radius 1 0 =
       2 * finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
-        (_hbar_ne := ⟨hhbar⟩) v m probeEnergy broadening disorderStrength hbar pMax radius := by
+        (_hbar_ne := ⟨hhbar⟩) v m probeEnergy broadening disorderStrength hbar pMax radius
+        hbroadening hdisorder hpMax := by
   letI : NeZero hbar := ⟨hhbar⟩
   have htrace :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors
@@ -200,9 +209,13 @@ momentum/real-space cutoffs. It does not assume an infinite-cutoff
 Hankel formula or evaluate the last radial integral. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius : ℝ) : ℂ :=
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
+  have _hd := (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+    .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
+    hbroadening hdisorder hpMax).differentiableAt
   gaussianCrossedXAmplitudeWithAdvancedGenerator
-    v m probeEnergy broadening disorderStrength hbar pMax radius
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
     (conj (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)))
     (conj (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
@@ -214,17 +227,17 @@ physical finite-cutoff denominator's retarded/advanced adjointness. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ)
-    (hbroadening : broadening ≠ 0) :
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
-      v m probeEnergy broadening disorderStrength hbar pMax radius =
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax =
     finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude
-      v m probeEnergy broadening disorderStrength hbar pMax radius := by
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
   unfold finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
     finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude
   rw [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj
-    v m probeEnergy broadening disorderStrength hbar pMax (-radius) hbroadening,
+    v m probeEnergy broadening disorderStrength hbar pMax (-radius) hbroadening hdisorder hpMax,
     ← finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
-      v m probeEnergy broadening disorderStrength hbar pMax (-radius) hbroadening]
+      v m probeEnergy broadening disorderStrength hbar pMax (-radius) hbroadening hdisorder hpMax]
 
 end
 

@@ -134,10 +134,12 @@ theorem trace_comp_comm {T : H →L[ℂ] H} (hT : IsTraceClass T) (W : H →L[�
   obtain ⟨A, B, hA, hB, hfactor⟩ :=
     (isTraceClass_iff_exists_hilbertSchmidt_factorization (T := T)).mp hT
   obtain ⟨ι, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [← ((hT.comp_right W).hasSum_trace d).tsum_eq,
-    ← ((hT.comp_left W).hasSum_trace d).tsum_eq, ← hfactor]
-  simp only [mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
-    ← ContinuousLinearMap.adjoint_inner_left W, ContinuousLinearMap.adjoint_inner_right]
+  have h₁ : star A * (B * W) = T * W := by rw [← mul_assoc, hfactor]
+  have h₂ : star (A * star W) * B = W * T := by rw [star_mul, star_star, mul_assoc, hfactor]
+  have hr := (hT.comp_right W).hasSum_trace d
+  have hl := (hT.comp_left W).hasSum_trace d
+  rw [hr.unique (hasSum_diagonal_of_factorization hA (isHilbertSchmidt_comp_right hB W) h₁ d),
+    hl.unique (hasSum_diagonal_of_factorization (isHilbertSchmidt_comp_right hA (star W)) hB h₂ d)]
   exact innerHS_comp_right d hA hB W
 
 /-- Cyclic trace pairing with a trace-class middle factor and two bounded factors. -/
@@ -184,9 +186,10 @@ namespace IsTraceClass
 theorem traceNorm_zero :
     ((traceClassSubmodule (H := H)).zero_mem : IsTraceClass (0 : H →L[ℂ] H)).traceNorm = 0 := by
   obtain ⟨w, d, -⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  rw [← (((traceClassSubmodule (H := H)).zero_mem : IsTraceClass (0 : H →L[ℂ] H)).hasSum_abs_diagonalExpectationValue d).tsum_eq]
-  simp_rw [CFC.abs_zero, diagonalExpectationValue_zero]
-  simp
+  apply (((traceClassSubmodule (H := H)).zero_mem :
+    IsTraceClass (0 : H →L[ℂ] H)).hasSum_abs_diagonalExpectationValue d).unique
+  simp only [CFC.abs_zero, diagonalExpectationValue_zero]
+  exact hasSum_zero
 
 /-- Scalar multiplication scales the trace norm by the scalar norm. -/
 theorem traceNorm_smul {T : H →L[ℂ] H} (hT : IsTraceClass T) (c : ℂ) :

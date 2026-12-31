@@ -169,6 +169,7 @@ private theorem integral_majorant (s a b δ : ℝ) (hab : a ≤ b) (ha : 0 ≤ a
     refine ((((hasDerivAt_id' x).div (((hasDerivAt_id' x).pow 2).const_sub 1)
       hx').const_mul (4 * besselPairCoefficientNorm s)).congr_deriv ?_).congr_of_eventuallyEq ?_
     · simp only [majorant, ite_eq_right hx', Pi.pow_apply]
+      apply congrArg (fun y => 4 * besselPairCoefficientNorm s * (y / (1 - x ^ 2) ^ 2))
       ring
     · filter_upwards [hc.continuousAt.eventually_ne hx'] with t ht
       simp only [w, ite_eq_right ht, Pi.div_apply, Pi.pow_apply]

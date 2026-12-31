@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundary
 import LeanCondensedMatter.Models.MassiveDirac.TransportDomain
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
@@ -31,19 +31,78 @@ open Filter MeasureTheory Set
 open QuantumTheory.Transport
 open scoped Interval
 
-/-- Zero-broadening boundary of normalized finite-cutoff current-rung entry `(i,j)`. -/
+/-- The common radial weight is continuous on a pole-free integration interval. -/
+theorem continuousOn_bornDysonBoundaryRadialWeight
+    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0) :
+    ContinuousOn (fun p : ℝ =>
+      (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
+        ((2 * Real.pi : ℝ) : ℂ) *
+        (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+          v m p probeEnergy disorderStrength hbar pMax)⁻¹) [[(0 : ℝ), pMax]] := by
+  have hc : Continuous (fun p : ℝ =>
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax) := by
+    unfold finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+      finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
+    fun_prop
+  have hinv := hc.continuousOn.inv₀ hden
+  have hw : ContinuousOn (fun p : ℝ =>
+      (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ)) [[(0 : ℝ), pMax]] :=
+    (Complex.continuous_ofReal.const_mul _).continuousOn
+  exact (hw.mul continuousOn_const).mul hinv
+
+private theorem continuousOn_boundaryCurrentRung
+    (i j : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0) :
+    ContinuousOn (fun p =>
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
+        i j v m p probeEnergy disorderStrength hbar pMax) [[(0 : ℝ), pMax]] := by
+  have hw := continuousOn_bornDysonBoundaryRadialWeight v m probeEnergy disorderStrength hbar pMax hden
+  have heq : Set.EqOn (fun p =>
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
+        i j v m p probeEnergy disorderStrength hbar pMax)
+      (fun p : ℝ =>
+      (weightedMomentumMeasurePrefactor disorderStrength hbar : ℂ) * (p : ℂ) *
+        ((2 * Real.pi : ℝ) : ℂ) *
+        (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+          v m p probeEnergy disorderStrength hbar pMax)⁻¹ *
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
+          i j v m probeEnergy disorderStrength hbar pMax) [[(0 : ℝ), pMax]] := by
+    intro p hp
+    simp only [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary,
+      ite_eq_left (hden p hp), mul_assoc]
+  refine ContinuousOn.congr ?_ heq
+  exact hw.mul continuousOn_const
+
+open scoped Classical in
+/-- The fixed-disorder boundary coefficient uses the radial integral when the whole
+window is free of poles. Extend it by zero for use in one-sided disorder limits. -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
     (i j : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
-  ∫ p in (0 : ℝ)..pMax,
-    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
-      i j v m p probeEnergy disorderStrength hbar pMax
+  if hden : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0 then
+    have _hi := (continuousOn_boundaryCurrentRung
+      i j v m probeEnergy disorderStrength hbar pMax hden).intervalIntegrable (μ := volume)
+    ∫ p in (0 : ℝ)..pMax,
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
+        i j v m p probeEnergy disorderStrength hbar pMax
+  else 0
 
 /-- All zero-broadening current-rung entries share the same radial integral; their angular
-numerators are independent of radial momentum. This total algebraic identity needs no regularity
-or metallic-domain hypothesis. -/
+numerators are independent of radial momentum. The denominator must be nonzero throughout
+the radial interval, including the endpoints. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary_eq_angularNumerator_mul_integral
-    (i j : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (i j : Fin 2) (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0) :
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
         i j v m probeEnergy disorderStrength hbar pMax =
       finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
@@ -53,11 +112,22 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZero
             ((2 * Real.pi : ℝ) : ℂ) *
             (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
               v m p probeEnergy disorderStrength hbar pMax)⁻¹ := by
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
+  have hi := (continuousOn_bornDysonBoundaryRadialWeight
+    v m probeEnergy disorderStrength hbar pMax hden).intervalIntegrable (μ := volume)
+  have _hi := hi.const_mul
+    (finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
+      i j v m probeEnergy disorderStrength hbar pMax)
+  have _hr := (continuousOn_boundaryCurrentRung
+    i j v m probeEnergy disorderStrength hbar pMax hden).intervalIntegrable (μ := volume)
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary,
+    dite_eq_left hden]
+  dsimp only
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
-  intro p _
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
+  intro p hp
+  dsimp only
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary,
+    ite_eq_left (hden p hp)]
   ring
 
 /-- Canonical zero-broadening boundary of the source-`σₓ` current rung. -/
@@ -66,92 +136,6 @@ noncomputable def finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningB
   fun output =>
     finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
       output 0 v m probeEnergy disorderStrength hbar pMax
-
-/-- Dominated convergence passes `η → 0⁺` through any normalized finite radial current-rung entry
-once one integrable radial bound, eventual strong measurability, and nonvanishing of the boundary RA
-denominator on the compact radial interval are supplied. -/
-private theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_dominated
-    (i j : Fin 2)
-    (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hpMax : 0 ≤ pMax)
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
-    (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
-    (hden : ∀ p ∈ Set.Icc (0 : ℝ) pMax,
-      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
-        v m p probeEnergy disorderStrength hbar pMax ≠ 0)
-    (bound : ℝ → ℝ)
-    (hMeasurable :
-      ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
-        AEStronglyMeasurable
-          (fun p =>
-            finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-              i j v m p probeEnergy broadening disorderStrength hbar pMax)
-          (volume.restrict (Set.Icc 0 pMax)))
-    (hBound :
-      ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
-        ∀ᵐ p ∂(volume.restrict (Set.Icc 0 pMax)),
-          ‖finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-              i j v m p probeEnergy broadening disorderStrength hbar pMax‖ ≤ bound p)
-    (hBoundIntegrable : Integrable bound (volume.restrict (Set.Icc 0 pMax))) :
-    Tendsto
-      (fun broadening : ℝ =>
-        finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
-          i j v m probeEnergy broadening disorderStrength hbar pMax)
-      (nhdsWithin 0 (Set.Ioi 0))
-      (nhds
-        (finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary
-          i j v m probeEnergy disorderStrength hbar pMax)) := by
-  have hpointwise :
-      ∀ᵐ p ∂(volume.restrict (Set.Icc 0 pMax)),
-        Tendsto
-          (fun broadening : ℝ =>
-            finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-              i j v m p probeEnergy broadening disorderStrength hbar pMax)
-          (nhdsWithin 0 (Set.Ioi 0))
-          (nhds
-            (finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrandZeroBroadeningBoundary
-              i j v m p probeEnergy disorderStrength hbar pMax)) :=
-    MeasureTheory.ae_restrict_of_forall_mem measurableSet_Icc (fun p hp =>
-      tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero
-        i j v m p probeEnergy disorderStrength hbar pMax
-        hvelocity hmetal hcutoff (hden p hp))
-  have hset := tendsto_integral_filter_of_dominated_convergence
-    bound hMeasurable hBound hBoundIntegrable hpointwise
-  simpa only [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient,
-    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary,
-    intervalIntegral.integral_of_le hpMax,
-    ← MeasureTheory.integral_Icc_eq_integral_Ioc] using hset
-
-theorem continuous_finiteBroadeningBornCurrentRungRadialIntegrand
-    (i j : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) :
-    Continuous (fun p : ℝ =>
-      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-        i j v m p probeEnergy broadening disorderStrength hbar pMax) := by
-  have hdenContinuous :
-      Continuous (fun p : ℝ =>
-        finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-          v m p probeEnergy broadening disorderStrength hbar pMax) := by
-    simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
-    unfold finiteCutoffContinuumBornDysonDenominator
-    fun_prop
-  have hdenNe : ∀ p : ℝ,
-      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-        v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 := fun p =>
-    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
-      v m p probeEnergy broadening disorderStrength hbar pMax
-      hbroadening hdisorder hpMax
-  have hinv :
-      Continuous (fun p : ℝ =>
-        (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
-          v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹) :=
-    hdenContinuous.inv₀ hdenNe
-  unfold finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-  simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
-  exact (continuous_const.mul (Complex.continuous_ofReal.comp continuous_id)).mul
-    ((continuous_const.mul hinv).mul continuous_const)
 
 private theorem eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_bound
     (side : SpectralSide)
@@ -261,30 +245,26 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
           numeratorBoundary < 1 := by
     simpa [numeratorBoundary] using (Metric.tendsto_nhds.1 hnum) 1 zero_lt_one
   let cDen : ℝ := cR * cA
+  have hcDen : 0 < cDen := mul_pos hcR hcA
   let boundValue : ℝ :=
     ‖((weightedMomentumMeasurePrefactor disorderStrength hbar : ℝ) : ℂ)‖ * pMax *
       ‖(((2 * Real.pi : ℝ) : ℂ))‖ * cDen⁻¹ * (‖numeratorBoundary‖ + 1)
-  have hcDen : 0 < cDen := mul_pos hcR hcA
-  have hMeasurable :
-      ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
-        AEStronglyMeasurable
-          (fun p =>
-            finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-              i j v m p probeEnergy broadening disorderStrength hbar pMax)
-          (volume.restrict (Set.Icc 0 pMax)) := by
-    filter_upwards [self_mem_nhdsWithin] with broadening hbroadening
-    exact (continuous_finiteBroadeningBornCurrentRungRadialIntegrand
-      i j v m probeEnergy broadening disorderStrength hbar pMax
-      (ne_of_gt hbroadening) hdisorder hpMax).stronglyMeasurable.aestronglyMeasurable
+  let F := fun broadening p =>
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
+      i j v m p probeEnergy broadening disorderStrength hbar pMax
+  have hc (broadening : ℝ) (hbroadening : broadening ≠ 0) : Continuous (F broadening) :=
+    continuous_finiteBroadeningBornCurrentRungRadialIntegrand
+      i j v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have hBound :
       ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
-        ∀ᵐ p ∂(volume.restrict (Set.Icc 0 pMax)),
-          ‖finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand
-              i j v m p probeEnergy broadening disorderStrength hbar pMax‖ ≤ boundValue := by
+        ∀ᵐ p ∂(volume : Measure ℝ), p ∈ Set.uIoc (0 : ℝ) pMax →
+          ‖F broadening p‖ ≤ boundValue := by
     filter_upwards [self_mem_nhdsWithin, hRlower, hAlower, hnumClose] with
       broadening hbroadening hRlowerAt hAlowerAt hnumCloseAt
-    refine MeasureTheory.ae_restrict_of_forall_mem measurableSet_Icc ?_
-    intro p hp
+    rw [Set.uIoc_of_le hpMax]
+    refine Eventually.of_forall fun p hp' => ?_
+    have hp : p ∈ Set.Icc (0 : ℝ) pMax := Set.Ioc_subset_Icc_self hp'
+    dsimp only [F]
     have hproductLower :
         cDen ≤
           ‖finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
@@ -293,6 +273,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, norm_mul]
       exact mul_le_mul (hRlowerAt p hp) (hAlowerAt p hp)
         (le_of_lt hcA) (norm_nonneg _)
+    have hne := norm_pos_iff.mp (lt_of_lt_of_le hcDen hproductLower)
     have hinvBound :
         ‖(finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
           v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹‖ ≤ cDen⁻¹ := by
@@ -311,18 +292,34 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
     have hpNorm : ‖(p : ℂ)‖ ≤ pMax := by
       simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp.1] using hp.2
     rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm]
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+        i j v m p probeEnergy broadening disorderStrength hbar pMax hne]
     simp only [norm_mul]
     dsimp [boundValue]
     simp only [← mul_assoc]
     gcongr
-  have hBoundIntegrable :
-      Integrable (fun _ : ℝ => boundValue) (volume.restrict (Set.Icc 0 pMax)) :=
-    integrableOn_const isCompact_Icc.measure_lt_top.ne
-  exact
-    tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_dominated
-      i j v m probeEnergy disorderStrength hbar pMax hpMax hvelocity hmetal hcutoff hden
-      (fun _ => boundValue) hMeasurable hBound hBoundIntegrable
+  have hnonzero : ∀ p ∈ [[(0 : ℝ), pMax]],
+      finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
+        v m p probeEnergy disorderStrength hbar pMax ≠ 0 := by
+    rwa [Set.uIcc_of_le hpMax]
+  have _hi := (continuousOn_boundaryCurrentRung
+    i j v m probeEnergy disorderStrength hbar pMax hnonzero).intervalIntegrable (μ := volume)
+  have _hf (b : ℝ) (hb : b ≠ 0) := (hc b hb).intervalIntegrable (μ := volume) 0 pMax
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficientZeroBroadeningBoundary,
+    dite_eq_left hnonzero]
+  dsimp only
+  refine Tendsto.congr' ?_ (intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+    (F := F) (fun _ => boundValue) ?_ hBound intervalIntegrable_const ?_)
+  · filter_upwards [self_mem_nhdsWithin] with b hb
+    exact (finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
+      i j v m probeEnergy b disorderStrength hbar pMax (ne_of_gt hb) hdisorder hpMax).symm
+  · filter_upwards [self_mem_nhdsWithin] with b hb
+    exact (hc b (ne_of_gt hb)).stronglyMeasurable.aestronglyMeasurable
+  · rw [Set.uIoc_of_le hpMax]
+    exact Eventually.of_forall fun p hp =>
+      tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero
+        i j v m p probeEnergy disorderStrength hbar pMax
+        hvelocity hmetal hcutoff (hden p (Set.Ioc_subset_Icc_self hp))
 
 /-- Real Born renormalization below one keeps both boundary denominators nonzero,
 so the finite-η canonical current-rung vector converges at fixed disorder. -/

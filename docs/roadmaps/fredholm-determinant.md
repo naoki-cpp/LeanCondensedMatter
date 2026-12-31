@@ -3,15 +3,15 @@
 ## Proved diagonal boundary
 
 [`Fredholm.diagonalDet`](../../LeanCondensedMatter/Math/OperatorAlgebra/Fredholm.lean)
-is `∏' i, (1 + coeff i)`, defined even without convergence. Reindexing by
-an equivalence needs no summability. Finite support gives a finite product;
-on a finite Hilbert basis it equals `ContinuousLinearMap.det` of
-`I + diagonalOp b coeff`.
+requires a proof `hcoeff` of `∑ᵢ |coeff i| < ∞` and returns `∏' i, (1 + coeff i)`.
+Reindexing by an equivalence preserves absolute summability. Finite support
+gives a finite product. On a finite Hilbert basis it equals
+`ContinuousLinearMap.det` of `I + diagonalOp b coeff Summable.of_finite`.
 
-Assume `∑ᵢ |coeff i| < ∞`. The coefficient support is at most countable,
+The coefficient support is at most countable,
 `multipliable_one_add_of_summable` gives convergence, and the product
 vanishes exactly when some `coeff i = −1`. The corresponding basis vector
-then lies in the kernel of `I + diagonalOp b coeff` by the
+then lies in the kernel of `I + diagonalOp b coeff (b.summable_diagonalTerm coeff hcoeff)` by the
 [diagonal action](../../LeanCondensedMatter/Math/OperatorTheory/Diagonal.lean).
 The product counts multiplicities. It is the ordinary determinant at `z = 1`,
 not `det₂` with its extra factors `exp(−coeff i)`

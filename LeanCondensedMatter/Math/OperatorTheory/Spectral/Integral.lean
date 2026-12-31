@@ -43,6 +43,10 @@ private theorem spectralEval_inner (A : { T : H →L[ℂ] H // IsSelfAdjoint T }
       Complex.ofReal (inner ℝ (f.toLp 2 (vectorSpectralMeasure A x) ℝ)
         (g.toLp 2 (vectorSpectralMeasure A x) ℝ)) := by
   let μ := vectorSpectralMeasure A x
+  have _hfg : Integrable (fun t => f t * g t) μ :=
+    (f.continuous.mul g.continuous).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have _hgf : Integrable (fun t => g t * (starRingEnd ℝ) (f t)) (vectorSpectralMeasure A x) := by
+    simpa [μ, mul_comm] using _hfg
   have h := integral_vectorSpectralMeasure A x
     (⟨f * g, HasCompactSupport.of_compactSpace _⟩ : C_c(spectrum ℝ A.1, ℝ))
   change Complex.ofReal (∫ t, f t * g t ∂μ) = inner ℂ x (cfcHom A.2 (f * g) x) at h
@@ -161,6 +165,7 @@ private theorem spectralFunctionVector_inner (A : { T : H →L[ℂ] H // IsSelfA
     (hf : ∀ x, MemLp f 2 (vectorSpectralMeasure A x)) (x : H) :
     inner ℂ (spectralFunctionVector A f hf x) x =
       Complex.ofReal (∫ t, f t ∂vectorSpectralMeasure A x) := by
+  have _hi := (hf x).integrable (by norm_num)
   let μ := vectorSpectralMeasure A x
   let one := (1 : C(spectrum ℝ A.1, ℝ)).toLp 2 μ ℝ
   have h1 : spectralL2 A x one = x := by
@@ -197,6 +202,7 @@ private theorem spectralFunctionLinear_symmetric (A : { T : H →L[ℂ] H // IsS
     (spectralFunctionLinear A f hf).IsSymmetric := by
   apply (LinearMap.isSymmetric_iff_inner_map_self_real _).mpr
   intro x
+  have _hi := (hf x).integrable (by norm_num)
   change star (inner ℂ (spectralFunctionVector A f hf x) x) =
     inner ℂ (spectralFunctionVector A f hf x) x
   rw [spectralFunctionVector_inner A f hf x]
@@ -213,6 +219,7 @@ theorem spectralOperatorIntegral_diagonal (A : { T : H →L[ℂ] H // IsSelfAdjo
     (hf : ∀ x, MemLp f 2 (vectorSpectralMeasure A x)) (x : H) :
     diagonalExpectationValue (spectralOperatorIntegral A f hf).1
       (spectralOperatorIntegral A f hf).2 x = ∫ t, f t ∂vectorSpectralMeasure A x := by
+  have _hi := (hf x).integrable (by norm_num)
   apply Complex.ofReal_injective
   rw [coe_diagonalExpectationValue]
   exact spectralFunctionVector_inner A f hf x
@@ -228,6 +235,8 @@ theorem spectralEvent_diagonal (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (s
     (hs : MeasurableSet s) (x : H) :
     diagonalExpectationValue (spectralEvent A s hs).1 (spectralEvent A s hs).2 x =
       (vectorSpectralMeasure A x).real s := by
+  have _hi : Integrable (s.indicator (1 : spectrum ℝ A.1 → ℝ)) (vectorSpectralMeasure A x) :=
+    (integrable_const (1 : ℝ)).indicator hs
   rw [spectralEvent, spectralOperatorIntegral_diagonal, integral_indicator_one hs]
 
 private theorem spectralEvent_apply (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (s : Set (spectrum ℝ A.1))

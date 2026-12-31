@@ -119,10 +119,12 @@ theorem summable_norm_eigenbasisForwardWeight
   simp only [eigenbasisForwardWeight, ContinuousLinearMap.adjoint_inner_left,
     RCLike.ofReal_eq_complex_ofReal]
 
-/-- The fixed-positive-rate eigenbasis Lehmann series. -/
+/-- The eigenbasis Lehmann series at a frequency and rate for which it converges. -/
 noncomputable def eigenbasisLehmannSeries
     (data : EnergyEigenbasisLehmannData system ι)
-    (A B : H →L[ℂ] H) (omega eta : ℝ) : ℂ :=
+    (A B : H →L[ℂ] H) (omega eta : ℝ)
+    (_hs : Summable fun mn : ι × ι =>
+      (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta) : ℂ :=
   ∑' mn : ι × ι,
     (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta
 
@@ -131,7 +133,7 @@ double sum. -/
 theorem eigenbasisLehmannSeries_eq_finite_sum
     [Fintype ι] (data : EnergyEigenbasisLehmannData system ι)
     (A B : H →L[ℂ] H) (omega eta : ℝ) :
-    eigenbasisLehmannSeries system data A B omega eta =
+    eigenbasisLehmannSeries system data A B omega eta Summable.of_finite =
       ∑ mn : ι × ι,
         (eigenbasisTransitionData system data A B mn).frequencyTerm omega eta := by
   simp [eigenbasisLehmannSeries, LehmannTransitionData.frequencyTerm]

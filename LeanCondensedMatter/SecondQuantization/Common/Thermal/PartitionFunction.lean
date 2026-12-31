@@ -16,35 +16,41 @@ open QuantumTheory
 
 variable {Mode Config : Type*} [OccupationBasis Mode Config]
 
-/-- The free canonical partition function over configurations with exactly `N` particles.
-Finiteness of this sum is a separate hypothesis when constructing a state. -/
+/-- A sector partition sum requires summable canonical Boltzmann weights. -/
 noncomputable def canonicalPartitionFunction
-    (ε : Mode → ℝ) (β : ℝ) (N : ℕ) : ℝ :=
+    (ε : Mode → ℝ) (β : ℝ) (N : ℕ)
+    (hs : EigenbasisGibbsSummable
+      (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β :=
+        by first | assumption | exact Summable.of_finite) : ℝ :=
   eigenbasisPartitionFunction
-    (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β
+    (fun n : ParticleNumberSector Mode Config N => occupationEnergy ε n.val) β hs
 
-/-- The zero-particle canonical partition function is one, even for an empty mode set. -/
-@[simp]
-theorem canonicalPartitionFunction_zero (ε : Mode → ℝ) (β : ℝ) :
-    canonicalPartitionFunction (Config := Config) ε β 0 = 1 := by
-  classical
-  let vacuum : ParticleNumberSector Mode Config 0 :=
-    ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config), particleNumber_vacuum⟩
-  unfold canonicalPartitionFunction eigenbasisPartitionFunction
-  rw [tsum_eq_single vacuum]
-  · simp [vacuum, eigenbasisBoltzmannWeight]
-  · intro n hn
-    exfalso
-    apply hn
+/-- The vacuum is the only configuration with zero total particle number. -/
+local instance vacuumSector : Unique (ParticleNumberSector Mode Config 0) where
+  default := ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config), particleNumber_vacuum⟩
+  uniq n := by
+    classical
     apply Subtype.ext
     apply OccupationBasis.ext (Mode := Mode)
     intro i
+    change OccupationBasis.occupation n.val i =
+      OccupationBasis.occupation (OccupationBasis.vacuum (Mode := Mode) (Config := Config)) i
     rw [OccupationBasis.occupation_vacuum]
     by_contra hi
     have h := Finset.single_le_sum (fun j _ =>
       Nat.zero_le (OccupationBasis.occupation n.val j))
       ((OccupationBasis.mem_support_iff n.val i).mpr hi)
     exact hi (Nat.eq_zero_of_le_zero (h.trans_eq n.property))
+
+/-- The zero-particle canonical partition function is one, even for an empty mode set. -/
+@[simp]
+theorem canonicalPartitionFunction_zero (ε : Mode → ℝ) (β : ℝ) :
+    canonicalPartitionFunction (Config := Config) ε β 0 = 1 := by
+  let vacuum : ParticleNumberSector Mode Config 0 :=
+    ⟨OccupationBasis.vacuum (Mode := Mode) (Config := Config), particleNumber_vacuum⟩
+  unfold canonicalPartitionFunction eigenbasisPartitionFunction
+  rw [tsum_eq_single vacuum (fun n hn => (hn (Subsingleton.elim _ _)).elim)]
+  simp [vacuum, eigenbasisBoltzmannWeight]
 
 /-- Summable canonical Boltzmann weights give a strictly positive partition function
 whenever the fixed-number sector is nonempty. -/
@@ -77,21 +83,6 @@ theorem grandCanonicalEnergy_vacuum (ε : Mode → ℝ) (μ : ℝ) :
       (OccupationBasis.vacuum (Mode := Mode) (Config := Config)) = 0 := by
   simp [grandCanonicalEnergy]
 
-/-- The grand partition function sums over all occupation configurations. -/
-noncomputable def grandCanonicalPartitionFunction
-    (ε : Mode → ℝ) (β μ : ℝ) : ℝ :=
-  eigenbasisPartitionFunction (grandCanonicalEnergy (Config := Config) ε μ) β
-
-/-- The grand partition sum equals the generic occupation partition sum
-evaluated at shifted one-particle energies. -/
-theorem grandCanonicalPartitionFunction_eq_shifted
-    (ε : Mode → ℝ) (β μ : ℝ) :
-    grandCanonicalPartitionFunction (Config := Config) ε β μ =
-      eigenbasisPartitionFunction
-        (occupationEnergy (Config := Config) (fun i => ε i - μ)) β := by
-  unfold grandCanonicalPartitionFunction
-  rw [funext (grandCanonicalEnergy_eq_shifted (Config := Config) ε μ)]
-
 /-- Grand-canonical Boltzmann summability is equivalent to summability
 for shifted one-particle energies. -/
 theorem grandCanonicalGibbsSummable_iff_shifted
@@ -100,6 +91,25 @@ theorem grandCanonicalGibbsSummable_iff_shifted
       EigenbasisGibbsSummable
         (occupationEnergy (Config := Config) (fun i => ε i - μ)) β := by
   rw [funext (grandCanonicalEnergy_eq_shifted (Config := Config) ε μ)]
+
+/-- The grand partition function sums over all occupation configurations. -/
+noncomputable def grandCanonicalPartitionFunction
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β :=
+      by first | assumption | exact Summable.of_finite) : ℝ :=
+  eigenbasisPartitionFunction (grandCanonicalEnergy (Config := Config) ε μ) β hs
+
+/-- The grand partition sum equals the generic occupation partition sum
+evaluated at shifted one-particle energies. -/
+theorem grandCanonicalPartitionFunction_eq_shifted
+    (ε : Mode → ℝ) (β μ : ℝ)
+    (hs : EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β) :
+    grandCanonicalPartitionFunction (Config := Config) ε β μ hs =
+      eigenbasisPartitionFunction
+        (occupationEnergy (Config := Config) (fun i => ε i - μ)) β
+        ((grandCanonicalGibbsSummable_iff_shifted ε β μ).mp hs) := by
+  simp only [grandCanonicalPartitionFunction,
+    funext (grandCanonicalEnergy_eq_shifted (Config := Config) ε μ)]
 
 /-- Summable grand-canonical Boltzmann weights have a strictly positive
 partition function. The vacuum ensures the occupation type is nonempty. -/
@@ -124,15 +134,6 @@ theorem grandCanonicalEnergy_shift_eq
   funext i
   ring
 
-/-- Shifting one-particle energies and chemical potential by the same
-constant leaves the grand partition function invariant. -/
-theorem grandCanonicalPartitionFunction_shift_invariant
-    (ε : Mode → ℝ) (β μ C : ℝ) :
-    grandCanonicalPartitionFunction (Config := Config) (fun i => ε i + C) β (μ + C) =
-      grandCanonicalPartitionFunction (Config := Config) ε β μ := by
-  unfold grandCanonicalPartitionFunction
-  rw [grandCanonicalEnergy_shift_eq]
-
 /-- Existence of the full-Fock grand-canonical Gibbs state is independent of
 the common energy origin for the spectrum and chemical potential. -/
 theorem grandCanonicalGibbsSummable_shift_iff
@@ -141,5 +142,15 @@ theorem grandCanonicalGibbsSummable_shift_iff
         (grandCanonicalEnergy (Config := Config) (fun i => ε i + C) (μ + C)) β ↔
       EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β := by
   rw [grandCanonicalEnergy_shift_eq]
+
+/-- Shifting all single-particle energies and chemical potential by the same
+constant leaves the grand partition function invariant. -/
+theorem grandCanonicalPartitionFunction_shift_invariant
+    (ε : Mode → ℝ) (β μ C : ℝ)
+    (hs : EigenbasisGibbsSummable (grandCanonicalEnergy (Config := Config) ε μ) β) :
+    grandCanonicalPartitionFunction (Config := Config) (fun i => ε i + C) β (μ + C)
+      ((grandCanonicalGibbsSummable_shift_iff ε β μ C).mpr hs) =
+      grandCanonicalPartitionFunction (Config := Config) ε β μ hs := by
+  simp only [grandCanonicalPartitionFunction, grandCanonicalEnergy_shift_eq]
 
 end SecondQuantization.Common

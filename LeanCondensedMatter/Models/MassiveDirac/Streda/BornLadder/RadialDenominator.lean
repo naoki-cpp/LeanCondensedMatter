@@ -30,7 +30,9 @@ open QuantumTheory.Transport
 first term is the dressed RA contribution; the second retains the bare RR/AA same-side remainder
 with the retarded and advanced denominators kept separate. -/
 theorem radialCoefficient_xx_eq_denominatorForm
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
     radialCoefficient 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
       let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       let solved :=
@@ -42,6 +44,11 @@ theorem radialCoefficient_xx_eq_denominatorForm
         s v m probeEnergy broadening disorderStrength hbar pMax;
       let den (s : SpectralSide) := finiteCutoffContinuumBornDysonDenominator
         s v m p 0 probeEnergy broadening disorderStrength hbar pMax;
+      let _hregular (s : SpectralSide) : den s ≠ 0 := by
+        rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hden
+        cases s
+        · exact left_ne_zero_of_mul hden
+        · exact right_ne_zero_of_mul hden
       let same (s : SpectralSide) := (den s)⁻¹ ^ 2 * (energy s ^ 2 - mass s ^ 2);
       let R := SpectralSide.retarded;
       let A := SpectralSide.advanced;
@@ -50,6 +57,9 @@ theorem radialCoefficient_xx_eq_denominatorForm
             ((energy R * energy A - mass R * mass A) * solved 0 -
               Complex.I * (energy A * mass R - energy R * mass A) * solved 1) -
           (1 / 2 : ℂ) * (same R + same A)) := by
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hden
+  have hretarded := left_ne_zero_of_mul hden
+  have hadvanced := right_ne_zero_of_mul hden
   unfold radialCoefficient
   dsimp only
   simp only [Matrix.planarRotationBlock_mulVec_zero, Matrix.transpose_apply,
@@ -58,7 +68,8 @@ theorem radialCoefficient_xx_eq_denominatorForm
   unfold InternalSpace.integratedPauliSandwichCoefficients InternalSpace.pauliSandwichInPlaneCoefficients
     finiteCutoffContinuumBornDysonScalarCoefficient
     finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.pauliAxisComponent
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
+  simp only [bornDysonReciprocal_of_ne_zero hretarded, bornDysonReciprocal_of_ne_zero hadvanced,
+    Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
   push_cast
   ring
 
@@ -77,7 +88,9 @@ def hallRadialNumerator
 /-- The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial
 response in explicit common RA Born-Dyson denominator form. -/
 theorem radialIntegrand_xy_eq_denominatorForm
-    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
+    (e v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0) :
     radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
       let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ);
       (p : ℂ) *
@@ -111,7 +124,8 @@ theorem radialIntegrand_xy_eq_denominatorForm
       ring
     _ = _ := by
       dsimp only
-      simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm,
+      simp only [fun i => finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_denominatorForm
+        i 0 v m p probeEnergy broadening disorderStrength hbar pMax hden,
         hallRadialNumerator]
       push_cast
       ring

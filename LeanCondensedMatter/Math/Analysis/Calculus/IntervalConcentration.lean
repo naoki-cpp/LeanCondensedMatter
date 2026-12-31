@@ -33,8 +33,15 @@ theorem tendsto_integral_mul_of_concentration
       (nhds ((mass : 𝕜) * f (u₀, x₀))) := by
   let F := f (u₀, x₀)
   let e (q : ι) (x : ℝ) := (ρ q x : 𝕜) * (f (u q, x) - F)
+  have _hρi : ∀ᶠ q in l, IntervalIntegrable (ρ q) volume a b :=
+    hρ.mono fun _ hq => hq.1.intervalIntegrable a b
+  have _he : ∀ᶠ q in l, IntervalIntegrable (e q) volume a b := by
+    filter_upwards [hρ] with q hq
+    have h1 : Continuous fun x : ℝ => (ρ q x : 𝕜) := RCLike.continuous_ofReal.comp hq.1
+    have h2 : Continuous fun x : ℝ => f (u q,x) := by fun_prop
+    exact (h1.mul (h2.sub continuous_const)).intervalIntegrable a b
   have hε₀ : Tendsto (fun q => ∫ x in a..b, e q x) l (nhds 0) := by
-    rw [Metric.tendsto_nhds]
+    apply Metric.tendsto_nhds.mpr
     intro ε hε
     let D := |mass| + (b-a) + 1
     have hD : 0 < D := by dsimp [D]; linarith [abs_nonneg mass]
@@ -60,7 +67,10 @@ theorem tendsto_integral_mul_of_concentration
     obtain ⟨δ,hδ,hδS⟩ := Metric.mem_nhds_iff.mp hS
     have hM : ∀ᶠ q in l, (∫ x in a..b, ρ q x) < |mass| + 1 :=
       hmass.eventually (Iio_mem_nhds ((le_abs_self mass).trans_lt (lt_add_one _)))
-    filter_upwards [hρ, hglobal, hu hU, hoff δ hδ (τ/C) (div_pos hτ hC), hM] with q hq hG hUq hfar hMq
+    refine hM.mp ?_
+    filter_upwards [hρ, hglobal, hu hU, hoff δ hδ (τ/C) (div_pos hτ hC)] with q hq hG hUq hfar
+    have _hi := hq.1.intervalIntegrable (μ := volume) a b
+    intro hMq
     rw [dist_zero_right]
     have hd (x : ℝ) (hx : x ∈ Set.Ioc a b) : ‖e q x‖ ≤ τ * ρ q x + τ := by
       have hx' : x ∈ Set.Icc a b := ⟨hx.1.le,hx.2⟩
@@ -82,11 +92,13 @@ theorem tendsto_integral_mul_of_concentration
       intervalIntegral.integral_const, smul_eq_mul] at hi
     refine hi.trans_lt ?_
     calc
-      _ ≤ τ * D := by dsimp only [D]; linarith [mul_le_mul_of_nonneg_left hMq.le hτ.le]
+      _ ≤ τ * (|mass| + 1) + (b - a) * τ :=
+        add_le_add (mul_le_mul_of_nonneg_left hMq.le hτ.le) le_rfl
+      _ = τ * D := by rw [mul_comm (b - a), ← mul_add, add_right_comm]
       _ = ε / 2 := by
         dsimp only [τ]
         rw [← div_div, div_mul_cancel₀ _ hD.ne']
-      _ < ε := by linarith
+      _ < ε := half_lt_self hε
   have htarget := hε₀.add ((RCLike.continuous_ofReal.tendsto mass).comp hmass |>.mul_const F)
   simp only [Function.comp_def, zero_add] at htarget
   apply htarget.congr'

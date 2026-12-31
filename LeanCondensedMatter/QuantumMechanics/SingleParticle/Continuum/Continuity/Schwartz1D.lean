@@ -41,6 +41,10 @@ theorem oneDimensional_schrodinger_continuity_of_schwartz
     deriv (fun s => probabilityDensityValue (ψTime s)) t +
       deriv (fun y => probabilityCurrentValue1D ℏ κ hℏ (ψSpace y)
         (SchwartzMap.derivCLM ℂ ℂ ψSpace y)) x = 0 := by
+  have _hρ := (hasDerivAt_probabilityDensityValue htime).differentiableAt
+  have _hj := (hasDerivAt_probabilityCurrentValue1D ℏ κ hℏ
+    (SchwartzMap.hasDerivAt ψSpace x)
+    (SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψSpace) x)).differentiableAt
   exact oneDimensional_schrodinger_continuity ℏ κ potential hℏ hsame
     htime
     (SchwartzMap.hasDerivAt ψSpace x)
@@ -64,15 +68,18 @@ theorem schrodinger_weak_continuity_interval_of_schwartz
         (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x)) volume a b) :
     (∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ x) (ψt x)) =
       ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
-        (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x)) := by
-  apply schrodinger_weak_continuity_interval a b ℏ κ hℏ htest
-  · intro x _
-    exact SchwartzMap.hasDerivAt ψ x
-  · intro x _
-    exact SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψ) x
-  · exact hschrodinger
-  · exact htestIntegrable
-  · exact hcurrentIntegrable
+        (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ x) (SchwartzMap.derivCLM ℂ ℂ ψ x))
+        (intervalIntegrable_probabilityFlux1D a b ℏ κ hℏ (fun x _ => SchwartzMap.hasDerivAt ψ x)
+          (fun x _ => SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψ) x)
+          htestIntegrable) := by
+  have _hi := intervalIntegrable_test_mul_rate (fun x hx =>
+    probability_continuity_balance_of_schrodinger ℏ κ (potential x) (ψ x) (ψt x)
+      (SchwartzMap.derivCLM ℂ ℂ (SchwartzMap.derivCLM ℂ ℂ ψ) x) hℏ (hschrodinger x hx))
+    hcurrentIntegrable (HasDerivAt.continuousOn htest)
+  exact schrodinger_weak_continuity_interval a b ℏ κ hℏ htest
+    (fun x _ => SchwartzMap.hasDerivAt ψ x)
+    (fun x _ => SchwartzMap.hasDerivAt (SchwartzMap.derivCLM ℂ ℂ ψ) x)
+    hschrodinger htestIntegrable hcurrentIntegrable
 
 end
 end Continuum

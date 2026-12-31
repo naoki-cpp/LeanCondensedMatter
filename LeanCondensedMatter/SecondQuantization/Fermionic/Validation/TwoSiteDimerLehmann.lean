@@ -121,6 +121,22 @@ theorem twoSiteDimerFrequencyDenominator_eq_transitionProduct
     simp [twoSiteDimerFrequencyDenominator, twoSiteDimerComplexRate,
       lehmannDenominator, pow_two] <;> ring
 
+/-- A nonsingular electric-field conversion has nonzero complex rate. -/
+theorem twoSiteDimerComplexRate_ne_zero (omega eta : ℝ) (h : omega ≠ 0 ∨ eta ≠ 0) :
+    twoSiteDimerComplexRate omega eta ≠ 0 := by
+  intro hz
+  rcases h with hω | hη
+  · exact hω (by simpa [twoSiteDimerComplexRate] using congrArg Complex.im hz)
+  · exact hη (by simpa [twoSiteDimerComplexRate] using congrArg Complex.re hz)
+
+/-- At nonzero switching rate neither transition denominator vanishes. -/
+theorem twoSiteDimerFrequencyDenominator_ne_zero (omega eta : ℝ) (heta : eta ≠ 0) :
+    twoSiteDimerFrequencyDenominator omega eta ≠ 0 := by
+  rw [twoSiteDimerFrequencyDenominator_eq_transitionProduct]
+  exact mul_ne_zero
+    (lehmannDenominator_ne_zero 1 omega eta (-2) heta)
+    (lehmannDenominator_ne_zero 1 omega eta 2 heta)
+
 /-- Closed finite-frequency current-current Lehmann response of the unit-hopping dimer:
 `χ_JJ = 4 / ((η - iω)² + 4)` at every nonzero switching rate. -/
 theorem twoSiteDimerGroundState_lehmannResponse_frequency
@@ -128,6 +144,7 @@ theorem twoSiteDimerGroundState_lehmannResponse_frequency
     finiteLehmannTableResponse 1 omega eta twoSiteDimerGroundStateLehmannTable =
       4 * (twoSiteDimerFrequencyDenominator omega eta)⁻¹ := by
   classical
+  have hden := twoSiteDimerFrequencyDenominator_ne_zero omega eta heta
   have hminus := lehmannDenominator_ne_zero 1 omega eta (-2) heta
   have hplus := lehmannDenominator_ne_zero 1 omega eta 2 heta
   have hgapMinus : ((-1 : ℝ) - 1) = -2 := by norm_num
@@ -154,17 +171,19 @@ theorem twoSiteDimerGroundState_lehmannResponse_frequency
 
 /-- For unit volume, the electric-field normalization is `-1 / (η - iω)`. -/
 theorem twoSiteDimerUnitVolume_normalization_frequency
-    (omega eta : ℝ) :
-    finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta =
+    (omega eta : ℝ) (hrate : omega ≠ 0 ∨ eta ≠ 0) :
+    finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta hrate =
       -(twoSiteDimerComplexRate omega eta)⁻¹ := by
+  have hz := twoSiteDimerComplexRate_ne_zero omega eta hrate
+  have hf := mt (adiabaticElectricFieldFactor_eq_zero_iff omega eta).mp (not_and_or.mpr hrate)
+  have hvolume : (twoSiteDimerUnitVolume.volume : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr twoSiteDimerUnitVolume.volume_pos.ne'
   have hfactor :
       adiabaticElectricFieldFactor omega eta =
         -twoSiteDimerComplexRate omega eta := by
     unfold adiabaticElectricFieldFactor twoSiteDimerComplexRate
     ring
-  unfold finiteVolumeConductivityNormalization
-  rw [hfactor]
-  simp [twoSiteDimerUnitVolume]
+  simp [finiteVolumeConductivityNormalization, hfactor, twoSiteDimerUnitVolume]
 
 /-- Closed unit-volume finite-rate electrical conductivity of the unit-hopping dimer:
 
@@ -174,26 +193,18 @@ The proof keeps the Lehmann current response, Peierls contact `-1`, and electric
 normalization as the existing public definitions and simplifies them only at the final scalar step. -/
 theorem twoSiteDimerGroundState_conductivity_frequency
     (omega eta : ℝ) (heta : eta ≠ 0) :
-    finiteConductivityTableValue twoSiteDimerUnitVolume 1 omega eta
+    finiteConductivityTableValue twoSiteDimerUnitVolume 1 omega eta (Or.inr heta)
         twoSiteDimerGroundStateConductivityTable =
       twoSiteDimerComplexRate omega eta *
         (twoSiteDimerFrequencyDenominator omega eta)⁻¹ := by
-  have hz : twoSiteDimerComplexRate omega eta ≠ 0 := by
-    intro hzero
-    have hre : eta = 0 := by
-      simpa [twoSiteDimerComplexRate] using congrArg Complex.re hzero
-    exact heta hre
-  have hden : twoSiteDimerFrequencyDenominator omega eta ≠ 0 := by
-    rw [twoSiteDimerFrequencyDenominator_eq_transitionProduct]
-    exact mul_ne_zero
-      (lehmannDenominator_ne_zero 1 omega eta (-2) heta)
-      (lehmannDenominator_ne_zero 1 omega eta 2 heta)
+  have hz := twoSiteDimerComplexRate_ne_zero omega eta (Or.inr heta)
+  have hden := twoSiteDimerFrequencyDenominator_ne_zero omega eta heta
   unfold finiteConductivityTableValue
   change
     (finiteLehmannTableResponse 1 omega eta twoSiteDimerGroundStateLehmannTable + (-1 : ℂ)) *
-        finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta = _
+        finiteVolumeConductivityNormalization twoSiteDimerUnitVolume omega eta (Or.inr heta) = _
   rw [twoSiteDimerGroundState_lehmannResponse_frequency omega eta heta,
-    twoSiteDimerUnitVolume_normalization_frequency]
+    twoSiteDimerUnitVolume_normalization_frequency omega eta (Or.inr heta)]
   field_simp [hz, hden]
   unfold twoSiteDimerFrequencyDenominator
   ring
@@ -203,14 +214,16 @@ response is exactly `4/5`. -/
 theorem twoSiteDimerGroundState_lehmannResponse_zero_one :
     finiteLehmannTableResponse 1 0 1 twoSiteDimerGroundStateLehmannTable =
       (4 : ℂ) / 5 := by
+  have hden := twoSiteDimerFrequencyDenominator_ne_zero 0 1 one_ne_zero
   rw [twoSiteDimerGroundState_lehmannResponse_frequency 0 1 one_ne_zero]
   norm_num [twoSiteDimerFrequencyDenominator, twoSiteDimerComplexRate, div_eq_mul_inv]
 
 /-- At the same fixed-rate point, the unit-volume conductivity including the contact term is
 exactly `1/5`. -/
 theorem twoSiteDimerGroundState_conductivity_zero_one :
-    finiteConductivityTableValue twoSiteDimerUnitVolume 1 0 1
+    finiteConductivityTableValue twoSiteDimerUnitVolume 1 0 1 (Or.inr one_ne_zero)
         twoSiteDimerGroundStateConductivityTable = (1 : ℂ) / 5 := by
+  have hden := twoSiteDimerFrequencyDenominator_ne_zero 0 1 one_ne_zero
   rw [twoSiteDimerGroundState_conductivity_frequency 0 1 one_ne_zero]
   norm_num [twoSiteDimerFrequencyDenominator, twoSiteDimerComplexRate, div_eq_mul_inv]
 

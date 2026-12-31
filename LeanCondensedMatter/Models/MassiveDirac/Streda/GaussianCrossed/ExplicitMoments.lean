@@ -1,4 +1,8 @@
+import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.RadialGreen
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
+import Mathlib.Tactic.FunProp
 
 set_option linter.style.header false
 
@@ -27,14 +31,23 @@ open scoped Interval
 
 /-- Regulated K0 Fourier radial moment with one physical momentum measure. -/
 private noncomputable def gaussianCrossedZerothRadialMoment
-    (hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (f : ℝ → ℂ) : ℂ :=
+    (hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (f : ℝ → ℂ) (hf : Continuous f) : ℂ :=
+  have hk : Continuous (fun p : ℝ => polarFourierAngularKernel 0 (p * radius / hbar)) :=
+    (continuous_polarFourierAngularKernel 0).comp (by fun_prop)
+  have _hi := (Complex.continuous_ofReal.fun_mul (hk.fun_mul hf)).intervalIntegrable
+    (μ := volume) 0 pMax
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       (p : ℂ) * (polarFourierAngularKernel 0 (p * radius / hbar) * f p)
 
 /-- Regulated second radial moment of the K0-K2 Fourier channel. -/
 private noncomputable def gaussianCrossedZerothSubSecondRadialMoment
-    (hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (f : ℝ → ℂ) : ℂ :=
+    (hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (f : ℝ → ℂ) (hf : Continuous f) : ℂ :=
+  have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
+    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+  have hw : Continuous (fun p : ℝ => (p : ℂ) ^ 2) := Complex.continuous_ofReal.pow 2
+  have _hi := (hw.fun_mul (((hk 0).fun_sub (hk 2)).fun_mul hf)).intervalIntegrable
+    (μ := volume) 0 pMax
   (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
     ∫ p in (0 : ℝ)..pMax,
       (p : ℂ) ^ 2 *
@@ -46,7 +59,13 @@ moment retains its own physical momentum-measure factor; no cutoff or
 broadening limit is taken. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKernel
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius : ℝ) : ℂ :=
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
+  have hs (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
+    side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hp (axis : InternalSpace.PauliAxis) (side : SpectralSide) :=
+    continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
+      axis side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   let factor := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
      v m probeEnergy broadening disorderStrength hbar pMax
   let advanced := fun p : ℝ =>
@@ -56,49 +75,34 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKer
      finiteCutoffContinuumBornDysonRadialPauliData
        .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let currentMoments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
-    v m probeEnergy broadening disorderStrength hbar pMax radius
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   let isotropic := currentMoments.isotropic
   let anisotropic := currentMoments.anisotropic
   let firstX := currentMoments.firstX
   let firstY := currentMoments.firstY
   let moment := gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius
-  let zX := moment (fun p => ((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor)
-  let zY := moment (fun p => (-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x)) * factor)
+  let zX := moment (fun p =>
+      ((retarded p).x * (advanced p).z + (advanced p).x * (retarded p).z) * factor)
+    ((((hp .x .retarded).fun_mul (hp .z .advanced)).fun_add
+      ((hp .x .advanced).fun_mul (hp .z .retarded))).mul_const factor)
+  let zY := moment (fun p =>
+      (-Complex.I * ((advanced p).scalar * (retarded p).x - (retarded p).scalar * (advanced p).x)) * factor)
+    (((((hs .advanced).fun_mul (hp .x .retarded)).fun_sub
+      ((hs .retarded).fun_mul (hp .x .advanced))).const_mul (-Complex.I)).mul_const factor)
   let first := Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2
-  let greenBR := fun p : ℝ =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .x
-       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let greenBA := fun p : ℝ =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .x
-       .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let greenDR := fun p : ℝ =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .z
-       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
-  let greenDA := fun p : ℝ =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .z
-       .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
   let greenFirst := Complex.I * ((((-radius) / hbar : ℝ) : ℂ)) / 2
   let greenSecondMoment := gaussianCrossedZerothSubSecondRadialMoment hbar pMax (-radius)
   let greenZerothMoment := gaussianCrossedZerothRadialMoment hbar pMax (-radius)
-  let greenScalarR := greenZerothMoment (fun p =>
-     finiteCutoffContinuumBornDysonScalarCoefficient
-       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-  let greenScalarA := greenZerothMoment (fun p =>
-     finiteCutoffContinuumBornDysonScalarCoefficient
-       .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-  let greenZR := greenZerothMoment (fun p =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .z
-       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-  let greenZA := greenZerothMoment (fun p =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .z
-       .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+  let greenScalarR := greenZerothMoment _ (hs .retarded)
+  let greenScalarA := greenZerothMoment _ (hs .advanced)
+  let greenZR := greenZerothMoment _ (hp .z .retarded)
+  let greenZA := greenZerothMoment _ (hp .z .advanced)
+  let greenXR := greenSecondMoment _ (hp .x .retarded)
+  let greenXA := greenSecondMoment _ (hp .x .advanced)
   let transverseX := currentMoments.transverse
   let diagonalY := (isotropic - anisotropic) / 2
-  let greenXZ := greenFirst *
-     (greenSecondMoment greenBR * greenZerothMoment greenDA -
-       greenZerothMoment greenDR * greenSecondMoment greenBA)
-  let greenScalarX := greenFirst *
-     (greenScalarA * greenSecondMoment greenBR - greenScalarR * greenSecondMoment greenBA)
+  let greenXZ := greenFirst * (greenXR * greenZA - greenZR * greenXA)
+  let greenScalarX := greenFirst * (greenScalarA * greenXR - greenScalarR * greenXA)
   2 * Complex.I *
     ((firstX * diagonalY - firstY * transverseX) *
         greenXZ +
@@ -111,23 +115,23 @@ moment retains its own physical momentum-measure factor; no cutoff or
 broadening limit is taken. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius : ℝ) : ℂ :=
+    (pMax radius : ℝ)
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
+  have hs (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
+    side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hp (axis : InternalSpace.PauliAxis) (side : SpectralSide) :=
+    continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
+      axis side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   let currentMoments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
-    v m probeEnergy broadening disorderStrength hbar pMax radius
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   let isotropic := currentMoments.isotropic
   let anisotropic := currentMoments.anisotropic
   let firstX := currentMoments.firstX
   let firstY := currentMoments.firstY
   let greenFirst := Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2
-  let greenSecondMoment := gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius (fun p =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .x
-       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-  let greenScalar := gaussianCrossedZerothRadialMoment hbar pMax radius (fun p =>
-     finiteCutoffContinuumBornDysonScalarCoefficient
-       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-  let greenZ := gaussianCrossedZerothRadialMoment hbar pMax radius (fun p =>
-     finiteCutoffContinuumBornDysonPauliCoefficient .z
-       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+  let greenSecondMoment := gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius _ (hp .x .retarded)
+  let greenScalar := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hs .retarded)
+  let greenZ := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hp .z .retarded)
   let transverse := currentMoments.transverse
   let minor := (greenFirst * greenSecondMoment) *
      (firstX * ((isotropic - anisotropic) / 2) - firstY * transverse) -
@@ -146,7 +150,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
       finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         .x v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2 =
       finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKernel
-        v m probeEnergy broadening disorderStrength hbar pMax radius := by
+        v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
   unfold finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKernel
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors
     v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -189,7 +193,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
       .z side v m probeEnergy broadening disorderStrength hbar pMax (-radius)
       hbroadening hdisorder hpMax
-  have hux :=
+  have hux : finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius =
+      (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
+        v m probeEnergy broadening disorderStrength hbar pMax radius
+        hbroadening hdisorder hpMax).transverse :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
@@ -200,10 +208,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
     finiteCutoffContinuumBornDysonRadialPauliData] at hscalar
   dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel,
     finiteCutoffContinuumBornDysonRadialPauliData] at hz
-  dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel] at hux
-  simp only [ite_true] at hux
-  dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
-    gaussianCrossedZerothRadialMoment, gaussianCrossedZerothSubSecondRadialMoment] at ⊢
   rw [hscalar .retarded, hscalar .advanced, hz .retarded, hz .advanced, hux]
   ring
 
@@ -280,9 +284,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
       finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
         .psi v m probeEnergy broadening disorderStrength hbar pMax radius 1 0) / 2 =
       finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
-        v m probeEnergy broadening disorderStrength hbar pMax radius := by
+        v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
   let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
-    v m probeEnergy broadening disorderStrength hbar pMax radius
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   let S := fun source => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
     source v m probeEnergy broadening disorderStrength hbar pMax radius
   let J := fun axis source => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
@@ -291,16 +295,15 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
     .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
   let G := fun axis => finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient
     axis .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-  let b := gaussianCrossedZerothRadialMoment hbar pMax radius (fun p =>
-    finiteCutoffContinuumBornDysonScalarCoefficient
-      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
-  let z := gaussianCrossedZerothRadialMoment hbar pMax radius (fun p =>
-    finiteCutoffContinuumBornDysonPauliCoefficient .z
-      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+  have hs (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
+    side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hp (axis : InternalSpace.PauliAxis) (side : SpectralSide) :=
+    continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
+      axis side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  let b := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hs .retarded)
+  let z := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hp .z .retarded)
   let x := (Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2) *
-    gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius (fun p =>
-      finiteCutoffContinuumBornDysonPauliCoefficient .x
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)
+    gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius _ (hp .x .retarded)
   have hb : B = b :=
     finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKernel_integral
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
@@ -318,7 +321,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
       (finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2
         .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
         hbroadening hdisorder hpMax)
-  have hs : S 0 * J .y 1 - S 1 * J .y 0 =
+  have hminor : S 0 * J .y 1 - S 1 * J .y 0 =
       moments.firstX * ((moments.isotropic - moments.anisotropic) / 2) -
         moments.firstY * J .y 0 :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments
@@ -342,7 +345,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
   exact congrArg₂ psiRealMinorChannels hz
     (psi_minor_eq_of_moments B (G .x) (S 0 * J .y 1 - S 1 * J .y 0)
       (J .y 0) (J .x 0) (J .y 1) b x moments.firstX moments.firstY
-      moments.isotropic moments.anisotropic moments.transverse hb hx hs hd.1 hd.2 ht)
+      moments.isotropic moments.anisotropic moments.transverse hb hx hminor hd.1 hd.2 ht)
 
 
 end

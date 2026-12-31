@@ -289,9 +289,12 @@ private theorem orderedVacuum_dysonAmplitude_eq_orderedContribution
       (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
         intervalIntegral.orderedSimplexIntegral k β
           (orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x) := by
-  rw [WickDiagram.dysonAmplitude, ← intervalIntegral.orderedSimplexIntegral_smul]
+  have hx := intervalIntegral.Continuous.measurableLocallyBounded
+    (continuous_orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x)
+  rw [WickDiagram.dysonAmplitude, ← intervalIntegral.orderedSimplexIntegral_smul k β _ _ hx]
   exact intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp)
-    k β hβ _ _
+    k β hβ _ _ ((intervalIntegral.measurableLocallyBounded_const
+      ((-1 : ℂ) ^ k * ∏ q : Fin k, g (x.1 q))).mul hx)
     (fun σ hσ _ => WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ)
 
 open Classical in
@@ -308,7 +311,10 @@ private theorem fixedSupportFiberSum_eq_cauchyFactor
         if d.1.externalLabel = externalLabel then d.1.dysonAmplitude ε β g externalTime else 0) =
       vacuumFreeSourceDysonCoefficient
           ε β g externalLabel externalTime m *
-        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
+        PowerSeries.coeff k (PowerSeries.normalizeByConstantCoeff
+          (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
+            (Common.ladderInteractionOn Finset.univ create annihilate
+              Common.NumberConservingVertexLabel.localLeg g))) := by
   classical
   letI : Fintype {T : Finset (Fin (m + k)) // T.card = m} :=
     inferInstanceAs (Fintype (Set.powersetCard (Fin (m + k)) m))
@@ -362,7 +368,10 @@ theorem sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoe
       ∑ m ∈ Finset.range (n + 1),
         vacuumFreeSourceDysonCoefficient
           ε β g externalLabel externalTime m *
-          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
+          PowerSeries.coeff (n - m) (PowerSeries.normalizeByConstantCoeff
+            (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
+              (Common.ladderInteractionOn Finset.univ create annihilate
+                Common.NumberConservingVertexLabel.localLeg g))) := by
   classical
   have hfixed :
       (∑ d : FixedWickDiagram Mode r E n externalLabel,
@@ -402,7 +411,9 @@ theorem sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
     sourceDysonSeries ε β g externalLabel externalTime =
       vacuumFreeSourceDysonSeries ε β g externalLabel externalTime *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy ε) β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
+          (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
+            (Common.ladderInteractionOn Finset.univ create annihilate
+              Common.NumberConservingVertexLabel.localLeg g)) := by
   ext n
   rw [PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]

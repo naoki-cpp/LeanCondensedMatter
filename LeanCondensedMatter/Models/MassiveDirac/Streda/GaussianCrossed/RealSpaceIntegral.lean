@@ -1,3 +1,6 @@
+import LeanCondensedMatter.Transport.Analysis.MomentumGrid
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
+import Mathlib.Topology.Instances.Matrix
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics
@@ -51,12 +54,100 @@ open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 
+/-- The crossed trace of continuous Green and current blocks is continuous in displacement. -/
+theorem continuous_crossedTrace (diagram : GaussianCrossedDiagram)
+    (G : SpectralSide → (Fin 2 → ℝ) → Matrix2)
+    (J : Fin 2 → (Fin 2 → ℝ) → Matrix2)
+    (hG : ∀ side, Continuous (G side)) (hJ : ∀ source, Continuous (J source)) :
+    Continuous (gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J) := by
+  have hRn := (hG .retarded).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r)
+  have hAn := (hG .advanced).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r)
+  cases diagram with
+  | x =>
+    exact ((((hJ 0).matrix_mul hRn).matrix_mul (hJ 1)).matrix_mul hAn).matrix_trace
+  | psi =>
+    have h := ((((hJ 0).matrix_mul hRn).matrix_mul (hG .retarded)).matrix_mul
+      ((hJ 1).comp (continuous_neg : Continuous fun r : Fin 2 → ℝ => -r))).matrix_trace
+    exact h.add (Complex.continuous_conj.comp h)
+
+/-- A regulated Born–Dyson Green matrix at finite momentum cutoff is continuous in displacement. -/
+theorem continuous_bornDysonRealSpaceGreen
+    (side : SpectralSide) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
+    Continuous (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax) := by
+  apply continuous_matrix
+  intro i j
+  let f (p : Fin 2 → ℝ) :=
+    finiteCutoffContinuumBornDysonGreenMatrix side v m (p 0) (p 1) μ η g hbar pMax i j
+  change Continuous (finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => f (polarPoint2D p θ)))
+  exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax f
+    ((continuous_finiteCutoffContinuumBornDysonGreenMatrix side v m μ η g hbar pMax hη hg hpMax).matrix_elem i j)
+
+/-- An ordered finite-cutoff current Fourier block is continuous in displacement. -/
+theorem continuous_finiteCutoffContinuumBornDysonFourierVertex
+    (side : SpectralSide) (V : Matrix2) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
+    Continuous (finiteCutoffContinuumBornDysonFourierVertex side V v m μ η g hbar pMax) := by
+  let f (s : SpectralSide) (p : Fin 2 → ℝ) :=
+    finiteCutoffContinuumBornDysonGreenMatrix s v m (p 0) (p 1) μ η g hbar pMax
+  have hf (s : SpectralSide) : Continuous (f s) :=
+    continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m μ η g hbar pMax hη hg hpMax
+  have hv : Continuous (fun p => f side p * V * f side.opposite p) :=
+    ((hf side).matrix_mul continuous_const).matrix_mul (hf side.opposite)
+  apply continuous_matrix
+  intro i j
+  let fᵥ (p : Fin 2 → ℝ) := (f side p * V * f side.opposite p) i j
+  change Continuous (finiteCutoffMomentumPolarInverseFourier hbar pMax (fun p θ => fᵥ (polarPoint2D p θ)))
+  exact continuous_finiteCutoffMomentumPolarInverseFourier hbar pMax hpMax fᵥ (hv.matrix_elem i j)
+
+/-- The massive-Dirac crossed trace is continuous in Cartesian displacement
+at finite momentum cutoff and nonzero broadening. -/
+theorem continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+    (diagram : GaussianCrossedDiagram) (v m μ η g hbar pMax : ℝ) [NeZero hbar]
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hpMax : 0 ≤ pMax) :
+    Continuous (finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+      diagram v m μ η g hbar pMax) := by
+  let G (side : SpectralSide) :=
+    finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m μ η g hbar pMax
+  let V (source : Fin 2) : Matrix2 :=
+    finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m μ η g hbar pMax • inPlanePauli source
+  let J (source : Fin 2) :=
+    finiteCutoffContinuumBornDysonFourierVertex .advanced (V source) v m μ η g hbar pMax
+  change Continuous (gaussianCrossedTraceKernel diagram (G .retarded) (G .advanced) J)
+  exact continuous_crossedTrace diagram G J
+    (fun side => continuous_bornDysonRealSpaceGreen side v m μ η g hbar pMax hη hg hpMax)
+    (fun source => continuous_finiteCutoffContinuumBornDysonFourierVertex .advanced (V source)
+      v m μ η g hbar pMax hη hg hpMax)
+
+private theorem intervalIntegrable_crossed_angle
+    (diagram : GaussianCrossedDiagram) (v m μ η g ℏ P r : ℝ) [NeZero ℏ]
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
+    IntervalIntegrable (fun θ => (r : ℂ) *
+      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m μ η g ℏ P
+        (polarPoint2D r θ)) volume 0 (2 * Real.pi) :=
+  ((continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m μ η g ℏ P
+    hη hg hP).comp (continuous_polarPoint2D continuous_const continuous_id) |>.const_mul _).intervalIntegrable _ _
+
+private theorem intervalIntegrable_crossed_radius
+    (diagram : GaussianCrossedDiagram) (v m μ η g ℏ P R : ℝ) [NeZero ℏ]
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
+    IntervalIntegrable (fun r : ℝ => ∫ θ in (0 : ℝ)..2 * Real.pi, (r : ℂ) *
+      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m μ η g ℏ P
+        (polarPoint2D r θ)) volume 0 R := by
+  have hc := continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+    diagram v m μ η g ℏ P hη hg hP
+  apply Continuous.intervalIntegrable
+  apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+  exact (Complex.continuous_ofReal.comp continuous_fst).mul
+    (hc.comp (continuous_polarPoint2D continuous_fst continuous_snd))
+
 /-- Finite-radius integral of the model-specific finite-cutoff finite-`η` Gaussian crossed trace
 kernel. This is the regulated real-space integral underlying Ado et al. Eq. (13), before the two
 crossed disorder correlators and the physical conductivity normalization are attached. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
+    (_hbroadening : broadening ≠ 0) (_hdisorder : 0 ≤ disorderStrength) (_hpMax : 0 ≤ pMax) : ℂ :=
   ∫ radius in (0 : ℝ)..rMax,
     ∫ angle in (0 : ℝ)..(2 * Real.pi),
       (radius : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
@@ -228,12 +319,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
       -InternalSpace.pauliVectorCoefficient Jy .x at hxy
     rw [hxy, neg_neg]
   have hsym : GR 0 1 = GR 1 0 := by
-    dsimp only [GR]
-    rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral,
-      finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral]
-    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
-    apply intervalIntegral.integral_congr
-    intro p _
+    dsimp only [GR, finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix]
+    apply congrArg (fun f => (momentumMeasurePrefactor hbar : ℂ) * polarIntegral pMax f)
+    funext p
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel]
   refine (finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_antisymmetric_eq
     .psi v m probeEnergy broadening disorderStrength hbar pMax radius).trans ?_
@@ -329,6 +417,28 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq
         (gaussianCrossedTraceKernel_rotated_sources
           diagram greenR greenA current radius (Real.cos angle) (Real.sin angle))
 
+/-- The antisymmetric radial profile is the mean of the Cartesian kernel
+on two perpendicular axes and is integrable on every finite radial interval. -/
+theorem intervalIntegrable_gaussianCrossed_antisymmetric
+    (diagram : GaussianCrossedDiagram) (v m μ η g ℏ P R : ℝ) [NeZero ℏ]
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
+    IntervalIntegrable (fun r : ℝ => (r : ℂ) *
+      ((finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+          diagram v m μ η g ℏ P r 0 1 -
+        finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
+          diagram v m μ η g ℏ P r 1 0) / 2)) volume 0 R := by
+  have hc (θ : ℝ) : Continuous (fun r => finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+      diagram v m μ η g ℏ P (polarPoint2D r θ)) :=
+    (continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
+      diagram v m μ η g ℏ P hη hg hP).comp (continuous_polarPoint2D continuous_id continuous_const)
+  apply ((Complex.continuous_ofReal.mul
+    (((hc 0).add (hc (Real.pi / 2))).div_const 2)).intervalIntegrable _ _).congr
+  intro r _
+  dsimp only
+  simp [fun θ => finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor
+    diagram v m μ η g ℏ P r θ hη hg hP, Matrix.mul_apply, Matrix.vecMul, dotProduct,
+    Fin.sum_univ_two, sub_eq_add_neg]
+
 /-- At finite cutoffs, SO(2) covariance and the planar rotation average
 select the antisymmetric part of the radial trace tensor for both X and Psi. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated
@@ -337,7 +447,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-        diagram v m probeEnergy broadening disorderStrength hbar pMax rMax =
+        diagram v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax =
       (((2 * Real.pi : ℝ) : ℂ)) *
         ∫ radius in (0 : ℝ)..rMax,
           (radius : ℂ) *
@@ -352,10 +462,20 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
   let A : Matrix (Fin 2) (Fin 2) ℂ :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
       diagram v m probeEnergy broadening disorderStrength hbar pMax radius
-  simp_rw [fun angle =>
+  have hθ : IntervalIntegrable (fun angle =>
+      finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m probeEnergy broadening
+        disorderStrength hbar pMax (polarPoint2D radius angle)) volume 0 (2 * Real.pi) :=
+    ((continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel diagram v m probeEnergy
+      broadening disorderStrength hbar pMax hbroadening hdisorder hpMax).comp
+        (continuous_polarPoint2D continuous_const continuous_id)).intervalIntegrable _ _
+  have hrot (angle : ℝ) :=
     finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor
       diagram v m probeEnergy broadening disorderStrength hbar pMax radius angle
-      hbroadening hdisorder hpMax, intervalIntegral.integral_const_mul]
+      hbroadening hdisorder hpMax
+  have _hrot := hθ.congr fun {angle} _ => hrot angle
+  dsimp only
+  rw [intervalIntegral.integral_const_mul]
+  simp_rw [hrot]
   rw [mul_left_comm ((2 * Real.pi : ℝ) : ℂ)]
   congr 1
   have h := integral_rotation_conjugation A 0 1
@@ -363,21 +483,28 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial
     Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide), smul_zero, zero_add,
     Matrix.transpose_apply] using h
 
+private theorem intervalIntegral_im_zero {a b : ℝ} {f : ℝ → ℂ}
+    (hf : IntervalIntegrable f volume a b) (h : ∀ r, (f r).im = 0) :
+    (∫ r in a..b, f r).im = 0 := by
+  have him : (fun r => RCLike.im (f r)) = (fun _ => (0 : ℝ)) := funext h
+  have _hi : IntervalIntegrable (fun r => RCLike.im (f r)) volume a b := by
+    rw [him]
+    exact intervalIntegrable_const
+  rw [← RCLike.im_eq_complex_im, ← intervalIntegral.intervalIntegral_im hf, him,
+    intervalIntegral.integral_zero]
+
 /-- The finite-radius `Psi` integral remains real because its pointwise trace kernel is real. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] :
+    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     (finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-      .psi v m probeEnergy broadening disorderStrength hbar pMax rMax).im = 0 := by
-  unfold finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-  rw [← Complex.conj_eq_iff_im, ← intervalIntegral.intervalIntegral_conj]
-  apply intervalIntegral.integral_congr
-  intro radius _
-  dsimp only
-  rw [← intervalIntegral.intervalIntegral_conj]
-  apply intervalIntegral.integral_congr
-  intro angle _
-  dsimp only
-  rw [Complex.conj_eq_iff_im]
+      .psi v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax).im = 0 := by
+  apply intervalIntegral_im_zero (intervalIntegrable_crossed_radius .psi
+    v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax)
+  intro radius
+  apply intervalIntegral_im_zero (intervalIntegrable_crossed_angle .psi
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax)
+  intro angle
   simp [Complex.mul_im, finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel, gaussianCrossedTraceKernel]
 
 /-- Crossed real-space trace integral with the two Gaussian disorder correlators attached.
@@ -388,10 +515,11 @@ this boundary multiplies the regulated trace integral by `disorderStrength²`. C
 `e² / h` conductivity normalization remain downstream. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedWeightedRealSpaceIntegral
     (diagram : GaussianCrossedDiagram)
-    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar] : ℂ :=
+    (v m probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
   (((disorderStrength ^ 2 : ℝ) : ℂ)) *
     finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral
-      diagram v m probeEnergy broadening disorderStrength hbar pMax rMax
+      diagram v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax
 
 end
 

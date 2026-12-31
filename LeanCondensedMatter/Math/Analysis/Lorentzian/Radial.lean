@@ -6,7 +6,8 @@ set_option linter.style.header false
 # Cubic radial moments of the Lorentzian spectral kernel
 
 Changing variables to `u = v²p² − A` gives `2v⁴p³ dp = (A + u) du`.
-The cutoff is nonnegative so the inverse radial coordinate uses the positive square root.
+The inverse radial coordinate takes the nonnegative square root. For a continuous
+extension below the lower endpoint it is set to zero when `A + u < 0`.
 -/
 
 namespace Lorentzian
@@ -21,11 +22,19 @@ theorem integral_radialCubic_mul_spectralKernel
         ∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * w p *
           (((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 : ℝ) : ℂ)⁻¹ =
       ∫ u in -A..(v ^ 2 * pMax ^ 2 - A),
-        (spectralKernel u B : ℂ) * ((A + u : ℝ) : ℂ) * w (Real.sqrt ((A + u) / v ^ 2)) := by
-  let g := fun u => (spectralKernel u B : ℂ) * ((A + u : ℝ) : ℂ) * w (Real.sqrt ((A + u) / v ^ 2))
+        (spectralKernel u B : ℂ) * ((A + u : ℝ) : ℂ) * w (Real.sqrt (max 0 ((A + u) / v ^ 2))) := by
+  have hden (p : ℝ) : (((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr
+      (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hB)).ne'
+  have _hi : IntervalIntegrable (fun p : ℝ => (p : ℂ) ^ 3 * w p *
+      (((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 : ℝ) : ℂ)⁻¹) MeasureTheory.volume 0 pMax :=
+    (((Complex.continuous_ofReal.pow 3).mul hw).mul
+      (Continuous.inv₀ (by fun_prop) hden)).intervalIntegrable _ _
+  let g := fun u => (spectralKernel u B : ℂ) * ((A + u : ℝ) : ℂ) * w (Real.sqrt (max 0 ((A + u) / v ^ 2)))
   have hg : Continuous g :=
     ((Complex.continuous_ofReal.comp (continuous_spectralKernel_fixed_broadening B hB)).mul
       (by fun_prop)).mul (hw.comp (by fun_prop))
+  have _hg := hg.intervalIntegrable (μ := MeasureTheory.volume) (-A) (v ^ 2 * pMax ^ 2 - A)
   rw [← intervalIntegral.integral_const_mul]
   refine Eq.trans ?_ (Real.integral_radialQuadratic_smul_comp v A pMax g hg)
   apply intervalIntegral.integral_congr
@@ -38,11 +47,11 @@ theorem integral_radialCubic_mul_spectralKernel
   have hd : B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2 = (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 := by ring
   have hn : (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 ≠ 0 :=
     (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hB)).ne'
-  have _hc : ((A : ℂ) - (v : ℂ) ^ 2 * (p : ℂ) ^ 2) ^ 2 + (B : ℂ) ^ 2 ≠ 0 := by
-    exact_mod_cast hn
   dsimp [g, spectralKernel]
   rw [ite_eq_right hB]
-  rw [hs, Real.sqrt_sq_eq_abs, abs_of_nonneg hi.1, hd]
+  rw [hs, max_eq_right (sq_nonneg p), Real.sqrt_sq_eq_abs, abs_of_nonneg hi.1, hd]
+  rw [Complex.ofReal_div, div_eq_mul_inv]
+  generalize (((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2 : ℝ) : ℂ)⁻¹ = c
   push_cast
   ring
 

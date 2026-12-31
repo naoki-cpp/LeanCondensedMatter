@@ -73,16 +73,23 @@ under an ordered pair of limits. This does not turn the two limits into a joint 
 theorem tendsto_integral_curry_of_norm_le_const
     {ι κ X E : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
-    [SecondCountableTopology E]
+    [SecondCountableTopology E] [_complete : CompleteSpace E]
     (l : Filter ι) (k : Filter κ) [l.IsCountablyGenerated] [k.IsCountablyGenerated]
+    [NeBot l] [NeBot k]
     (F : ι × κ → X → E) (f : X → E) (hf : Measurable f)
     (C : ℝ) (hF : ∀ᶠ q in l.curry k, Measurable (F q) ∧ ∀ᵐ x ∂μ, ‖F q x‖ ≤ C)
     (hlim : ∀ᵐ x ∂μ, Tendsto (fun q => F q x) (l.curry k) (𝓝 (f x))) :
+    Integrable f μ ∧ (∀ᶠ q in l.curry k, Integrable (F q) μ) ∧
     Tendsto (fun q => ∫ x, F q x ∂μ) (l.curry k) (𝓝 (∫ x, f x ∂μ)) := by
   classical
-  by_cases hbot : l.curry k = ⊥
-  · simp [hbot]
-  letI : NeBot (l.curry k) := ⟨hbot⟩
+  letI : NeBot (l.curry k) := by
+    constructor
+    intro h
+    obtain ⟨_, hx⟩ := (eventually_curry_iff.mp
+      (show ∀ᶠ _ in l.curry k, False by simp [h])).exists
+    exact hx.exists.choose_spec
+  have hI (q : ι × κ) (hm : Measurable (F q)) (hb : ∀ᵐ x ∂μ, ‖F q x‖ ≤ C) :
+      Integrable (F q) μ := (integrable_const C).mono' hm.aestronglyMeasurable hb
   -- Sequential samples give one common full-measure set for the bound.
   have hfreq : ∃ᶠ q in l.curry k, Measurable (F q) ∧ ∀ᵐ x ∂μ, ‖F q x‖ ≤ C := hF.frequently
   rw [frequently_curry_iff] at hfreq
@@ -97,6 +104,9 @@ theorem tendsto_integral_curry_of_norm_le_const
     obtain ⟨j, hj⟩ := ((hv n).eventually hn).exists
     exact hj.not_ge (hdom n j)
   have hfI : Integrable f μ := (integrable_const C).mono' hf.aestronglyMeasurable hfb
+  have hFI : ∀ᶠ q in l.curry k, Integrable (F q) μ :=
+    hF.mono fun q hq => hI q hq.1 hq.2
+  refine ⟨hfI, hFI, ?_⟩
   let A q x := ENNReal.ofReal ‖F q x - f x‖
   have hAt : Tendsto (fun q => ∫⁻ x, A q x ∂μ) (l.curry k) (𝓝 0) := by
     apply tendsto_lintegral_curry_zero_of_dominated_convergence l k _ (fun _ => ENNReal.ofReal (C + C))
@@ -109,11 +119,13 @@ theorem tendsto_integral_curry_of_norm_le_const
     · filter_upwards [hlim] with x hx
       simpa only [A, Function.comp_def, sub_self, norm_zero, ENNReal.ofReal_zero] using
         ENNReal.continuous_ofReal.continuousAt.tendsto.comp ((hx.sub_const (f x)).norm)
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  filter_upwards [hF, hAt.eventually (Iio_mem_nhds (show 0 < ENNReal.ofReal ε by positivity))] with q hq he
-  have hqI : Integrable (F q) μ := (integrable_const C).mono' hq.1.aestronglyMeasurable hq.2
-  rw [dist_eq_norm, ← integral_sub hqI hfI]
+  intro s hs
+  obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hs
+  change ∀ᶠ q in l.curry k, (∫ x, F q x ∂μ) ∈ s
+  filter_upwards [hFI, hAt.eventually (Iio_mem_nhds (show 0 < ENNReal.ofReal ε by positivity))] with q hqI he
+  have _hdiff := hqI.sub hfI
+  apply hsub
+  rw [Metric.mem_ball, dist_eq_norm, ← integral_sub hqI hfI]
   exact ENNReal.ofReal_lt_ofReal_iff_of_nonneg (norm_nonneg _) |>.mp
     ((by simpa only [A, ← ofReal_norm] using
       eNorm_integral_le_lintegral_eNorm (μ := μ) (fun x => F q x - f x) :

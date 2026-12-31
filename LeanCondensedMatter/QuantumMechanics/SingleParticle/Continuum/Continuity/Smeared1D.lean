@@ -27,19 +27,15 @@ open scoped Interval
 /-- Differentiate a spatially smeared probability density with respect to time.
 
 The time-dependent wavefunction is `ψ : ℝ → ℝ → ℂ`, with `ψt` supplying its pointwise time
-derivative. The hypotheses expose exactly the local domination and measurability conditions needed
-by Mathlib's parametric interval-integral theorem. -/
+derivative. Every time slice has an integrable weighted density so the curve is defined for
+all times. The derivative bound is needed only on a neighborhood of the evaluation time. -/
 theorem hasDerivAt_intervalSmearedProbabilityDensity1D
     (a b t : ℝ)
     {s : Set ℝ} {bound test : ℝ → ℝ}
     {ψ ψt : ℝ → ℝ → ℂ}
     (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable
-        (fun x => test x * probabilityDensityValue (ψ τ x))
-        (volume.restrict (uIoc a b)))
-    (hDensityIntegrable : IntervalIntegrable
-      (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
+    (hDensityIntegrable : ∀ τ, IntervalIntegrable
+      (fun x => test x * probabilityDensityValue (ψ τ x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
       (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
@@ -49,15 +45,19 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D
     (htime : ∀ x ∈ uIoc a b, ∀ τ ∈ s,
       HasDerivAt (fun u => ψ u x) (ψt τ x) τ) :
     HasDerivAt
-      (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ))
+      (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ) (hDensityIntegrable τ))
       ((∫ x in a..b, test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))) t := by
-  exact (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+  have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun τ x => test x * probabilityDensityValue (ψ τ x))
     (F' := fun τ x => test x * probabilityDensityDirectionalDerivativeValue (ψ τ x) (ψt τ x))
-    hs (Filter.Eventually.mono hs hDensityMeas) hDensityIntegrable hDensityRateMeas
+    hs (Filter.Eventually.of_forall fun τ =>
+      (hDensityIntegrable τ).aestronglyMeasurable_restrict_uIoc)
+    (hDensityIntegrable t) hDensityRateMeas
     (Filter.Eventually.of_forall hBound) hBoundIntegrable
     (Filter.Eventually.of_forall fun x hx τ hτ =>
-      (hasDerivAt_probabilityDensityValue (htime x hx τ hτ)).const_mul (test x))).2
+      (hasDerivAt_probabilityDensityValue (htime x hx τ hτ)).const_mul (test x))
+  have _hi := h.1
+  exact h.2
 
 /-- The scalar-potential Schrödinger equation gives the time derivative of the spatially smeared
 probability density.
@@ -73,12 +73,8 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_schrodinger
     {s : Set ℝ} {bound test testDerivative : ℝ → ℝ}
     {ψ ψt : ℝ → ℝ → ℂ} {ψx ψxx : ℝ → ℂ} {potential : ℝ → ℝ}
     (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable
-        (fun x => test x * probabilityDensityValue (ψ τ x))
-        (volume.restrict (uIoc a b)))
-    (hDensityIntegrable : IntervalIntegrable
-      (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
+    (hDensityIntegrable : ∀ τ, IntervalIntegrable
+      (fun x => test x * probabilityDensityValue (ψ τ x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
       (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
@@ -97,11 +93,16 @@ theorem hasDerivAt_intervalSmearedProbabilityDensity1D_of_schrodinger
     (hcurrentIntegrable : IntervalIntegrable
       (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ t x) (ψxx x)) volume a b) :
     HasDerivAt
-      (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ))
+      (fun τ => intervalSmearedProbabilityDensity1D a b test (ψ τ) (hDensityIntegrable τ))
       (ConservationLaw.intervalWeakFlux (ContinuousLinearMap.mul ℝ ℝ) a b test testDerivative
-        (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ t x) (ψx x))) t := by
+        (fun x => probabilityCurrentValue1D ℏ κ hℏ (ψ t x) (ψx x))
+        (intervalIntegrable_probabilityFlux1D a b ℏ κ hℏ hψ hψx htestIntegrable)) t := by
+  have _hi := intervalIntegrable_test_mul_rate (fun x hx =>
+    probability_continuity_balance_of_schrodinger
+      ℏ κ (potential x) (ψ t x) (ψt t x) (ψxx x) hℏ (hschrodinger x hx))
+    hcurrentIntegrable (HasDerivAt.continuousOn htest)
   have hdensity := hasDerivAt_intervalSmearedProbabilityDensity1D
-    a b t hs hDensityMeas hDensityIntegrable hDensityRateMeas hBound hBoundIntegrable
+    a b t hs hDensityIntegrable hDensityRateMeas hBound hBoundIntegrable
       htime
   have hweak := schrodinger_weak_continuity_interval
     a b ℏ κ hℏ htest hψ hψx hschrodinger

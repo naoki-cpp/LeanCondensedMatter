@@ -8,13 +8,11 @@ set_option linter.style.header false
 /-!
 # Coefficientwise sums of formal power series
 
-A general formal series in R⟦X⟧ need not converge at a field element.
-The additive and Cauchy-product laws below therefore require explicit summability
-hypotheses. Constant multiplication and multiplication by X also hold for the total
-infinite sum without summability. Crucially, the Cauchy-product theorem below
-transports formal multiplication to *convergent series* without claiming
-that Mathlib's topologically nilpotent `PowerSeries.eval₂` can be used
-at an arbitrary field element.
+A formal series in R⟦X⟧ need not converge at a field element. Coefficientwise
+evaluation therefore takes a summability proof. The additive, scalar and
+shift laws transport convergence witnesses, and the Cauchy-product law
+uses absolute convergence. These results apply even when the evaluation
+point does not satisfy the topological nilpotence condition of `PowerSeries.eval₂`.
 -/
 
 namespace PowerSeries
@@ -25,9 +23,9 @@ open scoped BigOperators PowerSeries
 
 variable {R : Type*} [NormedField R]
 
-/-- The total coefficientwise infinite sum. This does not assert convergence;
-addition, subtraction, and Cauchy multiplication retain explicit summability hypotheses. -/
-noncomputable def coefficientSum (f : R⟦X⟧) (x : R) : R :=
+/-- Evaluate a formal power series at a point of convergence. -/
+noncomputable def coefficientSum (f : R⟦X⟧) (x : R)
+    (_hf : Summable (fun n : ℕ => PowerSeries.coeff n f * x ^ n)) : R :=
   ∑' n : ℕ, PowerSeries.coeff n f * x ^ n
 
 /-- Absolutely convergent formal coefficient series multiply by the Cauchy-product law.
@@ -70,11 +68,12 @@ theorem hasSum_coefficientSum_C_mul (f : R⟦X⟧) (x c : R) {a : R}
     HasSum (fun n : ℕ => PowerSeries.coeff n (PowerSeries.C c * f) * x ^ n) (c * a) := by
   simpa only [PowerSeries.coeff_C_mul, mul_assoc] using hf.mul_left c
 
-/-- Multiplication by a field constant commutes with the total coefficientwise sum,
-including when the coefficient sequence is not summable. -/
-theorem coefficientSum_C_mul (f : R⟦X⟧) (x c : R) :
-    coefficientSum (PowerSeries.C c * f) x = c * coefficientSum f x := by
-  simp only [coefficientSum, PowerSeries.coeff_C_mul, mul_assoc, tsum_mul_left]
+/-- Multiplication by a constant scales the value at every point of convergence. -/
+theorem coefficientSum_C_mul (f : R⟦X⟧) (x c : R)
+    (hf : Summable (fun n : ℕ => PowerSeries.coeff n f * x ^ n)) :
+    coefficientSum (PowerSeries.C c * f) x (hasSum_coefficientSum_C_mul f x c hf.hasSum).summable =
+      c * coefficientSum f x hf :=
+  (hasSum_coefficientSum_C_mul f x c hf.hasSum).tsum_eq
 
 /-- Formal multiplication by X shifts the coefficient sequence and scales its sum. -/
 theorem hasSum_coefficientSum_X_mul (f : R⟦X⟧) (x : R) {a : R}
@@ -84,20 +83,24 @@ theorem hasSum_coefficientSum_X_mul (f : R⟦X⟧) (x : R) {a : R}
   simpa only [Finset.sum_range_one, PowerSeries.coeff_zero_X_mul, zero_mul, sub_zero,
     PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc] using hf.mul_right x
 
-/-- Multiplication by X commutes with the total coefficientwise sum: its zero constant
-coefficient permits an unconditional shift of the series. -/
-theorem coefficientSum_X_mul (f : R⟦X⟧) (x : R) :
-    coefficientSum (PowerSeries.X * f) x = x * coefficientSum f x := by
-  let F (n : ℕ) := PowerSeries.coeff n (PowerSeries.X * f) * x ^ n
-  change (∑' n, F n) = _
-  rw [← tsum_pnat_eq_tsum_of_eq_zero (f := F) (by simp [F]), tsum_pnat_eq_tsum_succ (f := F)]
-  simp only [F, PowerSeries.coeff_succ_X_mul, pow_succ, ← mul_assoc, tsum_mul_right, coefficientSum]
-  rw [mul_comm]
+/-- Multiplication by X scales the value by the evaluation point. -/
+theorem coefficientSum_X_mul (f : R⟦X⟧) (x : R)
+    (hf : Summable (fun n : ℕ => PowerSeries.coeff n f * x ^ n)) :
+    coefficientSum (PowerSeries.X * f) x (hasSum_coefficientSum_X_mul f x hf.hasSum).summable =
+      x * coefficientSum f x hf :=
+  (hasSum_coefficientSum_X_mul f x hf.hasSum).tsum_eq
+
+/-- Only the constant term contributes to the unit series. -/
+theorem hasSum_coefficientSum_one (x : R) :
+    HasSum (fun n : ℕ => PowerSeries.coeff n (1 : R⟦X⟧) * x ^ n) 1 := by
+  simpa only [PowerSeries.coeff_zero_one, pow_zero, mul_one] using
+    hasSum_single (f := fun n : ℕ => PowerSeries.coeff n (1 : R⟦X⟧) * x ^ n) 0
+      (fun n hn => by simp [hn])
 
 /-- The unit formal power series evaluates to one. -/
 theorem coefficientSum_one (x : R) :
-    coefficientSum (1 : R⟦X⟧) x = 1 := by
-  simp [coefficientSum, PowerSeries.coeff_one]
+    coefficientSum (1 : R⟦X⟧) x (hasSum_coefficientSum_one x).summable = 1 :=
+  (hasSum_coefficientSum_one x).tsum_eq
 
 end
 

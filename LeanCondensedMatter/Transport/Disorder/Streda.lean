@@ -39,6 +39,17 @@ theorem averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced
     configurationGreenOfRegulator, retardedResolvent, advancedResolvent,
     spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator, mul_assoc]
 
+private theorem intervalIntegrable_weightedSampleRetardedAdvanced
+    (s : Ω) (Γ a b : ℝ) (hΓ : Γ ≠ 0) (g : ℝ → ℂ) (hg : IntervalIntegrable g volume a b)
+    (X Y : H →L[ℂ] H) :
+    IntervalIntegrable (fun E => g E * twoGreenVertexTraceKernel X
+      (retardedResolvent (D.configurationHamiltonian s).1 E Γ) Y
+      (advancedResolvent (D.configurationHamiltonian s).1 E Γ)) volume a b := by
+  let hG side := continuous_spectralResolvent_energy side _
+    (D.configurationHamiltonian s).2 Γ hΓ
+  exact hg.mul_continuousOn
+    (continuous_twoGreenVertexTraceKernel X Y (hG .retarded) (hG .advanced)).continuousOn
+
 /-- Integrating the exact averaged RA kernel is the same as averaging the
 integrals with the same ordered vertices and the same signed regulators.
 Only interval integrability of the multiplier is needed. -/
@@ -55,11 +66,8 @@ theorem integral_weightedAveragedRetardedAdvanced
   let ra (s : Ω) (E : ℝ) := g E * twoGreenVertexTraceKernel X
     (retardedResolvent (D.configurationHamiltonian s).1 E Γ) Y
     (advancedResolvent (D.configurationHamiltonian s).1 E Γ)
-  have hra (s : Ω) : IntervalIntegrable (ra s) volume a b := by
-    let hG side := continuous_spectralResolvent_energy side _
-      (D.configurationHamiltonian s).2 Γ hΓ
-    exact hg.mul_continuousOn
-      (continuous_twoGreenVertexTraceKernel X Y (hG .retarded) (hG .advanced)).continuousOn
+  have hra (s : Ω) : IntervalIntegrable (ra s) volume a b :=
+    D.intervalIntegrable_weightedSampleRetardedAdvanced s Γ a b hΓ g hg X Y
   let weighted (s : Ω) (E : ℝ) := (D.law.weights s : ℂ) * ra s E
   have hw : ∀ s ∈ (Finset.univ : Finset Ω), IntervalIntegrable (weighted s) volume a b :=
     fun s _ => (hra s).const_mul _
@@ -88,14 +96,20 @@ theorem average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
     (hf' : ∀ E ∈ Set.Ioo (min a b) (max a b), HasDerivAt f (f' E) E)
     (hfi : IntervalIntegrable f' volume a b) (X Y : H →L[ℂ] H) :
     D.average (fun s => regularizedTracedBastinEnergyIntegral
-      (D.configurationHamiltonian s).1 X Y Γ a b f) =
+      (D.configurationHamiltonian s).1 X Y Γ a b f
+        (D.configurationHamiltonian s).2 hΓ hf.intervalIntegrable) =
     -(∫ E in a..b, f' E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) +
       D.average (fun s =>
         let K := (D.configurationHamiltonian s).1
+        have facts : TracedStredaKernelFacts K Γ a b f f' :=
+          ⟨(D.configurationHamiltonian s).2, hΓ, hf, hf', hfi⟩
+        have _hs := facts.sameSide_intervalIntegrable X Y
+        have _hi := facts.sea_intervalIntegrable X Y
         regularizedTracedStredaBoundaryTerm K X Y Γ a b f +
         (∫ E in a..b, f' E * sameSideVertexTraceRemainder X Y
           (retardedResolvent K E Γ) (advancedResolvent K E Γ)) +
         (∫ E in a..b, f E * regularizedStredaIITraceKernel K X Y E Γ)) := by
+  have _hra (s : Ω) := D.intervalIntegrable_weightedSampleRetardedAdvanced s Γ a b hΓ.ne' f' hfi X Y
   rw [(D.integral_weightedAveragedRetardedAdvanced Γ a b hΓ.ne' f' hfi X Y).2,
     ← map_neg, ← map_add]
   apply congrArg D.average
@@ -103,7 +117,7 @@ theorem average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
   let K := (D.configurationHamiltonian s).1
   have facts : TracedStredaKernelFacts K Γ a b f f' :=
     ⟨(D.configurationHamiltonian s).2, hΓ, hf, hf', hfi⟩
-  change regularizedTracedBastinEnergyIntegral K X Y Γ a b f = _
+  change regularizedTracedBastinEnergyIntegral K X Y Γ a b f facts.hamiltonian_selfAdjoint hΓ hf.intervalIntegrable = _
   rw [facts.regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders X Y]
   change _ = -(∫ E in a..b, f' E * twoGreenVertexTraceKernel X
       (retardedResolvent K E Γ) Y (advancedResolvent K E Γ)) + _
@@ -111,19 +125,24 @@ theorem average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders
 
 /-- Signed correction to the Bastin integral for a supplied RA trace. -/
 def retardedAdvancedCorrection (Γ : ℝ) (X Y : H →L[ℂ] H)
-    (a d : ℝ) (f' trace : ℝ → ℂ) : ℂ :=
+    (a d : ℝ) (f' trace : ℝ → ℂ)
+    (_hi : IntervalIntegrable (fun E => f' E *
+      (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - trace E)) volume a d) : ℂ :=
   ∫ E in a..d, f' E *
     (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - trace E)
 
 /-- Integrated residual estimate for any supplied propagators and dressed vertex. -/
 theorem norm_retardedAdvancedCorrection_le (Γ : ℝ) (hΓ : Γ ≠ 0)
     (X Y : H →L[ℂ] H) (a d : ℝ) (had : a ≤ d) (f' : ℝ → ℂ)
-    (R Z A : ℝ → H →L[ℂ] H) :
+    (R Z A : ℝ → H →L[ℂ] H)
+    (hi : IntervalIntegrable (fun E => f' E *
+      (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y -
+        twoGreenVertexTraceKernel X (R E) (Z E) (A E))) volume a d) :
     let bound := fun E => ‖f' E‖ * (((Module.finrank ℂ H : ℝ) * ‖X‖) *
-      D.twoGreenInsertionResidualBound E Γ E (-Γ) Y (R E) (Z E) (A E))
+      D.twoGreenInsertionResidualBound E Γ E (-Γ) (neg_ne_zero.mpr hΓ) Y (R E) (Z E) (A E))
     IntervalIntegrable bound volume a d →
       ‖D.retardedAdvancedCorrection Γ X Y a d f'
-        (fun E => twoGreenVertexTraceKernel X (R E) (Z E) (A E))‖ ≤ ∫ E in a..d, bound E := by
+        (fun E => twoGreenVertexTraceKernel X (R E) (Z E) (A E)) hi‖ ≤ ∫ E in a..d, bound E := by
   intro bound hint
   unfold retardedAdvancedCorrection
   refine intervalIntegral.norm_integral_le_of_norm_le had (.of_forall ?_) hint
@@ -144,16 +163,29 @@ theorem average_bastin_add_retardedAdvancedCorrection
     (hfi : IntervalIntegrable f' volume a d)
     (hmodel : IntervalIntegrable (fun E => f' E * trace E) volume a d) :
     D.average (fun s => regularizedTracedBastinEnergyIntegral
-      (D.configurationHamiltonian s).1 X Y Γ a d f) +
-      D.retardedAdvancedCorrection Γ X Y a d f' trace =
+      (D.configurationHamiltonian s).1 X Y Γ a d f
+        (D.configurationHamiltonian s).2 hΓ hf.intervalIntegrable) +
+      D.retardedAdvancedCorrection Γ X Y a d f' trace (by
+        have _hra (s : Ω) := D.intervalIntegrable_weightedSampleRetardedAdvanced s Γ a d hΓ.ne' f' hfi X Y
+        simp only [mul_sub]
+        exact (D.integral_weightedAveragedRetardedAdvanced Γ a d hΓ.ne' f' hfi X Y).1.sub hmodel) =
     -(∫ E in a..d, f' E * trace E) +
       D.average (fun s =>
         let H := (D.configurationHamiltonian s).1
+        have facts : TracedStredaKernelFacts H Γ a d f f' :=
+          ⟨(D.configurationHamiltonian s).2, hΓ, hf, hf', hfi⟩
+        have _hs := facts.sameSide_intervalIntegrable X Y
+        have _hi := facts.sea_intervalIntegrable X Y
         regularizedTracedStredaBoundaryTerm H X Y Γ a d f +
         (∫ E in a..d, f' E * sameSideVertexTraceRemainder X Y
           (retardedResolvent H E Γ) (advancedResolvent H E Γ)) +
         (∫ E in a..d, f E * regularizedStredaIITraceKernel H X Y E Γ)) := by
+  have _hsample (s : Ω) := D.intervalIntegrable_weightedSampleRetardedAdvanced s Γ a d hΓ.ne' f' hfi X Y
   have hra := D.integral_weightedAveragedRetardedAdvanced Γ a d hΓ.ne' f' hfi X Y
+  have _hcorrection : IntervalIntegrable (fun E => f' E *
+      (D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y - trace E)) volume a d := by
+    simp only [mul_sub]
+    exact hra.1.sub hmodel
   rw [D.average_regularizedTracedBastinEnergyIntegral_eq_RA_add_remainders Γ a d hΓ f f'
     hf hf' hfi X Y, retardedAdvancedCorrection]
   simp_rw [mul_sub]

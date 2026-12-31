@@ -32,7 +32,8 @@ norm `c`, so the two current tables use precisely the normalized matrix elements
 theorem table_eigenframe (k : Fin 2) :
     let p : ℝ := if k = 0 then 0 else 1
     let h : HamiltonianParameters := ⟨1, 1, 0, one_ne_zero⟩
-    ∃ (S : PauliMatrix) (c : ℝ), 0 < c ∧
+    ∃ (S : PauliMatrix) (c : ℝ) (hc : 0 < c),
+      have _hc : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
       S.conjTranspose * S = (c : ℂ) • 1 ∧
       hamiltonian h 0 p * S = S * Matrix.diagonal (fun b => (table.energy (k, b) : ℂ)) ∧
       (∀ a b, table.matrixA (k, a) (k, b) =
@@ -41,7 +42,9 @@ theorem table_eigenframe (k : Fin 2) :
       (∀ a b, table.matrixB (k, a) (k, b) =
         ((c : ℂ)⁻¹ • (S.conjTranspose * velocityOperator h 0 0 p * S)) a b) := by
   obtain ⟨S, hS, hH, hJ, hB⟩ := CollinearGrid.table_eigenframe 1 1 1 1 py occupation k
-  refine ⟨S, 2, by norm_num, ?_, ?_, ?_, ?_⟩
+  refine ⟨S, 2, by norm_num, ?_⟩
+  intro hc
+  refine ⟨?_, ?_, ?_, ?_⟩
   · simpa using hS
   · exact hH
   · simpa [table, py, one_div] using hJ
@@ -81,13 +84,13 @@ theorem spectralResponse (z : ℂ)
   have g1 : ((2 * 1 * py 1 : ℝ) : ℂ) = 2 := by norm_num [py]
   simp only [Fin.sum_univ_two, g0, g1]
   norm_num [py, occupation]
-  ring
+  rw [show Complex.I * (1 / 2) = Complex.I / 2 by ring]
 
 /-- At `ω = η = ℏ = V = 1`, the retarded response and its electric-field
 normalization are nonzero. No contact or multiplicity factor is added. -/
 theorem response_at_unit_rate :
     finiteLehmannTableResponse 1 1 1 table = (3 - Complex.I) / 10 ∧
-      Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 1 1 ⟨table, 0⟩ =
+      Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 1 1 (Or.inr one_ne_zero) ⟨table, 0⟩ =
         -(2 + Complex.I) / 10 := by
   have hz (i j) : ((table.energy i - table.energy j : ℝ) : ℂ) + (1 + Complex.I) ≠ 0 := by
     intro h
@@ -108,10 +111,9 @@ theorem response_at_unit_rate :
   norm_num [Complex.ext_iff, Complex.div_re, Complex.div_im, Complex.normSq_apply]
 
 /-- With the same sample and occupation, the clean response at zero drive frequency
-is real at every positive switching rate. Its limit is not the totalized value at
-simultaneously zero frequency and zero switching. -/
+is real at every positive switching rate. The right-hand limit uses only those rates. -/
 theorem zero_frequency_conductivity (η : ℝ) (hη : 0 < η) :
-    Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩ =
+    Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η (Or.inr hη.ne') ⟨table, 0⟩ =
       ((-1 / (4 + η ^ 2) : ℝ) : ℂ) := by
   rw [table, CollinearGrid.conductivity_zero_frequency _ 1 1 1 1 1 η py occupation (by norm_num) hη]
   rw [← Complex.ofReal_sum]
@@ -124,9 +126,10 @@ theorem zero_frequency_conductivity (η : ℝ) (hη : 0 < η) :
 open Filter Topology in
 /-- Positive switching tends to zero at fixed zero driving frequency. -/
 theorem tendsto_zero_frequency_conductivity :
-    Tendsto (fun η : ℝ =>
-      Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η ⟨table, 0⟩)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (-1 / 4 : ℂ)) := by
+    Tendsto (fun η : Set.Ioi (0 : ℝ) =>
+      Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η.1 (Or.inr (ne_of_gt η.2))
+        ⟨table, 0⟩)
+      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds (-1 / 4 : ℂ)) := by
   have h := CollinearGrid.tendsto_conductivity_zero_frequency ⟨1, by norm_num⟩
     1 1 1 1 1 py occupation one_pos
   have hg₀ : 2 * (1 : ℝ) * py 0 = 0 := by norm_num [py]

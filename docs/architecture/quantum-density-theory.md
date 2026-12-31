@@ -52,11 +52,10 @@ measures, discrete distributions and bounded spectral resolutions.
 leaves when implementing a theorem.
 
 `Math/Analysis/InfiniteSum/Normalization.lean` owns `Real.normalizedWeight` and its scalar
-summability, normalization and nonnegativity laws. Mathlib's `le_hasSum` bounds individual
-nonnegative weights. A positive total implies summability because Lean assigns zero to the
-`tsum` of a nonsummable family. Diagonal density construction therefore requires only
-nonnegative weights and a positive total. Gibbs states use convergence of the Boltzmann
-series to establish positivity of the partition function.
+summability, normalization and nonnegativity laws. Normalization requires a summable family
+with nonzero sum. Diagonal density construction requires nonnegative weights, summability
+and a positive sum. For Gibbs states on a nonempty basis, positivity follows from convergence
+of the strictly positive Boltzmann series.
 
 ## Pure-state representatives and dynamics
 
@@ -162,8 +161,9 @@ partition sum. Bounded Gibbs entropy uses this equality and the canonical identi
 `Gibbs/EigenbasisEntropy.lean`. Eigenvector action of the bounded state belongs to
 `Gibbs/State.lean`, independently of entropy.
 `Gibbs/DistributionVariational.lean` proves
-Gibbs free-energy minimality and uniqueness for normalized energy-level distributions,
-without introducing a Hilbert space or an operator representation.
+Gibbs free-energy minimality and uniqueness for normalized energy-level distributions with
+finite absolute mean energy and finite Shannon entropy. The real Helmholtz functional
+requires both series to converge even when the partition function diverges.
 
 For `β > 0`, the Helmholtz lower bound is attained exactly by the canonical Gibbs state under the
 same finite-dimensional and nontrivial-space assumptions. Pure-point spectral data provide a

@@ -21,13 +21,22 @@ open scoped ComplexConjugate
 local notation "J₀" => (fun x : ℝ => Complex.besselJ 0 x)
 local notation "J₁" => (fun x : ℝ => Complex.besselJ 1 x)
 
-private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P) (F : ℝ → ℂ)
+private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P)
+    (hshell : v ^ 2 * p ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2))
+    (F : ℝ → ℂ) (hreg : Continuous F ∧ DifferentiableAt ℝ F (v ^ 2 * p ^ 2))
     (hF : ∀ x, conj (F x) = F x) :
     let a := v ^ 2 * p ^ 2
-    let z := finiteCutoffRetardedRadialShellMoment v ℏ P a F
+    let z := finiteCutoffRetardedRadialShellMoment v ℏ P a hv hshell F hreg
     conj z - z = Complex.I * Real.pi * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2 * F a := by
   intro a z
+  have _ha := hshell.1
+  have _hb := sub_pos.mpr hshell.2
+  have _hint := intervalIntegrable_radialShellDifference v a P F hreg.1 hreg.2
   let g (x : ℝ) := (x : ℂ) * dslope F a (v ^ 2 * x ^ 2)
+  have _hg : Integrable g (volume.restrict (Set.Ioc 0 P)) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hP).mp _hint
+  have _hconj : Integrable (fun x => conj (g x)) (volume.restrict (Set.Ioc 0 P)) :=
+    (@RCLike.conjLIE ℂ _).integrable_comp_iff.mpr _hg
   have hi : conj (∫ x in (0 : ℝ)..P, g x) = ∫ x in (0 : ℝ)..P, g x := by
     rw [intervalIntegral.integral_of_le hP, ← integral_conj]
     apply integral_congr_ae
@@ -48,13 +57,6 @@ private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) 
   simp only [map_mul, map_neg, map_inv₀, map_pow, map_ofNat, map_add, Complex.conj_ofReal,
     Complex.conj_I, mul_inv_rev]
   ring
-
-private theorem shell_difference_integrable (v a P : ℝ) (F : ℝ → ℂ)
-    (hc : Continuous F) (hd : DifferentiableAt ℝ F a) :
-    IntervalIntegrable (fun x => (x : ℂ) * dslope F a (v ^ 2 * x ^ 2)) volume 0 P := by
-  have h : Continuous (dslope F a) := continuousOn_univ.mp
-    ((continuousOn_dslope Filter.univ_mem).mpr ⟨hc.continuousOn, hd⟩)
-  exact (Complex.continuous_ofReal.mul (h.comp (by fun_prop))).intervalIntegrable _ _
 
 private theorem shell_minor_algebra (v ℏ p x τ : ℂ) (hv : v ≠ 0) (hp : p ≠ 0)
     (hn : 1 - (x / p) ^ 2 ≠ 0) (A B U V d₀ d₁ : ℂ)
@@ -79,36 +81,40 @@ set_option maxHeartbeats 800000 in
 part cancels exactly. Its spectral jump fixes the sign and the two momentum measures
 are retained. The shell momentum `p` is positive and satisfies `a = v²p²`. -/
 theorem finiteCutoffRetardedRadialShellMoment_minor
-    (v ℏ P p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hp : 0 < p)
-    (hr : 0 ≤ p * r / ℏ) :
-    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2)
-    let M₀ := moment (fun x => polarFourierAngularKernel 0 (√x / |v| * r / ℏ))
-    let M₁ := moment (fun x => Complex.I * ((√x / |v| / ℏ : ℝ) : ℂ) *
-      polarFourierAngularKernel 1 (√x / |v| * r / ℏ))
+    (v ℏ P p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : ℏ ≠ 0) (hP : p < P) (hp : 0 < p)
+    (hr : 0 ≤ p * r / ℏ) (a' : ℝ) (hsp : v ^ 2 * p ^ 2 = a') :
+    let hshell : a' ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) :=
+      by rw [← hsp]; exact radialShell_interior hv hp hP
+    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P a' hv hshell
+    let M₀ := moment _ (radialShellZeroth_regular v ℏ r hv hshell.1)
+    let M₁ := moment _ (radialShellFirst_regular v ℏ r hv hshell.1)
     (r : ℂ) * (M₁ * conj M₀ - M₀ * conj M₁) =
       Complex.I * Real.pi * (((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ /
         (v : ℂ) ^ 2) ^ 2 * hankelShellProjection (P / p) (p * r / ℏ) := by
-  intro moment M₀ M₁
+  subst a'
+  intro _ moment M₀ M₁
   let a := v ^ 2 * p ^ 2
+  have hP0 := (hp.trans hP).le
+  have hshell := radialShell_interior hv hp hP
+  have hreg₀ := radialShellZeroth_regular v ℏ r hv hshell.1
+  have hreg₁ := radialShellFirst_regular v ℏ r hv hshell.1
   let s := p * r / ℏ
   let k : ℂ := (p : ℂ) * (ℏ : ℂ)⁻¹
   let τ : ℂ := ((2 * Real.pi : ℝ) : ℂ)
   let μ : ℂ := momentumMeasurePrefactor ℏ
-  let F (x : ℝ) := polarFourierAngularKernel 0 (√x / |v| * r / ℏ)
-  let D (x : ℝ) := Complex.I * ((√x / |v| / ℏ : ℝ) : ℂ) *
-    polarFourierAngularKernel 1 (√x / |v| * r / ℏ)
-  have hF (x : ℝ) : F x = τ * J₀ (√x / |v| * r / ℏ) :=
+  let F (x : ℝ) := polarFourierAngularKernel 0 (radialShellRoot x / |v| * r / ℏ)
+  let D (x : ℝ) := Complex.I * ((radialShellRoot x / |v| / ℏ : ℝ) : ℂ) *
+    polarFourierAngularKernel 1 (radialShellRoot x / |v| * r / ℏ)
+  have hF (x : ℝ) : F x = τ * J₀ (radialShellRoot x / |v| * r / ℏ) :=
     by simpa only [pow_zero, mul_one, Nat.cast_zero] using
-      polarFourierAngularKernel_eq_besselJ 0 (√x / |v| * r / ℏ)
-  have hD (x : ℝ) : D x = -((√x / |v| / ℏ : ℝ) : ℂ) * τ * J₁ (√x / |v| * r / ℏ) := by
+      polarFourierAngularKernel_eq_besselJ 0 (radialShellRoot x / |v| * r / ℏ)
+  have hD (x : ℝ) : D x = -((radialShellRoot x / |v| / ℏ : ℝ) : ℂ) * τ * J₁ (radialShellRoot x / |v| * r / ℏ) := by
     unfold D
     rw [polarFourierAngularKernel_eq_besselJ, pow_one, Nat.cast_one]
     dsimp only [τ]
-    linear_combination ((↑(√x / |v| / ℏ : ℝ) : ℂ) * ((2 * Real.pi : ℝ) : ℂ) *
-      J₁ (√x / |v| * r / ℏ)) * Complex.I_sq
-  have hroot (x : ℝ) (hx : 0 ≤ x) : √(v ^ 2 * x ^ 2) / |v| = x := by
-    rw [Real.sqrt_mul (sq_nonneg v), Real.sqrt_sq_eq_abs, Real.sqrt_sq hx,
-      mul_div_cancel_left₀ _ (abs_ne_zero.mpr hv)]
+    linear_combination ((↑(radialShellRoot x / |v| / ℏ : ℝ) : ℂ) * ((2 * Real.pi : ℝ) : ℂ) *
+      J₁ (radialShellRoot x / |v| * r / ℏ)) * Complex.I_sq
+  have hroot (x : ℝ) (hx : 0 ≤ x) := radialShellRoot_sq v x hv hx
   have hFa : F a = τ * J₀ s := by rw [hF, hroot p hp.le]
   have hDa : D a = -k * τ * J₁ s := by
     rw [hD, hroot p hp.le, Complex.ofReal_div, div_eq_mul_inv (p : ℂ)]
@@ -116,34 +122,31 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
     Complex.conj_eq_iff_re.mpr (besselJ_nat_ofReal_re n t)
   have h₀ : conj M₀ - M₀ = Complex.I * Real.pi * μ / (v : ℂ) ^ 2 * (τ * J₀ s) := by
     rw [← hFa]
-    apply shell_moment_jump v ℏ P p hv hP F
+    apply shell_moment_jump v ℏ P p hv hP0 hshell F hreg₀
     intro x
     rw [hF, map_mul, Complex.conj_ofReal]
-    exact congrArg (τ * ·) (by simpa only [Nat.cast_zero] using j 0 (√x / |v| * r / ℏ))
+    exact congrArg (τ * ·) (by simpa only [Nat.cast_zero] using j 0 (radialShellRoot x / |v| * r / ℏ))
   have h₁ : conj M₁ - M₁ = Complex.I * Real.pi * μ / (v : ℂ) ^ 2 * (-k * τ * J₁ s) := by
     rw [← hDa]
-    apply shell_moment_jump v ℏ P p hv hP D
+    apply shell_moment_jump v ℏ P p hv hP0 hshell D hreg₁
     intro x
     rw [hD, map_mul, map_mul, map_neg, Complex.conj_ofReal, Complex.conj_ofReal]
-    exact congrArg ((-((√x / |v| / ℏ : ℝ) : ℂ) * τ) * ·) (by simpa only [Nat.cast_one] using j 1 (√x / |v| * r / ℏ))
+    exact congrArg ((-((radialShellRoot x / |v| / ℏ : ℝ) : ℂ) * τ) * ·) (by simpa only [Nat.cast_one] using j 1 (radialShellRoot x / |v| * r / ℏ))
   let g (f : ℝ → ℂ) (x : ℝ) := (x : ℂ) * dslope f a (v ^ 2 * x ^ 2)
-  have ha : 0 < a := mul_pos (sq_pos_of_ne_zero hv) (sq_pos_of_pos hp)
-  have hdc : DifferentiableAt ℝ (fun x : ℝ => √x / |v|) a :=
-    (Real.hasDerivAt_sqrt ha.ne').differentiableAt.div_const _
-  have hc : Continuous (fun x : ℝ => √x / |v|) := Real.continuous_sqrt.div_const _
   have hi₀ : IntervalIntegrable (g F) volume 0 P :=
-    shell_difference_integrable v a P F
-      ((continuous_polarFourierAngularKernel 0).comp ((hc.mul_const r).div_const ℏ))
-      ((polarFourierZerothAngularKernel_hasDerivAt _).differentiableAt.comp a
-        ((hdc.mul_const r).div_const ℏ))
+    intervalIntegrable_radialShellDifference v a P F hreg₀.1 hreg₀.2
   have hi₁ : IntervalIntegrable (g D) volume 0 P :=
-    shell_difference_integrable v a P D
-      ((continuous_const.mul (Complex.continuous_ofReal.comp (hc.div_const ℏ))).mul
-        ((continuous_polarFourierAngularKernel 1).comp ((hc.mul_const r).div_const ℏ)))
-      (((Complex.ofRealCLM.differentiableAt.comp _ (hdc.div_const ℏ)).const_mul Complex.I).mul
-        ((polarFourierFirstCosineAngularKernel_hasDerivAt _).differentiableAt.comp a
-          ((hdc.mul_const r).div_const ℏ)))
+    intervalIntegrable_radialShellDifference v a P D hreg₁.1 hreg₁.2
   let f := besselMinor s
+  obtain ⟨hminor, hprojection⟩ := integral_bessel_minor (P / p) s (div_nonneg hP0 hp.le) hr
+  have _hdiv : IntervalIntegrable f volume (0 / p) (P / p) := by
+    rwa [zero_div]
+  have _hscaled : IntervalIntegrable (fun x => f (x / p)) volume 0 P := by
+    simpa only [div_inv_eq_mul, zero_mul, div_mul_cancel₀ _ hp.ne', ← div_eq_mul_inv] using
+      hminor.comp_mul_right (c := p⁻¹)
+  have _hminor := ((hi₀.const_mul (k * J₁ s)).add (hi₁.const_mul (J₀ s))).neg
+  have _ha : 0 < a := hshell.1
+  have _hb : 0 < v ^ 2 * P ^ 2 - a := sub_pos.mpr hshell.2
   have he : -(k * J₁ s * (∫ x in (0 : ℝ)..P, g F x) + J₀ s * (∫ x in (0 : ℝ)..P, g D x)) =
       τ * (ℏ : ℂ)⁻¹ / (v : ℂ) ^ 2 * ((p : ℂ) * (∫ x in (0 : ℝ)..P/p, f x)) := by
     have hscale := intervalIntegral.integral_comp_div (a := 0) (b := P) f hp.ne'
@@ -153,7 +156,7 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
       ← intervalIntegral.integral_neg, ← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr_ae
     filter_upwards [(volume : Measure ℝ).ae_ne p] with x hx
-    rw [Set.uIoc_of_le hP]
+    rw [Set.uIoc_of_le hP0]
     intro hx'
     have hn : (x : ℂ) ^ 2 ≠ (p : ℂ) ^ 2 := by
       exact_mod_cast (show x ^ 2 ≠ p ^ 2 by
@@ -181,7 +184,7 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
     let z := -(2 * (v : ℂ) ^ 2)⁻¹ * Complex.mk (Real.log (v ^ 2 * P ^ 2 - a) - Real.log a) Real.pi
     have hM₀ : M₀ = μ * (τ * J₀ s * z - ∫ x in (0 : ℝ)..P, g F x) := by rw [← hFa]; rfl
     have hM₁ : M₁ = μ * (-k * τ * J₁ s * z - ∫ x in (0 : ℝ)..P, g D x) := by rw [← hDa]; rfl
-    rw [hM₀, hM₁, ← integral_bessel_minor (P / p) s (div_nonneg hP hp.le) hr]
+    rw [hM₀, hM₁, ← hprojection]
     change _ = τ * μ / (v : ℂ) ^ 2 * ((s : ℂ) * (∫ x in (0 : ℝ)..P/p, f x))
     have hs : (s : ℂ) = (p : ℂ) * r * (ℏ : ℂ)⁻¹ := by unfold s; rw [Complex.ofReal_div,
       Complex.ofReal_mul, div_eq_mul_inv]

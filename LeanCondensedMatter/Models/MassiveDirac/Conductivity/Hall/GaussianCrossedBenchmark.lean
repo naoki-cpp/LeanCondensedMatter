@@ -45,6 +45,11 @@ theorem nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark
         (probeEnergy * m ^ 3 /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) := by
   unfold nonCrossingHallConductivity
+  have hh : planckConstantFromReduced hbar ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) _hhbar
+  set d := (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2
+  have hd : d ≠ 0 := pow_ne_zero 2 _hden
+  field_simp [hd, hh]
   ring
 
 /-- The full skew benchmark is the sum of the non-crossing skew and crossed X targets. -/
@@ -122,7 +127,7 @@ theorem whiteNoiseHallBenchmark_neg_mass
       - (-(8 * e ^ 2 / planckConstantFromReduced hbar) *
         (probeEnergy * m ^ 3 /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2)) := by
-  ring
+  rw [show (-m) ^ 3 = -(m ^ 3) by ring, mul_neg, neg_div, mul_neg]
 
 /-- The corrected skew-scattering benchmark inferred from Eqs. (12c) and (17)
 is odd under mass reversal. -/
@@ -136,14 +141,30 @@ theorem whiteNoiseSkewBenchmark_neg_mass
         (m * (probeEnergy ^ 2 - m ^ 2) *
           (5 * probeEnergy ^ 2 + 3 * m ^ 2) /
           (2 * probeEnergy * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2))) := by
-  ring
+  simp only [neg_sq, neg_mul, neg_div, mul_neg]
+
+private theorem intervalIntegrable_adoXReference
+    (Y₀ Y₁ : ℝ → ℂ)
+    (hW : ∀ r : ℝ, 0 < r → Complex.besselJ 1 (r : ℂ) * Y₀ r -
+      Complex.besselJ 0 (r : ℂ) * Y₁ r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹)
+    (R : ℝ) (hR : 0 < R) :
+    IntervalIntegrable (fun r : ℝ => Complex.besselJ 1 (r : ℂ) ^ 2 *
+      (Complex.besselJ 1 (r : ℂ) * Y₀ r - Complex.besselJ 0 (r : ℂ) * Y₁ r)) volume 0 R :=
+  intervalIntegrable_wronskianBesselIntegrand
+    (fun r => Complex.besselJ 1 (r : ℂ) * Y₀ r - Complex.besselJ 0 (r : ℂ) * Y₁ r) R (by
+      rw [Set.uIcc_of_le hR.le]
+      exact fun r hr hne => hW r (lt_of_le_of_ne hr.1 (Ne.symm hne)))
 
 /-- The X reference integral in Ado et al., Eq. (16a), tends to Eq. (17).
 The Bessel moment has limit `1/π`, cancelling the extra `π` in Eq. (16a).
+Any representative agreeing with the Y₁ series at positive radii gives
+the same limit, independently of its value at the pole.
 This does not identify the reference integral with the regulated X trace. -/
 theorem adoCrossedXConcreteBesselReference_tendsto_benchmark
     (e hbar m probeEnergy : ℝ) (_hhbar : hbar ≠ 0)
-    (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0) :
+    (_hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0)
+    (Y₁ : ℝ → ℂ) (hY₁ : ∀ r : ℝ, ∀ hr : 0 < r,
+      Y₁ r = besselY1Series (r : ℂ) (by exact_mod_cast hr.ne')) :
     let factor : ℂ := ↑((4 * e ^ 2 / planckConstantFromReduced hbar) *
       (probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) / (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ)
     Filter.Tendsto
@@ -151,18 +172,23 @@ theorem adoCrossedXConcreteBesselReference_tendsto_benchmark
           (∫ r in (0 : ℝ)..R,
             Complex.besselJ 1 (r : ℂ) ^ 2 *
               (Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
-                Complex.besselJ 0 (r : ℂ) * besselY1Series (r : ℂ))))
+                Complex.besselJ 0 (r : ℂ) * Y₁ r)))
       Filter.atTop (nhds factor) := by
   intro factor
   have hfactor : (Real.pi : ℂ) * factor * ((1 / Real.pi : ℝ) : ℂ) = factor := by
     rw [mul_right_comm, ← Complex.ofReal_mul, mul_one_div_cancel Real.pi_ne_zero,
       Complex.ofReal_one, one_mul]
+  have hW (r : ℝ) (hr : 0 < r) :
+      Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
+        Complex.besselJ 0 (r : ℂ) * Y₁ r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹ := by
+    rw [hY₁ r hr]
+    exact besselY0Y1Series_wronskian (r : ℂ) (by exact_mod_cast hr.ne')
+  have _hi := intervalIntegrable_adoXReference (fun r => besselY0Series (r : ℂ)) Y₁ hW
   simpa only [hfactor] using
     (tendsto_integral_wronskianBesselIntegrand_one_div_pi
       (fun r => Complex.besselJ 1 (r : ℂ) * besselY0Series (r : ℂ) -
-        Complex.besselJ 0 (r : ℂ) * besselY1Series (r : ℂ))
-      (fun r hr => besselY0Y1Series_wronskian (r : ℂ) (by exact_mod_cast hr.ne'))).const_mul
-        ((Real.pi : ℂ) * factor)
+        Complex.besselJ 0 (r : ℂ) * Y₁ r) hW).const_mul
+      ((Real.pi : ℂ) * factor)
 
 open Filter BesselHypergeometric
 open scoped Topology
@@ -173,6 +199,21 @@ def adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (s : ℝ) : ℂ :=
   let J := fun n : ℕ => Complex.besselJ n (s : ℂ)
   J 1 ^ 2 * (J 1 * Y₀ s + J 0 * Y₁ s) +
     J 0 * J 1 * Y₀ s * (J 0 - J 2)
+
+private theorem intervalIntegrable_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
+    (ha : 0 < a) (hb : 0 < b)
+    (h₀ : ∀ s ∈ Set.uIcc a b, HasDerivAt Y₀ (-Y₁ s) s)
+    (h₁ : ∀ s ∈ Set.uIcc a b, 0 < s → HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s) :
+    IntervalIntegrable (adoPsiBesselIntegrand Y₀ Y₁) volume a b := by
+  apply ContinuousOn.intervalIntegrable
+  intro s hs
+  have _hs : 0 < s := (lt_min ha hb).trans_le hs.1
+  have _hpow (n : ℕ) := ((hasDerivAt_id' (s : ℂ)).div_const (2 : ℂ)).differentiableAt.pow n
+  have j (n : ℕ) := (besselJ_nat_hasDerivAt n (s : ℂ)).comp_ofReal.continuousAt.continuousWithinAt
+    (s := Set.uIcc a b)
+  exact (((j 1).pow 2).mul (((j 1).mul (h₀ s hs).continuousAt.continuousWithinAt).add
+    ((j 0).mul (h₁ s hs ((lt_min ha hb).trans_le hs.1)).continuousAt.continuousWithinAt))).add
+    ((((j 0).mul (j 1)).mul (h₀ s hs).continuousAt.continuousWithinAt).mul ((j 0).sub (j 2)))
 
 /-- On a positive annulus the Ψ reference integral is an exact boundary
 term. The hypotheses are the two local Bessel recurrences, not a cancellation
@@ -217,15 +258,8 @@ theorem integral_adoPsiBesselIntegrand (Y₀ Y₁ : ℝ → ℂ) (a b : ℝ)
     simp only [Pi.add_apply, Pi.pow_apply, Pi.mul_apply, Pi.sub_apply]
     field_simp
     linear_combination -J 0 s * J 1 s * Y₀ s * hrec
-  apply intervalIntegral.integral_eq_sub_of_hasDerivAt deriv
-  apply ContinuousOn.intervalIntegrable
-  intro s hs
-  have _hs : 0 < s := (lt_min ha hb).trans_le hs.1
-  have j (n : ℕ) := (besselJ_nat_hasDerivAt n (s : ℂ)).comp_ofReal.continuousAt.continuousWithinAt
-    (s := Set.uIcc a b)
-  exact (((j 1).pow 2).mul (((j 1).mul (h₀ s hs).continuousAt.continuousWithinAt).add
-    ((j 0).mul (h₁ s hs ((lt_min ha hb).trans_le hs.1)).continuousAt.continuousWithinAt))).add
-    ((((j 0).mul (j 1)).mul (h₀ s hs).continuousAt.continuousWithinAt).mul ((j 0).sub (j 2)))
+  exact intervalIntegral.integral_eq_sub_of_hasDerivAt deriv
+    (intervalIntegrable_adoPsiBesselIntegrand Y₀ Y₁ a b ha hb h₀ h₁)
 
 /-- The actual zero-width NCA Hall tensor plus the two *reference* Bessel
 integrals tends to the white-noise target. The Wronskian fixes the X normalization;
@@ -240,7 +274,8 @@ theorem tendsto_bornLadder_add_adoBesselReferences
       Complex.besselJ 0 (r : ℂ) * Y₁ r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹)
     (h₀ : ∀ s > 0, HasDerivAt Y₀ (-Y₁ s) s)
     (h₁ : ∀ s > 0, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s)
-    (w lo hi : ℕ → ℝ) (hw : Tendsto w atTop (nhdsWithin 0 (Set.Ioi 0)))
+    (w : ℕ → Set.Ioi (0 : ℝ)) (lo hi : ℕ → ℝ)
+    (hw : Tendsto w atTop (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))))
     (hl : Tendsto lo atTop (nhdsWithin 0 (Set.Ioi 0)))
     (hu : Tendsto hi atTop atTop) :
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
@@ -252,14 +287,20 @@ theorem tendsto_bornLadder_add_adoBesselReferences
       Tendsto B (nhdsWithin 0 (Set.Ioi 0)) (𝓝 d) →
       Tendsto (fun n =>
         (FiniteCutoffBornDyson.surfaceBoundary
-          e v m μ (w n) hbar pMax).hallComponent 0 1 +
+          e v m μ (w n).1 hbar pMax (show 0 < (w n).1 from (w n).2).ne').hallComponent 0 1 +
         (Real.pi : ℂ) * X * (∫ s in (0 : ℝ)..hi n,
-          (J 1 s) ^ 2 * (J 1 s * Y₀ s - J 0 s * Y₁ s)) +
+          Complex.besselJ 1 (s : ℂ) ^ 2 *
+            (Complex.besselJ 1 (s : ℂ) * Y₀ s - Complex.besselJ 0 (s : ℂ) * Y₁ s)) +
         ((Real.pi : ℂ) * X / 2) * (∫ s in lo n..hi n, adoPsiBesselIntegrand Y₀ Y₁ s))
         atTop (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced hbar) *
           (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
   intro J A B X c d hA hB hB₀
+  have _hX := intervalIntegrable_adoXReference Y₀ Y₁ hW
+  have _hΨ (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :=
+    intervalIntegrable_adoPsiBesselIntegrand Y₀ Y₁ a b ha hb
+      (fun s hs => h₀ s ((lt_min ha hb).trans_le hs.1)) (fun s _ hs => h₁ s hs)
   have hA₀ : Tendsto A (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) := by
+    have _hpow (n : ℕ) := ((hasDerivAt_id' (0 : ℂ)).div_const (2 : ℂ)).differentiableAt.pow n
     have j (n : ℕ) : Tendsto (J n) (nhdsWithin 0 (Set.Ioi 0)) (𝓝 (J n 0)) :=
       (besselJ_nat_hasDerivAt n (0 : ℂ)).comp_ofReal.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
     have hr : Tendsto (fun s : ℝ => (s : ℂ)) (nhdsWithin 0 (Set.Ioi 0)) (𝓝 0) := by
@@ -292,7 +333,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     have hμ := (abs_nonneg m).trans_lt hm
     exact congrArg Complex.ofReal
       (nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m μ hh.ne' (by positivity))
-  simpa only [J, Nat.cast_zero, Nat.cast_one, Function.comp_apply, mul_zero, add_zero, ht] using H
+  simpa only [Function.comp_apply, mul_zero, add_zero, ht] using H
 
 end
 

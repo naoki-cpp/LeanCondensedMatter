@@ -70,13 +70,6 @@ noncomputable def cartesianAngularMomentum (ℏ : ℝ) (axis : Fin 3) :
     Matrix (Fin 3) (Fin 3) ℂ :=
   fun i j => eval (Pi.single i 1) (harmonicAngularMomentum 1 ℏ axis (linearHarmonicEquiv (Pi.single j 1))).val
 
-theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
-    cartesianAngularMomentum ℏ axis i j =
-      (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
-  rw [cartesianAngularMomentum, harmonicAngularMomentum_eq_deriv]
-  simp [show (linearHarmonicEquiv (Pi.single j (1 : ℂ))).val =
-    linearForm (Pi.single j 1) from rfl, eval_linearForm, ← cartesianRotation_transpose]
-
 theorem cartesianAngularMomentum_eq (ℏ : ℝ) (axis : Fin 3) :
     cartesianAngularMomentum ℏ axis =
       (Complex.I * (ℏ : ℂ)) • cartesianRotationGenerator axis := by
@@ -84,6 +77,20 @@ theorem cartesianAngularMomentum_eq (ℏ : ℝ) (axis : Fin 3) :
   rw [cartesianAngularMomentum, harmonicAngularMomentum_eq]
   change _ • (_ ⬝ᵥ _ *ᵥ (fun k => eval _ (pderiv k (linearForm (Pi.single j (1 : ℂ)))))) = _
   simp [pderiv_linearForm]
+
+open scoped Matrix.Norms.L2Operator in
+theorem hasDerivAt_cartesianRotation_apply (axis i j : Fin 3) :
+    HasDerivAt (fun t => cartesianRotation axis t i j)
+      (cartesianRotationGenerator (R := ℂ) axis i j) 0 := by
+  simp only [cartesianRotation_eq_exponential]
+  exact ((Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt
+    0 (hasDerivAt_exp_orbit_zero (cartesianRotationGenerator (R := ℂ) axis))
+
+theorem cartesianAngularMomentum_eq_rotationGenerator (ℏ : ℝ) (axis i j : Fin 3) :
+    cartesianAngularMomentum ℏ axis i j =
+      (Complex.I * (ℏ : ℂ)) • deriv (fun t => cartesianRotation axis t i j) 0 := by
+  rw [(hasDerivAt_cartesianRotation_apply axis i j).deriv, cartesianAngularMomentum_eq]
+  rfl
 
 /-- In the real Cartesian basis the Hermitian angular momentum matrices are skew under
 ordinary transposition, as required for spinless time reversal. -/
@@ -130,13 +137,22 @@ theorem cartesianOrbitalFunction_angularMomentum (radial : (Fin 3 → ℂ) → �
     cartesianOrbitalFunction radial ((cartesianAngularMomentum ℏ axis).mulVec c) x =
       (Complex.I * (ℏ : ℂ)) • deriv
         (fun t : ℝ => cartesianOrbitalFunction radial c ((cartesianRotation axis (-t)).mulVec x)) 0 := by
-  have h := harmonicAngularMomentum_eq ℏ axis (linearHarmonicEquiv c) x
-  rw [harmonicAngularMomentum_eq_deriv] at h
-  simp only [show (linearHarmonicEquiv c).val = linearForm c from rfl,
-    pderiv_linearForm, eval_C, eval_linearForm, smul_eq_mul] at h
-  simp only [cartesianOrbitalFunction, hinv, deriv_const_mul_field, cartesianAngularMomentum_eq,
-    smul_mulVec, smul_dotProduct, smul_eq_mul]
-  rw [mul_left_comm (Complex.I * _), h, dotProduct_comm]
+  have hd : HasDerivAt
+      (fun t : ℝ => cartesianOrbitalFunction radial c ((cartesianRotation axis (-t)).mulVec x))
+      (radial x * (x ⬝ᵥ cartesianRotationGenerator (R := ℂ) axis *ᵥ c)) 0 := by
+    have h := hasDerivAt_harmonicRotation axis (linearHarmonicEquiv c) x
+    change HasDerivAt (fun t : ℝ => eval x (harmonicRepresentation (Fin 3) 1
+      (spatialRotation axis (Multiplicative.ofAdd t)) (linearHarmonicEquiv c)).val) _ _ at h
+    simp only [eval_harmonicRepresentation, complexify_spatialRotation, cartesianRotation_transpose,
+      show (linearHarmonicEquiv c).val = linearForm c from rfl,
+      pderiv_linearForm, eval_C, eval_linearForm] at h
+    rw [dotProduct_transpose_mulVec] at h
+    simp only [cartesianOrbitalFunction, hinv]
+    exact h.const_mul (radial x)
+  rw [hd.deriv, cartesianOrbitalFunction, cartesianAngularMomentum_eq, smul_mulVec,
+    smul_dotProduct, dotProduct_comm]
+  simp only [smul_eq_mul]
+  ring
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 

@@ -28,10 +28,11 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- A real scalar spectral value shifts only the real part of the inverse denominator. -/
 theorem scalarResolventCoefficient_spectralParameter
-    (side : SpectralSide) (energy eigenvalue broadening : ℝ) :
+    (side : SpectralSide) (energy eigenvalue broadening : ℝ) (hb : broadening ≠ 0) :
     scalarResolventCoefficient (spectralParameter side energy broadening) eigenvalue =
       (spectralParameter side (energy - eigenvalue) broadening)⁻¹ := by
-  unfold scalarResolventCoefficient
+  rw [scalarResolventCoefficient_eq_inv (spectralParameter side energy broadening) _ (spectralParameterOfRegulator_sub_real_ne_zero
+    energy (side.regulator broadening) eigenvalue (side.regulator_ne_zero hb))]
   congr 1
   apply Complex.ext <;> simp
 
@@ -40,6 +41,9 @@ theorem norm_inv_spectralParameter_le_inv
     (side : SpectralSide) (energy broadening margin : ℝ)
     (hmargin : 0 < margin) (hsep : margin ≤ |energy|) :
     ‖(spectralParameter side energy broadening)⁻¹‖ ≤ margin⁻¹ := by
+  have _hne : spectralParameter side energy broadening ≠ 0 := by
+    intro he
+    exact (abs_pos.mp (hmargin.trans_le hsep)) (by simpa using congrArg Complex.re he)
   have hden : margin ≤ ‖spectralParameter side energy broadening‖ :=
     hsep.trans (by simpa using Complex.abs_re_le_norm (spectralParameter side energy broadening))
   rw [norm_inv]
@@ -59,8 +63,11 @@ In particular a nonzero imaginary regulator permits real-part resonance. -/
 theorem continuousAt_scalarResolventCoefficient
     {α : Type*} [TopologicalSpace α] {x : α} {z : α → ℂ} {ε : α → ℝ}
     (hz : ContinuousAt z x) (hε : ContinuousAt ε x) (hne : z x ≠ (ε x : ℂ)) :
-    ContinuousAt (fun y => scalarResolventCoefficient (z y) (ε y)) x :=
-  (hz.sub hε.ofReal).inv₀ (sub_ne_zero.mpr hne)
+    ContinuousAt (fun y => scalarResolventCoefficient (z y) (ε y)) x := by
+  have hd := hz.sub hε.ofReal
+  refine (hd.inv₀ (sub_ne_zero.mpr hne)).congr ?_
+  filter_upwards [hd.eventually_ne (sub_ne_zero.mpr hne)] with y hy
+  exact (scalarResolventCoefficient_eq_inv _ _ hy).symm
 
 /-- Off the pole either spectral side tends to the ordinary real-energy resolvent. -/
 theorem tendsto_scalarResolventCoefficient_spectralParameter_zero
@@ -100,10 +107,15 @@ theorem resolvent_spectralParameterOfRegulator_eq_sum
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
     resolvent hamiltonian (spectralParameterOfRegulator energy regulator) =
       spectralProjectorResolvent (spectralParameterOfRegulator energy regulator) P eigenvalue := by
-  exact Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action
+  rw [Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action
     hamiltonian P (fun i => (eigenvalue i : ℂ)) hcomplete haction _
     (spectralParameterOfRegulator_not_mem_spectrum hamiltonian hself energy regulator hregulator)
-    (fun i => spectralParameterOfRegulator_sub_real_ne_zero energy regulator (eigenvalue i) hregulator)
+    (fun i => spectralParameterOfRegulator_sub_real_ne_zero energy regulator (eigenvalue i) hregulator),
+    spectralProjectorResolvent]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [scalarResolventCoefficient_eq_inv _ _ (spectralParameterOfRegulator_sub_real_ne_zero
+    energy regulator (eigenvalue i) hregulator)]
 
 end
 end Transport

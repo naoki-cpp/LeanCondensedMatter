@@ -42,17 +42,26 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atB
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight channel side m probeEnergy broadening)).re))
       atTop atBot := by
-  have hJ := RadialResolvent.tendsto_integral_re_atBot
-    v (spectralParameter side probeEnergy broadening ^ 2 - (m : ℂ) ^ 2) hv (by
-      rw [Complex.sub_im, ← Complex.ofReal_pow, Complex.ofReal_im, sub_zero,
-        pow_two, Complex.mul_im]
-      rw [spectralParameter_re, spectralParameter_im, mul_comm (side.regulator broadening),
-        ← two_mul]
-      exact mul_ne_zero (by norm_num) (mul_ne_zero henergy (side.regulator_ne_zero hbroadening)))
+  let s := spectralParameter side probeEnergy broadening ^ 2 - (m : ℂ) ^ 2
+  have hs : s.im ≠ 0 := by
+    unfold s
+    rw [Complex.sub_im, ← Complex.ofReal_pow, Complex.ofReal_im, sub_zero,
+      pow_two, Complex.mul_im]
+    rw [spectralParameter_re, spectralParameter_im, mul_comm (side.regulator broadening),
+      ← two_mul]
+    exact mul_ne_zero (by norm_num) (mul_ne_zero henergy (side.regulator_ne_zero hbroadening))
+  have hden (p : ℝ) : s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
+    RadialResolvent.sub_ofReal_ne_zero s hs _
+  have hd : Continuous (fun p : ℝ => s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  have hc : Continuous (fun p : ℝ => (p : ℂ) * (s - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) :=
+    Complex.continuous_ofReal.mul (hd.inv₀ hden)
+  have _hi (R : ℝ) := hc.intervalIntegrable (μ := MeasureTheory.volume) 0 R
+  have hJ := RadialResolvent.tendsto_integral_re_atBot v s hv hs
   convert hJ using 1
   funext pMax
   rw [finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral,
-    mul_div_cancel_left₀ _ hfactor]
+    mul_div_cancel_left₀ _ hfactor,
+    finiteCutoffContinuumBornDenominatorIntegral_eq_ofRegulator _ _ _ _ _ _ hbroadening]
   rfl
 
 /-- The scalar Born shift of the Dyson effective energy inherits the

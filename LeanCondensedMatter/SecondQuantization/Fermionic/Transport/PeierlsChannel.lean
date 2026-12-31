@@ -79,8 +79,10 @@ theorem peierlsResponseChannel_eq_ofDisplacement (b : Module.Basis Mode ℂ (Sit
     unfold ConservationLaw.heisenbergScale c PeierlsPhase.peierlsCoupling
     ring
   have hshift : ⁅K - (μ : ℂ) • LinearMap.id, X⁆ = ⁅K, X⁆ := by
-    rw [← Module.End.one_eq_id, sub_lie, smul_lie,
-      commute_iff_lie_eq.mp (Commute.one_left X), smul_zero, sub_zero]
+    apply LinearMap.ext
+    intro v
+    change K (X v) - (μ : ℂ) • X v - X (K v - (μ : ℂ) • v) = K (X v) - X (K v)
+    rw [map_sub, map_smul, sub_sub_sub_cancel_right]
   change ResponseChannel.mk (d (c • ⁅K, X⁆)) (d B) (d (c • ⁅-B, X⁆)) = _
   change Commute V (d X) at hV
   simp only [ResponseChannel.ofDisplacement, Complex.ofReal_one, one_mul, map_smul,

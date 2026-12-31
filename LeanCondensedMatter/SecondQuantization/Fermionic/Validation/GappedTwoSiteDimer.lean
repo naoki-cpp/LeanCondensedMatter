@@ -196,9 +196,10 @@ theorem twoSiteGappedBenchmark_directKuboLehmann_zero_one :
     (lehmannTerm 1 0 1 ((-5 / 4 : ℝ) - 5 / 4) Complex.I +
         lehmannTerm 1 0 1 ((5 / 4 : ℝ) - (-5 / 4)) (-Complex.I) +
         ((-4 : ℂ) / 5)) *
-      finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 =
+      finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 (Or.inr one_ne_zero) =
         (16 : ℂ) / 145 := by
-  rw [twoSiteDimerUnitVolume_normalization_frequency]
+  have hz := twoSiteDimerComplexRate_ne_zero 0 1 (Or.inr one_ne_zero)
+  rw [twoSiteDimerUnitVolume_normalization_frequency 0 1 (Or.inr one_ne_zero)]
   have _hm : 1 - Complex.I * (5 / 2) ≠ 0 := by norm_num [Complex.ext_iff]
   have _hp : 1 + Complex.I * (5 / 2) ≠ 0 := by norm_num [Complex.ext_iff]
   apply Complex.ext <;>
@@ -208,15 +209,16 @@ theorem twoSiteGappedBenchmark_directKuboLehmann_zero_one :
 
 /-- Exact nonzero-gap, nonzero-hopping conductivity benchmark at `ω = 0`, `η = 1`. -/
 theorem twoSiteGappedBenchmark_conductivity_zero_one :
-    finiteConductivityTableValue twoSiteDimerUnitVolume 1 0 1
+    finiteConductivityTableValue twoSiteDimerUnitVolume 1 0 1 (Or.inr one_ne_zero)
         twoSiteGappedBenchmarkConductivityTable = (16 : ℂ) / 145 := by
   unfold finiteConductivityTableValue
   change
     (finiteLehmannTableResponse 1 0 1 twoSiteGappedBenchmarkLehmannTable +
         ((-4 : ℂ) / 5)) *
-      finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 = (16 : ℂ) / 145
+      finiteVolumeConductivityNormalization twoSiteDimerUnitVolume 0 1 (Or.inr one_ne_zero) = (16 : ℂ) / 145
+  have hz := twoSiteDimerComplexRate_ne_zero 0 1 (Or.inr one_ne_zero)
   rw [twoSiteGappedBenchmark_lehmannResponse_zero_one,
-    twoSiteDimerUnitVolume_normalization_frequency]
+    twoSiteDimerUnitVolume_normalization_frequency 0 1 (Or.inr one_ne_zero)]
   norm_num [twoSiteDimerComplexRate]
 
 end

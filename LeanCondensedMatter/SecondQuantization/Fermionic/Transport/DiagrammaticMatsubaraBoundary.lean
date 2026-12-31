@@ -57,6 +57,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     let channel := peierlsResponseChannel b geometry measured source K system.hbar q
     let table := finiteLehmannTableOfEigenbasis system data channel.measured channel.source
     let ν := 2 * Real.pi * (n : ℝ) / β
+    have _hν : 0 < ν := by dsimp only [ν]; positivity
     let z := Complex.I * (ν : ℂ)
     let ϕ := (eigenbasisDensityOperator system data).expectation
     let Δ := peierlsThermalResponse b geometry measured source K ε β μ q system.hbar hβ.ne' n g lam -
@@ -65,10 +66,7 @@ theorem peierlsThermalResponse_positiveMatsubara_highFrequency
     ‖z * Δ - ϕ (channel.source * channel.measured - channel.measured * channel.source)‖ ≤
       (∑ mn : ι × ι, ‖table.transitionNumerator mn.1 mn.2‖ *
         |table.energy mn.1 - table.energy mn.2|) / ν := by
-  intro channel table ν z ϕ Δ
-  have hν : 0 < ν := by
-    dsimp only [ν]
-    positivity
+  intro channel table ν hν z ϕ Δ
   have hz : z.im = ν := by simp [z, Complex.mul_im]
   have hΔ : Δ = finiteLehmannTableComplexEnergyResponse table z := by
     dsimp only [Δ, ϕ, z, ν, table, channel]
@@ -246,7 +244,8 @@ theorem peierlsThermalResponse_static_eq_zero_of_commute_position
     rfl
   · intro i j he
     change eigenbasisGibbsProbability data.energy β i = eigenbasisGibbsProbability data.energy β j
-    simp only [eigenbasisGibbsProbability, eigenbasisBoltzmannWeight, he]
+    simpa only [he, sub_self, zero_mul, Real.exp_zero, one_mul] using
+      eigenbasisGibbsProbability_eq_exp_gap_mul data.energy β j i
 
 end
 

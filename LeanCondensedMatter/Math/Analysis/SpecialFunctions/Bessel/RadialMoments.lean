@@ -43,6 +43,19 @@ private theorem besselEnergy_hasDerivAt (z : ℝ) :
   convert h using 1
   ring
 
+private theorem intervalIntegrable_besselJ_one_sq_div (a b : ℝ) :
+    IntervalIntegrable (fun z : ℝ => Complex.besselJ 1 (z : ℂ) *
+      (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) / 2) volume a b := by
+  have h0 : Continuous (fun z : ℝ => Complex.besselJ 0 (z : ℂ)) :=
+    continuous_iff_continuousAt.mpr fun z => (besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal.continuousAt
+  have h1 : Continuous (fun z : ℝ => Complex.besselJ 1 (z : ℂ)) :=
+    continuous_iff_continuousAt.mpr fun z => (besselJ_one_hasDerivAt (z : ℂ)).comp_ofReal.continuousAt
+  have h2 : Continuous (fun z : ℝ => Complex.besselJ 2 (z : ℂ)) :=
+    continuous_iff_continuousAt.mpr fun z => by
+      have _hd := ((hasDerivAt_id' (z : ℂ)).div_const (2 : ℂ)).differentiableAt.pow 2
+      simpa using (besselJ_nat_hasDerivAt 2 (z : ℂ)).comp_ofReal.continuousAt
+  exact ((h1.mul (h0.add h2)).div_const 2).intervalIntegrable a b
+
 /-- Exact finite-interval evaluation of the Bessel-square radial integral.
 We integrate the continuous extension of J₁²/r. The recurrence
 `besselJ_one_sq_div_eq_half_product` identifies it off the origin. -/
@@ -51,16 +64,8 @@ theorem integral_besselJ_one_sq_div (a b : ℝ) :
         (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) / 2) =
       ((Complex.besselJ 0 (a : ℂ) ^ 2 + Complex.besselJ 1 (a : ℂ) ^ 2) -
         (Complex.besselJ 0 (b : ℂ) ^ 2 + Complex.besselJ 1 (b : ℂ) ^ 2)) / 2 := by
-  have h0 : Continuous (fun z : ℝ => Complex.besselJ 0 (z : ℂ)) :=
-    continuous_iff_continuousAt.mpr fun z => (besselJ_zero_hasDerivAt (z : ℂ)).comp_ofReal.continuousAt
-  have h1 : Continuous (fun z : ℝ => Complex.besselJ 1 (z : ℂ)) :=
-    continuous_iff_continuousAt.mpr fun z => (besselJ_one_hasDerivAt (z : ℂ)).comp_ofReal.continuousAt
-  have h2 : Continuous (fun z : ℝ => Complex.besselJ 2 (z : ℂ)) :=
-    continuous_iff_continuousAt.mpr fun z => by
-      simpa using (besselJ_nat_hasDerivAt 2 (z : ℂ)).comp_ofReal.continuousAt
-  have hint : IntervalIntegrable (fun z : ℝ =>
-      -2 * (Complex.besselJ 1 (z : ℂ) * (Complex.besselJ 0 (z : ℂ) + Complex.besselJ 2 (z : ℂ)) / 2)) volume a b := by
-    exact (continuous_const.mul ((h1.mul (h0.add h2)).div_const 2)).intervalIntegrable a b
+  have hradial := intervalIntegrable_besselJ_one_sq_div a b
+  have hint := hradial.const_mul (-2 : ℂ)
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun z _ => besselEnergy_hasDerivAt z) hint
   rw [intervalIntegral.integral_const_mul] at hftc
@@ -136,6 +141,7 @@ theorem tendsto_integral_besselJ_one_sq_div :
       ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) *
         (Complex.besselJ 0 (r : ℂ) + Complex.besselJ 2 (r : ℂ)) / 2)
       Filter.atTop (nhds (1 / 2 : ℂ)) := by
+  have _hint (R : ℝ) := intervalIntegrable_besselJ_one_sq_div 0 R
   have hconst : Filter.Tendsto (fun _ : ℝ => (1 : ℂ))
       Filter.atTop (nhds 1) := tendsto_const_nhds
   have hlimit := (hconst.sub besselJ_zero_sq_add_one_sq_tendsto_zero).div_const
@@ -148,6 +154,26 @@ theorem tendsto_integral_besselJ_one_sq_div :
 
 /-! ## Wronskian-weighted radial moments -/
 
+private theorem wronskianBesselIntegrand_ae
+    (W : ℝ → ℂ) (R : ℝ)
+    (hW : ∀ r ∈ Set.uIcc (0 : ℝ) R, r ≠ 0 → W r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹) :
+    (fun r : ℝ => Complex.besselJ 1 (r : ℂ) ^ 2 * W r) =ᵐ[volume.restrict (Set.uIoc 0 R)]
+      (fun r : ℝ => ((2 / Real.pi : ℝ) : ℂ) * (Complex.besselJ 1 (r : ℂ) *
+        (Complex.besselJ 0 (r : ℂ) + Complex.besselJ 2 (r : ℂ)) / 2)) := by
+  filter_upwards [ae_restrict_of_ae ((volume : Measure ℝ).ae_ne 0),
+    ae_restrict_mem measurableSet_uIoc] with r hr hrange
+  rw [hW r (Set.uIoc_subset_uIcc hrange) hr, ← besselJ_one_sq_div_eq_half_product r hr]
+  ring
+
+/-- The weighted moment is integrable because it agrees almost everywhere
+with a continuous product of first-kind Bessel functions. -/
+theorem intervalIntegrable_wronskianBesselIntegrand
+    (W : ℝ → ℂ) (R : ℝ)
+    (hW : ∀ r ∈ Set.uIcc (0 : ℝ) R, r ≠ 0 → W r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹) :
+    IntervalIntegrable (fun r : ℝ => Complex.besselJ 1 (r : ℂ) ^ 2 * W r) volume 0 R :=
+  ((intervalIntegrable_besselJ_one_sq_div 0 R).const_mul ((2 / Real.pi : ℝ) : ℂ)).congr_ae
+    (wronskianBesselIntegrand_ae W R hW).symm
+
 /-- Only the weight on the punctured integration interval matters since J₁ vanishes at zero. -/
 private theorem integral_wronskianBesselIntegrand_eq_const_mul
     (W : ℝ → ℂ) (R : ℝ)
@@ -155,12 +181,11 @@ private theorem integral_wronskianBesselIntegrand_eq_const_mul
     (∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 * W r) =
       (((2 / Real.pi : ℝ) : ℂ)) * ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) *
         (Complex.besselJ 0 (r : ℂ) + Complex.besselJ 2 (r : ℂ)) / 2 := by
+  have _hweighted := intervalIntegrable_wronskianBesselIntegrand W R hW
+  have hradial := intervalIntegrable_besselJ_one_sq_div 0 R
+  have _hscaled := hradial.const_mul ((2 / Real.pi : ℝ) : ℂ)
   rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr_ae
-  filter_upwards [(volume : Measure ℝ).ae_ne 0] with r hr
-  intro hrange
-  rw [hW r (Set.uIoc_subset_uIcc hrange) hr, ← besselJ_one_sq_div_eq_half_product r hr]
-  ring
+  exact intervalIntegral.integral_congr_ae_restrict (wronskianBesselIntegrand_ae W R hW)
 
 /-- Endpoint formula for the normalized Wronskian weight on an oriented interval. -/
 theorem integral_wronskianBesselIntegrand_eq_endpoints
@@ -170,6 +195,8 @@ theorem integral_wronskianBesselIntegrand_eq_endpoints
       (((2 / Real.pi : ℝ) : ℂ)) *
         ((1 - (Complex.besselJ 0 (R : ℂ) ^ 2 +
             Complex.besselJ 1 (R : ℂ) ^ 2)) / 2) := by
+  have _hweighted := intervalIntegrable_wronskianBesselIntegrand W R hW
+  have _hradial := intervalIntegrable_besselJ_one_sq_div 0 R
   rw [integral_wronskianBesselIntegrand_eq_const_mul W R hW, integral_besselJ_one_sq_div]
   simp [Complex.besselJ_zero]
 
@@ -179,17 +206,20 @@ theorem tendsto_integral_wronskianBesselIntegrand_one_div_pi
     Filter.Tendsto
       (fun R : ℝ => ∫ r in (0 : ℝ)..R, Complex.besselJ 1 (r : ℂ) ^ 2 * W r)
       Filter.atTop (nhds (((1 / Real.pi : ℝ) : ℂ))) := by
+  have hwindow (R : ℝ) (hR : 0 ≤ R) :
+      ∀ r ∈ Set.uIcc (0 : ℝ) R, r ≠ 0 → W r = ((2 / Real.pi : ℝ) : ℂ) * (r : ℂ)⁻¹ := by
+    rw [Set.uIcc_of_le hR]
+    exact fun r hr hne => hW r (lt_of_le_of_ne hr.1 (Ne.symm hne))
+  have _hweighted (R : ℝ) (hR : 0 ≤ R) :=
+    intervalIntegrable_wronskianBesselIntegrand W R (hwindow R hR)
+  have _hradial (R : ℝ) := intervalIntegrable_besselJ_one_sq_div 0 R
   have h := tendsto_integral_besselJ_one_sq_div.const_mul ((2 / Real.pi : ℝ) : ℂ)
   rw [show ((2 / Real.pi : ℝ) : ℂ) * (1 / 2 : ℂ) = ((1 / Real.pi : ℝ) : ℂ) by
     push_cast
     ring] at h
   apply h.congr'
   filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with R hR
-  symm
-  apply integral_wronskianBesselIntegrand_eq_const_mul
-  intro r hr hne
-  rw [Set.uIcc_of_le hR] at hr
-  exact hW r (lt_of_le_of_ne hr.1 (Ne.symm hne))
+  exact (integral_wronskianBesselIntegrand_eq_const_mul W R (hwindow R hR)).symm
 
 end
 

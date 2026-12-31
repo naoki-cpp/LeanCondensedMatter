@@ -46,38 +46,40 @@ theorem resolvent_t2gHamiltonian (t r : ℝ) (k : Fin 3 → ℝ) (z : ℂ)
       mul_smul_comm, transverse_mul_self, smul_smul, smul_smul, smul_smul, mul_right_comm]
   have he : z - ↑((t + r) * (k ⬝ᵥ k)) = z - ↑(t * (k ⬝ᵥ k)) - ↑(r * (k ⬝ᵥ k)) := by
     rw [add_mul, Complex.ofReal_add, sub_add_eq_sub_sub]
-  rw [he] at hr
+  have hr' : z - ↑(t * (k ⬝ᵥ k)) - ↑(r * (k ⬝ᵥ k)) ≠ 0 := by rwa [← he]
   have hH : (t2gHamiltonian t r k).map Complex.ofReal =
       ((t * (k ⬝ᵥ k) : ℝ) : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) + M (r • transverse k) := by
     change M (t2gHamiltonian t r k) = _
     rw [t2gHamiltonian, map_add, map_smul, map_one, Complex.coe_smul]
   simp only [hH, he]
-  exact Algebra.resolvent_smul_one_add_of_mul_self_eq_smul h _ z ht hr
+  exact Algebra.resolvent_smul_one_add_of_mul_self_eq_smul h _ z ht hr'
 
 private theorem resolvent_t2gHamiltonian_eq_correction (t r : ℝ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (z : ℂ)
     (ht : z - ↑(t * (k ⬝ᵥ k)) ≠ 0) (hr : z - ↑((t + r) * (k ⬝ᵥ k)) ≠ 0) :
     let q := k ⬝ᵥ k
+    have _hq : (↑q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)
     let u := z - ↑(t * q)
     let v := z - ↑((t + r) * q)
     resolvent ((t2gHamiltonian t r k).map Complex.ofReal) z =
       u⁻¹ • (1 : Matrix (Fin 3) (Fin 3) ℂ) +
         (v⁻¹ - u⁻¹) • ((↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal) := by
-  intro q u v
+  intro q hq u v
   have he : u - v = (r : ℂ) * ↑q := by dsimp [u, v]; push_cast; ring
   rw [(resolvent_t2gHamiltonian t r k z ht hr).2, Matrix.map_smul' _ _ _ Complex.ofReal_mul,
     smul_add, inv_sub_inv' hr ht, he, mul_comm _ u⁻¹, mul_smul, mul_smul, mul_smul,
-    smul_inv_smul₀ (Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk))]
+    smul_inv_smul₀ hq]
 
 /-- For nonzero momentum, the longitudinal and transverse contributions
 carry the two denominators of Manchon et al., arXiv:2512.06355v1, Eq. (4).
 The complex parameter may be on either side of the real axis. -/
 theorem resolvent_t2gHamiltonian_eq_projectors (t r : ℝ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (z : ℂ)
     (ht : z - ↑(t * (k ⬝ᵥ k)) ≠ 0) (hr : z - ↑((t + r) * (k ⬝ᵥ k)) ≠ 0) :
+    have _hq := Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)
     resolvent ((t2gHamiltonian t r k).map Complex.ofReal) z =
       ((k ⬝ᵥ k : ℝ) : ℂ)⁻¹ •
         ((z - ↑(t * (k ⬝ᵥ k)))⁻¹ • (Matrix.vecMulVec k k).map Complex.ofReal +
          (z - ↑((t + r) * (k ⬝ᵥ k)))⁻¹ • (transverse k).map Complex.ofReal) := by
-  have hq := Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)
+  intro hq
   have hsum := congrArg (Matrix.map · Complex.ofReal) (outer_add_transverse k)
   rw [Matrix.map_add _ Complex.ofReal_add, Matrix.map_smul' _ _ _ Complex.ofReal_mul,
     Matrix.map_one _ Complex.ofReal_zero Complex.ofReal_one] at hsum
@@ -106,7 +108,10 @@ theorem trace_resolvent_t2gHamiltonian (t r : ℝ) (k : Fin 3 → ℝ) (z : ℂ)
   rw [(resolvent_t2gHamiltonian t r k z ht hr).2, Matrix.trace_smul, Matrix.trace_add,
     Matrix.trace_one, Matrix.trace_smul, htr]
   simp only [smul_eq_mul, Fintype.card_fin, Nat.cast_ofNat]
-  linear_combination -2 * hdiff
+  have hscalar (x y : ℂ) (h : y - x = y * ((r : ℂ) * ↑(k ⬝ᵥ k)) * x) :
+      x * (3 + y * (2 * (r : ℂ) * ↑(k ⬝ᵥ k))) = x + 2 * y := by
+    linear_combination -2 * h
+  exact hscalar _ _ hdiff
 
 /-- The finite-width source in the spherical orbital model. The scalar
 term has the longitudinal energy and the two corrections keep their matrix
@@ -116,24 +121,23 @@ theorem mul_advanced_sub_retarded_mul_t2gHamiltonian
     (t r ε Γ : ℝ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (hΓ : Γ ≠ 0)
     (X : Matrix (Fin 3) (Fin 3) ℂ) :
     let q := k ⬝ᵥ k
+    have _hq : (↑q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (mt dotProduct_self_eq_zero.mp hk)
     let P := (↑q : ℂ)⁻¹ • (transverse k).map Complex.ofReal
     let H := (t2gHamiltonian t r k).map Complex.ofReal
     let zR : ℂ := ε + (Γ : ℂ) * Complex.I
     let zA : ℂ := ε - (Γ : ℂ) * Complex.I
+    have _hR (e : ℝ) : zR - ↑e ≠ 0 := by
+      intro h; apply hΓ
+      simpa [zR, Complex.mul_im] using congrArg Complex.im h
+    have _hA (e : ℝ) : zA - ↑e ≠ 0 := by
+      intro h; apply hΓ
+      simpa [zA, Complex.mul_im] using congrArg Complex.im h
     X * resolvent H zA - resolvent H zR * X =
       (2 * Complex.I * (Lorentzian.spectralKernel (ε - t * q) Γ : ℂ)) • X +
         ((zA - ↑((t + r) * q))⁻¹ - (zA - ↑(t * q))⁻¹) • (X * P) -
         ((zR - ↑((t + r) * q))⁻¹ - (zR - ↑(t * q))⁻¹) • (P * X) := by
-  let q := k ⬝ᵥ k
-  let zR : ℂ := ε + (Γ : ℂ) * Complex.I
-  let zA : ℂ := ε - (Γ : ℂ) * Complex.I
-  have hR (e : ℝ) : zR - ↑e ≠ 0 := by
-    intro h; apply hΓ
-    simpa [zR, Complex.mul_im] using congrArg Complex.im h
-  have hA (e : ℝ) : zA - ↑e ≠ 0 := by
-    intro h; apply hΓ
-    simpa [zA, Complex.mul_im] using congrArg Complex.im h
-  have hs := Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel (ε - t * q) Γ
+  intro q hq P H zR zA hR hA
+  have hs := Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel (ε - t * q) Γ hΓ
   have he : (zA - ↑(t * q))⁻¹ - (zR - ↑(t * q))⁻¹ =
       2 * Complex.I * (Lorentzian.spectralKernel (ε - t * q) Γ : ℂ) := by
     have ha : zA - ↑(t * q) = (↑(ε - t * q) : ℂ) - (Γ : ℂ) * Complex.I := by
@@ -142,10 +146,14 @@ theorem mul_advanced_sub_retarded_mul_t2gHamiltonian
       dsimp [zR]; push_cast; ring
     rw [ha, hr, ← neg_sub, hs]
     ring
-  dsimp only
+  unfold H P
   rw [resolvent_t2gHamiltonian_eq_correction t r hk zA (hA _) (hA _),
     resolvent_t2gHamiltonian_eq_correction t r hk zR (hR _) (hR _), ← he]
-  simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
-  module
+  have hblock (a b c d : ℂ) :
+      X * (a • 1 + (b - a) • P) - (c • 1 + (d - c) • P) * X =
+        (a - c) • X + (b - a) • (X * P) - (d - c) • (P * X) := by
+    simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
+    module
+  exact hblock _ _ _ _
 
 end QuantumTheory.Models.OrbitalRelaxation

@@ -305,7 +305,7 @@ private theorem selectedMoment_mul_partition
     (S : Finset (Fin (2 * E))) (heven : Even S.card) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *
         PowerSeries.normalizeByConstantCoeff
-          (dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+          (constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
             (ladderInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g)) =
       sourceVertexDysonSeries ε β μ g
         (Finset.restrictEvenOrder labels S heven)
@@ -345,7 +345,7 @@ theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
       (grandCanonicalExternalSubsetMomentSeries ε β μ g labels (time ∘ owner)
         (Finset.univ.filter fun i => owner i ∈ A) *
         PowerSeries.normalizeByConstantCoeff
-          (dysonTraceSeries (fermionEnergy (fun i => ε i - μ)) β
+          (constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun i => ε i - μ)) β
             (ladderInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g))) =
       intervalIntegral.orderedSimplexIntegral n β fun σ =>
         (-1 : ℂ) ^ n * ∑ q : Fin n → NumberConservingVertexLabel Mode r,

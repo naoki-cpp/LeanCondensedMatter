@@ -178,7 +178,9 @@ theorem oneMode_fourPointCumulant_zero_and_bilinearCovariance_eq_quarter (β τ 
     change w ((a * b) * (c * d)) - w (a * b) * w (c * d) = w (a * d) * w (b * c) at hw
     rw [hw, hcc, zero_mul, add_zero, sub_self]
   · rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum]
-    norm_num [ε, Fin.sum_univ_one, Common.thermalOccupation, Common.Statistics.zetaInt_fermion]
+    rw [Fin.sum_univ_one, Fin.sum_univ_one]
+    have _hden := (Common.thermalOccupation_den_ne_zero_iff .fermion β (ε 0 - 0)).mpr (by simp)
+    norm_num [ε, Common.thermalOccupation, Common.Statistics.zetaInt_fermion]
 
 omit [LinearOrder Mode] [Fintype Mode] in
 private theorem fermiDirac_pair_matsubara_numerator (ε : Mode → ℝ) (β μ : ℝ)
@@ -215,6 +217,18 @@ noncomputable def freeBilinearZeroModeCovariance
     (leftKernel i j * rightKernel j i) * (f i * (1 - f j)) else 0
 
 omit [LinearOrder Mode] in
+private theorem intervalIntegrable_fermiDirac_sum
+    (ε : Mode → ℝ) (β μ ν : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    IntervalIntegrable (fun τ : ℝ => ∑ i : Mode, ∑ j : Mode,
+      (leftKernel i j * rightKernel j i) *
+        (((Common.thermalOccupation .fermion (fun k => ε k - μ) β i : ℂ) *
+          (1 - (Common.thermalOccupation .fermion (fun k => ε k - μ) β j : ℂ))) *
+          Complex.exp ((((ε i - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))))
+      MeasureTheory.volume 0 β := by
+  apply Continuous.intervalIntegrable
+  exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => by fun_prop
+
+omit [LinearOrder Mode] in
 /-- Scalar Fourier evaluation of the free transition sum, kept separate from
 Fock operators so elaboration need not unfold the Gibbs functional. -/
 private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
@@ -239,8 +253,13 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
   let g (i j : Mode) (τ : ℝ) :=
     w i j * Complex.exp (((d i j : ℂ) + Complex.I * (ν : ℂ)) * (τ : ℂ))
   have hg (i j : Mode) : Continuous (g i j) := by unfold g; fun_prop
+  have _hint := (continuous_finsetSum Finset.univ fun i _ =>
+    continuous_finsetSum Finset.univ fun j _ => hg i j).intervalIntegrable 0 β (μ := MeasureTheory.volume)
+  have _hraw := intervalIntegrable_fermiDirac_sum ε β μ ν leftKernel rightKernel
   refine Eq.trans (b := ∫ τ in (0 : ℝ)..β, ∑ i : Mode, ∑ j : Mode, g i j τ) ?_ ?_
-  · simp only [g, w, f, d, mul_assoc]
+  · apply intervalIntegral.integral_congr
+    intro τ _
+    simp only [g, w, f, d, mul_assoc]
   rw [intervalIntegral.integral_finsetSum (fun i _ =>
     (continuous_finsetSum _ fun j _ => hg i j).intervalIntegrable _ _),
     QuantumTheory.LinearResponse.finiteLehmannTableComplexEnergyResponse,
@@ -268,6 +287,22 @@ private theorem integral_fermiDirac_sum_eq_response_add_zeroMode
   rw [integral_const_mul_periodic_complex_exp_mode β ν _ _ _ hphase hw]
   simp [d, sub_eq_zero, w, f, QuantumTheory.LinearResponse.FiniteLehmannTable.transitionNumerator]
 
+/-- The finite-mode particle-hole correlation is integrable with any real
+Fourier frequency, including the static mode and degenerate transitions. -/
+theorem intervalIntegrable_exp_mul_connectedCorrelation
+    (ε : Mode → ℝ) (β μ ν : ℝ) (leftKernel rightKernel : Mode → Mode → ℂ) :
+    IntervalIntegrable (fun τ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation
+        (Common.finiteGibbsExpectation (fermionEnergy (fun x => ε x - μ)) β)
+        (imaginaryTimeEvolve ε τ (occupationDgamma leftKernel))
+        (imaginaryTimeEvolve ε 0 (occupationDgamma rightKernel)))
+      MeasureTheory.volume 0 β := by
+  simp_rw [connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum
+    ε β μ leftKernel rightKernel]
+  apply Continuous.intervalIntegrable
+  apply Continuous.mul (by fun_prop)
+  exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => by fun_prop
+
 /-- Every periodic bosonic Fourier mode of the connected free-fermion bubble gives the
 complex-energy Lehmann response plus `β C` only at zero frequency. The static term is
 the free bilinear specialization of Watzenböck et al., arXiv:2112.02903, Eqs. (30)–(31).
@@ -288,6 +323,8 @@ theorem integral_connectedCorrelation_bilinearObservableInsertion_eq_response_ad
           matrixA := leftKernel
           matrixB := rightKernel } (Complex.I * (ν : ℂ)) +
         (if ν = 0 then (β : ℂ) else 0) * freeBilinearZeroModeCovariance ε β μ leftKernel rightKernel := by
+  have _hint := intervalIntegrable_exp_mul_connectedCorrelation ε β μ ν leftKernel rightKernel
+  have _hraw := intervalIntegrable_fermiDirac_sum ε β μ ν leftKernel rightKernel
   refine Eq.trans ?_ (integral_fermiDirac_sum_eq_response_add_zeroMode
     ε β μ ν hphase leftKernel rightKernel)
   apply intervalIntegral.integral_congr

@@ -64,7 +64,10 @@ private theorem pauliGreenDenominatorOfRegulator_radial_norm_eq_sqrt
       Real.sqrt
         ((probeEnergy ^ 2 - regulator ^ 2 - m ^ 2 - v ^ 2 * p ^ 2) ^ 2 +
           (2 * probeEnergy * regulator) ^ 2) := by
-  rw [Complex.norm_def, Complex.normSq_apply, pauliGreenDenominatorOfRegulator_radial_re,
+  have _hn := Complex.normSq_nonneg (pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)
+  rw [Complex.norm_def]
+  congr 1
+  rw [Complex.normSq_apply, pauliGreenDenominatorOfRegulator_radial_re,
     pauliGreenDenominatorOfRegulator_radial_im, ← sq, ← sq]
 
 /-- Physical-side radial real part, retained for broadening-limit consumers. -/
@@ -88,7 +91,7 @@ private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_eq_log_s
     (v m probeEnergy regulator pMax : ℝ)
     (hvelocity : v ≠ 0) (hprobeEnergy : probeEnergy ≠ 0) (hregulator : regulator ≠ 0) :
     finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-        v m probeEnergy regulator pMax =
+        v m probeEnergy regulator pMax hregulator =
       -(((2 : ℂ) * (v : ℂ) ^ 2)⁻¹) *
         (Complex.log
             (pauliGreenDenominatorOfRegulator v m pMax 0 probeEnergy regulator) -
@@ -100,27 +103,20 @@ private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_eq_log_s
       (show (pauliGreenDenominatorOfRegulator v m 0 0 probeEnergy regulator).im ≠ 0 by
         rw [pauliGreenDenominatorOfRegulator_radial_im]
         exact mul_ne_zero (mul_ne_zero (by norm_num) hprobeEnergy) hregulator)
-  have hden (p : ℝ) :
-      massiveDiracRadialDenominator v p
-          (spectralParameterOfRegulator probeEnergy regulator) (m : ℂ) =
-        pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator := by
-    rw [pauliGreenDenominatorOfRegulator_radial_eq]
-    unfold massiveDiracRadialDenominator
-    push_cast
-    ring
   have h := RadialResolvent.integral_eq_log
     v pMax (spectralParameterOfRegulator probeEnergy regulator ^ 2 - (m : ℂ) ^ 2)
     hvelocity hcenter
   simpa only [finiteCutoffContinuumBornDenominatorIntegralOfRegulator,
-    continuumBornRadialDenominatorIntegrandOfRegulator, massiveDiracRadialDenominatorKernel,
-    ← hden, massiveDiracRadialDenominator] using h
+    continuumBornRadialDenominatorIntegrandOfRegulator,
+    ← massiveDiracRadialDenominator_eq_pauliGreenDenominatorOfRegulator,
+    massiveDiracRadialDenominator] using h
 
 /-- Exact arbitrary-regulator finite-cutoff real part of the shared denominator integral. -/
 private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_eq
     (v m probeEnergy regulator pMax : ℝ)
     (hvelocity : v ≠ 0) (hprobeEnergy : probeEnergy ≠ 0) (hregulator : regulator ≠ 0) :
     (finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-      v m probeEnergy regulator pMax).re =
+      v m probeEnergy regulator pMax hregulator).re =
       -(((2 : ℝ) * v ^ 2)⁻¹) *
         (Real.log
             ‖pauliGreenDenominatorOfRegulator v m pMax 0 probeEnergy regulator‖ -
@@ -139,7 +135,7 @@ theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_eq_log_sqrt_p
     (v m probeEnergy regulator pMax : ℝ)
     (hvelocity : v ≠ 0) (hprobeEnergy : probeEnergy ≠ 0) (hregulator : regulator ≠ 0) :
     (finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-      v m probeEnergy regulator pMax).re =
+      v m probeEnergy regulator pMax hregulator).re =
       -(((2 : ℝ) * v ^ 2)⁻¹) *
         (Real.log
             (Real.sqrt
@@ -160,7 +156,7 @@ private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_im_eq
     (v m probeEnergy regulator pMax : ℝ)
     (hvelocity : v ≠ 0) (hprobeEnergy : probeEnergy ≠ 0) (hregulator : regulator ≠ 0) :
     (finiteCutoffContinuumBornDenominatorIntegralOfRegulator
-      v m probeEnergy regulator pMax).im =
+      v m probeEnergy regulator pMax hregulator).im =
       -(((2 : ℝ) * v ^ 2)⁻¹) *
         ((pauliGreenDenominatorOfRegulator v m pMax 0 probeEnergy regulator).arg -
           (pauliGreenDenominatorOfRegulator v m 0 0 probeEnergy regulator).arg) := by
@@ -175,13 +171,17 @@ private theorem finiteCutoffContinuumBornDenominatorIntegralOfRegulator_im_eq
 theorem finiteCutoffContinuumBornDenominatorIntegral_re_eq
     (side : SpectralSide) (v m probeEnergy broadening pMax : ℝ)
     (hvelocity : v ≠ 0) (hprobeEnergy : probeEnergy ≠ 0) (hbroadening : broadening ≠ 0) :
+    have _hn (p : ℝ) : 0 < ‖pauliGreenDenominator side v m p 0 probeEnergy broadening‖ :=
+      norm_pos_iff.mpr (pauliGreenDenominatorOfRegulator_ne_zero
+        v m p 0 probeEnergy _ (side.regulator_ne_zero hbroadening))
     (finiteCutoffContinuumBornDenominatorIntegral
       side v m probeEnergy broadening pMax).re =
       -(((2 : ℝ) * v ^ 2)⁻¹) *
         (Real.log ‖pauliGreenDenominator side v m pMax 0 probeEnergy broadening‖ -
           Real.log ‖pauliGreenDenominator side v m 0 0 probeEnergy broadening‖) := by
-  simpa [finiteCutoffContinuumBornDenominatorIntegral, pauliGreenDenominator] using
-    finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_eq
+  intro hn
+  rw [finiteCutoffContinuumBornDenominatorIntegral_eq_ofRegulator _ _ _ _ _ _ hbroadening]
+  exact finiteCutoffContinuumBornDenominatorIntegralOfRegulator_re_eq
       v m probeEnergy (side.regulator broadening) pMax hvelocity hprobeEnergy
         (side.regulator_ne_zero hbroadening)
 
@@ -194,8 +194,8 @@ theorem finiteCutoffContinuumBornDenominatorIntegral_im_eq
       -(((2 : ℝ) * v ^ 2)⁻¹) *
         ((pauliGreenDenominator side v m pMax 0 probeEnergy broadening).arg -
           (pauliGreenDenominator side v m 0 0 probeEnergy broadening).arg) := by
-  simpa [finiteCutoffContinuumBornDenominatorIntegral, pauliGreenDenominator] using
-    finiteCutoffContinuumBornDenominatorIntegralOfRegulator_im_eq
+  rw [finiteCutoffContinuumBornDenominatorIntegral_eq_ofRegulator _ _ _ _ _ _ hbroadening]
+  exact finiteCutoffContinuumBornDenominatorIntegralOfRegulator_im_eq
       v m probeEnergy (side.regulator broadening) pMax hvelocity hprobeEnergy
         (side.regulator_ne_zero hbroadening)
 

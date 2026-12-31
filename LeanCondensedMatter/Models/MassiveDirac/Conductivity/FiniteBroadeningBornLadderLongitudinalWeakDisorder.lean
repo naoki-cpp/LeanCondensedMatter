@@ -35,10 +35,10 @@ theorem tendsto_disorder_mul_conductivity
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        (disorderStrength : ℂ) *
-          (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).component 0 0)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun W : Set.Ioi (0 : ℝ) =>
+        (W.1 : ℂ) *
+          (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').component 0 0)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))) := by
@@ -79,10 +79,10 @@ theorem tendsto_disorder_mul_conductivity_born_rta
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        (disorderStrength : ℂ) *
-          (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).component 0 0)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun W : Set.Ioi (0 : ℝ) =>
+        (W.1 : ℂ) *
+          (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').component 0 0)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         (((referenceDisorderStrength *
           zeroTemperatureRelaxationTimeLongitudinalConductivity

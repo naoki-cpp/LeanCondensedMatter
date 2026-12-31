@@ -17,6 +17,23 @@ namespace Lorentzian
 open Filter MeasureTheory
 open scoped Interval Topology
 
+/-- On the width interval of continuity the kernel times the regular factor is integrable. -/
+theorem eventually_intervalIntegrable_spectralKernel_mul
+    {𝕜 : Type*} [RCLike 𝕜] (factor : ℝ × ℝ → 𝕜) (radius : ℝ)
+    (hradiusPos : 0 < radius)
+    (hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧
+      ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax)) :
+    ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ), IntervalIntegrable
+      (fun x => (spectralKernel x η : 𝕜) * factor (x, η)) volume (-radius) radius := by
+  obtain ⟨ηMax, hηMax, hf⟩ := hrectangle
+  filter_upwards [Ioo_mem_nhdsGT hηMax] with η hη
+  have hk : Continuous (fun x : ℝ => (spectralKernel x η : 𝕜)) :=
+    RCLike.continuous_ofReal.comp (continuous_spectralKernel_fixed_broadening η hη.1.ne')
+  have hc : ContinuousOn (fun x : ℝ => factor (x, η)) (Set.uIcc (-radius) radius) := by
+    rw [Set.uIcc_of_le (neg_le_self hradiusPos.le)]
+    exact hf.comp (by fun_prop) (fun x hx => ⟨hx, hη.1.le, hη.2.le⟩)
+  exact (hk.continuousOn.mul hc).intervalIntegrable
+
 /-- The fixed-window convolution with the Lorentzian spectral kernel extracts the
 real or complex value at the pole for a factor continuous on a compact nonnegative-broadening
 rectangle of some positive width. No negative-broadening continuity is needed. -/
@@ -26,12 +43,14 @@ theorem tendsto_integral_spectralKernel_mul_rclike
     (hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧
       ContinuousOn factor
         (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax)) :
+    have _hi := eventually_intervalIntegrable_spectralKernel_mul factor radius hradiusPos hrectangle
     Tendsto
       (fun broadening : ℝ =>
         ∫ offset in -radius..radius,
           (spectralKernel offset broadening : 𝕜) * factor (offset, broadening))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (Real.pi • factor (0, 0))) := by
+  intro _hi
   rcases hrectangle with ⟨etaMax, hetaMax, hrectangle⟩
   let I := Set.projIcc (-radius) radius (neg_le_self hradiusPos.le)
   let J := Set.projIcc 0 etaMax hetaMax.le
@@ -43,6 +62,14 @@ theorem tendsto_integral_spectralKernel_mul_rclike
   have heq {x η : ℝ} (hx : x ∈ Set.Icc (-radius) radius) (hη : η ∈ Set.Icc 0 etaMax) :
       f (η, x) = factor (x, η) := by
     simp only [f, I, J, Set.projIcc_of_mem _ hx, Set.projIcc_of_mem _ hη]
+  have _hproj (η : ℝ) (hη : 0 < η) : IntervalIntegrable
+      (fun x => (spectralKernel x η : 𝕜) * f (η, x)) volume (-radius) radius := by
+    have hk : Continuous (fun x => (spectralKernel x η : 𝕜)) :=
+      RCLike.continuous_ofReal.comp (continuous_spectralKernel_fixed_broadening η hη.ne')
+    exact (hk.mul (hf.comp ((continuous_const (y := η)).prodMk continuous_id))).intervalIntegrable _ _
+  have _hiProj : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ), IntervalIntegrable
+      (fun x => (spectralKernel x η : 𝕜) * f (id η, x)) volume (-radius) radius :=
+    (show ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ), 0 < η from self_mem_nhdsWithin).mono _hproj
   have h := intervalIntegral.tendsto_integral_mul_of_concentration
     (𝓝[>] (0 : ℝ)) (-radius) radius 0 (neg_le_self hradiusPos.le)
     (fun η x => spectralKernel x η) Real.pi
@@ -54,7 +81,8 @@ theorem tendsto_integral_spectralKernel_mul_rclike
   · rw [heq ⟨by linarith, hradiusPos.le⟩ ⟨le_rfl, hetaMax.le⟩] at h
     rw [RCLike.real_smul_eq_coe_mul]
     apply h.congr'
-    filter_upwards [Ioo_mem_nhdsGT hetaMax] with η hη
+    refine (show ∀ᶠ η in 𝓝[>] (0 : ℝ), η ∈ Set.Ioo 0 etaMax from
+      Ioo_mem_nhdsGT hetaMax).mono fun η hη => ?_
     apply intervalIntegral.integral_congr
     intro x hx
     rw [Set.uIcc_of_le (neg_le_self hradiusPos.le)] at hx
@@ -75,9 +103,11 @@ theorem tendsto_integral_spectralKernel_mul
     (factor : ℝ × ℝ → ℂ) (radius : ℝ) (hradiusPos : 0 < radius)
     (hrectangle : ∃ etaMax : ℝ, 0 < etaMax ∧
       ContinuousOn factor (Set.Icc (-radius) radius ×ˢ Set.Icc (0 : ℝ) etaMax)) :
+    have _hi := eventually_intervalIntegrable_spectralKernel_mul factor radius hradiusPos hrectangle
     Tendsto (fun η : ℝ => ∫ x in -radius..radius,
       (spectralKernel x η : ℂ) * factor (x, η))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (Real.pi • factor (0, 0))) := by
+  intro _hi
   simpa only [RCLike.real_smul_eq_coe_mul, RCLike.ofReal_eq_complex_ofReal, Complex.real_smul]
     using tendsto_integral_spectralKernel_mul_rclike factor radius hradiusPos hrectangle
 

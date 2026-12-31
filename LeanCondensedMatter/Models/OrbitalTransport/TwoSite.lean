@@ -114,6 +114,12 @@ identified by the shared Cartesian rotation theorem. -/
 theorem localOrbitalRotation_generator (site : Fin 2) :
     (fun i j => (Complex.I * ((1 : ℝ) : ℂ)) • deriv (fun θ => localOrbitalRotation site θ i j) 0)
       = localOrbitalMoment site := by
+  have hd (i j : Fin 4) : DifferentiableAt ℝ (fun θ => localOrbitalRotation site θ i j) 0 := by
+    by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
+    · simp only [localOrbitalRotation, ite_eq_left h]
+      exact (QuantumTheory.hasDerivAt_cartesianRotation_apply _ _ _).differentiableAt
+    · simp only [localOrbitalRotation, ite_eq_right h]
+      exact differentiableAt_const _
   ext i j
   rw [localOrbitalMoment_apply]
   by_cases h : (siteOrbitalBasis.symm i).1 = site ∧ (siteOrbitalBasis.symm j).1 = site
@@ -387,7 +393,8 @@ theorem orbitalChargeForceResponse_eq_neg_reverse
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos sys _ _ _ ω η hη).lag /
           (volume.volume : ℂ)
     R 1 0 = -R 0 1 := by
   intro data sys R
@@ -489,7 +496,8 @@ theorem orbitalChargeForceResponse_eq_zero
     let R := fun i j =>
       (ResponseChannel.ofDisplacement sys.hbar sys.hamiltonian.1
         (data.observable () i).1 (data.observable () j).1 1).infiniteTimeAdiabaticResponse
-        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η /
+        (freePropagatorGroup sys) sys.hbar (data.density ()).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos sys _ _ _ ω η hη).lag /
           (volume.volume : ℂ)
     R 1 0 = 0 ∧ R 0 1 = 0 := by
   intro data sys R
@@ -513,8 +521,10 @@ theorem orbitalChargeForceResponse_eq_zero
     rw [hA, hB] at h
     apply CharZero.neg_eq_self_iff.mp
     simpa only [commutatorSusceptibility, map_neg, neg_lie, mul_neg] using h
+  have hi := (adiabaticIntegrable_of_bounded_pos (system Δ t) ρ.expectation A B ω η hη).integrable
+  have hzero : MeasureTheory.Integrable (fun _ : ℝ => (0 : ℂ)) := by simp
   have hχ : adiabaticFrequencyDomainSusceptibility U (system Δ t).hbar
-      ρ.expectation A B ω η = 0 := by
+      ρ.expectation A B ω η hi = 0 := by
     simp only [adiabaticFrequencyDomainSusceptibility,
       adiabaticFrequencySusceptibilityIntegrand, retardedSusceptibility, hK, ite_self,
       mul_zero, MeasureTheory.integral_zero]
@@ -525,7 +535,7 @@ theorem orbitalChargeForceResponse_eq_zero
         (data.density_stationary ())) _ _ _ _ hη]
     change (-(Complex.I * (ω : ℂ) - (η : ℂ)) *
       adiabaticFrequencyDomainSusceptibility U (system Δ t).hbar
-        ρ.expectation A B ω η) / (volume.volume : ℂ) = 0
+        ρ.expectation A B ω η hi) / (volume.volume : ℂ) = 0
     rw [hχ, mul_zero, zero_div]
   have hreverse : R 1 0 = -R 0 1 :=
     orbitalChargeForceResponse_eq_neg_reverse Δ t β volume ω η hη

@@ -13,7 +13,8 @@ set_option linter.style.header false
 This module turns the interval weak and smeared continuity theorems into whole-space statements for
 a test function whose topological support lies strictly inside a finite interval. The strict support
 window makes both endpoint values vanish and lets Mathlib's interval-integral support theorem identify
-the interval pairings with their integrals over all of `ℝ`.
+the interval pairings with their integrals over all of `ℝ`. Interval integrability of each
+weighted density and flux gives integrability on the line by the same support condition.
 
 The time-differentiation hypotheses remain the explicit dominated-convergence assumptions from the
 preceding smeared layer. No `L²` Hamiltonian or unbounded-operator claim is introduced here.
@@ -48,8 +49,15 @@ theorem schrodinger_weak_continuity_wholeSpace
   have hInterval := schrodinger_weak_continuity_interval
     a b ℏ κ hℏ (fun x _ => (htestDifferentiable x).hasDerivAt)
       hψ hψx hschrodinger htestDerivIntegrable hcurrentIntegrable
+  have hdensity := intervalIntegrable_test_mul_rate (fun x hx =>
+    probability_continuity_balance_of_schrodinger
+      ℏ κ (potential x) (ψ x) (ψt x) (ψxx x) hℏ (hschrodinger x hx))
+    hcurrentIntegrable htestDifferentiable.continuous.continuousOn
+  have hflux := intervalIntegrable_probabilityFlux1D a b ℏ κ hℏ hψ hψx htestDerivIntegrable
+  have _hρ := integrable_test_mul_of_support htestSupport hdensity
+  have _hj := integrable_test_mul_of_support (tsupport_deriv_subset.trans htestSupport) hflux
   exact ConservationLaw.weak_continuity_wholeSpace_of_interval
-    (ContinuousLinearMap.mul ℝ ℝ) a b htestSupport hInterval
+    (ContinuousLinearMap.mul ℝ ℝ) a b htestSupport htestDifferentiable hdensity hflux hInterval
 
 /-- Under the explicit dominated time-differentiation hypotheses, the scalar-potential Schrödinger
 equation gives the derivative of the whole-space compactly supported smeared density:
@@ -65,12 +73,8 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_schrodinger
     (htestSupport : tsupport test ⊆ Ioo a b)
     (htestDifferentiable : Differentiable ℝ test)
     (hs : s ∈ nhds t)
-    (hDensityMeas : ∀ τ ∈ s,
-      AEStronglyMeasurable
-        (fun x => test x * probabilityDensityValue (ψ τ x))
-        (volume.restrict (uIoc a b)))
-    (hDensityIntegrable : IntervalIntegrable
-      (fun x => test x * probabilityDensityValue (ψ t x)) volume a b)
+    (hDensityIntegrable : ∀ τ, IntervalIntegrable
+      (fun x => test x * probabilityDensityValue (ψ τ x)) volume a b)
     (hDensityRateMeas : AEStronglyMeasurable
       (fun x => test x * probabilityDensityDirectionalDerivativeValue (ψ t x) (ψt t x))
       (volume.restrict (uIoc a b)))
@@ -88,16 +92,19 @@ theorem hasDerivAt_wholeSpaceSmearedProbabilityDensity1D_of_schrodinger
     (hcurrentIntegrable : IntervalIntegrable
       (fun x => probabilityCurrentDivergenceValue1D ℏ κ hℏ (ψ t x) (ψxx x)) volume a b) :
     HasDerivAt
-      (fun τ => wholeSpaceSmearedProbabilityDensity1D test (ψ τ))
+      (fun τ => wholeSpaceSmearedProbabilityDensity1D test (ψ τ)
+        (integrable_test_mul_of_support htestSupport (hDensityIntegrable τ)))
       ((∫ x, deriv test x * probabilityCurrentValue1D ℏ κ hℏ (ψ t x) (ψx x))) t := by
   have hInterval := hasDerivAt_intervalSmearedProbabilityDensity1D_of_schrodinger
-    a b t ℏ κ hℏ hs hDensityMeas hDensityIntegrable hDensityRateMeas hBound
+    a b t ℏ κ hℏ hs hDensityIntegrable hDensityRateMeas hBound
       hBoundIntegrable htime (fun x _ => (htestDifferentiable x).hasDerivAt)
       hψ hψx hschrodinger htestDerivIntegrable hcurrentIntegrable
+  have hflux := intervalIntegrable_probabilityFlux1D a b ℏ κ hℏ hψ hψx htestDerivIntegrable
+  have _hj := integrable_test_mul_of_support (tsupport_deriv_subset.trans htestSupport) hflux
   exact ConservationLaw.hasDerivAt_weak_continuity_wholeSpace_of_interval
     (ContinuousLinearMap.mul ℝ ℝ) a b t
     (density := fun τ x => probabilityDensityValue (ψ τ x))
-    htestSupport hInterval
+    htestSupport htestDifferentiable hDensityIntegrable hflux hInterval
 
 end
 end Continuum

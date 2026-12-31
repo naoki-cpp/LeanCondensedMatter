@@ -147,7 +147,8 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) (t : ℂ) =
       channel.infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup physical) hbar
-        (gibbsState ⟨_, ht⟩ β).expectation ω η := by
+        (gibbsState ⟨_, ht⟩ β).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos physical _ _ _ ω η hη).lag := by
   intro physical channel
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let C := -((μ : ℂ) • finiteHilbertDgamma b LinearMap.id)
@@ -165,6 +166,7 @@ theorem peierlsLiouvilleResponse_ofReal_eq_causal
       (Common.finiteComplexGibbsFunctional system.hamiltonian.1 β) _ =
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup physical) system.hbar
       (gibbsState system.hamiltonian β).expectation ω η
+      (adiabaticIntegrable_of_bounded_pos physical _ _ _ ω η hη).lag
   let data := EnergyEigenbasisLehmannData.ofGibbs system β
   rw [Common.finiteComplexGibbsFunctional_eq_gibbs_expectation,
     gibbsState_eq_eigenbasisDensityOperator system data β (fun _ => rfl),
@@ -231,8 +233,8 @@ theorem taylorSeries_peierlsThermalResponse_static_eq_zero
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' 0 g) = 0 := by
   trans PowerSeries.taylorSeries (fun _ => 0)
   · apply taylorSeries_eq_of_eventually_eq_real
-      (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse b geometry measured source
-        K ε β μ q hbar hβ 0 g 0).1 analyticAt_const
+      (analyticAt_peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ 0 g)
+      analyticAt_const
     filter_upwards [hreal] with t ht
     exact peierlsThermalResponse_static_eq_zero_of_commute_position b geometry measured source
       K ε β μ q hbar hβ.ne' hhbar g t hK ht hV
@@ -261,8 +263,7 @@ theorem taylorSeries_peierlsLiouvilleResponse_at_matsubara
     simpa only [Complex.ofReal_zero] using hreal.self_of_nhds
   apply taylorSeries_eq_of_eventually_eq_real
     (analyticAt_peierlsLiouvilleResponse b geometry measured source K β μ q hbar g hz h₀)
-    (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse b geometry measured source
-      K ε β μ q hbar hβ m g 0).1
+    (analyticAt_peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ m g)
   filter_upwards [hreal] with t ht
   let system := realPeierlsSystem b K μ hbar hhbar g t ht
   let channel := peierlsResponseChannel b geometry measured source K hbar q
@@ -295,12 +296,13 @@ theorem finiteWeightedSum_peierlsLiouvilleConductivity_ofReal_eq_causal
       ⟨⟨_, isSelfAdjoint_peierlsCouplingHamiltonian_iff.mp (ht s)⟩, hbar, hhbar⟩
     let channel := fun s => peierlsResponseChannel (b s) geometry measured source (K s) hbar q
     let z := Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)
-    let σ := QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η
+    let σ := QuantumTheory.Transport.finiteVolumeConductivityFromVectorPotential volume ω η (Or.inr hη.ne')
     LinearMap.finiteWeightedSum weight (fun s =>
       σ (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) z (t : ℂ))) =
     LinearMap.finiteWeightedSum weight (fun s =>
       σ ((channel s).infiniteTimeAdiabaticResponse (_hbar_ne := ⟨hhbar.ne'⟩) (freePropagatorGroup (physical s)) hbar
-        (gibbsState ⟨_, ht s⟩ β).expectation ω η)) := by
+        (gibbsState ⟨_, ht s⟩ β).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos (physical s) _ _ _ ω η hη).lag)) := by
   intro physical channel z σ
   apply congrArg (LinearMap.finiteWeightedSum weight (E := ℂ))
   funext s
@@ -390,8 +392,8 @@ theorem taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara
     analyticAt_peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q hbar (g s) hz
       (by simpa only [Complex.ofReal_zero] using (hreal s).self_of_nhds)
   have hg (s : Ω) : AnalyticAt ℂ (G s) 0 :=
-    (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse (b s) geometry measured source
-      (K s) (ε s) β μ q hbar hβ m (g s) 0).1
+    analyticAt_peierlsThermalResponse (b s) geometry measured source
+      (K s) (ε s) β μ q hbar hβ m (g s)
   change PowerSeries.taylorSeries (fun t => LinearMap.finiteWeightedSum weight (fun s => F s t)) =
     PowerSeries.taylorSeries (fun t => LinearMap.finiteWeightedSum weight (fun s => G s t))
   rw [PowerSeries.taylorSeries_finiteWeightedSum weight F hf,

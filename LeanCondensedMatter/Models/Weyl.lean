@@ -114,23 +114,68 @@ def stredaI (i j : PauliAxis) : ℂ :=
   (bastinStredaConductivityNormalization p.hbar (1 / (2 * Real.pi) ^ 3) : ℂ) *
     ∫ q in p.window ×ˢ p.window ×ˢ p.window, p.stredaIKernel i j q
 
+private theorem integrableOn_z (f : ℝ × ℝ × ℝ → ℂ) (hf : Continuous f) (x y : ℝ) :
+    Integrable (fun z => f (x, y, z)) (volume.restrict p.window) :=
+  (hf.comp (show Continuous fun z : ℝ => (x, y, z) by fun_prop)).continuousOn.integrableOn_compact
+    isCompact_Icc
+
+private theorem continuous_integral_z (f : ℝ × ℝ × ℝ → ℂ) (hf : Continuous f) :
+    have _hz := p.integrableOn_z f hf
+    Continuous (fun q : ℝ × ℝ => ∫ z in p.window, f (q.1, q.2, z)) := by
+  intro hz
+  apply continuous_parametric_integral_of_continuous
+    (f := fun q : ℝ × ℝ => fun z : ℝ => f (q.1, q.2, z)) _ isCompact_Icc
+  unfold Function.uncurry
+  fun_prop
+
 /-- Fubini gives the three Cartesian integrals of the common trace primitive.
 The third coordinate is integrated, not held fixed as a two-dimensional mass. -/
 theorem stredaI_eq_iterated (i j : PauliAxis) :
+    let f := fun q => regularizedStredaSurfacePrimitiveTrace (p.hamiltonianOperator q)
+      (p.currentOperator i) (p.currentOperator j) p.chemicalPotential p.broadening
+    have hc : Continuous f := by
+      simp only [f, regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen, retardedResolvent,
+        advancedResolvent]
+      exact p.continuous_stredaIKernel i j
+    have _hz := p.integrableOn_z f hc
+    have hg : Continuous (fun q : ℝ × ℝ => ∫ z in p.window, f (q.1, q.2, z)) :=
+      p.continuous_integral_z f hc
+    have _hy (x : ℝ) : Integrable (fun y => ∫ z in p.window, f (x, y, z)) (volume.restrict p.window) :=
+      (hg.comp (show Continuous fun y : ℝ => (x, y) by fun_prop)).continuousOn.integrableOn_compact
+        isCompact_Icc
+    have _hx : Integrable (fun x => ∫ y in p.window, ∫ z in p.window, f (x, y, z))
+        (volume.restrict p.window) :=
+      (continuous_parametric_integral_of_continuous
+        (f := fun x y : ℝ => ∫ z in p.window, f (x, y, z)) (μ := volume)
+        hg (show IsCompact p.window from isCompact_Icc)).continuousOn.integrableOn_compact isCompact_Icc
     p.stredaI i j =
       (bastinStredaConductivityNormalization p.hbar (1 / (2 * Real.pi) ^ 3) : ℂ) *
-        ∫ qx in p.window, ∫ qy in p.window, ∫ qz in p.window,
-          regularizedStredaSurfacePrimitiveTrace (p.hamiltonianOperator (qx, qy, qz))
-            (p.currentOperator i) (p.currentOperator j) p.chemicalPotential p.broadening := by
+        ∫ qx in p.window, ∫ qy in p.window, ∫ qz in p.window, f (qx, qy, qz) := by
+  intro f hc hz hg hy hx
   have h := p.integrableOn_stredaIKernel i j
+  have hp := h
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at hp
+  have _hy : Integrable (fun x => ∫ y in p.window ×ˢ p.window, p.stredaIKernel i j (x, y))
+      (volume.restrict p.window) := hp.integral_prod_left
+  have _hslice (x : ℝ) : Integrable (fun y : ℝ × ℝ => p.stredaIKernel i j (x, y))
+      (volume.restrict (p.window ×ˢ p.window)) :=
+    ((p.continuous_stredaIKernel i j).comp
+      (show Continuous fun y : ℝ × ℝ => (x, y) by fun_prop)).continuousOn.integrableOn_compact
+        (isCompact_Icc.prod isCompact_Icc)
   rw [stredaI, Measure.volume_eq_prod, setIntegral_prod _ h]
   congr 1
   apply integral_congr_ae
-  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict] at h
-  filter_upwards [h.prod_right_ae] with x hx
-  rw [Measure.volume_eq_prod, setIntegral_prod _ hx]
-  simp only [regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen, stredaIKernel, green,
-    retardedResolvent, advancedResolvent]
+  refine Filter.Eventually.of_forall fun x => ?_
+  have he : (fun y : ℝ × ℝ => p.stredaIKernel i j (x, y)) = fun y => f (x, y) := by
+    funext y
+    simp only [f, regularizedStredaSurfacePrimitiveTrace_eq_suppliedGreen, stredaIKernel, green,
+      retardedResolvent, advancedResolvent]
+  have hh := _hslice x
+  rw [he] at hh
+  have _hint : Integrable (fun y : ℝ × ℝ => f (x, y))
+      (volume.restrict (p.window ×ˢ p.window)) := hh
+  dsimp only
+  rw [he, Measure.volume_eq_prod, setIntegral_prod _ hh]
 
 end Parameters
 end

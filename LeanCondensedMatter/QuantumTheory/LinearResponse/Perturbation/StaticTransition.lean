@@ -3,6 +3,7 @@ import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Perturbation.TransitionProbability
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -30,19 +31,28 @@ theorem inner_timeDependentPropagatorFirstVariation_of_eigenvectors
     (hV : IntervalIntegrable (timeDependentInteractionPerturbation (freePropagatorGroup system) V)
       MeasureTheory.volume 0 time) :
     inner ℂ final
-        (timeDependentPropagatorFirstVariation (freePropagatorGroup system) system.hbar V time initial) =
+        (timeDependentPropagatorFirstVariation (freePropagatorGroup system) system.hbar V time hV initial) =
       -(Complex.I / (system.hbar : ℂ)) * ∫ s in (0 : ℝ)..time,
         Complex.exp (Complex.I * ((((energyFinal - energyInitial) / system.hbar) * s : ℝ) : ℂ)) *
           inner ℂ final (V s initial) := by
   let L := (innerSL ℂ final).comp (ContinuousLinearMap.apply ℂ H initial)
-  change L (timeDependentPropagatorFirstVariation _ system.hbar _ _) = _
-  rw [timeDependentPropagatorFirstVariation, map_smul, smul_eq_mul, ← L.intervalIntegral_comp_comm hV]
-  congr 1
-  apply intervalIntegral.integral_congr
-  intro s _
-  simpa only [mul_div_right_comm] using!
-    inner_heisenbergEvolution_of_eigenvectors system initial final
-      energyInitial energyFinal hinitial hfinal (V s) s
+  have hphase : (fun s => L (timeDependentInteractionPerturbation (freePropagatorGroup system) V s)) =
+      (fun s => Complex.exp (Complex.I * ((((energyFinal - energyInitial) / system.hbar) * s : ℝ) : ℂ)) *
+        inner ℂ final (V s initial)) := by
+    funext s
+    simpa only [mul_div_right_comm] using!
+      inner_heisenbergEvolution_of_eigenvectors system initial final
+        energyInitial energyFinal hinitial hfinal (V s) s
+  have hL : IntervalIntegrable
+      (fun s => L (timeDependentInteractionPerturbation (freePropagatorGroup system) V s))
+      MeasureTheory.volume 0 time :=
+    ⟨L.integrableOn_comp hV.1, L.integrableOn_comp hV.2⟩
+  have _hphaseInt : IntervalIntegrable
+      (fun s => Complex.exp (Complex.I * ((((energyFinal - energyInitial) / system.hbar) * s : ℝ) : ℂ)) *
+        inner ℂ final (V s initial)) MeasureTheory.volume 0 time := hphase ▸ hL
+  change L (timeDependentPropagatorFirstVariation _ system.hbar _ _ hV) = _
+  rw [timeDependentPropagatorFirstVariation, map_smul, smul_eq_mul,
+    ← L.intervalIntegral_comp_comm hV, hphase]
 
 /-- The squared first variation uses the continuous sinc kernel, including at zero gap.
 The identity needs neither normalized states nor a self-adjoint perturbation. -/
@@ -53,9 +63,15 @@ theorem norm_staticTransitionFirstVariation_sq
     (V : H →L[ℂ] H) (time : ℝ) :
     ‖inner ℂ final
         (timeDependentPropagatorFirstVariation (freePropagatorGroup system) system.hbar
-          (fun _ => V) time initial)‖ ^ 2 =
+          (fun _ => V) time ((continuous_heisenbergEvolution system V).intervalIntegrable 0 time) initial)‖ ^ 2 =
       (‖inner ℂ final (V initial)‖ ^ 2 / system.hbar ^ 2) *
         (time ^ 2 * Real.sinc (((energyFinal - energyInitial) / system.hbar) * time / 2) ^ 2) := by
+  have hphase : Continuous
+      (fun s : ℝ => Complex.exp (Complex.I * ((((energyFinal - energyInitial) / system.hbar) * s : ℝ) : ℂ))) := by
+    fun_prop
+  have _hphaseInt := hphase.intervalIntegrable (μ := MeasureTheory.volume) 0 time
+  have _hamplitude := (hphase.mul (continuous_const (y := inner ℂ final (V initial)))).intervalIntegrable
+    (μ := MeasureTheory.volume) 0 time
   rw [inner_timeDependentPropagatorFirstVariation_of_eigenvectors system initial final
     energyInitial energyFinal hinitial hfinal (fun _ => V) time
     ((continuous_heisenbergEvolution system V).intervalIntegrable 0 time),
@@ -90,7 +106,7 @@ theorem tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors
     system initial final energyInitial energyFinal hinitial hfinal V time]
   exact tendsto_timeDependentTransitionWeight_div_sq_zero_of_bound
     (freePropagatorGroup system) system.hbar initial final horthogonal
-    hbound ⟨htime, le_rfl⟩
+    hbound ⟨htime, le_rfl⟩ ((continuous_heisenbergEvolution system V).intervalIntegrable 0 time)
 
 end
 end QuantumTheory.LinearResponse

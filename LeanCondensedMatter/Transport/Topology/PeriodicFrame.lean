@@ -48,20 +48,25 @@ private theorem directionalDerivative_rankOne (ψ : K → H) {k : K}
   simpa [directionalDerivative, rankOne_apply, ContinuousLinearMap.smulRight_apply,
     ContinuousLinearMap.comp_apply, fderivInnerCLM_apply, add_comm] using h.symm
 
-private def frameConnection (ψ : K → H) (u : K) (k : K) : ℝ :=
-  -(⟪ψ k, fderiv ℝ ψ k u⟫_ℂ).im
+private def frameConnection (ψ : K → H) (hψ : ContDiff ℝ 2 ψ) (u : K) (k : K) : ℝ := by
+  have _hd : DifferentiableAt ℝ ψ k := hψ.differentiable (by norm_num) k
+  exact -(⟪ψ k, fderiv ℝ ψ k u⟫_ℂ).im
 
 omit [CompleteSpace H] [FiniteDimensional ℂ H] in
 private theorem frameConnection_contDiff (ψ : K → H) (hψ : ContDiff ℝ 2 ψ) (u : K) :
-    ContDiff ℝ 1 (frameConnection ψ u) :=
+    ContDiff ℝ 1 (frameConnection ψ hψ u) :=
   (Complex.imCLM.contDiff.comp
     ((hψ.of_le (by norm_num : (1 : ℕ∞ω) ≤ 2)).inner ℂ
       ((hψ.fderiv_right (by norm_num : (1 : ℕ∞ω) + 1 ≤ 2)).clm_apply contDiff_const))).neg
 
 omit [CompleteSpace H] [FiniteDimensional ℂ H] in
-private theorem frameConnection_periodic (ψ : K → H)
+private theorem frameConnection_periodic (ψ : K → H) (hψ : ContDiff ℝ 2 ψ)
     (hper : ∀ (G : L) (k : K), ψ (G +ᵥ k) = ψ k) (u : K) (G : L) (k : K) :
-    frameConnection ψ u (G +ᵥ k) = frameConnection ψ u k := by
+    frameConnection ψ hψ u (G +ᵥ k) = frameConnection ψ hψ u k := by
+  have hdiff := hψ.differentiable (by norm_num)
+  have _ht : DifferentiableAt ℝ (fun x => ψ ((G : K) + x)) k := by
+    rw [show (fun x => ψ ((G : K) + x)) = ψ from funext (hper G)]
+    exact hdiff k
   have hd : fderiv ℝ ψ (G +ᵥ k) = fderiv ℝ ψ k := by
     change fderiv ℝ ψ ((G : K) + k) = _
     rw [← fderiv_comp_add_left]
@@ -75,8 +80,11 @@ private theorem berryCurvature_eq_frameCurl (ψ : K → H) (hψ : ContDiff ℝ 2
     (hP : ∀ q, P.projector q = rankOne ℂ (ψ q) (ψ q))
     (k u v : K) :
     P.berryCurvature k u v =
-      fderiv ℝ (frameConnection ψ v) k u - fderiv ℝ (frameConnection ψ u) k v := by
+      fderiv ℝ (frameConnection ψ hψ v) k u - fderiv ℝ (frameConnection ψ hψ u) k v := by
   have hdiff : DifferentiableAt ℝ ψ k := hψ.differentiable (by norm_num) k
+  have _hc (w : K) : DifferentiableAt ℝ (frameConnection ψ hψ w) k :=
+    (frameConnection_contDiff ψ hψ w).differentiable one_ne_zero k
+  have _hn := hdiff.inner ℂ hdiff
   have hunit : (fun q => ⟪ψ q, ψ q⟫_ℂ) = fun _ => 1 := by
     funext q
     rw [inner_self_eq_norm_sq_to_K, hnorm q]
@@ -93,7 +101,7 @@ private theorem berryCurvature_eq_frameCurl (ψ : K → H) (hψ : ContDiff ℝ 2
   have hdd : DifferentiableAt ℝ (fderiv ℝ ψ) k :=
     (hψ.fderiv_right (by norm_num : (1 : ℕ∞ω) + 1 ≤ 2)).differentiable one_ne_zero k
   have hdc (a b : K) :
-      fderiv ℝ (frameConnection ψ b) k a =
+      fderiv ℝ (frameConnection ψ hψ b) k a =
         -(⟪ψ k, fderiv ℝ (fderiv ℝ ψ) k a b⟫_ℂ +
           ⟪fderiv ℝ ψ k a, fderiv ℝ ψ k b⟫_ℂ).im := by
     have hi := hdiff.hasFDerivAt.inner ℂ (hdd.hasFDerivAt.clm_apply
@@ -124,8 +132,8 @@ theorem chernIntegral_eq_zero_of_periodicFrame
     (hper : ∀ (G : Lrect) (k : ℝ × ℝ), ψ (G +ᵥ k) = ψ k)
     (hQ : ∀ k, Q.projector k = rankOne ℂ (ψ k) (ψ k)) :
     Q.chernIntegral (Ico a b ×ˢ Ico c d) = 0 := by
-  let A := frameConnection ψ (1, 0)
-  let B := frameConnection ψ (0, 1)
+  let A := frameConnection ψ hψ (1, 0)
+  let B := frameConnection ψ hψ (0, 1)
   let g (k : ℝ × ℝ) := fderiv ℝ A k (0, 1)
   let f (k : ℝ × ℝ) := fderiv ℝ B k (1, 0)
   have hA : ContDiff ℝ 1 A := frameConnection_contDiff ψ hψ _
@@ -135,17 +143,27 @@ theorem chernIntegral_eq_zero_of_periodicFrame
   have hAface (x : ℝ) : A (x, d) = A (x, c) := by
     simpa [A, show (⟨(0, d - c), hy⟩ : Lrect) +ᵥ ((x, c) : ℝ × ℝ) = (x, d) by
       change (0 + x, (d - c) + c) = (x, d)
-      simp] using frameConnection_periodic ψ hper (1, 0) ⟨(0, d - c), hy⟩ (x, c)
+      simp] using frameConnection_periodic ψ hψ hper (1, 0) ⟨(0, d - c), hy⟩ (x, c)
   have hBface (y : ℝ) : B (b, y) = B (a, y) := by
     simpa [B, show (⟨(b - a, 0), hx⟩ : Lrect) +ᵥ ((a, y) : ℝ × ℝ) = (b, y) by
       change ((b - a) + a, 0 + y) = (b, y)
-      simp] using frameConnection_periodic ψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
+      simp] using frameConnection_periodic ψ hψ hper (0, 1) ⟨(b - a, 0), hx⟩ (a, y)
   have hbder (x y : ℝ) : HasDerivAt (B ∘ fun t : ℝ => (t, y)) (f (x, y)) x := by
     exact (hB.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt x
       ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
   have hader (x y : ℝ) : HasDerivAt (A ∘ fun t : ℝ => (x, t)) (g (x, y)) y := by
     exact (hA.differentiable one_ne_zero (x, y)).hasFDerivAt.comp_hasDerivAt y
       ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
+  have _hcurl : IntegrableOn (fun p => f p - g p) (Ico a b ×ˢ Ico c d) :=
+    ((hf.sub hg).continuousOn (s := Icc a b ×ˢ Icc c d)).integrableOn_Ico_prod_Ico
+  have _hsum : IntegrableOn (fun p => f p + -g p) (Ico a b ×ˢ Ico c d) := by
+    simpa only [sub_eq_add_neg] using _hcurl
+  have _hx : IntervalIntegrable (fun y => B (b, y) - B (a, y)) volume c d := by
+    simp only [hBface, sub_self]
+    exact intervalIntegrable_const
+  have _hy : IntervalIntegrable (fun x => -A (x, d) - -A (x, c)) volume a b := by
+    simp only [hAface, sub_self]
+    exact intervalIntegrable_const
   have hboundary := setIntegral_prod_Ico_deriv_add_eq_boundary
     (A := B) (B := fun k => -A k) (f := f) (g := fun k => -g k) hab hcd
     hf.continuousOn hg.neg.continuousOn

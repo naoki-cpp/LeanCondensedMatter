@@ -37,9 +37,9 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
             (fun k => dysonCoeff_ladderInteractionOn_mem_grandCanonicalGibbsDomain legs Finset.univ ε β μ hs g k β))) =
       ∑ d : {d : Combinatorics.VertexDiagram (fun q => Fin (width q))
         (Finset.univ : Finset (Fin n)) // d.vertexGraph.Connected},
-        dysonThermalAmplitude legs ε β μ g d.1 β := by
+        dysonThermalAmplitude legs ε β μ hs g d.1 β := by
   let w : ∀ {S : Finset (Fin n)}, Combinatorics.VertexDiagram (fun q => Fin (width q)) S → ℂ :=
-    fun d => dysonThermalAmplitude legs ε β μ g d β
+    fun d => dysonThermalAmplitude legs ε β μ hs g d β
   have hfactor : ∀ {S : Finset (Fin n)} (d : Combinatorics.VertexDiagram (fun q => Fin (width q)) S),
       w d = ∏ B : d.vertexGraph.componentPartitionOn.parts, w (d.restrictComponent B.2) := by
     intro S d
@@ -47,7 +47,8 @@ theorem factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connecte
       (Common.vertexTimeFactor ε legs)
       (Common.continuous_vertexTimeFactor ε legs)
       .boson (by intro h; cases h) (fun q l (_ : ℝ) => legs q l)
-      (Common.freeThermalPairValue .boson (fun i => ε i - μ) β)
+      (fun C D => Common.freeThermalPairValue .boson (fun i => ε i - μ) β C D
+        (fun _ => scaled_energyShift_ne_zero_of_gibbsSummable hs C))
       (fun {_} d order => by
         unfold Combinatorics.VertexDiagram.orderedDataPairingEvaluation
         exact intervalIntegral.Continuous.measurableLocallyBounded continuous_const) d β

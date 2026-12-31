@@ -128,8 +128,7 @@ private theorem gridCellLehmann (v m : ℝ) (px py : Grid → ℝ)
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   simp [f, T, finiteLehmannTableTransitionData, finiteGridConductivityTable, gridCellEnergy,
     gridCellCurrent_matrix, pointwiseThermalLehmannTable, pointwiseFockCurrentMatrix,
-    cellBasis, OrthonormalBasis.reindex_apply, cellBandEquiv, cellBand,
-    SecondQuantization.Common.thermalOccupation]
+    cellBasis, OrthonormalBasis.reindex_apply, cellBandEquiv, cellBand]
   rfl
 
 /-- The antisymmetric clean Fock response of the physical finite grid at positive
@@ -137,11 +136,11 @@ switching rate. A linear, spatially uniform vector potential applied to the clea
 Hamiltonian has zero explicit second-derivative contact. -/
 def finiteGridCleanFockHall (vol : PositiveVolume) (px py : Grid → ℝ)
     (e v m β μ : ℝ) (hE : ∀ k, energy v m (px k) (py k) ≠ 0)
-    (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) (_hη : 0 < η) : ℂ :=
+    (hbar : ℝ) (hhbar : 0 < hbar) (η : ℝ) (hη : 0 < η) : ℂ :=
   let b := gridCellBasis v m px py hE
   let ε := gridCellEnergy v m px py
-  (finiteGridFockConductivity vol b ε px py e v m β μ 0 0 (IsSelfAdjoint.zero (Spinor →L[ℂ] Spinor)) 0 1 hbar hhbar 0 η -
-    finiteGridFockConductivity vol b ε px py e v m β μ 0 0 (IsSelfAdjoint.zero (Spinor →L[ℂ] Spinor)) 1 0 hbar hhbar 0 η) / 2
+  (finiteGridFockConductivity vol b ε px py e v m β μ 0 0 (IsSelfAdjoint.zero (Spinor →L[ℂ] Spinor)) 0 1 hbar hhbar 0 η hη -
+    finiteGridFockConductivity vol b ε px py e v m β μ 0 0 (IsSelfAdjoint.zero (Spinor →L[ℂ] Spinor)) 1 0 hbar hhbar 0 η hη) / 2
 
 /-- At positive switching rate the actual clean-grid Gibbs Fock response is
 the sum of existing four-state pointwise Fock responses, with the physical
@@ -166,6 +165,9 @@ theorem finiteGridCleanFockHall_eq_sum (vol : PositiveVolume) (px py : Grid → 
     gridCellLehmann v m px py hE _ _ e β μ hbar 0 η hhbar.ne', hc, add_zero]
   simp_rw [pointwiseGrandCanonicalFockHallResponse_eq_lehmann β μ e v m _ _ hbar hhbar η hη]
   rw [← Finset.sum_div, Finset.sum_sub_distrib]
+  have hfield : adiabaticElectricFieldFactor 0 η ≠ 0 :=
+    fun hz => hη.ne' ((adiabaticElectricFieldFactor_eq_zero_iff 0 η).mp hz).2
+  have hden := mul_ne_zero (Complex.ofReal_ne_zero.mpr vol.volume_pos.ne') hfield
   simp only [finiteVolumeConductivityNormalization, adiabaticElectricFieldFactor,
     Complex.ofReal_zero, mul_zero, add_zero, div_eq_mul_inv, mul_inv_rev]
   ring

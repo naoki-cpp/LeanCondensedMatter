@@ -311,7 +311,7 @@ theorem sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitio
         vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g
           externalLabel externalTime) *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+          (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
             (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) := by
   rw [sourceVertexDysonSeries_eq_shiftedSourceDysonSeries,
     sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
@@ -325,7 +325,7 @@ noncomputable def normalizedWeightedSourceDysonSeries {ι : Type*} [Fintype ι]
     (times : Fin (2 * E) → ℝ) (w : ι → ℂ) : PowerSeries ℂ :=
   (∑ p, PowerSeries.C (w p) * sourceVertexDysonSeries (E := E) ε β μ g (labels p) times) *
     (PowerSeries.normalizeByConstantCoeff
-      (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
         (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)))⁻¹
 
 /-- Vacuum cancellation absorbs the physical external insertion factors into
@@ -375,7 +375,7 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
     (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
     grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *
         PowerSeries.normalizeByConstantCoeff
-          (Common.dysonTraceSeries (fermionEnergy (fun k => ε k - μ)) β
+          (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
             (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)) =
       sourceVertexDysonSeries ε β μ g
         (Finset.restrictEvenOrder labels S heven)

@@ -43,7 +43,7 @@ theorem stationaryBornFermiCircle_current_eq
     (hmF : |m| < fermiEnergy) :
     let τ := continuumBornUpperBandPositiveTransportLifetime
       v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF
-    let speed := radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hvelocity)
+    let speed := radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hvelocity hmF.le)
     let response : ℝ → ℝ := fun θ => (e * field * speed * τ.lifetime) * Real.cos θ
     (∀ φ, continuumBornUpperBandFermiCircleRatePrefactor
         v fermiEnergy disorderStrength hbar hvelocity hhbar.ne' *

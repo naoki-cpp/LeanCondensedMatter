@@ -48,8 +48,7 @@ handles the reciprocal cell up to null boundaries. The model supplies the antiun
 susceptibility from antiunitary covariance and stationarity, without a transport model.
 `Transport.OnsagerCasimir` applies it to normalized finite-time conductivities. Away from `ω = η = 0`, signed reciprocity
 holds exactly when the **expectations** of the independent contacts obey signed exchange.
-Microscopic operator covariance suffices but is not necessary. At `ω = η = 0` the totalized
-normalization makes both coefficients zero; this is not a DC limit. With signed contact
+Microscopic operator covariance suffices but is not necessary. With signed contact
 expectations, unsigned reciprocity holds exactly when nonzero coefficients connect equal
 parities, including the all-odd charge-current case.
 For displacement-conjugate forces, `displacementForceResponse_reverse` instead derives
@@ -88,9 +87,10 @@ localizes the transition intervals on
 a common energy axis. Neither result identifies this integral with the static Bastin trace. Apply
 `finiteVolumeConductivityFromVectorPotential` to either side of a response equality.
 Setting the driving frequency to zero at positive switching is not a zero-switching or DC limit.
-The normalization is a totalized inverse: at `ω = η = 0` it is zero by Lean's inverse convention,
-not a physical DC conductivity. `finiteVolumeConductivityNormalization_eq_zero_iff`
-identifies this as the only zero of the normalization.
+The conversion requires `ω ≠ 0 ∨ η ≠ 0` because the electric-field amplitude vanishes at the origin.
+`finiteVolumeConductivityNormalization_ne_zero` proves that the normalization is nonzero
+throughout this domain. At zero frequency the right-hand DC limit uses positive switching
+rates with the filter induced by `nhdsWithin 0 (Set.Ioi 0)`.
 
 The main semantic boundaries are:
 
@@ -206,7 +206,10 @@ at zero rate alone does not establish a boundary limit.
 ## Stationary channel response
 
 For a real-valued external profile, the derivative theorem in `LinearResponse.Response.SourceCoupling`
-uses `ResponseChannel.causalResponse` directly. Its `observableVariation` is the actual derivative
+uses `ResponseChannel.causalResponse` directly. Evaluating the channel requires interval
+integrability of the profile times the retarded kernel. The derivative theorem derives
+this from integrability of the interaction-picture perturbation on the observation interval.
+The channel's `observableVariation` is the actual derivative
 `A₁ = A'(0)` of the measured observable; the channel does not multiply it by the external profile again. A geometric
 current with contact operator `C` supplies `A₁ = f(t) C`. At observation time the normalized cosine
 profile gives `A₁ = C`, while the sine profile gives `A₁ = 0`, using the generic profile computation
@@ -592,6 +595,14 @@ the dispersive part of the retarded pole. On \([-1,1]\), \(x^2\le |x|\)
 bounds the density-scaled occupied integrand by a Lorentzian of width
 \(\sqrt n\), giving an integral norm at most \(\pi |M|\sqrt n\).
 
+The occupied response uses energy derivatives of both spectral
+propagators. `LinearField.SeaRegular` records differentiability throughout
+the closed energy window and integrability of the resulting trace at fixed
+momentum. The trace is extended by zero outside the window.
+`LinearField.SeaDiskIntegrable` adds the radial and angular integrability
+needed for disk conductivity. For a clean self-adjoint Hamiltonian,
+`seaRegular_clean` derives energy regularity from positive broadening.
+
 The [intrinsic reference](../../LeanCondensedMatter/Transport/Keldysh/Intrinsic.lean)
 keeps the equilibrium propagators and removes both field vertices. Energy
 derivatives cancel before integration. `LinearField.SeaBound` collects the
@@ -666,8 +677,11 @@ at the result boundaries that consume them; the regime package is not a replacem
 domain or for generic denominator APIs.
 
 The Hall and longitudinal Středa radial integrals use the shared integration law for
-the action of `Matrix.planarRotationBlock` via `Matrix.mulVec`. Their fixed-disorder zero-broadening proofs use
-the existing full-vector convergence law for the same action. The ordered Hall sign and the
+the action of `Matrix.planarRotationBlock` via `Matrix.mulVec`. The finite-broadening
+denominator identities require a nonzero retarded–advanced product at each momentum.
+The endpoint proof derives this from nonzero broadening, positive disorder strength,
+and a nonnegative cutoff. The fixed-disorder zero-broadening proofs use the existing
+full-vector convergence law for the same action. The ordered Hall sign and the
 longitudinal bare RR/AA remainder remain with their respective response constructions.
 
 `MassiveDirac.Streda.BornLadder` groups the finite-broadening trace bridge, radial
@@ -680,7 +694,8 @@ from the generic Born–Dyson denominator and radial-moment laws owned by `Disor
 the independent `Streda.GaussianCrossed` package.
 
 `Disorder.Propagator.BornDyson.RadialMoments` owns the finite-cutoff Born–Dyson single-pole
-logarithmic integral, the arbitrary-weight retarded–advanced double-pole spectral difference,
+logarithmic integral, the retarded–advanced double-pole spectral difference with a weight
+integrable on the cutoff interval,
 and its logarithmic specialization. These are model-level denominator identities independent
 of a particular response channel. The Gaussian-crossed K0/K2 current harmonics
 consume the common owner directly, rather than importing the longitudinal same-side
@@ -696,9 +711,11 @@ Středa trace adapters consume these results; the same-side remainder and conduc
 remain separate.
 
 `Disorder.Vertex.BornDyson.RegulatorBoundaryIntegral` owns the common radial
-factorization of the zero-broadening current-rung entries. The weak-disorder Lorentzian reduction
-and the scaled transverse limit consume that identity, while keeping their distinct limit arguments
-and assumptions local.
+factorization of the zero-broadening current-rung entries. It requires the RA denominator
+product to be nonzero on the radial integration interval. The Lorentzian reduction
+derives this from positive width. In the transverse limit the real renormalization
+eventually falls below one as the positive disorder strength tends to zero, which
+gives the same nonvanishing condition.
 
 The massive-Dirac continuum normalization keeps each physical factor at the narrowest owner.
 `Analysis.ContinuumMeasure` owns both the bare physical-momentum measure and its exact full-angle

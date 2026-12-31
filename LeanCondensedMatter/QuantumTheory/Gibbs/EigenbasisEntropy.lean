@@ -23,14 +23,14 @@ entropy and satisfies `S = β ⟨E⟩ + log Z`. -/
 theorem vonNeumannEntropy_eigenbasisGibbsDensityOperator [Nonempty ι]
     (b : HilbertBasis ι ℂ H) (E : ι → ℝ) (β : ℝ)
     (hsum : EigenbasisGibbsSummable E β)
-    (hint : EigenbasisGibbsEnergyIntegrable E β) :
+    (hint : EigenbasisGibbsEnergyIntegrable E β hsum) :
     have _hne : vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum) ≠ ⊤ :=
       (eigenbasisGibbsDensityOperator b E β hsum).vonNeumannEntropy_ne_top_of_hasSum_diagonal
       b _ (eigenbasisGibbsDensityOperator_apply_basis b E β hsum)
       (hasSum_negMulLog_eigenbasisGibbsProbability E β hsum hint)
     vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum) ≠ ⊤ ∧
       (vonNeumannEntropy (eigenbasisGibbsDensityOperator b E β hsum)).toReal =
-        β * eigenbasisGibbsEnergyExpectation E β +
+        β * eigenbasisGibbsEnergyExpectation E β hsum hint +
           Real.log (eigenbasisPartitionFunction E β) := by
   intro hne
   exact (eigenbasisGibbsDensityOperator b E β hsum).vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal

@@ -204,7 +204,7 @@ sum of squared band separation and squared switching energy. -/
 theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     (m α q h hbar η : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ)
     (hh : 0 < hbar) (hη : 0 < η) :
-    Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η ⟨table m α q h p f, 0⟩ =
+    Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η (Or.inr hη.ne') ⟨table m α q h p f, 0⟩ =
       ∑ k, ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ) := by
   have hΓ := (mul_pos hh hη).ne'
@@ -225,24 +225,27 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     simpa only [Complex.ofReal_neg] using hz (-g)
   have _hp := hz g
   have _hd : g ^ 2 + (hbar * η) ^ 2 ≠ 0 := by positivity
+  have _hd' : (hbar * η) ^ 2 + g ^ 2 ≠ 0 := (add_comm _ _).trans_ne _hd
   have hr : r * (-2 * Complex.I) = (c : ℂ) := by
     dsimp [r]
     push_cast
     linear_combination -(c : ℂ) * Complex.I_sq
   change (r / (-(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I) +
     r / ((g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I)) *
-    Transport.finiteVolumeConductivityNormalization V 0 η =
+    Transport.finiteVolumeConductivityNormalization V 0 η (Or.inr hη.ne') =
     ((-hbar * c / (V.volume * (g ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
   have hneg : -(g : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I =
       -((g : ℂ) - ((hbar * η : ℝ) : ℂ) * Complex.I) := by ring
   have _ha := neg_ne_zero.mp (hneg.symm.trans_ne hm)
   rw [hneg, div_neg, add_comm, ← sub_eq_add_neg, div_eq_mul_inv r, div_eq_mul_inv r, ← mul_sub,
-    Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel, ← mul_assoc, hr]
+    Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel g _ hΓ, ← mul_assoc, hr]
   have hresponse : (c : ℂ) * Lorentzian.spectralKernel g (hbar * η) =
       Transport.adiabaticElectricFieldFactor 0 η * ((-hbar * c / (g ^ 2 + (hbar * η) ^ 2) : ℝ) : ℂ) := by
     rw [Lorentzian.spectralKernel, ite_eq_right hΓ, add_comm ((hbar * η) ^ 2),
       Transport.adiabaticElectricFieldFactor]
-    push_cast
+    simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_zero, Complex.ofReal_neg,
+      mul_zero, add_zero, ← mul_div_assoc]
+    apply congrArg (fun z : ℂ => z / ((g ^ 2 + (hbar * η) ^ 2 : ℝ) : ℂ))
     ring
   rw [hresponse, Transport.finiteVolumeConductivityNormalization_cancel_factor V 0 η (Or.inr hη.ne'),
     ← Complex.ofReal_div, div_div, mul_comm _ V.volume]
@@ -253,9 +256,10 @@ contributes zero before and after the limit. This is not a thermodynamic or
 disordered steady-state limit. -/
 theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
     (m α q h hbar : ℝ) [NeZero m] (p : κ → ℝ) (f : κ × Fin 2 → ℝ) (hh : 0 < hbar) :
-    Tendsto (fun η : ℝ =>
-      Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η ⟨table m α q h p f, 0⟩)
-      (nhdsWithin 0 (Set.Ioi 0))
+    Tendsto (fun η : Set.Ioi (0 : ℝ) =>
+      Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η.1 (Or.inr (ne_of_gt η.2))
+        ⟨table m α q h p f, 0⟩)
+      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds (∑ k, if hg : 2 * α * p k = 0 then 0 else
         have _hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
           mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
@@ -268,7 +272,7 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
           (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hg) (sq_nonneg _)).ne'
       ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
-  refine (tendsto_finsetSum (f := term) _ (fun k _ => ?_)).congr' ?_
+  refine ((tendsto_finsetSum (f := term) _ (fun k _ => ?_)).comp tendsto_comap).congr' ?_
   · by_cases hg : 2 * α * p k = 0
     · simp only [term, dite_eq_left hg]
       exact tendsto_const_nhds
@@ -286,7 +290,9 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
         exact Complex.continuous_ofReal.continuousAt.comp (hn.div hden hd0)
       simpa only [term, dite_eq_right hg, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), add_zero] using
         hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-  · filter_upwards [self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with η hη
+  · filter_upwards with η'
+    rcases η' with ⟨η, hη⟩
+    dsimp only [Function.comp_apply]
     have _hd (k : κ) : V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2) ≠ 0 :=
       mul_ne_zero V.volume_pos.ne'
         (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (mul_pos hh hη))).ne'

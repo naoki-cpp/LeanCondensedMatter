@@ -37,7 +37,15 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
   have hc (n : ℕ) : ContinuousOn (F n) (uIcc 0 τ) :=
     (continuousOn_const.smul (hV.mul (continuousOn_const.smul
       (continuousOn_coeff hV (left_mem_Icc.mpr (hτ.1.trans hτ.2)) n)))).mono hsub
-  have hu := (hasSumUniformlyOn_evolution_of_bound hOne hM lam).tendstoUniformlyOn
+  have hi := hV.intervalIntegrable_of_Icc (μ := MeasureTheory.volume) (hτ.1.trans hτ.2)
+  have hInt (n : ℕ) := (hc n).intervalIntegrable (μ := MeasureTheory.volume)
+  have _hfin (s : Finset ℕ) : IntervalIntegrable (fun x => ∑ i ∈ s, F i x)
+      MeasureTheory.volume 0 τ :=
+    (continuousOn_finsetSum s fun i _ => hc i).intervalIntegrable
+  have hIntU := ((hV.mul (continuousOn_evolution hOne hV lam)).mono hsub).intervalIntegrable
+    (μ := MeasureTheory.volume)
+  have hscaled := hIntU.smul lam
+  have hu := (hasSumUniformlyOn_evolution_of_bound hOne hM lam hi).tendstoUniformlyOn
   have hlim : TendstoUniformlyOn (fun s : Finset ℕ => fun σ => ∑ n ∈ s, F n σ)
       (fun σ => lam • (V σ * evolution V lam σ)) Filter.atTop (uIcc 0 τ) := by
     have hM0 := (norm_nonneg _).trans (hM τ hτ)
@@ -61,12 +69,15 @@ theorem hasSum_intervalIntegral_integrand_of_continuousOn {V : ℝ → A} {β τ
   exact Filter.Eventually.of_forall fun s =>
     intervalIntegral.integral_finsetSum (f := F) fun n _ => (hc n).intervalIntegrable
 
-omit [CompleteSpace A] in
 /-- Integrating the `n`th generic Volterra term gives the negative `(n+1)`st Dyson term. -/
-theorem intervalIntegral_integrand (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ) :
+theorem intervalIntegral_integrand (V : ℝ → A) (τ : ℝ) (lam : ℂ) (n : ℕ)
+    (hv : Admissible V τ) :
     (∫ σ in (0 : ℝ)..τ, lam • (V σ * (lam ^ n • coeff V n σ))) =
       -(lam ^ (n + 1) • coeff V (n + 1) τ) := by
-  conv_rhs => rw [coeff_succ, smul_neg, neg_neg]
+  have hi := hv.integrable_coeff n
+  have hs := (hv.integrable.mul_continuousOn
+    ((continuousOn_const (c := lam ^ n)).smul (hv.continuousOn_coeff n))).smul lam
+  conv_rhs => rw [coeff_succ _ _ _ hv, smul_neg, neg_neg]
   rw [← intervalIntegral.integral_smul]
   apply intervalIntegral.integral_congr
   intro σ _
@@ -78,16 +89,28 @@ theorem hasSum_tail_of_continuousOn {V : ℝ → A} {β τ : ℝ}
     (hτ : τ ∈ Icc (0 : ℝ) β) (lam : ℂ) :
     HasSum (fun n => (lam ^ (n + 1) • coeff V (n + 1) τ))
       (- ∫ σ in (0 : ℝ)..τ, lam • (V σ * evolution V lam σ)) := by
+  have hv := Admissible.of_continuousOn (τ := τ)
+    (hV.mono (uIcc_subset_Icc ⟨le_rfl, hτ.1.trans hτ.2⟩ hτ))
+  have hi := hv.integrable.mul_continuousOn
+    ((continuousOn_evolution hOne hV lam).mono (uIcc_subset_Icc ⟨le_rfl, hτ.1.trans hτ.2⟩ hτ))
+  have hs := hi.smul lam
+  have _hterm (n : ℕ) : IntervalIntegrable (fun x => lam • (V x * (lam ^ n • coeff V n x)))
+      MeasureTheory.volume 0 τ :=
+    (hv.integrable.mul_continuousOn
+      ((continuousOn_const (c := lam ^ n)).smul (hv.continuousOn_coeff n))).smul lam
   simpa only [neg_neg] using
     (HasSum.congr_fun
       (hasSum_intervalIntegral_integrand_of_continuousOn hOne hV hτ lam)
-      (fun n => (intervalIntegral_integrand V τ lam n).symm)).neg
+      (fun n => (intervalIntegral_integrand V τ lam n hv).symm)).neg
 
 /-- The generic Dyson evolution solves the interaction-picture Volterra equation. -/
 theorem evolution_eq_one_sub_integral_of_continuousOn {V : ℝ → A} {β τ : ℝ}
     (hOne : ‖(1 : A)‖ ≤ 1) (hV : ContinuousOn V (Icc 0 β))
     (hτ : τ ∈ Icc (0 : ℝ) β) (lam : ℂ) :
     evolution V lam τ = 1 - lam • ∫ σ in (0 : ℝ)..τ, V σ * evolution V lam σ := by
+  have hi := ((hV.mul (continuousOn_evolution hOne hV lam)).mono
+    (uIcc_subset_Icc ⟨le_rfl, hτ.1.trans hτ.2⟩ hτ)).intervalIntegrable (μ := MeasureTheory.volume)
+  have hs := hi.smul lam
   have hfull := hasSum_evolution_of_continuousOn hOne hV lam hτ
   have hdecomp : HasSum (fun n : ℕ => lam ^ n • coeff V n τ)
       (lam ^ (0 : ℕ) • coeff V 0 τ +
@@ -110,7 +133,7 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
 
 /-- A continuous solution of the Volterra equation satisfies the corresponding right-derivative
 initial-value problem on the half-open interval. The fundamental theorem only needs the integrand
-on the closed interval; no continuation past the upper endpoint is used. The generator is on the
+on the closed interval; no regularity beyond the upper endpoint is assumed. The generator is on the
 left, as in [Nachtergaele–Sims–Young, Eq. (2.13)](https://arxiv.org/pdf/1810.02428#page=7). -/
 theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} {β τ : ℝ}
     (hV : ContinuousOn V (Icc 0 β)) (hτ : τ ∈ Ico (0 : ℝ) β) (lam : ℂ)
@@ -118,17 +141,27 @@ theorem hasDerivWithinAt_of_volterra {V U : ℝ → A} {β τ : ℝ}
     (hEq : ∀ u ∈ Icc (0 : ℝ) β,
       U u = 1 - lam • ∫ σ in (0 : ℝ)..u, V σ * U σ) :
     HasDerivWithinAt U (-(lam • (V τ * U τ))) (Ici τ) τ := by
-  let g : ℝ → A := fun σ => V σ * U σ
-  have hg : ContinuousOn g (Icc 0 β) := hV.mul hU
+  have hi (u : ℝ) (hu : u ∈ Icc 0 β) :
+      IntervalIntegrable (fun σ => V σ * U σ) MeasureTheory.volume 0 u :=
+    ((hV.mul hU).mono (uIcc_subset_Icc ⟨le_rfl, hu.1.trans hu.2⟩ hu)).intervalIntegrable
   have ht : τ ∈ Icc 0 β := ⟨hτ.1, hτ.2.le⟩
-  have : Fact (τ ∈ Icc 0 β) := ⟨ht⟩
-  have hd : HasDerivWithinAt (fun u => ∫ σ in (0 : ℝ)..u, g σ) (g τ) (Icc 0 β) τ :=
-    intervalIntegral.integral_hasDerivWithinAt_right
-      ((hg.mono (uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht)).intervalIntegrable)
-      (hg.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc τ) (hg τ ht)
-  have hrhs : HasDerivWithinAt (fun u => 1 - lam • ∫ σ in (0 : ℝ)..u, g σ)
-      (-(lam • g τ)) (Icc 0 β) τ := (hd.const_smul lam).const_sub 1
-  apply (hrhs.congr_of_mem hEq ht).mono_of_mem_nhdsWithin
+  -- A continuous extension gives a proper primitive at every endpoint.
+  -- Only its restriction to the original interval enters the equation.
+  let p := projIcc 0 β (ht.1.trans ht.2)
+  let g : ℝ → A := fun σ => V (p σ) * U (p σ)
+  have hg : Continuous g := (hV.mul hU).domRestrict.comp continuous_projIcc
+  have he (σ : ℝ) (hσ : σ ∈ Icc 0 β) : g σ = V σ * U σ := by
+    simp only [g, p, projIcc_of_mem _ hσ]
+  have _hi (u : ℝ) : IntervalIntegrable g MeasureTheory.volume 0 u := hg.intervalIntegrable 0 u
+  have hd := ((hg.integral_hasStrictDerivAt 0 τ).hasDerivAt.const_smul lam).const_sub (1 : A)
+  rw [← he τ ht]
+  have heq : EqOn U (fun u => 1 - lam • ∫ σ in (0 : ℝ)..u, g σ) (Icc 0 β) := by
+    intro u hu
+    rw [hEq u hu]
+    have hsub := uIcc_subset_Icc (show (0 : ℝ) ∈ Icc 0 β from ⟨le_rfl, hu.1.trans hu.2⟩) hu
+    rw [intervalIntegral.integral_congr (show EqOn (fun σ => V σ * U σ) g (uIcc 0 u)
+      from fun σ hσ => (he σ (hsub hσ)).symm)]
+  apply (hd.hasDerivWithinAt.congr_of_mem heq ht).mono_of_mem_nhdsWithin
   rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
   refine ⟨Iio β, Iio_mem_nhds hτ.2, ?_⟩
   rintro x ⟨hxβ, hτx⟩
@@ -155,6 +188,12 @@ theorem eqOn_of_volterra {V U W : ℝ → A} {β : ℝ}
     (hWEq : ∀ t ∈ Icc (0 : ℝ) β,
       W t = 1 - lam • ∫ σ in (0 : ℝ)..t, V σ * W σ) :
     EqOn U W (Icc (0 : ℝ) β) := by
+  have hiU (t : ℝ) (ht : t ∈ Icc 0 β) :=
+    ((hVcont.mul hU).mono (uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht)).intervalIntegrable
+      (μ := MeasureTheory.volume)
+  have hiW (t : ℝ) (ht : t ∈ Icc 0 β) :=
+    ((hVcont.mul hW).mono (uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht)).intervalIntegrable
+      (μ := MeasureTheory.volume)
   let G (s : ℝ) := ContinuousLinearMap.mul ℝ A (-(lam • V s))
   have hG : ContinuousOn G (Icc 0 β) :=
     (ContinuousLinearMap.mul ℝ A).continuous.comp_continuousOn
@@ -172,21 +211,11 @@ theorem eqOn_of_volterra {V U W : ℝ → A} {β : ℝ}
     hW (fun s hs => hasDerivWithinAt_of_volterra hVcont hs lam hW hWEq) (fun _ _ => mem_univ _)
     (by rw [hUEq 0 h0, hWEq 0 h0]; simp) ht
 
-omit [CompleteSpace A] in
 /-- Reversing time reverses the generator sign and the integration limits. -/
-theorem evolution_reflect (V : ℝ → A) (lam : ℂ) (t : ℝ) :
+theorem evolution_reflect (V : ℝ → A) (lam : ℂ) (t : ℝ) (hV : Continuous V) :
     evolution (fun r => -V (-r)) lam t = evolution V lam (-t) := by
-  have hc (n : ℕ) (u : ℝ) : coeff (fun r => -V (-r)) n u = coeff V n (-u) := by
-    induction n generalizing u with
-    | zero => rfl
-    | succ n ih =>
-      rw [coeff_succ, coeff_succ]
-      simp only [ih, neg_mul, intervalIntegral.integral_neg, neg_neg]
-      have h := intervalIntegral.integral_comp_neg (a := 0) (b := u)
-        (fun r => V r * coeff V n r)
-      rw [neg_zero] at h
-      rw [h, intervalIntegral.integral_symm]
-  simp only [evolution, hc]
+  have hv := Admissible.of_continuousOn (τ := -t) hV.continuousOn
+  exact tsum_congr fun n => congrArg ((lam ^ n) • ·) (coeff_reflect V n t hv)
 
 /-- For continuous generators the series solves the ODE on the entire real line. -/
 theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
@@ -203,7 +232,7 @@ theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
       have h := (continuousOn_evolution (β := b) hOne hw.continuousOn lam).comp
         continuous_neg.continuousOn (show MapsTo (fun y : ℝ => -y) (Icc (-b) 0) (Icc 0 b) from
           fun y hy => ⟨neg_nonneg.mpr hy.2, by simpa using neg_le_neg hy.1⟩)
-      simpa only [Function.comp_def, W, evolution_reflect, neg_neg] using h
+      simpa only [Function.comp_def, W, fun t => evolution_reflect V lam t hV, neg_neg] using h
     have h := hm.union_of_isClosed hp isClosed_Icc isClosed_Icc
     apply h.continuousAt
     have hx : -b < x ∧ x < b := abs_lt.mp (lt_add_one |x|)
@@ -213,13 +242,19 @@ theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
       1 - lam • ∫ r in (0 : ℝ)..u, V r * evolution V lam r := by
     rcases le_total 0 u with hu | hu
     · exact evolution_eq_one_sub_integral_of_continuousOn hOne hV.continuousOn ⟨hu, le_rfl⟩ lam
+    have hwc : Continuous (evolution W lam) := by
+      rw [show evolution W lam = fun r => evolution V lam (-r) from
+        funext fun r => evolution_reflect V lam r hV]
+      exact hc.comp continuous_neg
+    have _hint : IntervalIntegrable (fun σ => W σ * evolution W lam σ)
+        MeasureTheory.volume 0 (-u) := (hw.mul hwc).intervalIntegrable _ _
     have h := evolution_eq_one_sub_integral_of_continuousOn hOne hw.continuousOn
       (show -u ∈ Icc (0 : ℝ) (-u) from ⟨neg_nonneg.mpr hu, le_rfl⟩) lam
     have hi := intervalIntegral.integral_comp_neg (a := 0) (b := -u)
       (fun r => V r * evolution V lam r)
     rw [neg_zero, neg_neg] at hi
     rw [intervalIntegral.integral_symm]
-    simpa only [W, evolution_reflect, neg_neg, neg_mul, intervalIntegral.integral_neg, hi] using h
+    simpa only [W, fun t => evolution_reflect V lam t hV, neg_neg, neg_mul, intervalIntegral.integral_neg, hi] using h
   have hd := (((hV.mul hc).integral_hasStrictDerivAt 0 t).hasDerivAt.const_smul lam).const_sub (1 : A)
   exact hd.congr_of_eventuallyEq (Eventually.of_forall he)
 
@@ -227,11 +262,9 @@ theorem hasDerivAt_evolution {V : ℝ → A} (hOne : ‖(1 : A)‖ ≤ 1)
 def propagator (V : ℝ → A) (lam : ℂ) (s t : ℝ) : A :=
   evolution (fun r => V (s + r)) lam (t - s)
 
-omit [CompleteSpace A] in
 @[simp] theorem propagator_self (V : ℝ → A) (lam : ℂ) (s : ℝ) :
     propagator V lam s s = 1 := by simp [propagator]
 
-omit [CompleteSpace A] in
 @[simp] theorem propagator_zero (V : ℝ → A) (lam : ℂ) :
     propagator V lam 0 = evolution V lam := by funext t; simp [propagator]
 
@@ -244,14 +277,33 @@ theorem propagator_eq_one_sub_integral {s t : ℝ} (hOne : ‖(1 : A)‖ ≤ 1)
   have hshift : Continuous (fun u : ℝ => s + u) := continuous_const.add continuous_id
   have hm : MapsTo (fun u => s + u) (Icc 0 (t - s)) (Icc s t) :=
     fun u hu => ⟨le_add_of_nonneg_right hu.1, le_sub_iff_add_le'.mp hu.2⟩
-  have h := evolution_eq_one_sub_integral_of_continuousOn hOne
-    (hV.comp hshift.continuousOn hm)
+  have hcont : ContinuousOn (fun u => V (s + u)) (Icc 0 (t - s)) := hV.comp hshift.continuousOn hm
+  have he := continuousOn_evolution hOne hcont lam
+  have hprod : IntervalIntegrable (fun x => V (s + x) * evolution (fun r => V (s + r)) lam x)
+      MeasureTheory.volume 0 (t - s) :=
+    (hcont.mul he).intervalIntegrable_of_Icc (sub_nonneg.mpr ht)
+  have hp : ContinuousOn (propagator V lam s) (Icc s t) :=
+    he.comp (continuous_id.sub continuous_const).continuousOn
+      (fun _ hu => ⟨sub_nonneg.mpr hu.1, sub_le_sub_right hu.2 s⟩)
+  have hInt := (hV.mul hp).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) ht
+  have _htrans : IntervalIntegrable (fun x => V (s + x) * propagator V lam s (s + x))
+      MeasureTheory.volume 0 (t - s) := by
+    simpa only [sub_self, Pi.mul_apply] using hInt.comp_add_left s
+  have h := evolution_eq_one_sub_integral_of_continuousOn hOne hcont
     (right_mem_Icc.mpr (sub_nonneg.mpr ht)) lam
+  have _hupper : IntervalIntegrable (fun x => V x * propagator V lam s x)
+      MeasureTheory.volume s (s + (t - s)) := by
+    rw [show s + (t - s) = t by abel]
+    exact hInt
+  have _hends : IntervalIntegrable (fun x => V x * propagator V lam s x)
+      MeasureTheory.volume (s + 0) (s + (t - s)) := by
+    rw [add_zero]
+    exact _hupper
   have hi := intervalIntegral.integral_comp_add_left (a := 0) (b := t - s)
     (fun u => V u * propagator V lam s u) s
   rw [add_zero, show s + (t - s) = t by abel] at hi
   rw [← hi]
-  simpa only [propagator, Function.comp_def, add_sub_cancel_left] using h
+  simpa only [propagator, add_sub_cancel_left] using h
 
 /-- The propagator solves the initial value problem in its final time. -/
 theorem hasDerivAt_propagator (hOne : ‖(1 : A)‖ ≤ 1) (hV : Continuous V)

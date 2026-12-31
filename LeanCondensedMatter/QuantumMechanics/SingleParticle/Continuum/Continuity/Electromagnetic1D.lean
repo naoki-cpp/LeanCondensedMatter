@@ -72,10 +72,7 @@ theorem hasDerivAt_electromagneticProbabilityCurrentValue1D
       q ℏ mass (vectorPotential y) (ψ y) (ψx y) hℏ hmass]
     ring
   rw [hfun]
-  rw [hasDerivAt_iff_tendsto]
-  rw [hasDerivAt_iff_tendsto] at hraw
-  simpa [electromagneticProbabilityCurrentDivergenceValue1D,
-    Pi.mul_apply, Pi.sub_apply, Pi.add_apply] using hraw
+  exact hraw
 
 /-- Pointwise probability balance derived directly from the minimally coupled Schrödinger equation.
 The real scalar-potential contribution cancels, while the `A` and `Aₓ` terms assemble into the
@@ -152,9 +149,19 @@ theorem oneDimensional_electromagnetic_charge_continuity
     deriv (fun s => chargeDensityValue q (ψTime s)) t +
       deriv (fun y => electromagneticChargeCurrentValue1D
         q ℏ mass hℏ hmass (vectorPotential y) (ψSpace y) (ψx y)) x = 0 := by
-  simp only [chargeDensityValue, electromagneticChargeCurrentValue1D, deriv_const_mul_field,
-    ← mul_add, oneDimensional_electromagnetic_schrodinger_continuity q ℏ mass scalarPotential
-      hℏ hmass hsame htime hspace hspaceDerivative hvectorPotential hschrodinger, mul_zero]
+  have hρ : HasDerivAt (fun s => chargeDensityValue q (ψTime s))
+      (q * probabilityDensityDirectionalDerivativeValue (ψTime t) ψt) t :=
+    (hasDerivAt_probabilityDensityValue htime).const_mul q
+  have hj : HasDerivAt (fun y => electromagneticChargeCurrentValue1D
+      q ℏ mass hℏ hmass (vectorPotential y) (ψSpace y) (ψx y))
+      (q * electromagneticProbabilityCurrentDivergenceValue1D q ℏ mass hmass
+        (vectorPotential x) vectorPotentialDerivative (ψSpace x) (ψx x) ψxx) x :=
+    (hasDerivAt_electromagneticProbabilityCurrentValue1D
+      q ℏ mass hℏ hmass hvectorPotential hspace hspaceDerivative).const_mul q
+  rw [hρ.deriv, hj.deriv, ← mul_add, hsame,
+    electromagnetic_probability_continuity_balance_of_schrodinger
+      q ℏ mass (vectorPotential x) vectorPotentialDerivative scalarPotential
+      (ψSpace x) ψt (ψx x) ψxx hℏ hmass hschrodinger, mul_zero]
 
 end
 end Continuum

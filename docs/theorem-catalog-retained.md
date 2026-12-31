@@ -59,7 +59,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalChargeForceResponse_eq_neg_reverse` — the two-site Gibbs model gives the signed orbital/charge force-response exchange with actual coordinate-conjugation time reversal; not a transverse Hall or nonzero-coefficient claim.
 - `QuantumTheory.LinearResponse.KuboTimeReversalData.displacementForceResponse_reverse` — signed fixed-positive-rate reciprocity of intensive current responses to conjugate displacement forces, including the derived contact without a separate covariance assumption.
 - `QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_component_eq_finiteTimeAdiabaticResponse` — For stationary data at T ≥ 0, the lag-based conductivity component equals the causal finite-time response of the same ordered observables and contact, with the same positive volume and electric-field normalization. This makes no claim at negative time or about a DC limit.
-- `QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_reverse_iff` — exact criterion for signed exchange of finite-time coefficients: matching contact means or vanishing normalization.
+- `QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_reverse_iff` — At nonzero electric-field amplitude, signed exchange of the finite-time coefficients holds exactly when the contact means transform with the same parity product.
 - `QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal_iff` — finite-time unsigned Onsager reciprocity iff every nonzero coefficient connects equal parities, given stationary density and signed covariance of the contact means.
 - `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` — explicit-chemical-potential free-boson Wick/Bloch–de Dominicis factorization for the named grand-canonical Gibbs expectation; retain the physically meaningful pairing endpoint.
 - `SecondQuantization.Common.grandCanonicalPartitionFunction_pos` — grand-canonical partition-function positivity for an occupation basis with a vacuum; this is the normalization boundary for full-Fock Gibbs states and sector probabilities.
@@ -294,10 +294,11 @@ using a zero-consumer signal as grounds for changing its retention.
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialIntegrand_xy_eq_denominatorForm` —
-  The ordered `xy` radial Hall-surface integrand is the measured-`x`, source-`y` Středa radial
-  response in explicit common RA Born-Dyson denominator form.
+  At momenta with nonzero RA denominator product, the ordered `xy` Hall-surface integrand
+  uses a common denominator for the measured-`x`, source-`y` Středa response.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.radialCoefficient_xx_eq_denominatorForm` —
-  The ordered `xx` finite-`η` dressed Středa angular coefficient in explicit denominator form.
+  The ordered `xx` finite-`η` dressed Středa angular coefficient separates the RA and
+  same-side terms when both retarded and advanced denominators are nonzero.
 - `QuantumTheory.Models.MassiveDirac.norm_targetCenteredInterbandBastinPairIntegral_radial_le` —
   Uniform radial bound for any occupation bounded by one on the energy window, including a strict Fermi step.
 - `QuantumTheory.Models.MassiveDirac.radius_lt_abs_interbandEnergyGap_of_lt_two_mul_abs_mass` —
@@ -619,7 +620,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.bornMeasure_pure` — Identifies the spectral mixture for a pure state with the normalized vector's diagonal measure.
 - `QuantumTheory.bornProbability_le_one` — Bounds the NNReal trace probability directly without requiring callers to coerce into extended reals.
 - `QuantumTheory.damping_eq_hbar_div_two_lifetime` — Recovers the pole half-width from the single-particle lifetime under the total reciprocal convention, without a nonzero damping hypothesis.
-- `QuantumTheory.eigenbasisGibbsProbability_add_const` — A common energy shift leaves each scalar Gibbs weight divided by the partition sum unchanged, even when the weights are not summable. Unit total mass is a separate conclusion requiring a nonempty, summable family.
+- `QuantumTheory.eigenbasisGibbsProbability_add_const` — For a summable Boltzmann family, a common energy shift preserves summability and leaves the normalized probabilities unchanged.
 - `QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy` — For β > 0 on a nonzero finite-dimensional Hilbert space, the Gibbs state minimizes Helmholtz free energy over all density operators, not just states diagonal in the energy basis.
 - `QuantumTheory.hasSum_negMulLog_eigenbasisGibbsProbability` — The scalar Gibbs entropy identity separates finite mean energy from partition summability without assuming a Hilbert basis.
 - `QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState` — The equality criterion identifies the unique saturating state for every nonzero inverse temperature, independently of the positive-temperature bound.
@@ -633,9 +634,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_iff_of_finite` — For finite modes and positive inverse temperature, every energy must be strictly positive, and this suffices.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff` — For arbitrary modes this characterizes convergence by strict scaled gaps and shifted one-particle summability.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff_of_finite` — For finite modes and positive inverse temperature, convergence is equivalent to the chemical potential lying below every energy.
-- `SecondQuantization.Bosonic.tsumTrace_diagonalEvolution_eq_grandCanonicalPartitionFunction` — Identifies the algebraic diagonal sum with the real grand partition function without assuming convergence.
-- `SecondQuantization.Bosonic.tsumTrace_annihilate_comp` — Reindexing occupation states moves annihilation across the algebraic diagonal tsum. The equality neither supplies summability nor makes either product trace class on completed Fock space.
-- `SecondQuantization.Bosonic.tsumTrace_create_comp` — Reindexing occupation states moves creation across the algebraic diagonal tsum, as used in KMS rotation. This does not assert convergence of the diagonal sum or trace class on completed Fock space.
+- `SecondQuantization.Bosonic.hasSum_diagonalEvolution_grandCanonicalPartitionFunction` — For summable Boltzmann weights, the free-boson heat diagonal sums to the real grand partition function.
+- `SecondQuantization.Bosonic.hasSum_diagonal_annihilate_comp` — When the diagonal sum with the annihilation operator on the right converges, reindexing occupations gives the same sum with the operator on the left.
+- `SecondQuantization.Bosonic.hasSum_diagonal_create_comp` — When the diagonal sum with the creation operator on the right converges, reindexing occupations gives the same sum with the operator on the left.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_boson` — Normalizes every bosonic pairing weight to one without counting crossings.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
 - `SecondQuantization.Common.BlochDeDominicis.four_position_pairings_and_weights` — Checks exhaustiveness and the adjacent, crossing and nested weights (1, ζ, 1) in the four-point formula.
@@ -925,11 +926,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PVM.orthogonalIdempotents` — With measurable singleton outcomes, sharp effects are idempotent and have zero product at distinct outcomes. No finiteness or countability assumption is needed.
 - `PolarRadialKernels.polarFourierZerothAngularKernel_eq_tsum_moments` — Identifies the zeroth Fourier kernel with its real cosine-moment expansion before comparison with a special function.
 - `PolarRadialKernels.polarFourierZerothMoments_summable` — Establishes absolute summability of the Fourier moment series for every real argument, independently of the Bessel identification.
-- `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant commutes with the total coefficient sum even for nonsummable coefficient sequences.
-- `PowerSeries.coefficientSum_X_mul` — The vanishing constant coefficient makes the successor shift valid for the total sum even without convergence.
-- `PowerSeries.coefficientSum_one` — The total coefficient sum of the unit series is one at every field element, independently of an evaluation homomorphism.
+- `PowerSeries.coefficientSum_C_mul` — Multiplication by a constant scales the coefficient sum at any point of convergence.
+- `PowerSeries.coefficientSum_X_mul` — Shifting a convergent coefficient series by one degree scales its sum by the evaluation point.
+- `PowerSeries.coefficientSum_one` — The unit series converges to one at every field element.
 - `PowerSeries.egfCoeff_C_mul` — Extracts a left scalar from a factorial-scaled coefficient over any semiring using centrality of natural casts, without requiring the scalar to commute with the series.
-- `PowerSeries.hasSum_coefficientSum_X_mul` — The successor shift supplies a new convergence witness for multiplication by X rather than just equality of total sums.
+- `PowerSeries.hasSum_coefficientSum_X_mul` — The successor shift supplies a convergence witness for multiplication by X.
 - `PowerSeries.hasSum_coefficientSum_mul` — Transfers formal multiplication to the Cauchy product under explicit norm summability and sum witnesses, without completeness of the coefficient field.
 - `QuantumMechanics.SingleParticle.Continuum.symmetrizedPositionMomentumWedge_eq_rotationDerivative` — Under the Cartesian position and momentum realization hypotheses, the symmetrized local orbital operator is the pointwise derivative of the half-density-weighted inverse rotation, with factor iℏ. This is not a global unitary flow.
 - `PlanarRotation.hasDerivAt_halfDensityPullback_zero` — The half-density pullback has the symmetrized derivative at zero for functions valued in a real normed space.
@@ -1122,7 +1123,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.DensityOperator.expectation_eq_linearMap_trace` — Identifies the canonical trace-class expectation with the ordinary finite-dimensional linear-map trace of ρA, linking general density operators to matrix calculations.
 - `QuantumTheory.pure_eq_iff_exists_phase` — Equality of pure density operators is exactly equivalence of their normalized vector representatives up to a unit-modulus phase, not equality of the vectors.
 - `QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal` — If the Shannon series of the density operator’s eigenvalues in a Hilbert basis sums to S, its von Neumann entropy is finite and equals S. The proof derives trace-classness of the entropy operator, not of the supplied density operator.
-- `QuantumTheory.bddBelow_range_helmholtzFreeEnergy_iff` — For β > 0 the Helmholtz functional on diagonal distributions of finite absolute mean energy is bounded below exactly when the Boltzmann weights are summable.
+- `QuantumTheory.bddBelow_range_helmholtzFreeEnergy_iff` — For β > 0 the real Helmholtz functional on diagonal distributions of finite absolute mean energy and finite Shannon entropy is bounded below exactly when the Boltzmann weights are summable.
 - `QuantumTheory.exists_isLeast_range_helmholtzFreeEnergy_iff` — For β > 0 a diagonal minimum exists exactly when the Gibbs law is normalizable and has finite absolute mean energy; a finite partition sum alone does not ensure attainment.
 - `QuantumTheory.gibbsVariational_helmholtzFreeEnergy_eq_iff_eq_equilibrium` — At positive inverse temperature with summable Boltzmann weights and integrable Gibbs energy, only the normalized Gibbs distribution attains the Helmholtz bound.
 - `QuantumTheory.isTraceClass_heat_of_eventually_log_le` — For heat eigenvalues exp(−βEₙ) in a supplied Hilbert basis indexed by ℕ, the eventual bound βEₙ ≥ p log n with p > 1 implies trace class. The bound is on the scaled energies, counted with multiplicity.
@@ -1198,7 +1199,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Models.HolsteinPrimakoff.commute_of_mem_spinAlgebra` — Distinct sites' entire local Holstein–Primakoff operator algebras commute on algebraic bosonic Fock space, not merely pairs of basic generators or their restrictions to the occupation cap.
 - `Models.HolsteinPrimakoff.spinStateEquiv_single` — Identifies each normalized product-spin basis vector under the finite-site equivalence with its occupation-capped bosonic basis state, fixing the physical embedding in coordinates.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.effectiveMass_eq` — Signed stationary-edge effective mass in terms of the discriminant slope and the Bloch phase, m* = −ℏ² Δ′(E₀)/(a² cos(k₀a)); applies to the supplied smooth band-edge data in physical wave-vector coordinates.
-- `QuantumTheory.Models.KronigPenney.allowedBandEnergy_iff_exists_bloch` — For positive period the finite-domain half-trace condition is exactly the existence of a Bloch representative in the chosen first zone, distinguishing a genuine allowed energy from a point outside the model's window.
+- `QuantumTheory.Models.KronigPenney.allowedBandEnergy_iff_exists_bloch` — In the finite above-barrier window of a regular cell, the half-trace criterion is equivalent to the existence of a Bloch representative in the chosen first zone.
 - `QuantumTheory.Models.KronigPenney.discriminant_eq_closedForm` — Explicit cosine–sine half-trace of the well–barrier transfer matrix in the regular above-barrier finite interval. The nonzero real wave numbers exclude the evanescent and threshold formulas.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals` — Exact finite-ensemble comparison with the model's RA-dressed, bare-same-side Středa candidate: isolates both mean-propagator errors, the connected insertion minus the ladder vertex correction, and the same-side term, without asserting that any residual is small.
 - `QuantumTheory.Models.MassiveDirac.coe_diracFactor_eq_projectorTrace` — The real Dirac factor is exactly the gauge-independent upper-band projector overlap on the Fermi circle for v ≠ 0 and nonzero εF ≥ ∣m∣. This identifies the angular scattering weight rather than a particular lifetime.

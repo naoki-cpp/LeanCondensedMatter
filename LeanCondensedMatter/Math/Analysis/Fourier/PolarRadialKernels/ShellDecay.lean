@@ -73,7 +73,7 @@ theorem eventually_small_polarFourierAngularKernels (s : Finset ℤ) (ε : ℝ) 
   exact (tendsto_zero_iff_norm_tendsto_zero.mp
     (tendsto_polarFourierAngularKernel k.natAbs)).eventually_lt_const hε
 
-/-- Uniform annular cancellation: for every allowed family of radial harmonic coefficients and
+/-- Uniform annular cancellation: for every integrable radial harmonic sum and
 every observation angle, only the radial absolute mass appears in the bound. The radius threshold
 does not depend on the family or its pointwise height. Here the radius is conjugate to momentum
 (the physical radius divided by positive ℏ). -/
@@ -81,13 +81,14 @@ theorem eventually_norm_shell_harmonic_integral_le
     (s : Finset ℤ) {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) :
     ∀ᶠ r : ℝ in atTop, ∀ (b θ : ℝ) (c : ℝ → (ℤ →₀ ℂ))
         (density : ℝ → ℝ), a ≤ b → IntervalIntegrable density volume a b →
+        IntervalIntegrable (fun p => (p : ℂ) * polarFourierSum s (c p) (p * r) θ) volume a b →
         (∀ p ∈ Set.Ioc a b,
           p * (∑ k ∈ s, ‖c p k‖) ≤ density p) →
         ‖∫ p in a..b, (p : ℂ) * polarFourierSum s (c p) (p * r) θ‖ ≤
           ε * ∫ p in a..b, density p := by
   obtain ⟨Z, hZ⟩ := eventually_atTop.1 (eventually_small_polarFourierAngularKernels s ε hε)
   filter_upwards [eventually_ge_atTop (max 0 (Z / a))] with r hr
-  intro b θ c density hab hd hc
+  intro b θ c density hab hd _hi hc
   rw [← intervalIntegral.integral_const_mul]
   apply intervalIntegral.norm_integral_le_of_norm_le hab _ (hd.const_mul ε)
   apply Filter.Eventually.of_forall

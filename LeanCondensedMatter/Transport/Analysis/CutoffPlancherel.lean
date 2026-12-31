@@ -28,7 +28,22 @@ private theorem cutoff_fourier_repr (h R : ℝ) [NeZero h] (hh : h ≠ 0) (hR : 
   intro e F
   let K (k : Fin 2 → ℝ) := Complex.exp (Complex.I * ((dotProduct k (e w) / h : ℝ) : ℂ)) * f k
   have hK : Continuous K := by dsimp [K, dotProduct]; fun_prop
-  change (momentumMeasurePrefactor h : ℂ) * _ = _
+  let B := Metric.closedBall (0 : ℂ) R
+  have _hdisk : Integrable K (volume.restrict (Complex.measurableEquivPi '' B)) :=
+    integrableOn_momentumDisk hK R
+  have he : Continuous e := Complex.basisOneI.equivFun.toContinuousLinearEquiv.continuous
+  have hpull : Integrable (fun z => K (e z)) (volume.restrict B) :=
+    (hK.comp he).continuousOn.integrableOn_compact (isCompact_closedBall _ _)
+  have _hind := (integrable_indicator_iff Metric.isClosed_closedBall.measurableSet).2 hpull
+  have hF : Integrable F := (integrable_indicator_iff Metric.isClosed_closedBall.measurableSet).2
+    ((hf.comp he).continuousOn.integrableOn_compact (isCompact_closedBall _ _))
+  have _hphase : Integrable (fun z : ℂ =>
+      Complex.exp ((↑(-2 * Real.pi * inner ℝ z ((-(2 * Real.pi * h)⁻¹) • w)) : ℂ) *
+        Complex.I) • F z) := by
+    simpa only [Circle.smul_def, Real.fourierChar_apply, mul_neg, neg_mul] using
+      (Real.fourierIntegral_convergent_iff ((-(2 * Real.pi * h)⁻¹) • w)).2 hF
+  rw [finiteCutoffMomentumPolarInverseFourier_eq_integral _ _ (fun p θ => f (polarPoint2D p θ)) _
+    (hf.comp (continuous_polarPoint2D continuous_fst continuous_snd))]
   congr 1
   have hpol := integral_momentumDisk_eq_polar R hR K hK
   simp only [K, ← mul_assoc] at hpol
@@ -61,19 +76,33 @@ theorem integral_norm_sq_finiteCutoffMomentumPolarInverseFourier (h R : ℝ) [Ne
   have hB : MeasurableSet B := Metric.isClosed_closedBall.measurableSet
   have hc : Continuous (fun z => f (e z)) := hf.comp Complex.basisOneI.equivFun.toContinuousLinearEquiv.continuous
   have h1 : Integrable F := (integrable_indicator_iff hB).2 (hc.continuousOn.integrableOn_compact (isCompact_closedBall _ _))
+  have hsq : Integrable (fun z => ‖f (e z)‖^2) (volume.restrict B) :=
+    (hc.norm.pow 2).continuousOn.integrableOn_compact (isCompact_closedBall _ _)
   have h2 : MemLp F 2 := (memLp_indicator_iff_restrict hB.nullMeasurableSet).2 <|
-    (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).2 <|
-      (hc.norm.pow 2).continuousOn.integrableOn_compact (isCompact_closedBall _ _)
+    (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).2 hsq
   have ht (z : ℂ) := cutoff_fourier_repr h R hh hR f hf z
   change ∀ z : ℂ, _ = (momentumMeasurePrefactor h : ℂ) * 𝓕 F ((-(2 * Real.pi * h)⁻¹) • z) at ht
-  constructor
-  · apply (Complex.volume_preserving_equiv_pi.integrable_comp_emb Complex.measurableEquivPi.measurableEmbedding).1
-    simp only [Function.comp_def, ht, norm_mul, mul_pow]
-    have hm : MemLp (𝓕 F) 2 := (memLp_congr_ae (FourierPlancherel.fourier_ae_eq_L2 F h1 h2)).2 (Lp.memLp _)
-    have hs := (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).1 hm
-    exact (hs.comp_smul (R := -(2 * Real.pi * h)⁻¹) (neg_ne_zero.mpr (inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hh)))).const_mul _
+  have hm : MemLp (𝓕 F) 2 := (memLp_congr_ae (FourierPlancherel.fourier_ae_eq_L2 F h1 h2)).2 (Lp.memLp _)
+  have hs := (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).1 hm
+  have hshift := hs.comp_smul (R := -(2 * Real.pi * h)⁻¹)
+    (neg_ne_zero.mpr (inv_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero) hh)))
+  have hscaled := hshift.const_mul (‖(momentumMeasurePrefactor h : ℂ)‖ ^ 2)
+  have hnorm (z : ℂ) : ‖finiteCutoffMomentumPolarInverseFourier h R
+      (fun p θ => f (polarPoint2D p θ)) (Complex.measurableEquivPi z)‖^2 =
+      ‖(momentumMeasurePrefactor h : ℂ)‖ ^ 2 * ‖𝓕 F ((-(2 * Real.pi * h)⁻¹) • z)‖ ^ 2 := by
+    rw [ht, norm_mul, mul_pow]
+  have hpull : Integrable (fun z : ℂ => ‖finiteCutoffMomentumPolarInverseFourier h R
+      (fun p θ => f (polarPoint2D p θ)) (Complex.measurableEquivPi z)‖^2) := by
+    simp only [hnorm]
+    exact hscaled
+  refine ⟨(Complex.volume_preserving_equiv_pi.integrable_comp_emb
+    Complex.measurableEquivPi.measurableEmbedding).1 hpull, ?_⟩
+  have _hdisk : Integrable (fun k => ‖f k‖^2) (volume.restrict (Complex.measurableEquivPi '' B)) :=
+    integrableOn_momentumDisk (hf.norm.pow 2) R
+  have _hind := (integrable_indicator_iff hB).2 hsq
+  have _hF := (memLp_two_iff_integrable_sq_norm h2.aestronglyMeasurable).1 h2
   rw [← Complex.volume_preserving_equiv_pi.integral_comp Complex.measurableEquivPi.measurableEmbedding]
-  simp_rw [ht, norm_mul, mul_pow]
+  simp_rw [hnorm]
   rw [integral_const_mul, Measure.integral_comp_smul (μ := volume) (fun z : ℂ => ‖𝓕 F z‖^2),
     Complex.finrank_real_complex, FourierPlancherel.integral_norm_fourier_sq F h1 h2]
   have heq : (fun z => ‖F z‖^2) = B.indicator (fun z => ‖f (e z)‖^2) := by

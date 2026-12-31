@@ -21,13 +21,6 @@ open scoped ComplexOrder
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The real trace of a finite-dimensional Gibbs operator is strictly positive. -/
-theorem gibbsPartitionFunction_pos [Nontrivial H] [FiniteDimensional ℂ H]
-    (hamiltonian : Observable H) (β : ℝ) :
-    0 < gibbsPartitionFunction hamiltonian β := by
-  let htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
-  exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
-
 /-- The Gibbs entropy bound and its saturation conditions, without a sign restriction on
 the inverse temperature. Both follow from the same diagonal scalar comparison. -/
 theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimensional ℂ H]
@@ -40,7 +33,7 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
     vonNeumannEntropy ρ ≠ ⊤ ∧
       (vonNeumannEntropy ρ).toReal ≤ β * hamiltonian.measurementExpectation ρ + Real.log Z ∧
       ((vonNeumannEntropy ρ).toReal = β * hamiltonian.measurementExpectation ρ + Real.log Z →
-        (∑' a, q a) = Z ∧
+        HasSum q Z ∧
           (∀ a, a.1.1 = q a / Z) ∧ (∀ a, Real.exp (-β * h a) = q a)) := by
   intro d h q Z
   let p : EigenvectorIndex ρ.isTraceClass.isCompact → ℝ := fun a => a.1.1
@@ -56,20 +49,21 @@ theorem vonNeumannEntropy_le_gibbs_and_eq_components [Nontrivial H] [FiniteDimen
   have hp_hasSum : HasSum p 1 := ρ.hasSum_eigenvalues_eq_one
   have hph_hasSum := ρ.hasSum_real_expectation hamiltonian
   rw [← hamiltonian.measurementExpectation_eq_real_expectation ρ] at hph_hasSum
-  have hq : Summable q ∧ ∑' a, q a ≤ Z := by
-    have hGibbs := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
-    have hbound := hGibbs.sum_diagonalExpectationValue_le_traceNorm
-      (gibbsOp_isPositive hamiltonian β) hd
-    rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)] at hbound
-    exact hbound
-  obtain ⟨hsum, hbound⟩ := Real.summable_negMulLog_and_tsum_le_gibbs
-    p q h β Z hp hp_hasSum hph_hasSum.summable hq.1 hq.2 hqpos hZpos hlog
+  have hGibbs := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
+  letI : Finite (EigenvectorIndex ρ.isTraceClass.isCompact) := hd.linearIndependent.finite
+  have hqs : Summable q := Summable.of_finite
+  have hq := hGibbs.sum_diagonalExpectationValue_le_traceNorm
+    (gibbsOp_isPositive hamiltonian β) hd
+  rw [hGibbs.traceNorm_eq_realTrace (gibbsOp_isPositive hamiltonian β)] at hq
+  have hsum : Summable (fun i => Real.negMulLog (p i)) := Summable.of_finite
+  have hbound := (Real.summable_negMulLog_and_tsum_le_gibbs
+    p q h β Z hp hp_hasSum hph_hasSum.summable hqs hq.2 hqpos hZpos hlog).2
   obtain ⟨hfinite, hentropy⟩ := vonNeumannEntropy_ne_top_and_toReal_eq_tsum ρ hsum
   rw [hentropy, ← hph_hasSum.tsum_eq]
   refine ⟨hfinite, hbound, fun heq => ?_⟩
   obtain ⟨htrace, hscalar⟩ := (Real.tsum_negMulLog_eq_gibbs_iff
-    p q h β Z hp hp_hasSum hph_hasSum.summable hq.1 hq.2 hqpos hZpos hlog).mp heq
-  refine ⟨htrace, fun a => (hscalar a).1, fun a => ?_⟩
+    p q h β Z hp hp_hasSum hph_hasSum.summable hqs hq.2 hqpos hZpos hlog).mp heq
+  refine ⟨htrace ▸ hqs.hasSum, fun a => (hscalar a).1, fun a => ?_⟩
   rw [neg_mul, ← (hscalar a).2, neg_neg, Real.exp_log (hqpos a)]
 
 /-- The Gibbs–Klein / Helmholtz free-energy inequality. -/

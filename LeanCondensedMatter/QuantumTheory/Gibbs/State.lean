@@ -97,6 +97,13 @@ noncomputable def gibbsPartitionFunction [FiniteDimensional ℂ H]
   (isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)).realTrace
     (gibbsOp_isPositive hamiltonian β).isSelfAdjoint
 
+/-- The real trace of a finite-dimensional Gibbs operator is strictly positive. -/
+theorem gibbsPartitionFunction_pos [Nontrivial H] [FiniteDimensional ℂ H]
+    (hamiltonian : Observable H) (β : ℝ) :
+    0 < gibbsPartitionFunction hamiltonian β := by
+  let htrace := isTraceClass_of_finiteDimensional (gibbsOp hamiltonian β)
+  exact htrace.realTrace_pos (gibbsOp_isPositive hamiltonian β) (gibbsOp_ne_zero hamiltonian β)
+
 /-- The normalized bounded-Hamiltonian Gibbs density operator. -/
 noncomputable def gibbsState [Nontrivial H] [FiniteDimensional ℂ H]
     (hamiltonian : Observable H) (β : ℝ) : DensityOperator H :=
@@ -170,11 +177,18 @@ theorem gibbsState_expectation_eq_trace_mul_inv [Nontrivial H] [FiniteDimensiona
     (gibbsState hamiltonian β).expectation A =
       finiteDimensionalOperatorTrace (gibbsOp hamiltonian β * A) *
         (finiteDimensionalOperatorTrace (gibbsOp hamiltonian β))⁻¹ := by
+  have _htrace := trace_ne_zero hamiltonian β
+  have _hZ := Complex.ofReal_ne_zero.mpr (gibbsPartitionFunction_pos hamiltonian β).ne'
   rw [DensityOperator.expectation_eq_linearMap_trace]
   change finiteDimensionalOperatorTrace ((gibbsState hamiltonian β).op * A) = _
   rw [gibbsState_op, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_mul_assoc,
     map_smul, smul_eq_mul, finiteDimensionalOperatorTrace_gibbsOp, mul_comm]
   push_cast
   rfl
+where
+  trace_ne_zero (A : Observable H) (t : ℝ) :
+      finiteDimensionalOperatorTrace (gibbsOp A t) ≠ 0 := by
+    rw [finiteDimensionalOperatorTrace_gibbsOp]
+    exact Complex.ofReal_ne_zero.mpr (gibbsPartitionFunction_pos A t).ne'
 
 end QuantumTheory

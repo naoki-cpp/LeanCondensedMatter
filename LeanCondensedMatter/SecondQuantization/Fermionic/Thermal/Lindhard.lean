@@ -35,7 +35,9 @@ theorem staticLindhard_nonpos (σ : Equiv.Perm M) (hβ : 0 ≤ β) :
     staticLindhard ε β μ σ ≤ 0 := by
   let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
   have hf (i : M) : f i = (Real.exp (β * (ε i - μ)) + 1)⁻¹ := by
-    simp [f, Common.thermalOccupation]
+    have _hd := (Common.thermalOccupation_den_ne_zero_iff .fermion β (ε i - μ)).mpr (by simp)
+    exact congrArg Inv.inv (show Real.exp (β * (ε i - μ)) -
+      (Common.Statistics.fermion.zetaInt : ℝ) = Real.exp (β * (ε i - μ)) + 1 by simp)
   have ha (i j : M) (h : ε i ≤ ε j) : f j ≤ f i := by
     rw [hf, hf]
     exact inv_anti₀ (by positivity)
@@ -100,6 +102,12 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
       else ∑ j, Complex.simplePoleFinitePart ((f (σ j) - f j : ℝ) : ℂ)
         (((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) := by
   intro f
+  have _hint : IntervalIntegrable (fun τ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
+      connectedCorrelation (Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β)
+        (imaginaryTimeEvolve ε τ (densityMode σ))
+        (imaginaryTimeEvolve ε 0 (densityMode σ.symm))) MeasureTheory.volume 0 β :=
+    intervalIntegrable_exp_mul_connectedCorrelation ε β μ ν
+      (fun i j => if i = σ j then 1 else 0) (fun i j => if i = σ.symm j then 1 else 0)
   unfold densityMode
   rw [integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode ε β μ ν hphase,
     finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type, freeBilinearZeroModeCovariance,
@@ -116,11 +124,13 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
     rw [Finset.sum_eq_single (σ j)]
     · simp only [Equiv.symm_apply_apply, ↓reduceIte, mul_one, Complex.ofReal_zero, mul_zero, add_zero]
       by_cases he : ε (σ j) = ε j
-      · simp [he, Common.thermalOccupation]
+      · have hocc : Common.thermalOccupation .fermion (fun i => ε i - μ) β (σ j) =
+            Common.thermalOccupation .fermion (fun i => ε i - μ) β j :=
+          congrArg (fun E => Common.thermalOccupation .fermion (fun _ : Unit => E - μ) β ()) he
+        simp [he, hocc]
         ring
       · rw [Complex.simplePoleFinitePart_eq_div _ _ (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr he))]
-        simp [he]
-        ring
+        simp [he, ← neg_div, neg_sub]
     · intro i _ hi
       simp [hi]
     · simp
@@ -132,8 +142,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
         intro h
         exact hn (by simpa using congrArg Complex.im h)
       rw [Complex.simplePoleFinitePart_eq_div _ _ hd, Complex.simplePoleFinitePart_eq_div _ _ hd]
-      simp [f]
-      ring
+      simp [f, ← neg_div, neg_sub]
     · intro i _ hi
       simp [hi]
     · simp

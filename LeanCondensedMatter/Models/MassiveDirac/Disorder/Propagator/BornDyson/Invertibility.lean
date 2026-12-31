@@ -44,10 +44,10 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
     regulator *
       (inner ℂ ψ
         (finiteCutoffContinuumBornSelfEnergyOfRegulator
-          v m probeEnergy regulator disorderStrength hbar pMax ψ)).im ≤ 0 := by
+          v m probeEnergy regulator disorderStrength hbar pMax hregulator ψ)).im ≤ 0 := by
   have hpoint (p : ℝ) :
       regulator * (inner ℂ ψ (pauliGreenOperatorOfRegulator
-        v m p 0 probeEnergy regulator ψ)).im ≤ 0 := by
+        v m p 0 probeEnergy regulator hregulator ψ)).im ≤ 0 := by
     rw [← resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
       v m p 0 probeEnergy regulator hregulator]
     have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
@@ -102,13 +102,32 @@ theorem finiteCutoffContinuumBornDysonDenominator_ne_zero
     · rw [spectralParameter_im]
       exact side.regulator_ne_zero hbroadening
     · intro ψ
-      simpa [spectralParameter_im, finiteCutoffContinuumBornSelfEnergy] using
+      rw [finiteCutoffContinuumBornSelfEnergy_eq_ofRegulator
+        side v m probeEnergy broadening disorderStrength hbar pMax hbroadening]
+      simpa only [spectralParameter_im] using
         finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
           v m probeEnergy (side.regulator broadening) disorderStrength hbar pMax
           (side.regulator_ne_zero hbroadening) hdisorder hpMax ψ
   have hdet : M.det ≠ 0 :=
     isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det M).mp hmatrixUnit)
   simpa only [M, finiteCutoffContinuumBornDysonShiftMatrix_det] using hdet
+
+/-- The common finite-`η` RA denominator product is nonzero whenever the Born-Dyson invertibility
+hypotheses hold. -/
+theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+    (v m p probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+      v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  exact mul_ne_zero
+    (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      hbroadening hdisorder hpMax)
+    (finiteCutoffContinuumBornDysonDenominator_ne_zero
+      .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      hbroadening hdisorder hpMax)
 
 /-- The inverse finite-cutoff Born-Dyson denominator is continuous on the radial momentum axis. -/
 theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
@@ -132,6 +151,21 @@ theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     unfold finiteCutoffContinuumBornDysonDenominator
     fun_prop
   exact hdenContinuous.inv₀ hden
+
+/-- The product of the two regulated radial resolvents is continuous in momentum. -/
+theorem continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
+    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
+    (hpMax : 0 ≤ pMax) :
+    Continuous fun p : ℝ =>
+      (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
+        v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
+  have hn (p : ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+    v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  refine Continuous.inv₀ ?_ hn
+  simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  unfold finiteCutoffContinuumBornDysonDenominator
+  fun_prop
 
 /-- Advanced minus retarded quadratic spectral center, not a band gap.
 It is independent of the radial momentum, even though each Dyson
@@ -223,9 +257,12 @@ theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
   have hd : Continuous D := by
     unfold D finiteCutoffContinuumBornDysonDenominator
     fun_prop
-  have hi : Continuous (fun p => (D p)⁻¹) :=
-    hd.inv₀ fun p => finiteCutoffContinuumBornDysonDenominator_ne_zero
+  have hn (p : Fin 2 → ℝ) : D p ≠ 0 :=
+    finiteCutoffContinuumBornDysonDenominator_ne_zero
       side v m (p 0) (p 1) μ η g hbar pMax hη hg hpMax
+  have hi : Continuous (fun p => bornDysonReciprocal (D p)) := by
+    simp only [bornDysonReciprocal_of_ne_zero (hn _)]
+    exact hd.inv₀ hn
   have hx : Continuous (fun p : Fin 2 → ℝ => ((v * p 0 : ℝ) : ℂ)) :=
     Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 0))
   have hy : Continuous (fun p : Fin 2 → ℝ => ((v * p 1 : ℝ) : ℂ)) :=

@@ -156,6 +156,35 @@ theorem norm_boundedEvolution_sub_le_of_commute
   exact norm_boundedEvolution_apply_sub_le _ (hB.sub hC) t x
 
 open MeasureTheory Set in
+/-- A signed time scale gives an integrable Laplace kernel on the decaying side of the spectrum. -/
+theorem integrableOn_exp_smul_boundedEvolution
+    (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (z : ℂ) (s : ℝ) (hz : 0 < z.im * s) :
+    IntegrableOn (fun t : ℝ => Complex.exp (I * z * ↑(s * t)) • boundedEvolution B (s * t))
+      (Ioi 0) := by
+  refine NormedSpace.integrableOn_of_norm_le_exp_mul _ 1 (-(z.im * s)) (neg_lt_zero.mpr hz)
+    (Continuous.aestronglyMeasurable ?_) ?_
+  · exact (Complex.continuous_exp.comp (by fun_prop)).smul
+      ((boundedEvolution_continuous B).comp (continuous_const.mul continuous_id))
+  intro t _
+  have hu : ‖boundedEvolution B (s * t)‖ ≤ 1 := by
+    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro x
+    rw [boundedEvolution_apply_norm B hB, one_mul]
+  rw [norm_smul, Complex.norm_exp, one_mul]
+  simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, one_mul, mul_zero, sub_zero, zero_sub, zero_add,
+    neg_mul, mul_assoc]
+  exact mul_le_of_le_one_right (Real.exp_pos _).le hu
+
+open MeasureTheory Set in
+/-- Exponential damping makes the bounded evolution integrable in operator norm. -/
+theorem integrableOn_exp_smul_boundedEvolution_Ioi
+    (B : H →L[ℂ] H) (hB : IsSelfAdjoint B) (z : ℂ) (hz : 0 < z.im) :
+    IntegrableOn (fun t : ℝ => Complex.exp (I * z * (t : ℂ)) • boundedEvolution B t)
+      (Ioi 0) := by
+  simpa only [one_mul] using integrableOn_exp_smul_boundedEvolution B hB z 1 (by simpa using hz)
+
+open MeasureTheory Set in
 /-- The upper-half-plane resolvent of a bounded self-adjoint operator is the Laplace integral
 of its exponential evolution in operator norm. This is the specialization of the Banach-algebra
 resolvent integral to the generator `-i B`, with the convention `resolvent B z = (z - B)⁻¹`.
@@ -165,6 +194,7 @@ theorem resolvent_eq_integral_boundedEvolution
     resolvent B z =
       (-I : ℂ) • ∫ t : ℝ in Ioi 0, Complex.exp (I * z * (t : ℂ)) •
         boundedEvolution B t := by
+  have hi := integrableOn_exp_smul_boundedEvolution_Ioi B hB z hz
   let r : ℂˣ := Units.mk0 (-Complex.I) (neg_ne_zero.mpr Complex.I_ne_zero)
   have hz' : (0 : ℝ) < ((-Complex.I) * z).re := by
     simpa [Complex.mul_re] using hz
@@ -182,6 +212,9 @@ theorem resolvent_eq_integral_boundedEvolution
     apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
     intro x
     rw [boundedEvolution_apply_norm B hB t x, one_mul]
+  have _hL : IntegrableOn (fun t : ℝ => Complex.exp (-(-I * z) * (t : ℂ)) •
+      NormedSpace.exp (t • ((-I : ℂ) • B))) (Ioi 0) := by
+    simpa only [hU, neg_mul, neg_neg] using hi
   have hL := NormedSpace.integral_exp_smul_eq_resolvent
     ((-Complex.I) • B) ((-Complex.I) * z) 1 0 hz' hb
   have hscale : ((↑r⁻¹ : ℂ) • resolvent B z) =
@@ -202,13 +235,17 @@ theorem resolvent_eq_integral_boundedEvolution_neg_time
     resolvent B z =
       I • ∫ t : ℝ in Ioi 0, Complex.exp (I * (-z) * (t : ℂ)) •
         boundedEvolution B (-t) := by
+  have hz' : 0 < (-z).im := by simpa using neg_pos.mpr hz
+  have hi := integrableOn_exp_smul_boundedEvolution_Ioi (-B) hB.neg (-z) hz'
   have hneg : resolvent (-B) (-z) = -resolvent B z := by
     simpa [Units.smul_def] using
       (spectrum.units_smul_resolvent (r := (-1 : ℂˣ)) (s := z) (a := B)).symm
   have hU (t : ℝ) : boundedEvolution (-B) t = boundedEvolution B (-t) := by
     simp [boundedEvolution, smul_neg, neg_smul]
-  have h := resolvent_eq_integral_boundedEvolution (-B) hB.neg (-z)
-    (by simpa using neg_pos.mpr hz)
+  have _hi : IntegrableOn (fun t : ℝ =>
+      Complex.exp (I * (-z) * (t : ℂ)) • boundedEvolution B (-t)) (Ioi 0) := by
+    simpa only [hU] using hi
+  have h := resolvent_eq_integral_boundedEvolution (-B) hB.neg (-z) hz'
   simpa only [hneg, hU, neg_smul, neg_inj] using h
 
 end

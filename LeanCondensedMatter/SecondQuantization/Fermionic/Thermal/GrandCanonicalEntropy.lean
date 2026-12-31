@@ -31,18 +31,27 @@ private theorem binaryEntropy_fermiDiracOccupation
         Real.negMulLog (1 - Common.thermalOccupation .fermion ε β i) =
       (β * ε i) * Common.thermalOccupation .fermion ε β i +
         Real.log (1 + Real.exp (-β * ε i)) := by
-  have hden : 1 + Real.exp (-β * ε i) ≠ 0 := by positivity
+  have hpos : 0 < 1 + Real.exp (-β * ε i) := by positivity
+  have hden := hpos.ne'
   have hf : Common.thermalOccupation .fermion ε β i =
       Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) := by
     simp only [Common.thermalOccupation, Common.Statistics.zetaInt_fermion,
       Int.cast_neg, Int.cast_one, sub_neg_eq_add, neg_mul, Real.exp_neg]
     field_simp [Real.exp_ne_zero]
+  have hratio := div_pos (Real.exp_pos (-β * ε i)) hpos
+  have _hfpos : 0 < Common.thermalOccupation .fermion ε β i := hf.symm ▸ hratio
+  have hcomp : 1 - Common.thermalOccupation .fermion ε β i =
+      (1 + Real.exp (-β * ε i))⁻¹ := by
+    rw [hf, one_sub_div hden, add_sub_cancel_right, one_div]
+  have _hcomp : 0 < 1 - Common.thermalOccupation .fermion ε β i :=
+    hcomp.symm ▸ inv_pos.mpr hpos
   have hlog :
       Real.log (1 - Common.thermalOccupation .fermion ε β i) =
         -Real.log (1 + Real.exp (-β * ε i)) := by
-    rw [hf, one_sub_div hden, add_sub_cancel_right, one_div, Real.log_inv]
+    rw [hcomp, Real.log_inv]
   rw [Real.negMulLog, Real.negMulLog, hlog, hf,
     Real.log_div (Real.exp_ne_zero _) hden, Real.log_exp]
+  generalize Real.exp (-β * ε i) / (1 + Real.exp (-β * ε i)) = p
   ring
 
 variable [Fintype Mode]
@@ -53,7 +62,8 @@ local instance instDecidableEqGrandCanonicalEntropy : DecidableEq Mode := Classi
 /-- The free-fermion Gibbs mean energy is the mode-energy sum weighted by Fermi–Dirac occupations. -/
 theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
     (ε : Mode → ℝ) (β : ℝ) :
-    eigenbasisGibbsEnergyExpectation (fermionEnergy ε) β =
+    eigenbasisGibbsEnergyExpectation (fermionEnergy ε) β
+      (eigenbasisGibbsSummable_of_finite _ _) Summable.of_finite =
       ∑ i, ε i * Common.thermalOccupation .fermion ε β i := by
   have hmode (i : Mode) :
       (∑ n : Occupation Mode, if i ∈ n then eigenbasisGibbsProbability (fermionEnergy ε) β n
@@ -62,7 +72,8 @@ theorem eigenbasisGibbsEnergyExpectation_fermionEnergy_eq_sum_fermiDirac
       (Config := Occupation Mode) ε 0), sub_zero, fermionEnergy] using!
       (hasSum_grandCanonicalGibbsProbability_occupation ε β 0
         (eigenbasisGibbsSummable_of_finite _ _) i).tsum_eq
-  rw [eigenbasisGibbsEnergyExpectation, tsum_fintype]
+  unfold eigenbasisGibbsEnergyExpectation
+  rw [tsum_fintype]
   simp_rw [← hmode, Finset.mul_sum]
   rw [Finset.sum_comm (s := Finset.univ (α := Mode))]
   refine Finset.sum_congr rfl fun n _ => ?_
@@ -82,6 +93,8 @@ theorem vonNeumannEntropy_finiteGrandCanonicalGibbs_toReal_eq_sum_fermiDirac
   let K := Common.grandCanonicalEnergy (Config := Occupation Mode) ε μ
   have hΞ : eigenbasisPartitionFunction K β = ∏ i, (1 + Real.exp (-β * (ε i - μ))) :=
     grandCanonicalPartitionFunction_eq_prod ε β μ
+  have _hZ := eigenbasisPartitionFunction_pos K β (eigenbasisGibbsSummable_of_finite K β)
+  have _hprod : 0 < ∏ i, (1 + Real.exp (-β * (ε i - μ))) := hΞ ▸ _hZ
   rw [(vonNeumannEntropy_eigenbasisGibbsDensityOperator
     (EuclideanSpace.basisFun (Occupation Mode) ℂ).toHilbertBasis K β
     (eigenbasisGibbsSummable_of_finite K β) Summable.of_finite).2,

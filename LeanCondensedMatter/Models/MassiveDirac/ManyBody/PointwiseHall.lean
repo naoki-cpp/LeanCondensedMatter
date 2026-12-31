@@ -124,8 +124,11 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
         hbar * ∑ band : TwoBand,
           (probability {if band = .lower then 0 else 1} + probability {0, 1}) *
             cleanBandFockHallDensity band e v m px py hE := by
-    simp [sum_band, bandMode, cleanBandFockHallDensity,
-      twoModeFockHallCleanResponse]
+    simp only [sum_band, bandMode, cleanBandFockHallDensity,
+      twoModeFockHallCleanResponse, div_eq_mul_inv]
+    generalize ((bandEnergy (modeBand 0) v m px py -
+      bandEnergy (modeBand 1) v m px py) ^ 2)⁻¹ = z
+    simp
     ring
   rw [hvalue] at h
   exact h

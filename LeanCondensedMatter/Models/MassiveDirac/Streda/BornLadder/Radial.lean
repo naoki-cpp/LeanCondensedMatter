@@ -123,7 +123,10 @@ theorem angularTraceIntegral_eq_radialCoefficient
   unfold angularTraceIntegral
   have hrr := hIntegrable .retarded .retarded (q • bare)
   have haa := hIntegrable .advanced .advanced (q • bare)
-  rw [hbridge, intervalIntegral.integral_sub (hIntegrable .retarded .advanced (q • dressed))
+  have hra := hIntegrable .retarded .advanced (q • dressed)
+  have _htrace : IntervalIntegrable (fun θ => ra θ - (1 / 2 : ℂ) * (rr θ + aa θ))
+      volume 0 (2 * Real.pi) := hra.sub ((hrr.add haa).const_mul _)
+  rw [hbridge, intervalIntegral.integral_sub hra
     ((hrr.add haa).const_mul (1 / 2 : ℂ)), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_add hrr haa]
   dsimp only [ra, rr, aa, angularTrace, a, b, d]
@@ -152,20 +155,28 @@ private theorem radialCoefficient_symmetry
 
 /-- After radial integration, the finite-`η` ordered `yx` Středa response is the negative of `xy`. -/
 theorem momentumIntegral_yx_eq_neg_xy
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
-    momentumIntegral 1 0 e v m probeEnergy broadening disorderStrength hbar pMax =
-      -momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax := by
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    momentumIntegral 1 0 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax =
+      -momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax := by
   have h p := (radialCoefficient_symmetry e v m p probeEnergy broadening disorderStrength hbar pMax).1
-  simp only [momentumIntegral, radialIntegrand, angularTraceIntegral_eq_radialCoefficient,
-    h, mul_neg, intervalIntegral.integral_neg]
+  unfold momentumIntegral
+  rw [← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp only [radialIntegrand, angularTraceIntegral_eq_radialCoefficient, h, mul_neg]
 
 /-- After radial integration, the two finite-`η` diagonal Středa responses are equal. -/
 theorem momentumIntegral_yy_eq_xx
-    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
-    momentumIntegral 1 1 e v m probeEnergy broadening disorderStrength hbar pMax =
-      momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax := by
+    (e v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
+    momentumIntegral 1 1 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax =
+      momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax := by
   have h p := (radialCoefficient_symmetry e v m p probeEnergy broadening disorderStrength hbar pMax).2
-  simp only [momentumIntegral, radialIntegrand, angularTraceIntegral_eq_radialCoefficient, h]
+  unfold momentumIntegral
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp only [radialIntegrand, angularTraceIntegral_eq_radialCoefficient, h]
 
 end
 

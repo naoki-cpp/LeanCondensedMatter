@@ -28,6 +28,13 @@ theorem prefactor_entrywise_intervalIntegral {𝕜 ι κ : Type*} [RCLike 𝕜]
   have hI : IntervalIntegrable kernel μ a b :=
     ⟨Integrable.of_eval fun i => Integrable.of_eval fun j => (hkernel i j).1,
       Integrable.of_eval fun i => Integrable.of_eval fun j => (hkernel i j).2⟩
+  have hcomp : IntervalIntegrable (fun p => L.toContinuousLinearMap (kernel p)) μ a b :=
+    ⟨L.toContinuousLinearMap.integrable_comp hI.1, L.toContinuousLinearMap.integrable_comp hI.2⟩
+  have hlinear : IntervalIntegrable (fun x => L (kernel x)) μ a b := hcomp
+  have _hf : IntervalIntegrable f μ a b := by simpa only [hpoint] using hlinear
+  have _hkernel := hI.def'.integrable
+  have _hrow (i : ι) := hI.def'.eval i
+  have _hentries (i : ι) (j : κ) := (hkernel i j).def'.integrable
   have heq : (∫ p in a..b, kernel p ∂μ) = fun i j => ∫ p in a..b, kernel p i j ∂μ := by
     funext i j
     simp only [intervalIntegral.intervalIntegral_eq_integral_uIoc, Pi.smul_apply]

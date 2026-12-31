@@ -298,6 +298,8 @@ theorem besselJZero_eq_formalTsum (z : ℂ) :
     Complex.besselJ 0 z =
       ∑' n : ℕ, PowerSeries.coeff n besselFormalJ0 *
         (-(z / 2) ^ 2) ^ n := by
+  have _hformal := summable_besselFormalJ0_eval z
+  have _hseries := summable_regularizedHGFun_zero {(1 : ℂ)} (-(z / 2) ^ 2)
   simpa only [Nat.cast_zero, Nat.zero_add, Nat.cast_one, pow_zero, one_mul,
     besselFormalJ0_coeff_eq_regularizedHGFun] using besselJ_nat_eq_tsum 0 z
 
@@ -309,6 +311,8 @@ theorem besselJOne_eq_formalDerivativeTsum (z : ℂ) :
       (z / 2) * (∑' n : ℕ,
         PowerSeries.coeff n (PowerSeries.derivative besselFormalJ0) *
           (-(z / 2) ^ 2) ^ n) := by
+  have _hformal := summable_besselFormalJ0_derivative_eval z
+  have _hseries := summable_regularizedHGFun_zero {(2 : ℂ)} (-(z / 2) ^ 2)
   simpa [besselFormalJ0_derivative_coeff_eq_regularizedHGFun] using besselJ_nat_eq_tsum 1 z
 
 end
@@ -395,7 +399,7 @@ theorem besselY0Y1_harmonicIdentity (z : ℂ) :
   have hAplus := PowerSeries.hasSum_coefficientSum_add _ _ x hA.hasSum hX2DB
   have hFormal := PowerSeries.hasSum_coefficientSum_sub _ _ x hAplus hXAC
   rw [besselFormalJ0H0H1_harmonicIdentity] at hFormal
-  have hEval : PowerSeries.coefficientSum (1 : ℂ⟦X⟧) x = _ := hFormal.tsum_eq
+  have hEval : PowerSeries.coefficientSum (1 : ℂ⟦X⟧) x hFormal.summable = _ := hFormal.tsum_eq
   rw [PowerSeries.coefficientSum_one] at hEval
   simp only [besselJZero_eq_formalTsum, besselJOne_eq_formalDerivativeTsum,
     besselY0HarmonicCorrection, besselY1HarmonicCorrection,
@@ -407,7 +411,7 @@ theorem besselY0Y1_harmonicIdentity (z : ℂ) :
 cross-product identity for every nonzero complex argument. -/
 theorem besselY0Y1Series_wronskian (z : ℂ) (hz : z ≠ 0) :
     Complex.besselJ 1 z * besselY0Series z -
-      Complex.besselJ 0 z * besselY1Series z =
+      Complex.besselJ 0 z * besselY1Series z hz =
         (((2 / Real.pi : ℝ) : ℂ)) * z⁻¹ := by
   apply mul_left_cancel₀ hz
   unfold besselY0Series besselY1Series

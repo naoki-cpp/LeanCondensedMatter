@@ -228,6 +228,12 @@ theorem integral_unitaryGroup_mem_generator_domain (x : H) (b : ℝ) :
   have hcont : Continuous (fun t : ℝ => unitaryGroupMap U t x) := hU x
   have hshift (s : ℝ) :
       unitaryGroupMap U s (F b) = F (s + b) - F s := by
+    have hcomp : Continuous (fun t => unitaryGroupMap U s (unitaryGroupMap U t x)) :=
+      (unitaryGroupMap U s).continuous.comp hcont
+    have _hm := hcomp.intervalIntegrable (μ := volume) 0 b
+    have _hs : IntervalIntegrable (fun t => unitaryGroupMap U (s + t) x) volume 0 b :=
+      (hcont.comp ((continuous_const (y := s)).add continuous_id)).intervalIntegrable 0 b
+    have _hends := hcont.intervalIntegrable (μ := volume) (s + 0) (s + b)
     dsimp only [F]
     rw [← (unitaryGroupMap U s).intervalIntegral_comp_comm (hcont.intervalIntegrable 0 b)]
     have heq : (fun t : ℝ => unitaryGroupMap U s (unitaryGroupMap U t x)) =
@@ -293,9 +299,12 @@ theorem unitaryGroupGenerator_isSelfAdjoint :
   intro w hw
   let wd : A.adjoint.domain := ⟨w, hw⟩
   let a : H := A.adjoint wd
+  have hc : Continuous (fun s : ℝ => (-I : ℂ) • unitaryGroupMap U s a) :=
+    continuous_const.smul (hU a)
+  have _hi (t : ℝ) := hc.intervalIntegrable (μ := volume) 0 t
   let F (t : ℝ) := w + ∫ s in (0 : ℝ)..t, (-I : ℂ) • unitaryGroupMap U s a
   have hF (t : ℝ) : HasDerivAt F ((-I : ℂ) • unitaryGroupMap U t a) t :=
-    ((continuous_const.smul (hU a)).integral_hasStrictDerivAt 0 t).hasDerivAt.const_add w
+    (hc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add w
   have hvec (t : ℝ) : unitaryGroupMap U t w = F t := by
     apply hdense.eq_of_inner_right ℂ
     intro y hy
@@ -335,7 +344,8 @@ theorem unitaryGroupGenerator_isSelfAdjoint :
     have hc := is_const_of_deriv_eq_zero
       (fun s => (hdiff s).differentiableAt) (fun s => (hdiff s).deriv) t 0
     apply sub_eq_zero.mp
-    simpa [F, unitaryGroupMap_zero] using hc
+    have hzero : F 0 = w := by simp only [F, intervalIntegral.integral_same, add_zero]
+    simpa only [unitaryGroupMap_zero, one_apply_eq_self, hzero, sub_self] using hc
   change w ∈ (unitaryGroupGenerator U).domain
   apply (mem_unitaryGroupGenerator_domain_iff U w).mpr
   change DifferentiableAt ℝ (fun t : ℝ => unitaryGroupMap U t w) 0

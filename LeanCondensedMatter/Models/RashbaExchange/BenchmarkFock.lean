@@ -160,12 +160,15 @@ theorem exists_stationary_fock_response :
       ψ.1 = ((1 + Complex.I)/2) • Common.finiteHilbertBasisState (toLex ((1,0) : Fin 2 × Fin 2)) +
         (-((1 + Complex.I)/2)) • Common.finiteHilbertBasisState (toLex ((1,1) : Fin 2 × Fin 2)) ∧
       IsStationary (freePropagatorGroup many) ρ ∧
-      (∀ ω η : ℝ, 0 < η → channel.infiniteTimeAdiabaticResponse
-        (freePropagatorGroup many) 1 ρ ω η = finiteLehmannTableResponse 1 ω η table) ∧
-      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ 1 1 =
+      (∀ (ω η : ℝ) (hη : 0 < η), channel.infiniteTimeAdiabaticResponse
+        (freePropagatorGroup many) 1 ρ ω η
+        (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag = finiteLehmannTableResponse 1 ω η table) ∧
+      channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ 1 1
+          (adiabaticIntegrable_of_bounded_pos many _ _ _ 1 1 zero_lt_one).lag =
         (3 - Complex.I) / 10 ∧
-      Transport.finiteVolumeConductivityFromVectorPotential ⟨1, by norm_num⟩ 1 1
-        (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ 1 1) =
+      Transport.finiteVolumeConductivityFromVectorPotential ⟨1, by norm_num⟩ 1 1 (Or.inr one_ne_zero)
+        (channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ 1 1
+          (adiabaticIntegrable_of_bounded_pos many _ _ _ 1 1 zero_lt_one).lag) =
         -(2 + Complex.I) / 10 := by
   intro p h many channel
   let ψ : ↥(Metric.sphere (0 : H) 1) := ⟨data.basis (1,0), by
@@ -177,9 +180,11 @@ theorem exists_stationary_fock_response :
       simp)
     1 S 1 0 1 0 ω η hη
   have eqn (ω η : ℝ) (hη : 0 < η) : channel.infiniteTimeAdiabaticResponse
-      (freePropagatorGroup many) 1 ρ ω η = finiteLehmannTableResponse 1 ω η table := by
+      (freePropagatorGroup many) 1 ρ ω η
+        (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag = finiteLehmannTableResponse 1 ω η table := by
     have hh := (resp ω η hη).2
-    change channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ ω η =
+    change channel.infiniteTimeAdiabaticResponse (freePropagatorGroup many) 1 ρ ω η
+        (adiabaticIntegrable_of_bounded_pos many _ _ _ ω η hη).lag =
       finiteLehmannTableResponse 1 ω η (finiteLehmannTableOfEigenbasis one data (F J)
         (F (((1:ℝ):ℂ) • V))) + ρ 0 at hh
     rw [Complex.ofReal_one, one_smul, physicalTable, map_zero, add_zero] at hh

@@ -42,9 +42,9 @@ theorem tendsto_hallComponent
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
-      (fun disorderStrength : ℝ =>
-        (surfaceBoundary e v m probeEnergy disorderStrength hbar pMax).hallComponent 0 1)
-      (nhdsWithin 0 (Set.Ioi 0))
+      (fun W : Set.Ioi (0 : ℝ) =>
+        (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').hallComponent 0 1)
+      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
       (nhds
         (((-2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
           (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
@@ -66,7 +66,8 @@ theorem tendsto_hallComponent
     unfold bastinStredaConductivityNormalization
       bastinStredaTraceConductivityPrefactor
       momentumMeasurePrefactor
-    push_cast
+    rw [← Complex.ofReal_mul]
+    apply congrArg Complex.ofReal
     field_simp [hhbarNe, hden, Real.pi_ne_zero]
     ring
   have hnormalized :=

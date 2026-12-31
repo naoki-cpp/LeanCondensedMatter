@@ -62,15 +62,10 @@ theorem eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
         system data measured source omega eta mn := by
   have hhbar : system.hbar ≠ 0 := ne_of_gt system.hbar_pos
   have hregulator : system.hbar * eta ≠ 0 := mul_ne_zero hhbar heta
-  have _hpole : spectralParameterOfRegulator
-      (data.energy mn.1 + system.hbar * omega) (system.hbar * eta) - (data.energy mn.2 : ℂ) ≠ 0 := by
-    intro he
-    exact hregulator (by simpa [spectralParameterOfRegulator] using congrArg Complex.im he)
+  have hpole := spectralParameterOfRegulator_sub_real_ne_zero
+    (data.energy mn.1 + system.hbar * omega) (system.hbar * eta) (data.energy mn.2) hregulator
   rw [eigenbasisTransitionData, orderedLehmannTransitionData_frequencyTerm_eq_energy
     _ _ _ _ _ _ _ _ _ hhbar]
-  rw [Complex.simplePoleFinitePart_eq_div _ _ (by
-    intro he
-    exact hregulator (by simpa using congrArg Complex.im he))]
   unfold lehmannResolventTerm lehmannResolventFactor
   rw [retardedResolvent, spectralResolvent_retarded_ofRegulator,
     resolvent_spectralParameterOfRegulator_apply_eigenvector _ system.hamiltonian.2
@@ -81,10 +76,9 @@ theorem eigenbasisTransitionData_frequencyTerm_eq_lehmannResolventTerm
         (data.energy mn.1 + system.hbar * omega)
         (system.hbar * eta) - (data.energy mn.2 : ℂ) by
     apply Complex.ext <;> simp; ring]
+  rw [Complex.simplePoleFinitePart_eq_div _ _ hpole]
   simp only [inner_self_eq_norm_sq_to_K, data.basis.orthonormal.norm_eq_one, one_pow,
-    RCLike.ofReal_one, mul_one]
-  push_cast
-  ring
+    RCLike.ofReal_one, mul_one, ← Complex.ofReal_neg, neg_sub, div_eq_mul_inv, mul_assoc]
 
 
 variable [Fintype ι]
@@ -103,7 +97,7 @@ theorem adiabaticFrequencyDomainSusceptibility_eq_finiteLehmannResolventSum
     (omega eta : ℝ) (heta : 0 < eta) :
     adiabaticFrequencyDomainSusceptibility (freePropagatorGroup system) system.hbar
         ((eigenbasisDensityOperator system data).expectation)
-        measured source omega eta =
+        measured source omega eta (adiabaticIntegrable_of_bounded_pos system _ _ _ _ _ heta).integrable =
       finiteLehmannResolventSum system data measured source omega eta := by
   rw [adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
     system data measured source omega eta heta]
@@ -126,10 +120,14 @@ theorem infiniteTimeAdiabaticResponse_eq_lehmannResolvent
     (channel : ResponseChannel H)
     (omega eta : ℝ) (heta : 0 < eta) :
     channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        ((eigenbasisDensityOperator system data).expectation) omega eta =
+        ((eigenbasisDensityOperator system data).expectation) omega eta
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ omega eta heta).lag =
       finiteLehmannResolventResponse system data channel omega eta := by
-  rw [ResponseChannel.infiniteTimeAdiabaticResponse, finiteLehmannResolventResponse,
-    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility,
+  unfold ResponseChannel.infiniteTimeAdiabaticResponse
+  rw [finiteLehmannResolventResponse,
+    infiniteTimeAdiabaticTransform_commutator_eq_susceptibility _ _ _ _ _ _ _
+      (adiabaticIntegrable_of_bounded_pos system (eigenbasisDensityOperator system data).expectation
+        channel.measured channel.source omega eta heta).integrable,
     adiabaticFrequencyDomainSusceptibility_eq_finiteLehmannResolventSum
       system data channel.measured channel.source omega eta heta]
 

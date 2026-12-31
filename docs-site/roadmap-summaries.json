@@ -23,7 +23,7 @@
   "R022": "A compact self-adjoint operator has at most countably many nonzero eigenvalues, each of finite multiplicity. The corresponding eigenvectors span the kernel's orthogonal complement after closure.…",
   "R023": "For compact self-adjoint T, trace class is equivalent to absolute eigenvalue summability with multiplicity. IsTraceClass.hasSum_eigenvalues_realTrace sums the eigenvalues; their absolute values…",
   "R024": "Hilbert–Schmidt membership means ∑ᵢ ‖T eᵢ‖² < ∞ in one, equivalently every, Hilbert basis. The squared norm and pairing innerHS are basis independent on this class. Such operators are compact,…",
-  "R025": "Fredholm.diagonalDet is ∏' i, (1 + coeff i), defined even without convergence. Reindexing by an equivalence needs no summability. Finite support gives a finite product; on a finite Hilbert basis…",
+  "R025": "Fredholm.diagonalDet requires a proof hcoeff of ∑ᵢ |coeff i| < ∞ and returns ∏' i, (1 + coeff i). Reindexing by an equivalence preserves absolute summability. Finite support gives a finite…",
   "R026": "A bounded operator T is trace class exactly when the square root of |T| = (T†T)^(1/2) is Hilbert–Schmidt. The trace norm is the squared Hilbert–Schmidt norm of that square root.",
   "R027": "For trace-class A, construct D(z) = det(I + zA) by an eigenvalue product with algebraic multiplicities, an exterior-power series or a trace-norm limit of finite-rank determinants. For the last…",
   "R028": "In a complex Banach algebra, assume ‖1‖ ≤ 1 and ‖V(t)‖ ≤ M on [0,β]. For fixed λ ∈ ℂ and 0 ≤ t ≤ β, the term bound (‖λ‖Mt)ⁿ/n! gives uniform convergence.",

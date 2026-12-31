@@ -69,7 +69,7 @@ theorem exchangeBond_oneParticleEmbedding [Fintype Mode] (J : ℝ) (twiceSpin : 
         (twiceSpin : ℂ) • create k (annihilate l (oneParticleEmbedding v)) := by
     simp only [spinMinus, spinPlus, Complex.ofReal_one, one_smul, LinearMap.comp_apply,
       annihilate_oneParticleEmbedding, map_smul, deviationFactor_basisState, vacuum,
-      Finsupp.zero_apply, Nat.cast_zero, sub_zero, smul_smul]
+      Finsupp.zero_apply, deviationWeight_of_le (Nat.zero_le _), Nat.cast_zero, sub_zero, smul_smul]
     rw [mul_assoc, sqrt_natCast_mul_self, mul_comm]
   have density : numberOperator i (numberOperator j (oneParticleEmbedding v)) = 0 := by
     change numberOperator i (create j (annihilate j (oneParticleEmbedding v))) = 0

@@ -127,6 +127,20 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurre
 
 /-! ## Reduced longitudinal insertion -/
 
+/-- Longitudinal ladder sum for a scalar rung. The pole is excluded from the
+resummation and assigned zero for use in limits along nonsingular rungs. -/
+def longitudinalLadderFactor (x : ℂ) : ℂ :=
+  if 1 - x ≠ 0 then (1 - x)⁻¹ else 0
+
+/-- Convergence to a nonsingular rung ensures eventual invertibility. -/
+theorem tendsto_longitudinalLadderFactor {ι : Type*} {l : Filter ι} {r : ι → ℂ} {κ : ℂ}
+    (hr : Tendsto r l (nhds κ)) (hk : 1 - κ ≠ 0) :
+    Tendsto (fun i => longitudinalLadderFactor (r i)) l (nhds ((1 - κ)⁻¹)) := by
+  have hd : Tendsto (fun i => 1 - r i) l (nhds (1 - κ)) := tendsto_const_nhds.sub hr
+  have hn := hd.eventually_ne hk
+  apply (hd.inv₀ hk).congr'
+  exact hn.mono fun _ hi => (ite_eq_left hi).symm
+
 /-- Diagonal finite-`η` ladder factor used by reduced crossed current insertions.
 
 This is `(1 - A)⁻¹` for the longitudinal source-`x` rung. It is intentionally separate from the
@@ -134,16 +148,19 @@ full two-component dressed current insertion above.
 -/
 noncomputable def finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
-  (1 - finiteCutoffContinuumBornDysonCurrentRungVector
-    v m probeEnergy broadening disorderStrength hbar pMax 0)⁻¹
+  longitudinalLadderFactor (finiteCutoffContinuumBornDysonCurrentRungVector
+    v m probeEnergy broadening disorderStrength hbar pMax 0)
 
 @[simp]
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor_zero_disorder
     (v m probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor
       v m probeEnergy broadening 0 hbar pMax = 1 := by
-  simp [finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor,
-    finiteCutoffContinuumBornDysonCurrentRungVector]
+  have hzero : finiteCutoffContinuumBornDysonCurrentRungVector
+      v m probeEnergy broadening 0 hbar pMax 0 = 0 := by
+    simp [finiteCutoffContinuumBornDysonCurrentRungVector]
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor, hzero]
+  simp [longitudinalLadderFactor]
 
 end
 

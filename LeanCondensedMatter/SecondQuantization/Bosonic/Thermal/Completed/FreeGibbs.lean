@@ -82,7 +82,7 @@ theorem grandCanonicalPartitionFunction_eq_completedFreeHeatOperator_trace
     let hg : ∀ i, 0 ≤ ε i - μ := fun i =>
       ((mul_pos_iff_of_pos_left hβ).mp
         (((eigenbasisGibbsSummable_grandCanonicalEnergy_iff ε β μ).mp hsum).1 i)).le
-    (Common.grandCanonicalPartitionFunction (Config := Occupation Mode) ε β μ : ℂ) =
+    (Common.grandCanonicalPartitionFunction (Config := Occupation Mode) ε β μ hsum : ℂ) =
       ((completedFreeHeatOperator_isTraceClass_iff (fun i => ε i - μ) β hβ hg).2 hs).trace := by
   intro hs hg
   rw [Common.grandCanonicalPartitionFunction_eq_shifted]

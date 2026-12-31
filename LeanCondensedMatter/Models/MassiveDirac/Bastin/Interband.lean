@@ -75,9 +75,20 @@ noncomputable def targetCenteredInterbandSpectatorCurrentFactor
 open Filter
 
 /-- Fixed target-centered energy-window integral of the interband Bastin Hall pair whose source is
-the opposite band and whose target is `band`. The weight is evaluated at the probe energy. -/
+the opposite band and whose target is `band`. The weight must be integrable over the probe window. -/
 noncomputable def targetCenteredInterbandBastinPairIntegral
-    (band : TwoBand) (e v m px py radius broadening : ℝ) (occupation : ℝ → ℝ) : ℂ :=
+    (band : TwoBand) (e v m px py radius broadening : ℝ) (occupation : ℝ → ℝ)
+    (hi : IntervalIntegrable (fun offset => (occupation (bandEnergy band v m px py + offset) : ℂ))
+      MeasureTheory.volume (-radius) radius) : ℂ :=
+  have _hpair : IntervalIntegrable (fun offset =>
+      (occupation (bandEnergy band v m px py + offset) : ℂ) *
+        bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
+          (bandEnergy band v m px py + offset) broadening)
+      MeasureTheory.volume (-radius) radius :=
+    intervalIntegrable_weighted_scalarBastinBandPairContribution_targetCentered
+      (bandEnergy (oppositeBand band) v m px py) (bandEnergy band v m px py)
+      broadening _ _ (bandCurrentBlockTrace 0 1 band (oppositeBand band) e v m px py)
+      (bandCurrentBlockTrace 1 0 band (oppositeBand band) e v m px py) _ hi
   ∫ offset in -radius..radius,
     (occupation (bandEnergy band v m px py + offset) : ℂ) *
       bastinBandPairContribution 0 1 (oppositeBand band) band e v m px py
@@ -92,13 +103,21 @@ theorem tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature
     (hradius : radius < |interbandEnergyGap band v m px py|)
     (hoccupation : ContinuousOn occupation
       (Set.Icc (bandEnergy band v m px py - radius) (bandEnergy band v m px py + radius))) :
+    have hi : IntervalIntegrable (fun offset => (occupation (bandEnergy band v m px py + offset) : ℂ))
+        MeasureTheory.volume (-radius) radius := by
+      apply ContinuousOn.intervalIntegrable_of_Icc (by linarith : -radius ≤ radius)
+      apply Complex.continuous_ofReal.comp_continuousOn
+      refine hoccupation.comp (continuous_const.add continuous_id).continuousOn ?_
+      intro offset hoffset
+      exact ⟨by linarith [hoffset.1], by linarith [hoffset.2]⟩
     Tendsto
       (fun broadening : ℝ =>
         (targetCenteredInterbandBastinPairIntegral
-          band e v m px py radius broadening occupation).re)
+          band e v m px py radius broadening occupation hi).re)
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-2 * Real.pi * (e ^ 2 * berryCurvature band v m px py) *
         occupation (bandEnergy band v m px py))) := by
+  intro hi
   have hE : energy v m px py ≠ 0 := by
     intro h
     have hgap := hradiusPos.trans hradius

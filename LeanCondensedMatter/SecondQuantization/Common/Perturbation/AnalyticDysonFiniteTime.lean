@@ -53,13 +53,30 @@ private theorem finiteComplexGibbsLagKernel_eq_trace (K : H →L[ℂ] H) (β hba
   rw [hB, map_sub]
   ring
 
+/-- On each finite window the complex Gibbs lag is continuous in time, even away
+from self-adjoint Hamiltonians. This uses no bound as the observation time grows. -/
+private theorem intervalIntegrable_finiteComplexGibbsLagKernel
+    (K : H →L[ℂ] H) (β hbar : ℝ) (hhbar : hbar ≠ 0)
+    (channel : ResponseChannel H) (ω η T : ℝ) :
+    IntervalIntegrable (fun t => adiabaticFrequencyPhase ω η t *
+      finiteComplexGibbsLagKernel K β hbar hhbar channel t) MeasureTheory.volume 0 T := by
+  apply intervalIntegrable_adiabaticFrequencyPhase_mul
+  apply Continuous.intervalIntegrable
+  letI : NormedAlgebra ℚ (H →L[ℂ] H) := NormedAlgebra.restrictScalars ℚ ℂ _
+  have he : Continuous (NormedSpace.exp : (H →L[ℂ] H) → H →L[ℂ] H) := NormedSpace.exp_continuous
+  have hf := (finiteComplexGibbsFunctional K β).continuous
+  change Continuous (fun t => finiteComplexGibbsLagKernel K β hbar hhbar channel t)
+  simp_rw [finiteComplexGibbsLagKernel_eq_trace]
+  fun_prop
+
 /-- The analytic continuation in coupling of the finite-time adiabatic
 response, with a separate normalized contact expectation. The physical
 interpretation below uses a nonnegative observation time and the
 self-adjoint system's positive Planck constant. -/
 def finiteComplexGibbsAdiabaticResponse (K : H →L[ℂ] H) (β hbar : ℝ) (hhbar : hbar ≠ 0)
     (channel : ResponseChannel H) (ω η T : ℝ) : ℂ :=
-  finiteTimeAdiabaticTransform (finiteComplexGibbsLagKernel K β hbar hhbar channel) ω η T +
+  finiteTimeAdiabaticTransform (finiteComplexGibbsLagKernel K β hbar hhbar channel) ω η T
+      (intervalIntegrable_finiteComplexGibbsLagKernel K β hbar hhbar channel ω η T) +
     finiteComplexGibbsFunctional K β channel.observableVariation
 
 omit [FiniteDimensional ℂ H] in
@@ -119,7 +136,7 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
   let tr : Op →L[ℂ] ℂ := finiteDimensionalOperatorTrace
   let Wc : Op →L[ℂ] C(I, Op) := timeSmulCLM (ContinuousMap.const I 1)
   let F (z : ℂ) : C(I, ℂ) :=
-    ((Complex.I / (hbar : ℂ)) * (tr (W z))⁻¹) •
+    ((Complex.I / (hbar : ℂ)) * gibbsGermWeight (tr (W z))) •
       (tr.compLeftContinuous ℂ I) (Wc (W z) * (O z * B - B * O z))
   have hJ : AnalyticAt ℂ (fun z => j (K z)) 0 := (j.analyticAt _).comp hK
   have hG : AnalyticAt ℂ G 0 := (NormedSpace.exp_analytic _).comp hJ
@@ -133,13 +150,14 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
   have hF : AnalyticAt ℂ F 0 := by
     have hWO : AnalyticAt ℂ (fun z => Wc (W z) * (O z * B - B * O z)) 0 :=
       ((Wc.analyticAt _).comp hW).mul ((hO.mul analyticAt_const).sub (analyticAt_const.mul hO))
-    have hn : AnalyticAt ℂ (fun z => (tr (W z))⁻¹) 0 := ((tr.analyticAt _).comp hW).inv hZ
+    have hn : AnalyticAt ℂ (fun z => gibbsGermWeight (tr (W z))) 0 :=
+      analyticAt_gibbsGermWeight ((tr.analyticAt _).comp hW) hZ
     have hphase : AnalyticAt ℂ (fun _ : ℂ => Complex.I / (hbar : ℂ)) 0 := analyticAt_const
     exact (hphase.fun_mul hn).fun_smul
       (((tr.compLeftContinuous ℂ I).analyticAt _).comp hWO)
   have hMatch (z : ℂ) (t : I) : F z t = finiteComplexGibbsLagKernel (K z) β hbar hhbar channel t := by
-    rw [finiteComplexGibbsLagKernel_eq_trace, finiteComplexGibbsFunctional_apply]
-    change ((Complex.I / (hbar : ℂ)) * (tr (W z))⁻¹) *
+    rw [finiteComplexGibbsLagKernel_eq_trace, finiteComplexGibbsFunctional_apply_germ]
+    change ((Complex.I / (hbar : ℂ)) * gibbsGermWeight (tr (W z))) *
       tr ((Wc (W z)) t *
         ((G z t * A t * R z t) * B t - B t * (G z t * A t * R z t))) = _
     have hWc : Wc (W z) t = W z := by
@@ -153,13 +171,17 @@ theorem analyticAt_and_coeff_finiteComplexGibbsAdiabaticResponse
           change NormedSpace.exp (-(c t • K z)) = NormedSpace.exp ((-c t) • K z)
           rw [neg_smul]
     rw [hWc, hG', hR']
-    change ((Complex.I / (hbar : ℂ)) * (tr (W z))⁻¹) *
+    change ((Complex.I / (hbar : ℂ)) * gibbsGermWeight (tr (W z))) *
       tr (W z * ((NormedSpace.exp (c t • K z) * channel.measured *
         NormedSpace.exp ((-c t) • K z)) * channel.source - channel.source *
         (NormedSpace.exp (c t • K z) * channel.measured * NormedSpace.exp ((-c t) • K z)))) = _
     simp only [c, ContinuousMap.coe_mk, tr, W]
     ring
   have hw : Continuous (adiabaticFrequencyPhase ω η) := by unfold adiabaticFrequencyPhase; fun_prop
+  have _hint := PowerSeries.intervalIntegrable_of_continuousMap hT _ hw
+    (fun z => finiteComplexGibbsLagKernel (K z) β hbar hhbar channel) F hMatch
+  have _hcoef := PowerSeries.intervalIntegrable_taylorSeries_coeff hT _ hw
+    (fun z => finiteComplexGibbsLagKernel (K z) β hbar hhbar channel) F hF hMatch n
   have hi := PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral hT _ hw _ F hF hMatch n
   have hc : AnalyticAt ℂ
       (fun z => finiteComplexGibbsFunctional (K z) β channel.observableVariation) 0 :=
@@ -191,16 +213,20 @@ theorem finiteComplexGibbsAdiabaticResponse_eq_finiteTimeAdiabaticResponse
     (ω η : ℝ) {T : ℝ} (hT : 0 ≤ T) :
     finiteComplexGibbsAdiabaticResponse system.hamiltonian.1 β system.hbar system.hbar_pos.ne' channel ω η T =
       channel.finiteTimeAdiabaticResponse (freePropagatorGroup system) system.hbar
-        (gibbsState system.hamiltonian β).expectation ω η T := by
+        (gibbsState system.hamiltonian β).expectation ω η T
+        (intervalIntegrable_finiteTimeRetardedIntegrand system _ _ _ ω η T hT) := by
   let U := freePropagatorGroup system
   let ρ := (gibbsState system.hamiltonian β).expectation
   have hC : finiteComplexGibbsFunctional system.hamiltonian.1 β channel.observableVariation =
       ρ channel.observableVariation := by
     rw [finiteComplexGibbsFunctional_eq_gibbs_expectation]
+  have hi := intervalIntegrable_finiteComplexGibbsLagKernel system.hamiltonian.1
+    β system.hbar system.hbar_pos.ne' channel ω η T
+  have hc := intervalIntegrable_finiteTimeCommutatorIntegrand system ρ channel.measured channel.source ω η T
   have hLag : finiteTimeAdiabaticTransform
-      (finiteComplexGibbsLagKernel system.hamiltonian.1 β system.hbar system.hbar_pos.ne' channel) ω η T =
+      (finiteComplexGibbsLagKernel system.hamiltonian.1 β system.hbar system.hbar_pos.ne' channel) ω η T hi =
       finiteTimeAdiabaticTransform
-        (fun t => commutatorSusceptibility U system.hbar ρ channel.measured channel.source t 0) ω η T := by
+        (fun t => commutatorSusceptibility U system.hbar ρ channel.measured channel.source t 0) ω η T hc := by
     unfold finiteTimeAdiabaticTransform
     apply intervalIntegral.integral_congr
     intro t ht
@@ -213,7 +239,7 @@ theorem finiteComplexGibbsAdiabaticResponse_eq_finiteTimeAdiabaticResponse
   calc
     _ = _ + _ := congrArg₂ (· + ·) hLag hC
     _ = _ := (channel.finiteTimeAdiabaticResponse_eq_stationaryLag U system.hbar ρ
-      (isStationary_finiteGibbs system β) ω η hT).symm
+      (isStationary_finiteGibbs system β) ω η hT hc).symm
 
 /-- At a physical Hamiltonian the compact part and the shifted half-line tail
 reassemble the adiabatic response at the same positive rate. Only the
@@ -227,8 +253,9 @@ theorem finiteComplexGibbsAdiabaticResponse_add_shiftedTail
       adiabaticFrequencyPhase ω η T *
         ResponseChannel.infiniteTimeAdiabaticResponse
           (ResponseChannel.fixed (heisenbergEvolution U T channel.measured) channel.source)
-          U system.hbar ρ ω η =
-      channel.infiniteTimeAdiabaticResponse U system.hbar ρ ω η := by
+          U system.hbar ρ ω η (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag =
+      channel.infiniteTimeAdiabaticResponse U system.hbar ρ ω η
+        (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag := by
   dsimp only
   rw [finiteComplexGibbsAdiabaticResponse_eq_finiteTimeAdiabaticResponse system β channel ω η hT]
   exact channel.finiteTimeAdiabaticResponse_add_shiftedTail system _

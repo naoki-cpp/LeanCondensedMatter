@@ -62,6 +62,11 @@ variable {Ω : Type*} [Fintype Ω]
 def orbitalKineticEnergy (X : Ω → ComplexOrbitalMatrix) : ℝ :=
   ∑ p, ∑ i, ∑ j, Complex.normSq (X p i j)
 
+theorem orbitalKineticEnergy_nonneg (X : Ω → ComplexOrbitalMatrix) :
+    0 ≤ orbitalKineticEnergy X :=
+  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    Finset.sum_nonneg fun _ _ => Complex.normSq_nonneg _
+
 private theorem orderedDiffProduct (b x : Ω → ℂ) (hb : ∑ p, b p = 0) :
     ∑ p, ∑ q, (b q - b p) * (x q - x p) =
       2 * (Fintype.card Ω : ℂ) * ∑ p, b p * x p := by
@@ -130,6 +135,7 @@ theorem angularTraceMoment_sq_le_of_centered [Nonempty Ω] (B X : Ω → Complex
 theorem norm_matrixEntry_le_sqrt_orbitalKineticEnergy
     (X : Ω → ComplexOrbitalMatrix) (p : Ω) (i j : Fin 3) :
     ‖X p i j‖ ≤ Real.sqrt (orbitalKineticEnergy X) := by
+  have _he := orbitalKineticEnergy_nonneg X
   apply Real.le_sqrt_of_sq_le
   rw [← Complex.normSq_eq_norm_sq]
   calc
@@ -247,6 +253,10 @@ theorem angularSpread_integral_le_energy_drop (ℏ : ℝ) [_hbar_ne : NeZero ℏ
   have hc (p : Ω) (i j : Fin 3) : ContinuousOn (fun s => ρ s p i j) (Set.uIcc a b) := by
     rw [Set.uIcc_of_le hab]
     exact fun t ht => (hρ t ht p i j).continuousAt.continuousWithinAt
+  have _hD : IntervalIntegrable (fun s => orbitalAngularDissipation data (ρ s)) MeasureTheory.volume a b := by
+    unfold orbitalAngularDissipation
+    apply ContinuousOn.intervalIntegrable
+    fun_prop (disch := assumption)
   rw [← integral_orbitalAngularDissipation ℏ data hK H hH ρ hab hρ,
     ← intervalIntegral.integral_const_mul]
   unfold orbitalAngularDissipation

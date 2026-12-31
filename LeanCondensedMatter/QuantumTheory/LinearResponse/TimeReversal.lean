@@ -3,7 +3,7 @@ import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaws
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.Antiunitary
 
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Response.RetardedSusceptibility
-import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching
+import LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.Integrability
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
@@ -180,24 +180,41 @@ theorem commutatorSusceptibility_reverse (m : M) (i j : d) (t : ℝ) :
   rw [(data.system_hbar m).trans (data.system_hbar (data.reverse m)).symm,
     data.observable_commutator_reverse m i j t, mul_left_comm]
 
-/-- Signed reciprocity of the susceptibility as a transform identity.
-Equality of the integrals alone does not assert convergence. -/
+private theorem integral_eq_mul_of_pointwise {f g : ℝ → ℂ} (c : ℂ)
+    (_hf : Integrable f) (hg : Integrable g) (heq : ∀ t, f t = c * g t) :
+    (∫ t, f t) = c * ∫ t, g t := by
+  have hsigned := hg.const_mul c
+  rw [← integral_const_mul]
+  exact integral_congr_ae (Filter.Eventually.of_forall heq)
+
+/-- Signed reciprocity of the switched susceptibility at positive rate.
+Both transforms converge by bounded free dynamics. -/
 theorem adiabaticFrequencyDomainSusceptibility_reverse
-    (m : M) (i j : d) (ω η : ℝ) :
+    (m : M) (i j : d) (ω η : ℝ) (hη : 0 < η) :
     adiabaticFrequencyDomainSusceptibility
       (freePropagatorGroup (data.system m)) (data.system m).hbar
       (data.density m).expectation
-      (data.observable m i).1 (data.observable m j).1 ω η =
+      (data.observable m i).1 (data.observable m j).1 ω η
+      (adiabaticIntegrable_of_bounded_pos (data.system m) _ _ _ _ _ hη).integrable =
     ((data.parity i * data.parity j : ℝ) : ℂ) *
       adiabaticFrequencyDomainSusceptibility
         (freePropagatorGroup (data.system (data.reverse m)))
         (data.system (data.reverse m)).hbar
         (data.density (data.reverse m)).expectation
-        (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 ω η := by
-  unfold adiabaticFrequencyDomainSusceptibility
-  rw [← integral_const_mul]
-  congr 1
-  funext t
+        (data.observable (data.reverse m) j).1 (data.observable (data.reverse m) i).1 ω η
+        (adiabaticIntegrable_of_bounded_pos (data.system (data.reverse m)) _ _ _ _ _ hη).integrable := by
+  have hforward : Integrable (fun τ => adiabaticFrequencySusceptibilityIntegrand
+      (freePropagatorGroup (data.system m)) (data.system m).hbar
+      (data.density m).expectation (data.observable m i).1 (data.observable m j).1 ω η τ) :=
+    (adiabaticIntegrable_of_bounded_pos (data.system m) _ _ _ _ _ hη).integrable
+  have hreverse : Integrable (fun τ => adiabaticFrequencySusceptibilityIntegrand
+      (freePropagatorGroup (data.system (data.reverse m))) (data.system (data.reverse m)).hbar
+      (data.density (data.reverse m)).expectation (data.observable (data.reverse m) j).1
+      (data.observable (data.reverse m) i).1 ω η τ) :=
+    (adiabaticIntegrable_of_bounded_pos (data.system (data.reverse m)) _ _ _ _ _ hη).integrable
+  refine integral_eq_mul_of_pointwise ((data.parity i * data.parity j : ℝ) : ℂ)
+    hforward hreverse ?_
+  intro t
   rcases lt_or_ge t 0 with ht | ht
   · simp [ht]
   · simp only [adiabaticFrequencySusceptibilityIntegrand,

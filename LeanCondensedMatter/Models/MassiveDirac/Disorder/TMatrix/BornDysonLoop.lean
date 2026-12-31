@@ -37,7 +37,11 @@ API. -/
 theorem finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax : ℝ)
-    (i j : Fin 2) :
+    (i j : Fin 2)
+    (_hi : IntervalIntegrable
+      (fun p : ℝ => finiteCutoffContinuumBornDysonRadialGreenEntryKernel
+        side v m probeEnergy broadening disorderStrength hbar pMax 0 p i j)
+      MeasureTheory.volume 0 pMax) :
     finiteCutoffContinuumBornDysonGreenLoopMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax i j =
       (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
@@ -48,25 +52,31 @@ theorem finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral
     finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq]
   exact
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_apply_eq_entryKernel_integral
-      side v m probeEnergy broadening disorderStrength hbar pMax 0 i j
+      side v m probeEnergy broadening disorderStrength hbar pMax 0 i j _hi
 
 private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius
     (side : SpectralSide)
-    (v m probeEnergy broadening hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax p : ℝ) (i j : Fin 2) :
+    (v m probeEnergy broadening hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax p : ℝ) (i j : Fin 2)
+    (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornDysonRadialGreenEntryKernel
         side v m probeEnergy broadening 0 hbar pMax 0 p i j =
       ((2 * Real.pi : ℝ) : ℂ) *
         ((continuumBornRadialIntegrandOfRegulator
-              .scalar v m probeEnergy (side.regulator broadening) p • (1 : Matrix2) +
+              .scalar v m probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening) p • (1 : Matrix2) +
             continuumBornRadialIntegrandOfRegulator
-              .z v m probeEnergy (side.regulator broadening) p • sigmaZ) i j) := by
+              .z v m probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening) p • sigmaZ) i j) := by
+  have _hclean : pauliGreenDenominatorOfRegulator v m p 0 probeEnergy (side.regulator broadening) ≠ 0 :=
+    pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy _ (side.regulator_ne_zero hbroadening)
+  have _hd : finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy broadening 0 hbar pMax ≠ 0 := by
+    rw [finiteCutoffContinuumBornDysonDenominator_zero_disorder]
+    exact _hclean
   fin_cases i <;> fin_cases j <;>
     simp [finiteCutoffContinuumBornDysonRadialGreenEntryKernel,
       finiteCutoffContinuumBornDysonRadialPauliData,
       polarFourierZerothAngularKernel_zero, polarFourierFirstCosineAngularKernel_zero,
       finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
       finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
-      finiteCutoffContinuumBornDysonDenominator_zero_disorder,
+      finiteCutoffContinuumBornDysonDenominator_zero_disorder, bornDysonReciprocal_of_ne_zero _hclean,
       finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder,
       continuumBornRadialIntegrandOfRegulator, bornSelfEnergyChannelWeightOfRegulator,
       InternalSpace.pauliAxisComponent, spectralParameter, pauliGreenDenominator,
@@ -84,7 +94,7 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
           side v m probeEnergy broadening 0 hbar pMax) =
       (((fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)) •
         finiteCutoffContinuumBornGreenIntegralOfRegulator
-          v m probeEnergy (side.regulator broadening) pMax := by
+          v m probeEnergy (side.regulator broadening) pMax (side.regulator_ne_zero hbroadening) := by
   have hregulator := side.regulator_ne_zero hbroadening
   rw [finiteCutoffContinuumBornGreenIntegralOfRegulator_eq _ _ _ _ _ hregulator,
     ← map_one (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)),
@@ -95,8 +105,29 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
       channel v m probeEnergy (side.regulator broadening) hregulator).intervalIntegrable
         (μ := MeasureTheory.volume) 0 pMax
   funext i j
-  rw [finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral]
-  simp_rw [finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius]
+  have _hi : IntervalIntegrable
+      (fun p : ℝ => finiteCutoffContinuumBornDysonRadialGreenEntryKernel
+        side v m probeEnergy broadening 0 hbar pMax 0 p i j) MeasureTheory.volume 0 pMax := by
+    simp_rw [finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius
+      side v m probeEnergy broadening hbar pMax _ i j hbroadening]
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    exact (((hchannel .scalar).mul_const _).add ((hchannel .z).mul_const _)).const_mul _
+  have _hangular := _hi.congr fun {p} _ =>
+    finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius
+      side v m probeEnergy broadening hbar pMax p i j hbroadening
+  have _hsum := ((hchannel .scalar).mul_const ((1 : Matrix2) i j)).add
+    ((hchannel .z).mul_const (sigmaZ i j))
+  have _hscaled : IntervalIntegrable
+      (fun p : ℝ => ((2 * Real.pi : ℝ) : ℂ) *
+        (continuumBornRadialIntegrandOfRegulator .scalar v m probeEnergy
+            (side.regulator broadening) hregulator p * (1 : Matrix2) i j +
+         continuumBornRadialIntegrandOfRegulator .z v m probeEnergy
+            (side.regulator broadening) hregulator p * sigmaZ i j))
+      MeasureTheory.volume 0 pMax := _hsum.const_mul _
+  rw [finiteCutoffContinuumBornDysonGreenLoopMatrix_apply_eq_radial_integral
+    side v m probeEnergy broadening 0 hbar pMax i j _hi]
+  simp_rw [finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disorder_zero_radius
+    side v m probeEnergy broadening hbar pMax _ i j hbroadening]
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   rw [intervalIntegral.integral_const_mul,
     intervalIntegral.integral_add ((hchannel .scalar).mul_const _) ((hchannel .z).mul_const _),
@@ -118,7 +149,8 @@ theorem quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfReg
           (finiteCutoffContinuumBornDysonGreenLoopMatrix
             side v m probeEnergy broadening 0 hbar pMax) =
       finiteCutoffContinuumBornSelfEnergyOfRegulator
-        v m probeEnergy (side.regulator broadening) (impurityDensity * impurityStrength ^ 2) hbar pMax := by
+        v m probeEnergy (side.regulator broadening) (impurityDensity * impurityStrength ^ 2) hbar pMax
+          (side.regulator_ne_zero hbroadening) := by
   rw [matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq
     side v m probeEnergy broadening hbar pMax hbroadening]
   rw [finiteCutoffContinuumBornSelfEnergyOfRegulator, smul_smul, ← Complex.ofReal_mul]

@@ -23,18 +23,18 @@ abbrev PauliOperator := EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ 
 def polarPauliOperator (a b d : ℂ) (θ : ℝ) : PauliOperator :=
   (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) (polarPauliMatrix a b d θ)
 
-/-- Polar substitution in the in-plane numerator with a shared complex denominator. -/
+/-- Polar substitution for Pauli coefficients with a common complex factor. -/
 theorem toEuclideanCLM_eq_polarPauliOperator
-    (denominator energy mass : ℂ) (v p θ : ℝ) :
+    (factor energy mass : ℂ) (v p θ : ℝ) :
     (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
-        ((denominator⁻¹ * energy) • (1 : PauliMatrix) +
-          (denominator⁻¹ * ((v * (p * Real.cos θ) : ℝ) : ℂ)) • pauliX +
-          (denominator⁻¹ * ((v * (p * Real.sin θ) : ℝ) : ℂ)) • pauliY +
-          (denominator⁻¹ * mass) • pauliZ) =
+        ((factor * energy) • (1 : PauliMatrix) +
+          (factor * ((v * (p * Real.cos θ) : ℝ) : ℂ)) • pauliX +
+          (factor * ((v * (p * Real.sin θ) : ℝ) : ℂ)) • pauliY +
+          (factor * mass) • pauliZ) =
       polarPauliOperator
-        (denominator⁻¹ * energy)
-        (denominator⁻¹ * ((v * p : ℝ) : ℂ))
-        (denominator⁻¹ * mass) θ := by
+        (factor * energy)
+        (factor * ((v * p : ℝ) : ℂ))
+        (factor * mass) θ := by
   unfold polarPauliOperator
   apply congrArg (Matrix.toEuclideanCLM : PauliMatrix ≃⋆ₐ[ℂ] PauliOperator)
   unfold polarPauliMatrix

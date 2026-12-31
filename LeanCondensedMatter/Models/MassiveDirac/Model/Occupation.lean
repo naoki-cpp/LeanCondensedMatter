@@ -34,12 +34,12 @@ metallic Fermi radius, including the empty occupied interval at the band edge. -
 theorem upperBand_radialOccupiedRegion_inter_nonneg
     (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
     occupiedRegion (radialBandEnergy v m) fermiEnergy .upper ∩ Set.Ici 0 =
-      Set.Iio (metallicFermiRadius v m fermiEnergy hv) ∩ Set.Ici 0 := by
+      Set.Iio (metallicFermiRadius v m fermiEnergy hv hmF) ∩ Set.Ici 0 := by
   apply occupiedRegion_inter_eq_Iio_inter_of_strictMonoOn
   · intro p hp q hq hpq
     change bandEnergy .upper v m p 0 < bandEnergy .upper v m q 0
     simpa only [bandEnergy_upper] using (strictMonoOn_energy_radial v m hv) hp hq hpq
-  · exact metallicFermiRadius_nonneg v m fermiEnergy hv
+  · exact metallicFermiRadius_nonneg v m fermiEnergy hv hmF
   · simpa only [radialBandEnergy, bandEnergy_upper] using
       energy_metallicFermiRadius v m fermiEnergy hv hmF
 
@@ -48,13 +48,13 @@ is the singleton containing the explicit Fermi radius. -/
 theorem upperBand_radialFermiSurface_inter_nonneg
     (v m fermiEnergy : ℝ) (hv : v ≠ 0) (hmF : |m| ≤ fermiEnergy) :
     fermiSurface (radialBandEnergy v m) fermiEnergy .upper ∩ Set.Ici 0 =
-      {metallicFermiRadius v m fermiEnergy hv} := by
+      {metallicFermiRadius v m fermiEnergy hv hmF} := by
   apply fermiSurface_inter_eq_singleton_of_injOn
   · intro p hp q hq heq
     apply (strictMonoOn_energy_radial v m hv).injOn hp hq
     change bandEnergy .upper v m p 0 = bandEnergy .upper v m q 0 at heq
     simpa only [bandEnergy_upper] using heq
-  · exact metallicFermiRadius_nonneg v m fermiEnergy hv
+  · exact metallicFermiRadius_nonneg v m fermiEnergy hv hmF
   · simpa only [radialBandEnergy, bandEnergy_upper] using
       energy_metallicFermiRadius v m fermiEnergy hv hmF
 

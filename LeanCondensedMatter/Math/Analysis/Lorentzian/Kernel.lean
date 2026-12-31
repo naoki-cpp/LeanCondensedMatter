@@ -41,15 +41,12 @@ def spectralKernel (offset broadening : ℝ) : ℝ :=
   if broadening = 0 then 0 else broadening / (broadening ^ 2 + offset ^ 2)
 
 /-- The sum of the two oppositely detuned Laplace denominators is twice the
-real Lorentzian. Both sides use the same totalized inverse convention. -/
+real Lorentzian at a nonzero rate. -/
 theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
-    (offset rate : ℝ) :
+    (offset rate : ℝ) (hr : rate ≠ 0) :
     ((rate : ℂ) + Complex.I * (offset : ℂ))⁻¹ +
       ((rate : ℂ) - Complex.I * (offset : ℂ))⁻¹ =
       ((2 * spectralKernel offset rate : ℝ) : ℂ) := by
-  by_cases hr : rate = 0
-  · subst rate
-    simp [spectralKernel]
   have _hp : Complex.normSq ((rate : ℂ) + Complex.I * (offset : ℂ)) ≠ 0 :=
     (Complex.normSq_pos.mpr (fun h => hr (by simpa using congrArg Complex.re h))).ne'
   have _hm : Complex.normSq ((rate : ℂ) - Complex.I * (offset : ℂ)) ≠ 0 :=
@@ -59,8 +56,7 @@ theorem inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel
     positivity
   apply Complex.ext
   · rw [Complex.ofReal_re]
-    simp [Complex.inv_re, Complex.normSq_apply, spectralKernel, hr]
-    ring
+    simp [Complex.inv_re, Complex.normSq_apply, spectralKernel, hr, sq, two_mul, div_eq_mul_inv]
   · rw [Complex.ofReal_im]
     simp [Complex.inv_im, Complex.normSq_apply, neg_div]
 
@@ -106,19 +102,20 @@ theorem continuous_spectralKernel_fixed_broadening
   exact continuous_const.div
     ((continuous_const.pow 2).add (continuous_id.pow 2)) hden
 
-/-- At nonzero broadening the Lorentzian kernel is interval integrable on every finite interval. -/
-theorem intervalIntegrable_spectralKernel
-    (lower upper broadening : ℝ) (hbroadening : broadening ≠ 0) :
+/-- The kernel is interval integrable, including its pointwise zero-width extension. -/
+theorem intervalIntegrable_spectralKernel (lower upper broadening : ℝ) :
     IntervalIntegrable (fun offset : ℝ => spectralKernel offset broadening)
       MeasureTheory.volume lower upper := by
+  by_cases hbroadening : broadening = 0
+  · simp [spectralKernel, hbroadening]
   exact (continuous_spectralKernel_fixed_broadening broadening hbroadening).intervalIntegrable
     (μ := MeasureTheory.volume) lower upper
 
 /-- A pointwise Lorentzian majorant bounds the integral norm by the exact interval kernel mass. -/
 theorem norm_integral_le_mul_integral_spectralKernel
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [_complete : CompleteSpace E]
     (f : ℝ → E) (lower upper broadening C : ℝ)
-    (hab : lower ≤ upper) (hbroadening : broadening ≠ 0)
+    (hab : lower ≤ upper) (_hi : IntervalIntegrable f MeasureTheory.volume lower upper)
     (hbound : ∀ offset ∈ Set.Ioc lower upper, ‖f offset‖ ≤ C * spectralKernel offset broadening) :
     ‖∫ offset in lower..upper, f offset‖ ≤
       C * (∫ offset in lower..upper, spectralKernel offset broadening) := by
@@ -126,18 +123,41 @@ theorem norm_integral_le_mul_integral_spectralKernel
   apply intervalIntegral.norm_integral_le_of_norm_le hab
   · filter_upwards with offset
     exact hbound offset
-  · exact (intervalIntegrable_spectralKernel lower upper broadening hbroadening).const_mul C
+  · exact (intervalIntegrable_spectralKernel lower upper broadening).const_mul C
+
+private theorem intervalIntegrable_offShell
+    (weight : ℝ → ℂ) (offset : ℝ → ℝ) (a b width : ℝ)
+    (hi : IntervalIntegrable weight MeasureTheory.volume a b)
+    (hc : ContinuousOn offset (Set.uIcc a b))
+    (hsep : ∀ p ∈ Set.uIcc a b, offset p ≠ 0) :
+    IntervalIntegrable (fun p => weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹)
+      MeasureTheory.volume a b := by
+  have hne (p : ℝ) (hp : p ∈ Set.uIcc a b) :
+      ((offset p ^ 2 + width ^ 2 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr
+      (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero (hsep p hp)) (sq_nonneg width)).ne'
+  have hg : ContinuousOn (fun p => (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹) (Set.uIcc a b) :=
+    (Complex.continuous_ofReal.comp_continuousOn
+      ((hc.pow 2).add continuousOn_const)).inv₀ hne
+  exact hi.mul_continuousOn hg
 
 /-- A bounded complex weight separated from the pole has a width-linear integral bound.
-The offset may be any real function; no nonzero-width or integrability assumption is needed. -/
+An integrable weight and a continuous offset suffice even when the width vanishes. -/
 theorem norm_width_mul_integral_offShell_le
     (weight : ℝ → ℂ) (offset : ℝ → ℝ) (a b width δ C : ℝ)
     (hab : a ≤ b) (hδ : 0 < δ)
+    (hi : IntervalIntegrable weight MeasureTheory.volume a b)
+    (hc : ContinuousOn offset (Set.Icc a b))
     (hweight : ∀ p ∈ Set.Icc a b, ‖weight p‖ ≤ C)
     (hsep : ∀ p ∈ Set.Icc a b, δ ≤ |offset p|) :
     ‖(width : ℂ) * ∫ p in a..b,
       weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹‖ ≤
       (b - a) * (|width| * C / δ ^ 2) := by
+  have _hi := intervalIntegrable_offShell weight offset a b width hi
+    (by rwa [Set.uIcc_of_le hab]) (by
+      rw [Set.uIcc_of_le hab]
+      exact fun p hp => abs_pos.mp (hδ.trans_le (hsep p hp)))
+  have _hscaled := _hi.const_mul (width : ℂ)
   rw [← intervalIntegral.integral_const_mul]
   have hpoint (p : ℝ) (hp : p ∈ Set.Icc a b) :
       ‖(width : ℂ) * (weight p * (((offset p ^ 2 + width ^ 2 : ℝ) : ℂ))⁻¹)‖ ≤
@@ -165,6 +185,23 @@ theorem norm_width_mul_integral_offShell_le
       exact hpoint p (by simpa [Set.uIcc_of_le hab] using Set.uIoc_subset_uIcc hp))
   simpa only [abs_of_nonneg (sub_nonneg.mpr hab), mul_comm (|width| * C / δ ^ 2)] using hnorm
 
+/-- A separated offset gives an integrable weighted inverse denominator
+eventually, even if the limiting width is zero. -/
+theorem eventually_intervalIntegrable_offShell
+    {ι : Type*} {l : Filter ι}
+    (weight : ι → ℝ → ℂ) (offset : ι → ℝ → ℝ) (width : ι → ℝ)
+    (a b δ : ℝ) (hab : a ≤ b) (hδ : 0 < δ)
+    (hi : ∀ᶠ t in l, IntervalIntegrable (weight t) MeasureTheory.volume a b)
+    (hc : ∀ᶠ t in l, ContinuousOn (offset t) (Set.Icc a b))
+    (hsep : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, δ ≤ |offset t p|) :
+    ∀ᶠ t in l, IntervalIntegrable (fun p =>
+      weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹) MeasureTheory.volume a b := by
+  filter_upwards [hi, hc, hsep] with t ht ho hs
+  apply intervalIntegrable_offShell _ _ _ _ _ ht
+  · rwa [Set.uIcc_of_le hab]
+  · rw [Set.uIcc_of_le hab]
+    exact fun p hp => abs_pos.mp (hδ.trans_le (hs p hp))
+
 /-- A uniformly bounded off-shell weight has vanishing width-scaled integral as the
 width tends to zero, even when the offset and weight depend on the limiting parameter. -/
 theorem tendsto_width_mul_integral_offShell_zero
@@ -172,23 +209,27 @@ theorem tendsto_width_mul_integral_offShell_zero
     (weight : ι → ℝ → ℂ) (offset : ι → ℝ → ℝ) (width : ι → ℝ)
     (a b δ C : ℝ) (hab : a ≤ b) (hδ : 0 < δ)
     (hwidth : Tendsto width l (nhds 0))
+    (hi : ∀ᶠ t in l, IntervalIntegrable (weight t) MeasureTheory.volume a b)
+    (hc : ∀ᶠ t in l, ContinuousOn (offset t) (Set.Icc a b))
     (hweight : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, ‖weight t p‖ ≤ C)
     (hsep : ∀ᶠ t in l, ∀ p ∈ Set.Icc a b, δ ≤ |offset t p|) :
+    have _hi := eventually_intervalIntegrable_offShell weight offset width a b δ hab hδ hi hc hsep
     Tendsto (fun t => (width t : ℂ) * ∫ p in a..b,
       weight t p * (((offset t p ^ 2 + width t ^ 2 : ℝ) : ℂ))⁻¹) l (nhds 0) := by
+  intro hwint
   have hupper : Tendsto (fun t => (b - a) * (|width t| * C / δ ^ 2)) l (nhds 0) := by
     simpa using (((hwidth.abs.mul_const C).div_const (δ ^ 2)).const_mul (b - a))
   apply (tendsto_zero_iff_norm_tendsto_zero).2
-  refine squeeze_zero' (Filter.Eventually.of_forall fun _ => norm_nonneg _) ?_ hupper
-  filter_upwards [hweight, hsep] with t hw hs
+  refine squeeze_zero' ?_ ?_ hupper
+  · filter_upwards [hsep, hwint] with t hs _hint
+    exact norm_nonneg _
+  filter_upwards [hi, hc, hweight, hsep, hwint] with t ht ho hw hs _hint
   exact norm_width_mul_integral_offShell_le (weight t) (offset t) a b (width t) δ C
-    hab hδ hw hs
+    hab hδ ht ho hw hs
 
-/-- For `η > 0`, `Gᴿ − Gᴬ = -2i L_η` uses the `(z − E)⁻¹` convention. The identity is
-algebraic for every signed width: at `η = 0` totalized inverses give zero, not the
-distributional boundary value as `η → 0⁺`. -/
+/-- For nonzero width, `Gᴿ − Gᴬ = -2i L_η` with the `(z − E)⁻¹` convention. -/
 theorem inv_add_I_sub_inv_sub_I_eq_spectralKernel
-    (offset broadening : ℝ) :
+    (offset broadening : ℝ) (hb : broadening ≠ 0) :
     ((offset : ℂ) + (broadening : ℂ) * Complex.I)⁻¹ -
         ((offset : ℂ) - (broadening : ℂ) * Complex.I)⁻¹ =
       (-2 * Complex.I) * (spectralKernel offset broadening : ℂ) := by
@@ -199,16 +240,22 @@ theorem inv_add_I_sub_inv_sub_I_eq_spectralKernel
       -(((broadening : ℂ) + Complex.I * offset) * Complex.I) := by
     rw [add_mul, mul_right_comm Complex.I, Complex.I_mul_I]; ring
   rw [hR, hA, inv_neg, sub_neg_eq_add, mul_inv, mul_inv, Complex.inv_I,
-    ← add_mul, add_comm, inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel]
+    ← add_mul, add_comm, inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel _ _ hb]
   push_cast
   ring
 
 /-- Exact finite-interval mass of the Lorentzian kernel at nonzero broadening. -/
 theorem integral_spectralKernel
-    (lower upper broadening : ℝ) (_hbroadening : broadening ≠ 0) :
+    (lower upper broadening : ℝ) (hbroadening : broadening ≠ 0) :
     (∫ offset in lower..upper, spectralKernel offset broadening) =
       Real.arctan (upper / broadening) - Real.arctan (lower / broadening) := by
-  simpa [spectralKernel, _hbroadening, add_comm] using
+  have hi : IntervalIntegrable (fun x => broadening / (broadening ^ 2 + x ^ 2))
+      MeasureTheory.volume lower upper := by
+    simpa only [spectralKernel, ite_eq_right hbroadening] using
+      intervalIntegrable_spectralKernel lower upper broadening
+  have _hi' : IntervalIntegrable (fun x => broadening / (x ^ 2 + broadening ^ 2))
+      MeasureTheory.volume lower upper := by simpa only [add_comm] using hi
+  simpa [spectralKernel, hbroadening, add_comm] using
     (integral_div_sq_add_sq (a := lower) (b := upper) (c := broadening))
 
 /-- On a symmetric interval the Lorentzian mass is `2 arctan(radius / η)`. -/
@@ -262,13 +309,14 @@ theorem integral_spectralKernel_symmetric_lt_pi
 theorem norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound
     (f : ℝ → ℂ) (c : ℂ) (radius broadening C : ℝ)
     (hradius : 0 ≤ radius) (hbroadening : broadening ≠ 0) (hC : 0 ≤ C)
+    (hi : IntervalIntegrable f MeasureTheory.volume (-radius) radius)
     (hbound : ∀ offset ∈ Set.Ioc (-radius) radius,
       ‖f offset‖ ≤ C * spectralKernel offset broadening) :
     ‖c * (∫ offset in -radius..radius, f offset)‖ ≤ ‖c‖ * (C * Real.pi) := by
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left
     ((norm_integral_le_mul_integral_spectralKernel f (-radius) radius broadening C
-      (by linarith) hbroadening hbound).trans
+      (by linarith) hi hbound).trans
       (mul_le_mul_of_nonneg_left
         (integral_spectralKernel_symmetric_lt_pi radius broadening hbroadening).le hC))
     (norm_nonneg c)
@@ -349,6 +397,25 @@ noncomputable section
 
 open Filter MeasureTheory
 
+private theorem intervalIntegrable_shifted_kernel (a b center broadening : ℝ) :
+    IntervalIntegrable (fun x => spectralKernel (x - center) broadening) volume a b := by
+  by_cases h : broadening = 0
+  · simp [spectralKernel, h]
+  exact ((continuous_spectralKernel_fixed_broadening _ h).comp
+    (continuous_id.sub continuous_const)).intervalIntegrable _ _
+
+private theorem intervalIntegrable_weight_spectralKernel
+    (weight : ℝ → ℝ) (center value radius broadening : ℝ)
+    (hweight : ∀ᵐ energy ∂(volume : Measure ℝ),
+      energy ∈ Set.uIcc (center - radius) (center + radius) → weight energy = value) :
+    IntervalIntegrable (fun energy => weight energy * spectralKernel (energy - center) broadening)
+      volume (center - radius) (center + radius) := by
+  apply ((intervalIntegrable_shifted_kernel (center - radius) (center + radius)
+    center broadening).const_mul value).congr_ae
+  apply (ae_restrict_iff' measurableSet_uIoc).mpr
+  filter_upwards [hweight] with x hx hmem
+  rw [hx (Set.uIoc_subset_uIcc hmem)]
+
 /-- If a weight is almost everywhere constant on the centered integration window, it factors out
 exactly and the remaining energy integral is the centered Lorentzian mass. -/
 theorem integral_weight_mul_spectralKernel_of_ae_eq_const_on
@@ -359,6 +426,9 @@ theorem integral_weight_mul_spectralKernel_of_ae_eq_const_on
         weight energy * spectralKernel (energy - center) broadening) =
       value * (∫ offset in -radius..radius,
         spectralKernel offset broadening) := by
+  have _hi (a b : ℝ) := (intervalIntegrable_spectralKernel a b broadening).const_mul value
+  have _hshift := (intervalIntegrable_shifted_kernel (center - radius) (center + radius)
+    center broadening).const_mul value
   calc
     (∫ energy in center - radius..center + radius,
         weight energy * spectralKernel (energy - center) broadening) =
@@ -427,7 +497,7 @@ open scoped Interval
 The substitution applies to any continuous normed-space-valued integrand and either
 orientation of the finite radial interval. -/
 theorem integral_radialQuadratic_smul_comp
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [_complete : CompleteSpace E]
     (v A pMax : ℝ) (g : ℝ → E) (hg : Continuous g) :
     (∫ p in (0 : ℝ)..pMax, (2 * v ^ 2 * p) • g (v ^ 2 * p ^ 2 - A)) =
       ∫ u in -A..(v ^ 2 * pMax ^ 2 - A), g u := by
@@ -441,6 +511,14 @@ theorem integral_radialQuadratic_smul_comp
       (f' := fun p : ℝ => 2 * v ^ 2 * p) (g := g)
       (fun p _ => hderiv p) (by fun_prop) hg)
 
+private theorem intervalIntegrable_radialQuadraticLorentzian
+    (v A B pMax : ℝ) (hB : B ≠ 0) :
+    IntervalIntegrable (fun p => p / ((A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2)) volume 0 pMax := by
+  have hc : Continuous (fun p : ℝ => (A - v ^ 2 * p ^ 2) ^ 2 + B ^ 2) := by fun_prop
+  refine (continuous_id.div hc ?_).intervalIntegrable _ _
+  intro x
+  exact (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hB)).ne'
+
 /-- Exact finite-interval value of the radial quadratic Lorentzian integral. This is a
 quadratic change of variables followed by Mathlib's integral of `(B² + u²)⁻¹`. -/
 theorem integral_radialQuadraticLorentzian_eq_arctan
@@ -453,11 +531,22 @@ theorem integral_radialQuadraticLorentzian_eq_arctan
     nlinarith [sq_pos_of_ne_zero hB, sq_nonneg u]
   have hg : Continuous (fun u : ℝ => (B ^ 2 + u ^ 2)⁻¹) :=
     ((continuous_const.add (continuous_id.pow 2))).inv₀ hden
+  have _hjac : IntervalIntegrable
+      (fun p : ℝ => (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹ * (2 * v ^ 2 * p))
+      MeasureTheory.volume 0 pMax := by
+    apply Continuous.intervalIntegrable
+    exact (hg.comp (show Continuous (fun p : ℝ => v ^ 2 * p ^ 2 - A) by fun_prop)).mul
+      (continuous_const.mul continuous_id)
+  have _hsmul : IntervalIntegrable
+      (fun p : ℝ => (2 * v ^ 2 * p) • (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹)
+      MeasureTheory.volume 0 pMax := by
+    simpa only [smul_eq_mul, mul_comm (2 * v ^ 2 * _)] using _hjac
+  have _hjac' := _hjac.const_mul (2 * v ^ 2)⁻¹
   have hsub :
       (∫ p in (0 : ℝ)..pMax,
         (B ^ 2 + (v ^ 2 * p ^ 2 - A) ^ 2)⁻¹ * (2 * v ^ 2 * p)) =
       ∫ u in -A..(v ^ 2 * pMax ^ 2 - A), (B ^ 2 + u ^ 2)⁻¹ := by
-    simpa only [smul_eq_mul, mul_comm] using
+    simpa only [smul_eq_mul, mul_comm (2 * v ^ 2 * _)] using
       (integral_radialQuadratic_smul_comp v A pMax
         (fun u : ℝ => (B ^ 2 + u ^ 2)⁻¹) hg)
   calc

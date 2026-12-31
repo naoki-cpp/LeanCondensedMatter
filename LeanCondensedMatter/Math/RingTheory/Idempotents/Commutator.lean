@@ -72,7 +72,9 @@ theorem solve_smul_sub_commutator_of_idempotent
     calc
       _ = (ω * ω⁻¹) • (P * X * P + Q * X * Q) +
           (ω * (ω - δ)⁻¹ - δ * (ω - δ)⁻¹) • (P * X * Q) +
-          (ω * (ω + δ)⁻¹ + δ * (ω + δ)⁻¹) • (Q * X * P) := by module
+          (ω * (ω + δ)⁻¹ + δ * (ω + δ)⁻¹) • (Q * X * P) := by
+        simp only [smul_add, smul_sub, add_smul, sub_smul, ← smul_smul]
+        abel
       _ = X := by simpa only [h₀, h₁, h₂, one_smul] using split X
   · intro Z h
     obtain ⟨hPP, hQQ, hPQ', hQP'⟩ := eval Z

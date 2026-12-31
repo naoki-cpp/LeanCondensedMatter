@@ -1,9 +1,8 @@
+import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -28,85 +27,62 @@ noncomputable section
 open Filter MeasureTheory QuantumTheory.Transport
 open scoped Interval
 
-private theorem intervalIntegrable_and_integral_radialQuadraticInverseSquare
-    (v pMax : ℝ) (A : ℂ) (hvelocity : v ≠ 0)
-    (hden : ∀ p : ℝ, A - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
-    IntervalIntegrable
-        (fun p : ℝ => (p : ℂ) * A * (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)
-        volume 0 pMax ∧
-      (∫ p in (0 : ℝ)..pMax,
-        (p : ℂ) * A * (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) =
-        ((((2 * v ^ 2 : ℝ) : ℂ))⁻¹ * A) *
-          ((A - (((v ^ 2 * pMax ^ 2 : ℝ) : ℂ)))⁻¹ - A⁻¹) := by
-  let c : ℂ := ((v ^ 2 : ℝ) : ℂ)
-  let g : ℂ → ℂ := fun z => A - c * z ^ 2
-  let F : ℂ → ℂ := fun z => ((2 : ℂ) * c)⁻¹ * A * (g z)⁻¹
-  have hvC : (v : ℂ) ≠ 0 := by exact_mod_cast hvelocity
-  have hg : ∀ p : ℝ, HasDerivAt g (-2 * c * (p : ℂ)) (p : ℂ) := by
-    intro p
-    dsimp [g]
-    convert! ((hasDerivAt_pow 2 (p : ℂ)).const_mul c).const_sub A using 1
+private theorem integral_radialQuadraticInverseSquare
+    (v pMax : ℝ) (A : ℂ) (D : ℝ → ℂ)
+    (hD : ∀ p : ℝ, D p = A - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))
+    (hden : ∀ p : ℝ, D p ≠ 0) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) * (D p)⁻¹ ^ 2 * A) volume 0 pMax ∧
+      (∫ p in (0 : ℝ)..pMax, (p : ℂ) * (D p)⁻¹ ^ 2 * A) =
+        Complex.simplePoleFinitePart ((pMax : ℂ) ^ 2 / 2) (D pMax) := by
+  have hd (p : ℝ) : HasDerivAt D (-((v ^ 2 * (2 * p) : ℝ) : ℂ)) p := by
+    rw [show D = (fun x : ℝ => A - ((v ^ 2 * x ^ 2 : ℝ) : ℂ)) from funext hD]
+    simpa only [Nat.cast_ofNat, Nat.reduceSub, pow_one] using
+      (((hasDerivAt_pow 2 p).const_mul (v ^ 2)).ofReal_comp.const_sub A)
+  let F := fun p : ℝ => (p : ℂ) ^ 2 / 2 / D p
+  have hF (p : ℝ) : HasDerivAt F ((p : ℂ) * (D p)⁻¹ ^ 2 * A) p := by
+    apply ((((hasDerivAt_id' p).ofReal_comp.pow 2).div_const 2).fun_div
+      (hd p) (hden p)).congr_deriv
+    rw [div_eq_mul_inv _ (D p ^ 2), ← inv_pow, mul_right_comm (p : ℂ)]
+    congr 1
+    rw [hD, Pi.pow_apply]
+    push_cast
     ring
-  have hF : ∀ p : ℝ,
-      HasDerivAt (fun x : ℝ => F (x : ℂ))
-        ((p : ℂ) * A * (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2) p := by
-    intro p
-    have hgp : g (p : ℂ) ≠ 0 := by simpa [g, c] using hden p
-    have _hd : A - (v : ℂ) ^ 2 * (p : ℂ) ^ 2 ≠ 0 := by
-      simpa only [Complex.ofReal_mul, Complex.ofReal_pow] using hden p
-    have _hd' : A - (p : ℂ) ^ 2 * (v : ℂ) ^ 2 ≠ 0 := by rwa [mul_comm]
-    have hreal := (((hg p).inv hgp).const_mul (((2 : ℂ) * c)⁻¹ * A)).comp_ofReal
-    convert hreal using 1
-    dsimp [g, c] at hgp ⊢
-    simp only [Complex.ofReal_mul, Complex.ofReal_pow]
-    field_simp [hgp, hvC]
-  have hinv : Continuous (fun p : ℝ =>
-      (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹) :=
-    (show Continuous (fun p : ℝ => A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ))) by fun_prop).inv₀ hden
-  have hint : IntervalIntegrable
-      (fun p : ℝ => (p : ℂ) * A * (A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)))⁻¹ ^ 2)
+  have hint : IntervalIntegrable (fun p : ℝ => (p : ℂ) * (D p)⁻¹ ^ 2 * A)
       volume 0 pMax := by
-    apply Continuous.intervalIntegrable
-    exact ((Complex.continuous_ofReal.comp continuous_id).mul continuous_const).mul (hinv.pow 2)
+    have hcont : Continuous D := continuous_iff_continuousAt.mpr fun p => (hd p).continuousAt
+    exact ((Complex.continuous_ofReal.mul ((hcont.inv₀ hden).pow 2)).mul
+      continuous_const).intervalIntegrable 0 pMax
   refine ⟨hint, ?_⟩
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun p _ => hF p) hint]
-  simp [F, g, c, sub_eq_add_neg, mul_assoc]
-  ring
+  change F pMax - F 0 = Complex.simplePoleFinitePart _ (D pMax)
+  rw [Complex.simplePoleFinitePart_eq_div _ _ (hden pMax)]
+  simp [F]
 
-/-- Evaluated finite-broadening radial endpoint of one bare-source same-side spectral branch. -/
+/-- Finite-broadening radial endpoint. As a function of the squared energy minus the
+squared mass, this is a single pole with residue `pMax² / 2`. We take its Laurent
+constant term at the pole. The integral evaluation below uses only regular points. -/
 def sameSideEndpoint
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
-  ((((2 * v ^ 2 : ℝ) : ℂ))⁻¹ *
-      (finiteCutoffContinuumBornEffectiveEnergy
-          side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
-        finiteCutoffContinuumBornEffectiveMass
-          side v m probeEnergy broadening disorderStrength hbar pMax ^ 2)) *
-    ((finiteCutoffContinuumBornDysonDenominator
-        side v m pMax 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
-      (finiteCutoffContinuumBornDysonDenominator
-        side v m 0 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)
+  Complex.simplePoleFinitePart ((pMax : ℂ) ^ 2 / 2)
+    (finiteCutoffContinuumBornDysonDenominator
+      side v m pMax 0 probeEnergy broadening disorderStrength hbar pMax)
 
-/-- Fixed-disorder zero-broadening endpoint of one bare-source same-side spectral branch. -/
+/-- Zero-broadening radial endpoint with the same finite part convention in the squared
+energy minus the squared mass. The limit theorem requires a nonzero cutoff denominator. -/
 def sameSideBoundary
     (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
-  ((((2 * v ^ 2 : ℝ) : ℂ))⁻¹ *
-      (finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-          side v m probeEnergy disorderStrength hbar pMax ^ 2 -
-        finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-          side v m probeEnergy disorderStrength hbar pMax ^ 2)) *
-    ((finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-        side v m pMax probeEnergy disorderStrength hbar pMax)⁻¹ -
-      (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-        side v m 0 probeEnergy disorderStrength hbar pMax)⁻¹)
+  Complex.simplePoleFinitePart ((pMax : ℂ) ^ 2 / 2)
+    (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
+      side v m pMax probeEnergy disorderStrength hbar pMax)
 
 /-- The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
 canonical endpoint. -/
 theorem sameSide_integrable_and_integral_eq_endpoint
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hbroadening : broadening ≠ 0)
+    (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     IntervalIntegrable
         (fun p : ℝ =>
@@ -132,16 +108,21 @@ theorem sameSide_integrable_and_integral_eq_endpoint
         side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
       finiteCutoffContinuumBornEffectiveMass
         side v m probeEnergy broadening disorderStrength hbar pMax ^ 2
-  have hden : ∀ p : ℝ, A - (((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0 := by
-    intro p
-    simpa [A, finiteCutoffContinuumBornDysonDenominator] using
-      (finiteCutoffContinuumBornDysonDenominator_ne_zero
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax
-        hbroadening hdisorder hpMax)
-  simpa [A, sameSideEndpoint,
-    finiteCutoffContinuumBornDysonDenominator, mul_comm, mul_left_comm, mul_assoc] using
-    (intervalIntegrable_and_integral_radialQuadraticInverseSquare
-      v pMax A hvelocity hden)
+  let D := fun p : ℝ => finiteCutoffContinuumBornDysonDenominator
+    side v m p 0 probeEnergy broadening disorderStrength hbar pMax
+  have hden (p : ℝ) : D p ≠ 0 :=
+    finiteCutoffContinuumBornDysonDenominator_ne_zero
+      side v m p 0 probeEnergy broadening disorderStrength hbar pMax
+      hbroadening hdisorder hpMax
+  have hD (p : ℝ) : D p = A - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) := by
+    simp [D, A, finiteCutoffContinuumBornDysonDenominator]
+  exact integral_radialQuadraticInverseSquare v pMax A D hD hden
+
+private theorem continuousAt_simplePoleFinitePart (a d : ℂ) (hd : d ≠ 0) :
+    ContinuousAt (Complex.simplePoleFinitePart a) d := by
+  refine ((continuousAt_const (y := a)).mul (continuousAt_inv₀ hd)).congr ?_
+  filter_upwards [eventually_ne_nhds hd] with z hz
+  simp [Complex.simplePoleFinitePart_eq_div _ _ hz, div_eq_mul_inv]
 
 /-- At fixed disorder and cutoff, the finite-broadening same-side endpoint converges to its
 zero-broadening boundary along positive broadening. -/
@@ -150,8 +131,6 @@ theorem tendsto_sameSideEndpoint
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
-    (hden0 : finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
-      side v m 0 probeEnergy disorderStrength hbar pMax ≠ 0)
     (hdenMax : finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       side v m pMax probeEnergy disorderStrength hbar pMax ≠ 0) :
     Tendsto
@@ -160,54 +139,36 @@ theorem tendsto_sameSideEndpoint
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (sameSideBoundary
         side v m probeEnergy disorderStrength hbar pMax)) := by
-  have hE := tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
-    side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-  have hM := tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
-    side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-  have hA := (hE.pow 2).sub (hM.pow 2)
-  have hD (p : ℝ) := tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
-    side v m p probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-  exact (hA.const_mul (((2 * v ^ 2 : ℝ) : ℂ)⁻¹)).mul
-    (((hD pMax).inv₀ hdenMax).sub ((hD 0).inv₀ hden0))
+  exact (continuousAt_simplePoleFinitePart _ _ hdenMax).tendsto.comp
+    (tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
+      side v m pMax probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff)
 
 private theorem continuousAt_sameSideBoundary_zero
     (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     ContinuousAt
       (fun disorderStrength : ℝ =>
         sameSideBoundary
           side v m probeEnergy disorderStrength hbar pMax) 0 := by
-  let A : ℝ → ℂ := fun W =>
-    finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-      side v m probeEnergy W hbar pMax ^ 2 -
-    finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-      side v m probeEnergy W hbar pMax ^ 2
-  have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := by
-    have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
-    rw [← sq_abs m]
-    nlinarith [abs_nonneg m]
-  have hden (p : ℝ) (hp : probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 ≠ 0) :
-      A 0 - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 := by
-    simpa [A, finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
+  let D := fun W : ℝ => finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
+    side v m pMax probeEnergy W hbar pMax
+  have hden : D 0 ≠ 0 := by
+    simpa [D, finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary,
+      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] using
-      (show (((probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0 by
-        exact_mod_cast hp)
-  have hA : ContinuousAt A 0 := by
-    unfold A finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
+      (show (((probeEnergy ^ 2 - m ^ 2 - v ^ 2 * pMax ^ 2 : ℝ) : ℂ)) ≠ 0 by
+        exact_mod_cast ne_of_lt (sub_neg.mpr hcutoff))
+  have hD : ContinuousAt D 0 := by
+    unfold D finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
+      finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
       finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
     fun_prop
-  have hD (p : ℝ) (hp : probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2 ≠ 0) :
-      ContinuousAt (fun W => (A W - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) 0 :=
-    (hA.sub continuousAt_const).inv₀ (hden p hp)
-  exact (continuousAt_const.mul hA).mul
-    ((hD pMax (ne_of_lt (sub_neg.mpr hcutoff))).sub (hD 0 (by simpa using ne_of_gt hgap)))
+  exact (continuousAt_simplePoleFinitePart _ _ hden).comp hD
 
 /-- The zero-broadening same-side endpoint stays finite as disorder vanishes, so multiplying it by
 the disorder strength sends it to zero. -/
 theorem tendsto_disorder_mul_sameSideBoundary
     (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun disorderStrength : ℝ =>
@@ -220,7 +181,7 @@ theorem tendsto_disorder_mul_sameSideBoundary
     (tendsto_id.mono_left inf_le_left).ofReal
   simpa using hW.mul
     ((continuousAt_sameSideBoundary_zero
-      side v m probeEnergy hbar pMax hmetal hcutoff).tendsto.mono_left inf_le_left)
+      side v m probeEnergy hbar pMax hcutoff).tendsto.mono_left inf_le_left)
 
 end
 

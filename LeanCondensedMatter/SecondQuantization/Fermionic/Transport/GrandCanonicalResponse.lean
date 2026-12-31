@@ -1,6 +1,7 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.PeierlsChannel
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville
+import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.QuadraticResponse
 
 set_option linter.style.header false
 
@@ -77,7 +78,8 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
     peierlsLiouvilleResponse b geometry measured source K β μ q hbar g
         (Complex.ofReal (hbar * ω) + Complex.I * Complex.ofReal (hbar * η)) 0 =
       channel.infiniteTimeAdiabaticResponse (freePropagatorGroup unshifted) unshifted.hbar
-        (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η := by
+        (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation ω η
+        (adiabaticIntegrable_of_bounded_pos unshifted _ _ _ ω η hη).lag := by
   intro hbar channel
   have hquad (ν : ℝ) : peierlsCouplingHamiltonian b K ν g 0 =
       finiteHilbertDgamma b (K - (ν : ℂ) • LinearMap.id) := by
@@ -95,7 +97,10 @@ theorem peierlsLiouvilleResponse_zero_eq_grandCanonicalCausal
   have hf := peierlsLiouvilleResponse_ofReal_eq_causal b geometry measured source K
     β μ q hbar unshifted.hbar_pos g 0 ω η hη (by simpa only [Complex.ofReal_zero] using h₀)
   simp only [Complex.ofReal_zero] at hf
-  rw [hf, hphysical, hstate]
+  exact hf.trans (congrArg₂ (fun H (ρ : DensityOperator Fock) =>
+    let system : BoundedFreeSystem Fock := ⟨H, hbar, unshifted.hbar_pos⟩
+    channel.infiniteTimeAdiabaticResponse (freePropagatorGroup system) hbar ρ.expectation ω η
+      (adiabaticIntegrable_of_bounded_pos system _ _ _ ω η hη).lag) hphysical hstate)
 
 section BastinBoundary
 
@@ -108,7 +113,8 @@ quadratic theorem is applied to the same states after the neutral-orbit
 chemical-potential comparison, with no assumption at zero switching. -/
 theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
     {Ω α : Type*} [Fintype Ω] (L : Filter α) (η Γ : α → ℝ)
-    (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0))) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
+    (hpos : ∀ x, 0 < η x) (hη : Tendsto η L (nhdsWithin 0 (Set.Ioi 0)))
+    (hΓpos : ∀ x, 0 < Γ x) (hΓ : Tendsto Γ L (nhdsWithin 0 (Set.Ioi 0)))
     (vol : PositiveVolume) (w : Ω → ℝ) (β μ q lower upper radius : ℝ)
     (b : Ω → Module.Basis Mode ℂ (Site →₀ ℂ))
     (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ)
@@ -127,7 +133,7 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
       ((b s).repr.conjAlgEquiv ℂ (LinearMap.oneParticleDirectionalCurrent
         geometry ((one s).hbar : ℂ) (q : ℂ) (K s) d))
     Tendsto (fun x => ∑ s, w s *
-      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x)
+      ((finiteVolumeConductivityFromVectorPotential vol 0 (η x) (Or.inr (hpos x).ne')
         (PowerSeries.constantCoeff (PowerSeries.taylorSeries
           (peierlsLiouvilleResponse (b s) geometry measured source (K s) β μ q (one s).hbar (g s)
             (Complex.ofReal ((one s).hbar * 0) + Complex.I *
@@ -135,11 +141,12 @@ theorem tendsto_finiteWeightedSum_peierlsLiouvilleConstantCoeff_sub_bastin
         bastinStredaTraceConductivityPrefactor (one s).hbar / vol.volume *
           (regularizedTracedBastinEnergyIntegral (one s).hamiltonian.1
             (j s measured) (j s source) (Γ x) lower upper
-            (fun u => (Common.thermalOccupation .fermion (fun v : ℝ => v - μ) β u : ℂ))).re))
+            (fun u => (Common.thermalOccupation .fermion (fun v : ℝ => v - μ) β u : ℂ))
+            (one s).hamiltonian.2 (hΓpos x) (intervalIntegrable_fermiWeight β μ lower upper)).re))
       L (nhds 0) := by
   intro j
   have hlim := tendsto_finiteWeightedSum_freePeierlsConductivity_sub_bastin
-    L η Γ hη hΓ vol w β μ q lower upper radius b geometry measured source K ε
+    L η Γ hpos hη hΓpos hΓ vol w β μ q lower upper radius b geometry measured source K ε
     one many hK hOne hMany hh hr hgap hl hu
   apply hlim.congr'
   filter_upwards [hη.eventually self_mem_nhdsWithin] with x hx

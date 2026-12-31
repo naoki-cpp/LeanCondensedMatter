@@ -169,9 +169,9 @@ noncomputable def backwardHeisenbergLaplaceIntegrand
     (η : ℝ) (A : H →L[ℂ] H) (τ : ℝ) : H →L[ℂ] H :=
   Complex.exp (-(η : ℂ) * (τ : ℂ)) • heisenbergEvolution (freePropagatorGroup system) (-τ) A
 
-/-- The half-line Laplace transform of the backward orbit. Positive rates give norm integrability. -/
+/-- The half-line Laplace transform of the backward orbit at positive switching rate. -/
 noncomputable def backwardHeisenbergLaplaceTransform
-    (η : ℝ) (A : H →L[ℂ] H) : H →L[ℂ] H :=
+    (η : ℝ) (_hη : 0 < η) (A : H →L[ℂ] H) : H →L[ℂ] H :=
   ∫ τ in Set.Ioi (0 : ℝ), backwardHeisenbergLaplaceIntegrand system η A τ
 
 /-- Unitary conjugation is uniformly bounded, so exponential damping at

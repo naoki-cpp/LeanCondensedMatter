@@ -115,8 +115,11 @@ theorem heisenbergEvolution_eq_add_integral_of_vonNeumann_source
   have hx (s : ℝ) : HasDerivAt X (a * X s - X s * a + F s) s := by
     simpa only [a, schrodingerGenerator, LieRing.of_associative_ring_bracket,
       smul_mul_assoc, mul_smul_comm, smul_sub] using hX s
-  simp_rw [hevol] at hF ⊢
-  exact exp_conjugate_eq_initial_add_integral_of_forced_commutator a X F t₀ t hx hF
+  have hi : IntervalIntegrable (fun s =>
+      NormedSpace.exp (s • -a) * F s * NormedSpace.exp (s • a)) MeasureTheory.volume t₀ t := by
+    simpa only [hevol] using hF
+  simp_rw [hevol]
+  exact exp_conjugate_eq_initial_add_integral_of_forced_commutator a X F t₀ t hx hi
 
 /-- Every norm-differentiable solution of the bounded von Neumann equation
 is the unitary orbit of its initial operator, even without positivity or

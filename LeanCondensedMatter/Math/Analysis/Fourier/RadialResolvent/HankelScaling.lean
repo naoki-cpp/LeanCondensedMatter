@@ -25,24 +25,32 @@ open PolarRadialKernels
 open MeasureTheory
 open scoped Interval
 
-/-- On any finite interval the quadratic resolvent rescales independently of its weight. -/
+/-- On any finite interval the quadratic resolvent rescales for every interval-integrable weight. -/
 theorem integral_weighted_resolvent_rescale
-    (weight : ℝ → ℂ) (a b v : ℝ) (center : ℂ) (hv : v ≠ 0) :
+    (weight : ℝ → ℂ) (a b v : ℝ) (center : ℂ) (hv : v ≠ 0)
+    (hi : IntervalIntegrable weight volume a b)
+    (hne : ∀ p ∈ Set.uIcc a b, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
     (∫ p in a..b, weight p * (center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹) =
       ((v : ℂ) ^ 2)⁻¹ *
         ∫ p in a..b, weight p * (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ))⁻¹ := by
-  rw [← intervalIntegral.integral_const_mul]
-  apply intervalIntegral.integral_congr
-  intro p _
   have hvC : (v : ℂ) ≠ 0 := by exact_mod_cast hv
-  have hden :
+  have hden (p : ℝ) :
       center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) =
         (v : ℂ) ^ 2 * (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ)) := by
     push_cast
     field_simp [hvC]
+  have hscaled (p : ℝ) (hp : p ∈ Set.uIcc a b) :
+      center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ) ≠ 0 := by
+    intro he
+    exact hne p hp (by rw [hden, he, mul_zero])
+  have _hi := hi.mul_continuousOn (ContinuousOn.inv₀ (by fun_prop) hne)
+  have _hs := hi.mul_continuousOn (ContinuousOn.inv₀ (by fun_prop) hscaled)
+  rw [← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro p hp
   dsimp only
   rw [hden, mul_inv_rev]
-  ring
+  ac_rfl
 
 /-- Nonreal spectral centers stay nonreal when divided by a
 nonzero real squared velocity; the sign of their imaginary part is
@@ -61,9 +69,10 @@ is required. -/
 theorem fourierTransform_rescale
     (v c : ℝ) (center : ℂ) (hv : v ≠ 0) (hc : c ≠ 0)
     (hcenter : center.im ≠ 0) :
-    fourierTransform v c center hv hc =
+    fourierTransform v c center hv hc (radialDenominator_ne v hcenter) =
       ((v : ℂ) ^ 2)⁻¹ *
-        fourierTransform 1 c (center / (v : ℂ) ^ 2) one_ne_zero hc := by
+        fourierTransform 1 c (center / (v : ℂ) ^ 2) one_ne_zero hc
+          (radialDenominator_ne 1 (by rw [im_div_ofReal_sq _ _ hv]; exact div_ne_zero hcenter (pow_ne_zero 2 hv))) := by
   have hcenter' :
       (center / (v : ℂ) ^ 2).im ≠ 0 := by
     rw [im_div_ofReal_sq _ _ hv]
@@ -75,9 +84,15 @@ theorem fourierTransform_rescale
   apply tendsto_nhds_unique hvel
   refine (hunit.const_mul (((v : ℂ) ^ 2)⁻¹)).congr' (Filter.Eventually.of_forall ?_)
   intro b
+  have _hi : IntervalIntegrable (fun p : ℝ => (p : ℂ) * polarFourierAngularKernel 0 (p * c) *
+      (center / (v : ℂ) ^ 2 - ((p ^ 2 : ℝ) : ℂ))⁻¹) volume 0 b := by
+    simpa only [one_pow, one_mul] using
+      (continuous_fourierIntegrand 1 c _ (radialDenominator_ne 1 hcenter')).intervalIntegrable
+        (μ := volume) 0 b
   simpa only [one_pow, one_mul] using
     (integral_weighted_resolvent_rescale
-      (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c)) 0 b v center hv).symm
+      (fun p => (p : ℂ) * polarFourierAngularKernel 0 (p * c)) 0 b v center hv
+      (Continuous.intervalIntegrable (by fun_prop) _ _) (fun p _ => radialDenominator_ne v hcenter p)).symm
 
 open scoped ComplexOrder
 
@@ -101,12 +116,12 @@ two-dimensional resolvent formula. The hypothesis remains unproved.
 With full angular measure and the denominator s − v²p² the coefficient
 is −iπ²/v², see [Alexander, Cor. 2.2.13](https://angusalexander.me/pdf/thesis.pdf#page=29). -/
 theorem fourierTransform_eq_hankel_of_one
-    (hunit : ∀ (r : ℝ) (z : ℂ), ∀ hr : 0 < r, 0 < z.im →
-      fourierTransform 1 r z one_ne_zero hr.ne' =
+    (hunit : ∀ (r : ℝ) (z : ℂ), ∀ (hr : 0 < r) (hz : 0 < z.im),
+      fourierTransform 1 r z one_ne_zero hr.ne' (radialDenominator_ne 1 hz.ne') =
         -(Complex.I * (Real.pi : ℂ) ^ 2) * Complex.hankelH1Zero (Complex.sqrt z * r))
     (v : ℝ) (hv : v ≠ 0) :
-    ∀ (c : ℝ) (s : ℂ), ∀ hc : c ≠ 0, s.im ≠ 0 →
-      fourierTransform v c s hv hc =
+    ∀ (c : ℝ) (s : ℂ), ∀ (hc : c ≠ 0) (hs : s.im ≠ 0),
+      fourierTransform v c s hv hc (radialDenominator_ne v hs) =
         if 0 < s.im then
           -(Complex.I * ((Real.pi : ℂ) ^ 2 / (v : ℂ) ^ 2)) *
             Complex.hankelH1Zero (Complex.sqrt s * ((|c| / |v| : ℝ) : ℂ))

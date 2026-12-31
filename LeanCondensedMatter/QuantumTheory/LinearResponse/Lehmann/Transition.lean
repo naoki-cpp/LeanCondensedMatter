@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Topology.Algebra.InfiniteSum.Module
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 set_option linter.style.header false
@@ -100,12 +101,9 @@ theorem continuousAt_lehmannTerm
         (fun y => lehmannDenominator hbar (omega y) (eta y) energyGap) x := by
       unfold lehmannDenominator
       fun_prop
-    have hc : ContinuousAt (fun y => weight *
-        (lehmannDenominator hbar (omega y) (eta y) energyGap)⁻¹) x :=
-      continuousAt_const.mul (hcont.inv₀ hden)
-    apply hc.congr
+    apply ((continuousAt_const (y := weight)).div hcont hden).congr
     filter_upwards [hcont.eventually_ne hden] with y hy
-    simp only [lehmannTerm, Complex.simplePoleFinitePart, ite_eq_right hy, div_eq_mul_inv]
+    exact (Complex.simplePoleFinitePart_eq_div _ _ hy).symm
 
 namespace LehmannTransitionData
 
@@ -146,8 +144,11 @@ theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
       (-Complex.I / (hbar : ℂ)) * z := by
     apply Complex.ext <;> simp [lehmannDenominator, z] <;> field_simp [hhbar]; ring
   have hc : (hbar : ℂ) ≠ 0 := by exact_mod_cast hhbar
-  have hi : (Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹ = -1 := by
-    rw [neg_div, inv_neg, mul_neg, mul_inv_cancel₀ (div_ne_zero Complex.I_ne_zero hc)]
+  have hw : (Complex.I / (hbar : ℂ)) * ((probabilityM - probabilityN : ℝ) : ℂ) * a * b =
+      (-Complex.I / (hbar : ℂ)) * (((probabilityN - probabilityM : ℝ) : ℂ) * a * b) := by
+    have hp : ((probabilityN - probabilityM : ℝ) : ℂ) =
+        -((probabilityM - probabilityN : ℝ) : ℂ) := by rw [← Complex.ofReal_neg, neg_sub]
+    simp only [hp, neg_div, neg_mul, mul_neg, neg_neg, mul_assoc]
   simp only [LehmannTransitionData.frequencyTerm, lehmannTerm,
     orderedLehmannTransitionData_energyGap, orderedLehmannTransitionData_weight,
     orderedLehmannEnergyGap, orderedLehmannTransitionWeight, hd]
@@ -155,14 +156,8 @@ theorem orderedLehmannTransitionData_frequencyTerm_eq_energy
   have hn := div_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) hc
   by_cases hz : z = 0
   · simp only [hz, mul_zero, Complex.simplePoleFinitePart_at_zero]
-  rw [Complex.simplePoleFinitePart_eq_div _ _ (mul_ne_zero hn hz), Complex.simplePoleFinitePart_eq_div _ _ hz,
-    div_eq_mul_inv _ ((-Complex.I / (hbar : ℂ)) * z), mul_inv_rev _ z]
-  change (Complex.I / (hbar : ℂ)) * _ * a * b * (z⁻¹ * _) = _ / z
-  calc
-    _ = ((Complex.I / (hbar : ℂ)) * (-Complex.I / (hbar : ℂ))⁻¹) *
-        ((probabilityM - probabilityN : ℝ) : ℂ) * a * b * z⁻¹ := by ring
-    _ = _ := by rw [hi]; push_cast; ring
-
+  rw [hw, Complex.simplePoleFinitePart_eq_div _ _ (mul_ne_zero hn hz),
+    Complex.simplePoleFinitePart_eq_div _ _ hz, mul_div_mul_left _ _ hn]
 
 namespace LehmannTransitionData
 
@@ -183,12 +178,28 @@ private theorem adiabaticTimeTerm_eq_weight_mul_exp
   push_cast
   ring
 
+/-- The decay rate controls the absolute convergence of a single switched mode. -/
+theorem integrableOn_adiabaticTimeTerm_Ioi_zero
+    {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta : ℝ)
+    (hη : 0 < eta) :
+    IntegrableOn (transition.adiabaticTimeTerm omega eta) (Ioi 0) volume := by
+  have hmode := integrableOn_exp_mul_complex_Ioi
+    (a := -lehmannDenominator hbar omega eta transition.energyGap)
+    (by simpa using hη) 0
+  simpa only [IntegrableOn, ← adiabaticTimeTerm_eq_weight_mul_exp] using
+    hmode.const_mul transition.weight
+
 /-- The causal integral of a switched transition is its fixed-rate frequency term. -/
 theorem integral_adiabaticTimeTerm_Ioi_zero
     {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta : ℝ)
     (hη : 0 < eta) :
     (∫ t : ℝ in Ioi 0, transition.adiabaticTimeTerm omega eta t) =
       transition.frequencyTerm omega eta := by
+  have hi := transition.integrableOn_adiabaticTimeTerm_Ioi_zero omega eta hη
+  have hmode := integrableOn_exp_mul_complex_Ioi
+    (a := -lehmannDenominator hbar omega eta transition.energyGap)
+    (by simpa using hη) 0
+  have hweighted := hmode.const_mul transition.weight
   have hd := lehmannDenominator_ne_zero hbar omega eta transition.energyGap hη.ne'
   simp_rw [adiabaticTimeTerm_eq_weight_mul_exp]
   rw [integral_const_mul, integral_exp_mul_complex_Ioi
@@ -202,33 +213,18 @@ theorem integral_norm_adiabaticTimeTerm_Ioi_zero
     (hη : 0 < eta) :
     (∫ t : ℝ in Ioi 0, ‖transition.adiabaticTimeTerm omega eta t‖) =
       (1 / eta) * ‖transition.weight‖ := by
+  have hi := (transition.integrableOn_adiabaticTimeTerm_Ioi_zero omega eta hη).norm
+  have hmode := integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hη) 0
+  have hweighted := hmode.mul_const ‖transition.weight‖
   simp [adiabaticTimeTerm, Complex.norm_exp, -neg_mul, integral_mul_const,
     integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
-
-/-- Absolute weight summability permits exchanging the transition sum with the causal integral. -/
-theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
-    {κ : Type*} [Countable κ] {hbar : ℝ} [NeZero hbar]
-    (transition : κ → LehmannTransitionData hbar) (omega eta : ℝ)
-    (hη : 0 < eta) (hweight : Summable fun j => ‖(transition j).weight‖) :
-    (∫ t : ℝ in Ioi 0, ∑' j, (transition j).adiabaticTimeTerm omega eta t) =
-      ∑' j, (transition j).frequencyTerm omega eta := by
-  have hInt : ∀ j, IntegrableOn
-      ((transition j).adiabaticTimeTerm omega eta) (Ioi 0) volume := by
-    intro j
-    have hmode := integrableOn_exp_mul_complex_Ioi
-      (a := -lehmannDenominator hbar omega eta (transition j).energyGap)
-      (by simpa using hη) 0
-    simpa only [IntegrableOn, ← adiabaticTimeTerm_eq_weight_mul_exp] using
-      hmode.const_mul (transition j).weight
-  simp_rw [← integral_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
-  apply (integral_tsum_of_summable_integral_norm hInt _).symm
-  simp_rw [integral_norm_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
-  exact hweight.mul_left (1 / eta)
 
 /-- The fixed-rate resolvent contribution is bounded by the absolute time integral. -/
 theorem norm_frequencyTerm_le
     {hbar : ℝ} [NeZero hbar] (transition : LehmannTransitionData hbar) (omega eta : ℝ) (hη : 0 < eta) :
     ‖transition.frequencyTerm omega eta‖ ≤ (1 / eta) * ‖transition.weight‖ := by
+  have hi := transition.integrableOn_adiabaticTimeTerm_Ioi_zero omega eta hη
+  have hnorm := hi.norm
   rw [← transition.integral_adiabaticTimeTerm_Ioi_zero omega eta hη,
     ← transition.integral_norm_adiabaticTimeTerm_Ioi_zero omega eta hη]
   exact norm_integral_le_integral_norm _
@@ -242,6 +238,59 @@ theorem summable_frequencyTerm_of_pos
     Summable fun j => (transition j).frequencyTerm omega eta := by
   apply (hweight.mul_left (1 / eta)).of_norm_bounded
   exact fun j => (transition j).norm_frequencyTerm_le omega eta heta
+
+/-- At each time, the absolute weight sum bounds the oscillatory series before switching. -/
+theorem summable_adiabaticTimeTerm
+    {κ : Type*} {hbar : ℝ} [NeZero hbar] (transition : κ → LehmannTransitionData hbar)
+    (omega eta t : ℝ) (hweight : Summable fun j => ‖(transition j).weight‖) :
+    Summable fun j => (transition j).adiabaticTimeTerm omega eta t := by
+  have hu : Summable fun j => (transition j).timeTerm t := by
+    apply Summable.of_norm
+    simpa only [norm_timeTerm] using hweight
+  exact hu.mul_left (Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (t : ℂ)))
+
+/-- The undamped series converges uniformly by the absolute weight bound.
+The common switching phase then gives an integrable series on positive lags. -/
+theorem integrableOn_tsum_adiabaticTimeTerm_Ioi_zero
+    {κ : Type*} {hbar : ℝ} [NeZero hbar] (transition : κ → LehmannTransitionData hbar)
+    (omega eta : ℝ) (hη : 0 < eta) (hweight : Summable fun j => ‖(transition j).weight‖) :
+    IntegrableOn (fun t => ∑' j, (transition j).adiabaticTimeTerm omega eta t) (Ioi 0) volume := by
+  have hn (t : ℝ) : Summable fun j => ‖(transition j).timeTerm t‖ := by
+    simpa only [norm_timeTerm] using hweight
+  have hu (t : ℝ) := (hn t).of_norm
+  have hs (t : ℝ) : Summable fun j =>
+      Complex.exp ((Complex.I * (omega : ℂ) - (eta : ℂ)) * (t : ℂ)) * (transition j).timeTerm t :=
+    (hu t).mul_left _
+  have hc : Continuous (fun t => ∑' j, (transition j).timeTerm t) :=
+    continuous_tsum (fun j => by unfold timeTerm; fun_prop)
+      hweight (fun j t => (norm_timeTerm _ _).le)
+  have hphase := integrableOn_exp_mul_complex_Ioi
+    (a := Complex.I * (omega : ℂ) - (eta : ℂ)) (by simpa using hη) 0
+  simp_rw [adiabaticTimeTerm, tsum_mul_left]
+  apply hphase.mul_bdd (c := ∑' j, ‖(transition j).weight‖) hc.aestronglyMeasurable
+  exact Filter.Eventually.of_forall fun t => by
+    simpa only [norm_timeTerm] using norm_tsum_le_tsum_norm (hn t)
+
+/-- Absolute weight summability permits exchanging the transition sum with the causal integral. -/
+theorem integral_tsum_adiabaticTimeTerm_Ioi_zero
+    {κ : Type*} [Countable κ] {hbar : ℝ} [NeZero hbar]
+    (transition : κ → LehmannTransitionData hbar) (omega eta : ℝ)
+    (hη : 0 < eta) (hweight : Summable fun j => ‖(transition j).weight‖) :
+    (∫ t : ℝ in Ioi 0, ∑' j, (transition j).adiabaticTimeTerm omega eta t) =
+      ∑' j, (transition j).frequencyTerm omega eta := by
+  have hInt (j : κ) := (transition j).integrableOn_adiabaticTimeTerm_Ioi_zero omega eta hη
+  have hnorm (j : κ) := (hInt j).norm
+  have hi := integrableOn_tsum_adiabaticTimeTerm_Ioi_zero transition omega eta hη hweight
+  have hs (t : ℝ) := summable_adiabaticTimeTerm transition omega eta t hweight
+  have hnormSum : Summable fun j =>
+      ∫ t in Ioi (0 : ℝ), ‖(transition j).adiabaticTimeTerm omega eta t‖ := by
+    simp_rw [integral_norm_adiabaticTimeTerm_Ioi_zero _ _ _ hη]
+    exact hweight.mul_left (1 / eta)
+  have hsum : HasSum (fun j => (transition j).frequencyTerm omega eta)
+      (∫ t in Ioi (0 : ℝ), ∑' j, (transition j).adiabaticTimeTerm omega eta t) := by
+    refine (hasSum_integral_of_summable_integral_norm hInt hnormSum).congr_fun ?_
+    exact fun j => ((transition j).integral_adiabaticTimeTerm_Ioi_zero omega eta hη).symm
+  exact hsum.tsum_eq.symm
 
 end LehmannTransitionData
 

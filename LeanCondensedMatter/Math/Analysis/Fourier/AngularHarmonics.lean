@@ -131,6 +131,13 @@ theorem integral_fourierSum_mode (c : ℤ → E) (s : Finset ℤ) {k : ℤ} (hk 
 
 end AngularHarmonics
 
+@[fun_prop]
+theorem Finsupp.continuous_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (c : ℤ →₀ E) (s : Finset ℤ) : Continuous (c.fourierSum s) := by
+  unfold Finsupp.fourierSum
+  simp only [AngularHarmonics.fourier_two_pi_apply]
+  fun_prop
+
 /-- The angular integral is the zero-frequency coefficient times the period. -/
 theorem Finsupp.integral_fourierSum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (c : ℤ →₀ E) {s : Finset ℤ} (hs : 0 ∈ s) :
@@ -151,6 +158,16 @@ theorem integral_rotation_conjugation (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fi
       ((2 * Real.pi : ℝ) : ℂ) *
         (((A.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ) + A - Aᵀ) i j) / 2) := by
   intro R
+  have hR : Continuous R := by
+    apply continuous_pi
+    intro k
+    apply continuous_pi
+    intro l
+    fin_cases k <;> fin_cases l <;> simp only [R] <;> fun_prop
+  have _hr : IntervalIntegrable (fun t => (R t * A * (R t)ᵀ) i j) volume 0 (2 * Real.pi) := by
+    apply Continuous.intervalIntegrable
+    simp only [Matrix.mul_apply, Matrix.transpose_apply]
+    fun_prop
   let J : Matrix (Fin 2) (Fin 2) ℂ := !![0, -1; 1, 0]
   let u := ((A.trace • (1 : Matrix (Fin 2) (Fin 2) ℂ) + A - Aᵀ) i j) / 2
   -- R = cos(t) I + sin(t) J, so the mixed term is the commutator.
@@ -174,8 +191,14 @@ theorem integral_rotation_conjugation (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fi
 full circle has vanishing integral. This is independent of Fourier phases. -/
 theorem integral_fullPeriod_eq_zero_of_reflection_neg
     {𝕜 : Type*} [RCLike 𝕜]
-    (f : ℝ → 𝕜) (hneg : ∀ θ, f (2 * Real.pi - θ) = -f θ) :
+    (f : ℝ → 𝕜) (hf : IntervalIntegrable f volume 0 (2 * Real.pi))
+    (hneg : ∀ θ, f (2 * Real.pi - θ) = -f θ) :
     (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ) = 0 := by
+  have _hi : IntervalIntegrable (fun θ => f (2 * Real.pi - θ)) volume 0 (2 * Real.pi) := by
+    simp_rw [hneg]
+    exact hf.neg
+  have _hreflected : IntervalIntegrable f volume
+      (2 * Real.pi - 2 * Real.pi) (2 * Real.pi - 0) := by simpa using hf
   have hsub :
       (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f (2 * Real.pi - θ)) =
         ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), f θ := by

@@ -238,7 +238,10 @@ theorem WickDiagram.orderedDysonAmplitude_slotCongr
           ((Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)).permCongr e)) := by
   unfold WickDiagram.orderedDysonAmplitude
   refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp)
-    _ β hβ _ _ ?_
+    _ β hβ _ _ ?_ ?_
+  · exact (WickDiagram.measurableLocallyBounded_dysonFixedTimeAmplitude (slotCongrEquiv e d) ε β g
+      externalTime).comp_finCoordinateSelection
+        (order.trans ((Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)).permCongr e)).symm
   intro τ hτ _
   exact (d.slotCongr_fixedTimeAmplitude_eq_of_injective e ε β (fun q => (-1 : ℂ) * g q)
     externalTime (τ ∘ order.symm) (hτ.injective.comp order.symm.injective)).symm

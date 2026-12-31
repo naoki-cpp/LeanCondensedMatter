@@ -57,22 +57,51 @@ theorem timeDependentInteractionPerturbation_sourceCoupledPerturbation
 /-- Moving the source minus sign from the interaction family into the Dyson scalar coupling leaves
 the interaction-picture propagator unchanged. -/
 theorem sourceCoupledInteractionPropagator_eq_positiveSourceDyson
-    (f : ℝ → ℝ) (B : H →L[ℂ] H) (lam s t : ℝ) :
+    (f : ℝ → ℝ) (B : H →L[ℂ] H) (lam s t : ℝ)
+    (h : Dyson.Admissible
+      (fun u => timeDependentInteractionPerturbation U (sourceCoupledPerturbation f B) (s + u))
+      (t - s)) :
     timeDependentInteractionPropagatorFrom U hbar (sourceCoupledPerturbation f B) lam s t =
       Dyson.propagator
         (fun s => (f s : ℂ) • heisenbergEvolution U s B)
         (-(timeDependentPhysicalDysonCoupling hbar lam)) s t := by
   unfold timeDependentInteractionPropagatorFrom Dyson.propagator
-  rw [← Dyson.evolution_neg_neg]
+  rw [← Dyson.evolution_neg_neg _ _ _ h]
   congr 1
   funext u
   rw [timeDependentInteractionPerturbation_sourceCoupledPerturbation, neg_smul, neg_neg]
+
+private theorem intervalIntegrable_sourceCoupled_commutator
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ}
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U
+      (sourceCoupledPerturbation f B)) MeasureTheory.volume 0 t) :
+    IntervalIntegrable (fun s => expectation ⁅heisenbergEvolution U t A,
+      timeDependentInteractionPerturbation U (sourceCoupledPerturbation f B) s⁆)
+      MeasureTheory.volume 0 t := by
+  let L := expectation.comp
+    (ContinuousLinearMap.commutator ℂ (H →L[ℂ] H) (heisenbergEvolution U t A))
+  exact ⟨L.integrableOn_comp hInt.1, L.integrableOn_comp hInt.2⟩
+
+private theorem sourceCoupled_response_eqOn
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ}
+    (ht : 0 ≤ t) :
+    EqOn (fun s => (-(Complex.I / (hbar : ℂ))) •
+      expectation ⁅heisenbergEvolution U t A,
+        timeDependentInteractionPerturbation U (sourceCoupledPerturbation f B) s⁆)
+      (fun s => (f s : ℂ) * retardedSusceptibility U hbar expectation A B t s) (uIcc 0 t) := by
+    intro s hst
+    rw [uIcc_of_le ht] at hst
+    simp only [timeDependentInteractionPerturbation_sourceCoupledPerturbation,
+      lie_smul, map_smul, smul_eq_mul, retardedSusceptibility, ite_eq_left hst.2, commutatorSusceptibility]
+    ring
 
 /-- The source substitution gives the causal susceptibility integral with the positive
 `i/ℏ` convention, for a nonnegative observation time. -/
 theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
     (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
-    (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ} (ht : 0 ≤ t) :
+    (f : ℝ → ℝ) (B A : H →L[ℂ] H) {t : ℝ} (ht : 0 ≤ t)
+    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U
+      (sourceCoupledPerturbation f B)) MeasureTheory.volume 0 t) :
     ((-(Complex.I / (hbar : ℂ))) •
       ∫ s in (0 : ℝ)..t,
         expectation
@@ -81,13 +110,12 @@ theorem sourceCoupled_responseIntegral_eq_retardedSusceptibility
               (sourceCoupledPerturbation f B) s⁆) =
       ∫ s in (0 : ℝ)..t,
         (f s : ℂ) * retardedSusceptibility U hbar expectation A B t s := by
+  have hc := intervalIntegrable_sourceCoupled_commutator U expectation f B A hInt
+  have hs := hc.smul (-(Complex.I / (hbar : ℂ)))
+  have heq := sourceCoupled_response_eqOn U hbar expectation f B A ht
+  have hr := (intervalIntegrable_congr (heq.mono uIoc_subset_uIcc)).mp hs
   rw [← intervalIntegral.integral_smul]
-  apply intervalIntegral.integral_congr
-  intro s hs
-  rw [uIcc_of_le ht] at hs
-  simp only [timeDependentInteractionPerturbation_sourceCoupledPerturbation,
-    lie_smul, map_smul, smul_eq_mul, retardedSusceptibility, ite_eq_left hs.2, commutatorSusceptibility]
-  ring
+  exact intervalIntegral.integral_congr heq
 
 /-- The full causal response of a channel is the derivative of the actual source-dependent
 expectation. The observable need only be differentiable at zero source amplitude; its value and
@@ -110,17 +138,28 @@ theorem ResponseChannel.hasDerivAt_sourceCoupledExpectation_zero_of_bound_retard
     (hInt : IntervalIntegrable
       (timeDependentInteractionPerturbation U
         (sourceCoupledPerturbation f channel.source)) MeasureTheory.volume 0 t) :
+    have hr : IntervalIntegrable (fun s => (f s : ℂ) *
+        channel.retardedKernel U hbar expectation t s) MeasureTheory.volume 0 t := by
+      have hc := intervalIntegrable_sourceCoupled_commutator U expectation f channel.source channel.measured hInt
+      have heq := sourceCoupled_response_eqOn U hbar expectation f channel.source channel.measured ht.1
+      exact (intervalIntegrable_congr (heq.mono uIoc_subset_uIcc)).mp
+        (hc.smul (-(Complex.I / (hbar : ℂ))))
     HasDerivAt
       (fun lam : ℝ => timeDependentPerturbedExpectationFunctional U hbar expectation
         (sourceCoupledPerturbation f channel.source) lam t (A lam))
-      (channel.causalResponse U hbar expectation f t) 0 := by
+      (channel.causalResponse U hbar expectation f t hr) 0 := by
+  intro hr
+  have hret : IntervalIntegrable (fun s => (f s : ℂ) *
+      retardedSusceptibility U hbar expectation channel.measured channel.source t s)
+      MeasureTheory.volume 0 t := hr
+  have hc₀ := intervalIntegrable_sourceCoupled_commutator U expectation f channel.source (A 0) hInt
   have h := hasDerivAt_timeDependentPerturbedExpectationFunctional_apply_zero_of_bound_kubo
     U hbar expectation (V := sourceCoupledPerturbation f channel.source)
     (Filter.Eventually.of_forall fun s _ => by
       simp [isSelfAdjoint_iff, sourceCoupledPerturbation, hB.star_eq])
     hA hV ht hInt
   rw [hA₀, sourceCoupled_responseIntegral_eq_retardedSusceptibility
-    U hbar expectation f channel.source channel.measured ht.1] at h
+    U hbar expectation f channel.source channel.measured ht.1 hInt] at h
   simpa only [ResponseChannel.causalResponse, ResponseChannel.retardedKernel,
     ResponseChannel.contactExpectation] using h
 

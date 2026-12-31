@@ -17,6 +17,21 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable {ι : Type*} [Fintype ι]
 variable (system : BoundedFreeSystem H)
 
+private theorem intervalIntegrable_retarded_lag
+    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ) (A B : H →L[ℂ] H) (ω η T : ℝ) :
+    IntervalIntegrable (fun τ => adiabaticFrequencyPhase ω η τ *
+      retardedSusceptibility (freePropagatorGroup system) system.hbar expectation A B τ 0)
+      volume 0 T := by
+  rcases le_total 0 T with ht | ht
+  · refine (intervalIntegrable_finiteTimeCommutatorIntegrand system expectation A B ω η T).congr ?_
+    intro τ hτ
+    rw [uIoc_of_le ht] at hτ
+    simp only [retardedSusceptibility_eq_commutatorSusceptibility_of_le _ _ _ _ _ hτ.1.le]
+  · refine (intervalIntegrable_const (c := (0 : ℂ))).congr_uIoo ?_
+    intro τ hτ
+    rw [uIoo_of_ge ht] at hτ
+    simp [hτ.2]
+
 /-- After taking the long-time limit at positive switching rate, both local
 orders yield the finite static Lehmann value iff the zero-gap weights sum to zero.
 The diagonal state need not be Gibbs or scalar on each degenerate eigenspace. -/
@@ -26,14 +41,16 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
         (fun T omega eta =>
           finiteTimeAdiabaticTransform
             (fun τ => retardedSusceptibility (freePropagatorGroup system) system.hbar
-              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T)
+              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T
+            (intervalIntegrable_retarded_lag system _ A B omega eta T))
         (Finset.univ.sum fun mn : ι × ι =>
           (eigenbasisTransitionData system data A B mn).frequencyTerm 0 0) ∧
       HasLongTimeThenLocalAdiabaticThenStaticLimit
         (fun T omega eta =>
           finiteTimeAdiabaticTransform
             (fun τ => retardedSusceptibility (freePropagatorGroup system) system.hbar
-              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T)
+              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T
+            (intervalIntegrable_retarded_lag system _ A B omega eta T))
         (Finset.univ.sum fun mn : ι × ι =>
           (eigenbasisTransitionData system data A B mn).frequencyTerm 0 0) ↔
       ∑ mn : ι × ι with (eigenbasisTransitionData system data A B mn).energyGap = 0,
@@ -46,17 +63,19 @@ theorem finiteTime_eigenbasisPhysicalSusceptibility_has_both_local_three_stage_l
         (fun T =>
           finiteTimeAdiabaticTransform
             (fun τ => retardedSusceptibility (freePropagatorGroup system) system.hbar
-              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T)
+              ((eigenbasisDensityOperator system data).expectation) A B τ 0) omega eta T
+            (intervalIntegrable_retarded_lag system _ A B omega eta T))
         atTop
         (𝓝 (F omega eta)) := by
     intro omega eta hη
+    have hi := (adiabaticIntegrable_of_bounded_pos system
+      (eigenbasisDensityOperator system data).expectation A B omega eta hη).integrable
+    have hhalf := hi.integrableOn (s := Ioi (0 : ℝ))
     unfold F
     rw [← adiabaticFrequencyDomainSusceptibility_eigenbasis_eq_finite_sum
       system data A B omega eta hη, adiabaticFrequencyDomainSusceptibility,
-      integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero]
-    exact hasInfiniteObservationTimeLimit_finiteTimeAdiabaticTransform _ _ _
-      (adiabaticIntegrable_of_bounded_pos system ((eigenbasisDensityOperator system data).expectation)
-        A B omega eta hη).integrable.integrableOn
+      integral_adiabaticFrequencySusceptibilityIntegrand_eq_Ioi_zero _ _ _ _ _ _ _ hi]
+    exact MeasureTheory.intervalIntegral_tendsto_integral_Ioi (b := id) (0 : ℝ) hhalf tendsto_id
   rw [← finset_frequencyTerm_has_both_local_iterated_limits_iff Finset.univ system.hbar
     (eigenbasisTransitionData system data A B)]
   constructor

@@ -58,7 +58,10 @@ representation in the canonical sharp measurement. -/
 theorem spectralPVM_represents_integral (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) (f : spectrum ℝ A.1 → ℝ)
     (hf : ∀ x, MemLp f 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) :
     (spectralPVM A).toPOVM.RepresentsFirstMoment f (ContinuousLinearMap.spectralOperatorIntegral A f hf) :=
-  fun x => ⟨MemLp.integrable (by norm_num) (hf x), (ContinuousLinearMap.spectralOperatorIntegral_diagonal A f hf x).symm⟩
+  fun x =>
+    have hi : Integrable f (ContinuousLinearMap.vectorSpectralMeasure A x) :=
+      MemLp.integrable (by norm_num) (hf x)
+    ⟨hi, (ContinuousLinearMap.spectralOperatorIntegral_diagonal A f hf x).symm⟩
 
 /-- Continuous functional calculus represents the corresponding spectral integral. -/
 theorem spectralPVM_represents_continuous (A : { T : H →L[ℂ] H // IsSelfAdjoint T })

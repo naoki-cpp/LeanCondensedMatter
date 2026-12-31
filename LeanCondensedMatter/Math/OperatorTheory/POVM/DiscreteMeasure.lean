@@ -31,26 +31,38 @@ namespace POVM
 variable (F : M → H →L[ℂ] H) (hF : ∀ m, (F m).IsPositive)
     (hnorm : ∀ x : H, HasSum (fun m => F m x) x)
 
+include hnorm in
+private theorem summable_effectSubseries (s : Set M) (x : H) :
+    Summable (fun m : s => F m x) :=
+  (hnorm x).summable.subtype (· ∈ s)
+
 private def effectSubseries (s : Set M) : H →ₗ[ℂ] H where
-  toFun x := ∑' m : s, F m x
+  toFun x :=
+    have _hs := summable_effectSubseries F hnorm s x
+    ∑' m : s, F m x
   map_add' x y := by
     simp only [map_add]
-    exact ((hnorm x).summable.subtype (· ∈ s)).tsum_add
-      ((hnorm y).summable.subtype (· ∈ s))
+    exact (summable_effectSubseries F hnorm s x).tsum_add (summable_effectSubseries F hnorm s y)
   map_smul' r x := by
     simp only [map_smul, RingHom.id_apply]
-    exact ((hnorm x).summable.subtype (· ∈ s)).tsum_const_smul r
+    exact (summable_effectSubseries F hnorm s x).tsum_const_smul r
 
 private theorem eventDiagonal_hasSum (s : Set M) (x : H) :
     HasSum (fun m : s => (diagonalExpectationValue (F m) (hF m).isSelfAdjoint x : ℂ))
       (inner ℂ x (effectSubseries F hnorm s x)) :=
   HasSum.congr_fun
-    ((innerSL ℂ x).hasSum ((hnorm x).summable.subtype (· ∈ s)).hasSum)
+    ((innerSL ℂ x).hasSum (summable_effectSubseries F hnorm s x).hasSum)
     (fun m => coe_diagonalExpectationValue_right (F m) (hF m).isSelfAdjoint x)
+
+include hnorm in
+private theorem summable_eventDiagonal (s : Set M) (x : H) :
+    Summable (fun m : s => diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) :=
+  Complex.summable_ofReal.mp (eventDiagonal_hasSum F hF hnorm s x).summable
 
 private theorem eventDiagonal (s : Set M) (x : H) :
     inner ℂ x (effectSubseries F hnorm s x) =
       Complex.ofReal (∑' m : s, diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) :=
+  have _hs := summable_eventDiagonal F hF hnorm s x
   (eventDiagonal_hasSum F hF hnorm s x).tsum_eq.symm.trans (Complex.ofReal_tsum _).symm
 
 variable [MeasurableSpace M]
@@ -64,8 +76,7 @@ private theorem effectMeasure_apply (s : Set M) (hs : MeasurableSet s) (x : H) :
     effectMeasure F hF x s =
       ENNReal.ofReal (∑' m : s, diagonalExpectationValue (F m) (hF m).isSelfAdjoint x) := by
   let d : M → ℝ := fun m => diagonalExpectationValue (F m) (hF m).isSelfAdjoint x
-  have hsum : Summable (fun m : s => d m) :=
-    Complex.summable_ofReal.mp (eventDiagonal_hasSum F hF hnorm s x).summable
+  have hsum : Summable (fun m : s => d m) := summable_eventDiagonal F hF hnorm s x
   change (Measure.sum fun m => ENNReal.ofReal (d m) • Measure.dirac m) s = _
   rw [ENNReal.ofReal_tsum_of_nonneg (fun m : s => diagonalExpectationValue_nonneg _ (hF m) x) hsum,
     Measure.sum_apply _ hs, tsum_subtype s (fun m : M => ENNReal.ofReal (d m))]
@@ -78,6 +89,8 @@ private theorem effectMeasure_apply (s : Set M) (hs : MeasurableSet s) (x : H) :
 def ofEffects : POVM H M where
   vectorMeasure := effectMeasure F hF
   vectorMeasure_univ x := by
+    have _hs := summable_eventDiagonal F hF hnorm Set.univ x
+    have _hv := (hnorm x).summable
     rw [effectMeasure_apply F hF hnorm _ MeasurableSet.univ x]
     apply congrArg ENNReal.ofReal
     have h := eventDiagonal F hF hnorm Set.univ x
@@ -87,6 +100,7 @@ def ofEffects : POVM H M where
     exact (congrArg Complex.re h).symm.trans (inner_self_eq_norm_sq (𝕜 := ℂ) x)
   eventLinear s _ := effectSubseries F hnorm s
   eventLinear_diagonal s hs x := by
+    have _hs := summable_eventDiagonal F hF hnorm s x
     rw [measureReal_def, effectMeasure_apply F hF hnorm s hs x,
       ENNReal.toReal_ofReal (tsum_nonneg (fun m : s => diagonalExpectationValue_nonneg _ (hF m) x))]
     rw [← inner_conj_symm (effectSubseries F hnorm s x) x, eventDiagonal F hF hnorm]
@@ -95,6 +109,7 @@ def ofEffects : POVM H M where
 /-- The event operator acts by the convergent subseries of the original effects. -/
 theorem ofEffects_effect_apply (s : Set M) (hs : MeasurableSet s) (x : H) :
     (ofEffects F hF hnorm).effect s x = ∑' m : s, F m x := by
+  have _hs := summable_effectSubseries F hnorm s x
   rw [(ofEffects F hF hnorm).effect_apply s hs]
   rfl
 
@@ -118,9 +133,11 @@ def ofEffects : PVM H M := by
   refine { toPOVM := POVM.ofEffects F hF hnorm, effect_inter := ?_ }
   intro s t hs ht
   ext x
+  have htx := (hnorm x).summable.subtype (· ∈ t)
   have hterm (m : M) :
       F m (∑' n : t, F n x) = t.indicator (fun n => F n x) m := by
-    rw [(F m).map_tsum (f := fun n : t => F n x) ((hnorm x).summable.subtype (· ∈ t))]
+    have _hs := (F m).summable htx
+    rw [(F m).map_tsum (f := fun n : t => F n x) htx]
     change (∑' n : t, (F m * F n) x) = _
     rw [tsum_subtype t (fun n : M => (F m * F n) x), tsum_eq_single m]
     · simp only [Set.indicator_apply, hproj.mul_eq, ↓reduceIte]
