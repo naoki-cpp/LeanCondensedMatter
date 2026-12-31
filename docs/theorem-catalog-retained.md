@@ -652,7 +652,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.grandCanonicalGibbsSummable_shift_iff` — The equivalence transports the existence hypothesis required to construct the shifted Gibbs state.
 - `SecondQuantization.Common.grandCanonicalPartitionFunction_shift_invariant` — The grand partition function is independent of the common energy origin without a summability premise.
 - `SecondQuantization.Common.continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp` — On a finite configuration space at β ≥ 0, the inverse free propagator times the interaction-picture Dyson evolution is the interacting imaginary-time exponential for arbitrary complex coupling. The inverse factor must multiply on the left; no interchange of operator order is used.
-- `SecondQuantization.Common.hasSum_dysonTwoInsertionTraceCoeff` — Identifies the ordered three-interval Dyson convolution with the unnormalized thermal trace for two noncommuting insertions.
 - `SecondQuantization.Common.hasSum_grandCanonicalParticleNumber_sector` — Regroups the finite mean particle number of a normalizable grand-canonical Gibbs law into the number-weighted sector series.
 - `SecondQuantization.Common.hasSum_grandCanonicalPartitionFunction_sector` — Convergent decomposition of the grand partition function into fugacity-weighted canonical sums, including empty sectors.
 - `SecondQuantization.Common.hasSum_grandCanonicalSectorProbability` — Certifies a unit-mass distribution over particle-number sectors under an explicitly summable Gibbs weight.

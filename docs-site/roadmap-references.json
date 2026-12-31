@@ -549,10 +549,8 @@
     "SecondQuantization.Bosonic.Algebra.CreationAnnihilation"
   ],
   "docs/roadmaps/linked-cluster-theorem.md#analytic-thermal-insertion-traces": [
-    "hasSum_dysonOneInsertionTraceCoeff",
-    "hasSum_dysonTwoInsertionTraceCoeff",
-    "hasFPowerSeriesAt_dysonOneInsertionTrace",
-    "hasFPowerSeriesAt_dysonTwoInsertionTrace",
+    "hasFPowerSeriesAt_dysonInsertionTrace",
+    "orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
     "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
     "orderedSimplexCutIntegral_interactionPicture_trace",
     "orderedSimplexTwoCutIntegral_interactionPicture_trace",
