@@ -202,7 +202,9 @@ theorem exists_local_squareRoot :
   have ht' : Tendsto t (𝓝 1) (𝓝 0) := by
     simpa only [ht1] using ht.continuous.tendsto 1
   have hfg : ∀ᶠ x in 𝓝 (0 : A), f (g x) = x := by
-    simpa only [h0] using (hf.hasStrictFDerivAt hd (by simp)).eventually_right_inverse
+    have he := (hf.hasStrictFDerivAt hd (by simp)).eventually_right_inverse
+    rw [h0] at he
+    exact he
   have hgf : ∀ᶠ x in 𝓝 (0 : A), g (f x) = x :=
     (hf.hasStrictFDerivAt hd (by simp)).eventually_left_inverse
   have hs : Tendsto (fun a => star (r a)) (𝓝 1) (𝓝 0) := by simpa using hr.star
@@ -228,7 +230,7 @@ theorem exists_local_squareRoot :
       change g (f (star (r a))) = star (r a) at hsa
       rw [he, hfa, show star (t a) = t a by simp [t, ha.star_eq]] at hsa
       exact hsa.symm
-    show star (R a) = R a
+    change star (R a) = R a
     simp only [R, star_add, star_one, hx]
   · intro b hab
     have he : f (r a) * b = b * f (r a) := by
@@ -275,34 +277,36 @@ theorem exists_local_projection_transport :
   have hpp : p * p = p := hp.isIdempotentElem
   have hdiag : D (p, p) = 1 := by simp [D]
   constructor
-  · rw [hdiag, hr, Ring.inverse_one, mul_one]
+  · change S (p, p) * Ring.inverse (R (D (p, p))) = 1
+    rw [hdiag, hr, Ring.inverse_one, mul_one]
     simp only [S, hpp, sub_mul, mul_sub, one_mul, mul_one]
     abel
   have ht : Tendsto D (𝓝 (p, p)) (𝓝 1) := hdiag ▸ hD.continuous.tendsto (p, p)
   filter_upwards [ht.eventually hnear] with z hz
   obtain ⟨hreg, hu, hsq, hsa, hc⟩ := hz
   have hi : ContDiffAt ℝ ⊤ Ring.inverse (R (D z)) := contDiffAt_ringInverse ℝ hu.unit
-  refine ⟨hS.contDiffAt.mul (hi.comp z (hreg.comp z hD.contDiffAt)), fun ha hb => ?_⟩
+  have hir := hi.comp z (hreg.comp z hD.contDiffAt)
+  refine ⟨hS.contDiffAt.mul hir, fun ha hb => ?_⟩
   have haa : z.1 * z.1 = z.1 := ha.isIdempotentElem
   have hbb : z.2 * z.2 = z.2 := hb.isIdempotentElem
   have ha' (x : A) : z.1 * (z.1 * x) = z.1 * x := by rw [← mul_assoc, haa]
   have hb' (x : A) : z.2 * (z.2 * x) = z.2 * x := by rw [← mul_assoc, hbb]
   have hstar : IsSelfAdjoint (D z) := by
-    simp [IsSelfAdjoint, D, ha.star_eq, hb.star_eq]
+    simp [IsSelfAdjoint, D, ha.isSelfAdjoint.star_eq, hb.isSelfAdjoint.star_eq]
   have hleft : star (S z) * S z = D z := by
-    simp only [S, D, star_add, star_mul, star_sub, star_one, ha.star_eq, hb.star_eq,
+    simp only [S, D, star_add, star_mul, star_sub, star_one, ha.isSelfAdjoint.star_eq, hb.isSelfAdjoint.star_eq,
       sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
     abel
   have hright : S z * star (S z) = D z := by
-    simp only [S, D, star_add, star_mul, star_sub, star_one, ha.star_eq, hb.star_eq,
+    simp only [S, D, star_add, star_mul, star_sub, star_one, ha.isSelfAdjoint.star_eq, hb.isSelfAdjoint.star_eq,
       sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
     abel
   have hcomm : Commute (D z) z.1 := by
-    show D z * z.1 = z.1 * D z
-    simp only [D, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+    change D z * z.1 = z.1 * D z
+    simp only [D, sub_mul, mul_sub, one_mul, mul_one, mul_assoc, haa, hbb, ha']
     abel
   have hscomm : Commute (D z) (S z) := by
-    show D z * S z = S z * D z
+    change D z * S z = S z * D z
     calc
       _ = S z * star (S z) * S z := by rw [hright]
       _ = _ := by rw [mul_assoc, hleft]
@@ -327,7 +331,7 @@ theorem exists_local_projection_transport :
     z.2 * (S z * B) = S z * B * z.1
   rw [star_mul, hs]
   have hmove : z.2 * S z = S z * z.1 := by
-    simp only [S, sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, ha', hb']
+    simp only [S, sub_mul, mul_sub, add_mul, mul_add, one_mul, mul_one, mul_assoc, haa, hbb, hb']
     abel
   refine ⟨?_, ?_, ?_⟩
   · rw [← mul_assoc, mul_assoc B (star (S z)), hleft, hq]
