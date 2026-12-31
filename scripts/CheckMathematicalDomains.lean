@@ -311,19 +311,16 @@ private theorem normSqNe {z : ℂ} (h : z ≠ 0) : Complex.normSq z ≠ 0 :=
 private theorem sqrtNe {x : ℝ} (h : 0 < x) : Real.sqrt x ≠ 0 :=
   (Real.sqrt_pos.mpr h).ne'
 
-private theorem sqSumLeft {x y : ℝ} (h : x ≠ 0) : x ^ 2 + y ^ 2 ≠ 0 := by
-  positivity
+private theorem sqAddNonneg {x y : ℝ} (hx : x ≠ 0) (hy : 0 ≤ y) :
+    x ^ 2 + y ≠ 0 := by positivity
 
-private theorem sqSumRight {x y : ℝ} (h : y ≠ 0) : x ^ 2 + y ^ 2 ≠ 0 := by
-  positivity
+private theorem addSqNonneg {x y : ℝ} (hx : 0 ≤ x) (hy : y ≠ 0) :
+    x + y ^ 2 ≠ 0 := by positivity
 
-private theorem sqSumGap {x y : ℝ} (h : |y| < x) : x ^ 2 + y ^ 2 ≠ 0 :=
-  sqSumLeft ((abs_nonneg y).trans_lt h).ne'
-
-private theorem weightedSqSumGap {x y c : ℝ} (h : |y| < x) (hc : 0 ≤ c) :
-    x ^ 2 + c * y ^ 2 ≠ 0 := by
-  have hx := (abs_nonneg y).trans_lt h
-  positivity
+private theorem neOfSqLtSq {x y : ℝ} (h : y ^ 2 < x ^ 2) : x ≠ 0 := by
+  intro hx
+  rw [hx, zero_pow (by decide : 2 ≠ 0)] at h
+  exact (sq_nonneg y).not_gt h
 
 private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
   ((abs_nonneg y).trans_lt h).ne'
@@ -331,40 +328,31 @@ private theorem absLtNe {x y : ℝ} (h : |y| < x) : x ≠ 0 :=
 private theorem exceedsNonneg {x y : ℝ} (h : ¬ x ≤ y) (hy : 0 ≤ y) : x ≠ 0 :=
   (hy.trans_lt (lt_of_not_ge h)).ne'
 
-private theorem weightedSqSumLeft {x y c : ℝ} (hx : x ≠ 0) (hc : 0 ≤ c) :
-    x ^ 2 + c * y ^ 2 ≠ 0 := by
-  positivity
-
 private theorem complexSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
     (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast sqSumLeft (y := y) hx
+  exact_mod_cast sqAddNonneg hx (sq_nonneg y)
 
 private theorem complexSqSumRight {x y : ℝ} (hy : y ≠ 0) :
     (x : ℂ) ^ 2 + (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast sqSumRight (x := x) hy
+  exact_mod_cast addSqNonneg (sq_nonneg x) hy
 
 private theorem complexProductWidthNe {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     (x : ℂ) ^ 2 + ((a : ℂ) * (b : ℂ)) ^ 2 ≠ 0 := by
   simpa only [Complex.ofReal_mul] using complexSqSumRight (x := x) (mul_ne_zero ha hb)
 
-private theorem complexWeightedSqSumLeft {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + 3 * (y : ℂ) ^ 2 ≠ 0 := by
-  exact_mod_cast weightedSqSumLeft (y := y) (c := 3) hx (by norm_num)
+-- Match complex numeral syntax directly, then prove positivity over the reals.
+private theorem complexWeightedSqSumLeft {x y : ℝ} {n : ℕ} [n.AtLeastTwo] (hx : x ≠ 0) :
+    (x : ℂ) ^ 2 + ofNat(n) * (y : ℂ) ^ 2 ≠ 0 := by
+  change (x : ℂ) ^ 2 + (n : ℂ) * (y : ℂ) ^ 2 ≠ 0
+  exact_mod_cast sqAddNonneg hx (mul_nonneg (Nat.cast_nonneg n) (sq_nonneg y))
 
-private theorem complexWeightedSqSumRightFactor {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 * 3 ≠ 0 := by
+private theorem complexWeightedSqSumRightFactor {x y : ℝ} {n : ℕ} [n.AtLeastTwo] (hx : x ≠ 0) :
+    (x : ℂ) ^ 2 + (y : ℂ) ^ 2 * ofNat(n) ≠ 0 := by
   rw [mul_comm]
   exact complexWeightedSqSumLeft hx
 
-private theorem metallicSqSum {x y : ℝ} (h : y ^ 2 < x ^ 2) :
-    x ^ 2 + y ^ 2 ≠ 0 :=
-  (add_pos_of_pos_of_nonneg ((sq_nonneg y).trans_lt h) (sq_nonneg y)).ne'
-
 private theorem fourAddSqNe (x : ℝ) : 4 + (x : ℂ) ^ 2 ≠ 0 := by
   exact_mod_cast (show (4 : ℝ) + x ^ 2 ≠ 0 by positivity)
-
-private theorem sqAddNonneg {x y : ℝ} (hx : 0 < x) (hy : 0 ≤ y) :
-    x ^ 2 + y ≠ 0 := (add_pos_of_pos_of_nonneg (sq_pos_of_pos hx) hy).ne'
 
 private theorem offsetNe {x y : ℝ} (h : x ≠ 0) :
     (x : ℂ) + (y : ℂ) * Complex.I ≠ 0 :=
@@ -482,8 +470,7 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
   match x.getAppFn.constName with
   | `HAdd.hAdd =>
     let sums := if α.isConstOf `Real then
-        #[``metallicSqSum, ``sqSumGap, ``weightedSqSumGap, ``sqSumRight, ``sqSumLeft,
-          ``weightedSqSumLeft, ``sqAddNonneg]
+        #[``sqAddNonneg, ``addSqNonneg]
       else if α.isConstOf `Complex then
         #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft,
           ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe, ``offsetNe,
@@ -1941,6 +1928,10 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
           ty.appFn!.appArg!.isAppOf `abs then
         return ← withFact `hNonzero (← mkAppM ``absLtNe #[x])
+      if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
+          ty.appFn!.appArg!.isAppOf `HPow.hPow && ty.appArg!.isAppOf `HPow.hPow then
+        if let some pf ← observing? (mkAppM ``neOfSqLtSq #[x]) then
+          return ← withFact `hNonzero pf
       -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
       if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
           ty.appArg!.getAppArgs[0]!.isConstOf `Real then
@@ -2524,6 +2515,12 @@ private theorem usedRadicand (x y : ℝ) (h : x = y) (hy : 0 ≤ y) : Real.sqrt 
 private theorem wrongRadicand (x y : ℝ) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
   have _hy := hy
   rfl
+private theorem weightedNumeral (x y : ℝ) (_hx : y ^ 2 < x ^ 2) :
+    ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ = ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ := rfl
+
+private theorem uncheckedWeight (x y c : ℝ) (_hx : x ≠ 0) :
+    (x ^ 2 + c * y ^ 2)⁻¹ = (x ^ 2 + c * y ^ 2)⁻¹ := rfl
+
 private theorem nestedOffset (a b c : ℝ) (z : ℂ) (_hz : z.im ≠ 0) :
     ((↑a * (↑b : ℂ) - ↑c + z)⁻¹ : ℂ) = (↑a * (↑b : ℂ) - ↑c + z)⁻¹ := rfl
 
@@ -2615,6 +2612,7 @@ run_cmd do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``usedNonzero, true), (``unrelatedNonzero, false),
       (``usedRadicand, true), (``wrongRadicand, false),
+      (``weightedNumeral, true), (``uncheckedWeight, false),
       (``nestedOffset, true), (``possibleCancellation, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing scalar fixture {name}"
     let env ← getEnv
