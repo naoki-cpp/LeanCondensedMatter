@@ -218,33 +218,33 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
   push_cast
   ring
 
-/-- At coincident sites the entire angular factor of the transverse Fourier current is
-`K₀(0)=2π`. The reversed y-current has the opposite x component, so this AR coefficient
-has the *same* sign as the RA transverse rung with source x. The single disorder-line
-factor is on the left; there is no division by `W` and no second angular measure. -/
-theorem disorder_mul_gaussianCrossed_transverseCurrent_origin
-    (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
+/-- At coincident sites K₀(0) = 2π and K₂(0) = 0. The AR Fourier current with
+one disorder line is the transposed RA rung times the longitudinal dressing.
+The undivided identity also holds at zero disorder. -/
+theorem disorder_mul_gaussianCrossed_inPlaneCurrent_origin
+    (i j : Fin 2) (v m E η W hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax : ℝ) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ pMax) :
     (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-        .x 1 v m E η W hbar pMax 0 =
+        (InternalSpace.inPlanePauliAxis i) j v m E η W hbar pMax 0 =
       finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar pMax *
-        finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax 1 := by
+        finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient
+          j i v m E η W hbar pMax := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
-    .x 1 v m E η W hbar pMax 0 hη hW hP]
-  unfold finiteCutoffContinuumBornDysonCurrentRungVector
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
-    1 0 v m E η W hbar pMax hη hW hP]
+    (InternalSpace.inPlanePauliAxis i) j v m E η W hbar pMax 0 hη hW hP,
+    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_eq_integral
+      j i v m E η W hbar pMax hη hW hP]
   rw [← mul_assoc, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro p _
-  simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-    finiteCutoffContinuumBornDysonRadialPauliData,
-    finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
-    finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
-    weightedMomentumMeasurePrefactor, InternalSpace.integratedPauliSandwichCoefficients,
-    InternalSpace.pauliSandwichInPlaneCoefficients]
-  ring
+  have hk := gaussianCrossed_inPlaneKernel_eq_transpose_add_quadrupole i j v m E η W hbar pMax 0 p
+  dsimp only at hk ⊢
+  rw [hk]
+  fin_cases i <;> fin_cases j <;>
+    simp [finiteCutoffContinuumBornDysonRadialPauliData,
+      finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient,
+      finiteCutoffContinuumBornDysonRetardedAdvancedAngularRungVector,
+      weightedMomentumMeasurePrefactor, InternalSpace.integratedPauliSandwichCoefficients] <;> ring
 
 /-- At the origin the x component of the reversed-minus-original y current is bounded
 in the *ordered* metallic limit: it tends to an explicit signed constant. Thus one power
@@ -322,9 +322,10 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     apply ((hf.const_mul (-2)).mul hy).congr'
     filter_upwards [self_mem_nhdsWithin] with η hη
     rw [hcoord]
-    have he := disorder_mul_gaussianCrossed_transverseCurrent_origin
+    have he := disorder_mul_gaussianCrossed_inPlaneCurrent_origin 0 1
       v m E η W hbar pMax (ne_of_gt hη) hWp.le hP
-    change (W : ℂ) * _ = longitudinalLadderFactor (R η W 0) * R η W 1 at he
+    change (W : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      .x 1 v m E η W hbar pMax 0 = longitudinalLadderFactor (R η W 0) * R η W 1 at he
     have hj := (eq_div_iff hWc).mpr ((mul_comm _ (W : ℂ)).trans he)
     rw [hj]
     ring

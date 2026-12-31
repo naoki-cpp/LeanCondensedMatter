@@ -232,9 +232,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .x 1 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax]
-  simp_rw [
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_y_zero_eq_neg_x_one]
-  simp
+  rw [← mul_neg, ← intervalIntegral.integral_neg]
+  apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
+  apply intervalIntegral.integral_congr
+  intro p _
+  simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel]
 
 /-- Integrability of the regulated isotropic and anisotropic diagonal channels. -/
 private theorem intervalIntegrable_gaussianCrossed_diagonal_harmonics
@@ -324,25 +326,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
       .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
   dsimp only [jxx, jyy]
-  constructor
-  · rw [
-      hxxEq, hyyEq,
-      ← mul_add, ← intervalIntegral.integral_add hxx hyy]
-    apply congrArg (fun z : ℂ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * z)
-    apply intervalIntegral.integral_congr
-    intro p _
-    exact
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_diagonal_harmonics
-        v m probeEnergy broadening disorderStrength hbar pMax radius p).1
-  · rw [
-      hxxEq, hyyEq,
-      ← mul_sub, ← intervalIntegral.integral_sub hxx hyy]
-    apply congrArg (fun z : ℂ => (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) * z)
-    apply intervalIntegral.integral_congr
-    intro p _
-    exact
-      (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_diagonal_harmonics
-        v m probeEnergy broadening disorderStrength hbar pMax radius p).2
+  rw [hxxEq, hyyEq, ← mul_add, ← mul_sub, ← intervalIntegral.integral_add hxx hyy,
+    ← intervalIntegral.integral_sub hxx hyy]
+  constructor <;>
+    apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z) <;>
+    apply intervalIntegral.integral_congr <;>
+    intro p _ <;>
+    simp [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
+      factor, advanced, retarded] <;> ring
 
 /-- The two independent diagonal Gaussian-crossed current harmonics have a
 single finite-broadening RA Dyson denominator. Their K0 numerator is the
