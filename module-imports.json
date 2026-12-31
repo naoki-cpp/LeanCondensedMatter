@@ -818,7 +818,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.RingTheory.PowerSeries.ExponentialGeneratingFunction"
       ],
-      "externalImportCount": 12
+      "externalImportCount": 15
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.PowerSeries.CoefficientSum",
@@ -5472,7 +5472,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Table",

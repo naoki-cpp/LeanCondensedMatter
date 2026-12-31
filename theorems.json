@@ -2349,7 +2349,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor"
     ],
     "dependencies": [
       "AngularHarmonics.intervalAverage_quadraticCosine"
@@ -2357,7 +2357,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -2518,7 +2518,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq",
+      "QuantumTheory.Transport.circleHarmonicRate_one_affineCosine",
       "QuantumTheory.Transport.circle_electricField_current_eq"
     ],
     "dependencies": [
@@ -2528,7 +2528,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq",
+      "QuantumTheory.Transport.circleHarmonicRate_one_affineCosine",
       "QuantumTheory.Transport.circle_electricField_current_eq"
     ],
     "compiledConsumerCount": 3,
@@ -36318,17 +36318,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "ContinuousLinearMap.cfc_apply_eq_zero_iff",
-      "LinearPMap.heatOperator_injective",
-      "LinearPMap.heatOperator_ne_zero"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -58630,6 +58625,79 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] [inst_2 : NormedAddCommGroup F]\n  [inst_3 : NormedSpace ℂ F] {f : ℂ → E} {g : ℂ → F} {p : FormalMultilinearSeries ℂ ℂ E}\n  {q : FormalMultilinearSeries ℂ ℂ F} {a : ℂ},\n  HasFPowerSeriesAt f p a →\n    HasFPowerSeriesAt g q a →\n      ∀ (B : E →L[ℂ] F →L[ℂ] ℂ),\n        HasFPowerSeriesAt (fun z => (B (f z)) (g z))\n          (FormalMultilinearSeries.ofScalars ℂ fun n => ∑ ij ∈ Finset.antidiagonal n, (B (p.coeff ij.1)) (q.coeff ij.2))\n          a",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "HasFPowerSeriesAt.bilinear_pairing",
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
+      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "HasFPowerSeriesAt.bilinear_pairing",
+    "module": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hg",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The Taylor coefficients of a continuous bilinear pairing are the Cauchy\nproduct of the two local expansions, with no basis required in either space.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {𝕜 : Type u_1} [inst : RCLike 𝕜] {f : 𝕜 → 𝕜} {c : ℕ → 𝕜},\n  (∀ (z : 𝕜), HasSum (fun n => z ^ n * c n) (f z)) → HasFPowerSeriesOnBall f (FormalMultilinearSeries.ofScalars 𝕜 c) 0 ⊤",
     "standardAxioms": [
       "Classical.choice",
@@ -60221,7 +60289,7 @@
     "dependents": [
       "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
+      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [],
@@ -60230,7 +60298,7 @@
     "compiledConsumers": [
       "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
+      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "compiledConsumerCount": 4,
@@ -61085,9 +61153,9 @@
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "InternalSpace.trace_inPlanePauliOperator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
+      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
@@ -61113,9 +61181,9 @@
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "InternalSpace.trace_inPlanePauliOperator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
+      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
@@ -72329,12 +72397,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Strong continuity extends to time zero for every vector, including vectors outside the generator domain.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.continuousOn_heatOperator_apply",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
@@ -72404,12 +72471,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The lower resolvent spectrum characterizes when continuity at zero holds in operator norm.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.continuousWithinAt_heatOperator_zero_iff",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
@@ -72642,12 +72708,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Projection below a spectral gap gives a bounded operator representing the strong derivative on every input.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.exists_bounded_heatDerivative_gapProjection",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
@@ -73893,12 +73958,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "A bounded realization gives the same heat evolution as the exponential in the continuous functional calculus.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.heatOperator_eq_cfc_of_boundedRealization",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
@@ -73989,12 +74053,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Changing the certified lower bound leaves the heat operator unchanged, making its construction independent of that choice.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.heatOperator_eq_of_formLowerBound",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
@@ -74067,7 +74130,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m β : ℝ} (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  Function.Injective ⇑(A.heatOperator hA hm hβ)",
     "standardAxioms": [
       "Classical.choice",
@@ -74077,15 +74140,14 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "Positive-time heat evolution has trivial kernel even without an eigenbasis or a trace-class assumption.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.heatOperator_injective",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
@@ -74127,9 +74189,7 @@
     "docString": "The heat operator is injective, even if zero is an accumulation point\nof the resolvent spectrum. This does not assert bounded invertibility.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "LinearPMap.heatOperator_ne_zero"
-    ],
+    "dependents": [],
     "dependencies": [
       "ContinuousLinearMap.cfc_apply_eq_zero_iff",
       "LinearPMap.lowerResolvent_injective",
@@ -74140,10 +74200,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "LinearPMap.heatOperator_ne_zero"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -74325,96 +74383,6 @@
       "LinearPMap.tendsto_heatOperator_apply_zero"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  {A : H →ₗ.[ℂ] H} {m β : ℝ} [Nontrivial H] (hA : IsSelfAdjoint A) (hm : A.HasFormLowerBound m) (hβ : 0 < β),\n  A.heatOperator hA hm hβ ≠ 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "LinearPMap.heatOperator_ne_zero",
-    "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.2479007688._hygCtx._hyg.12",
-        "index": 3,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat.2479007688._hygCtx._hyg.32",
-        "index": 7,
-        "implicit": true
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hA",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hm",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hβ",
-        "index": 10,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "On a nontrivial Hilbert space the heat operator is nonzero.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "LinearPMap.heatOperator_injective"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -80204,12 +80172,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The right derivative at zero recovers both the domain and the action of the generator −A.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "LinearPMap.tendsto_heatOperator_differenceQuotient_zero_iff",
     "module": "LeanCondensedMatter.Math.OperatorTheory.Unbounded.Heat",
@@ -97355,10 +97322,11 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_mul_center_gap_eq_log",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenPauliKernel",
       "QuantumTheory.Models.MassiveDirac.intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenScalarKernel",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.radialGreen_deriv_integrable",
       "QuantumTheory.Models.MassiveDirac.radialShellFirst_regular",
       "QuantumTheory.Models.MassiveDirac.radialShellZeroth_regular",
@@ -97409,10 +97377,11 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_mul_center_gap_eq_log",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenPauliKernel",
       "QuantumTheory.Models.MassiveDirac.intervalIntegrable_finiteCutoffContinuumBornDysonRadialGreenScalarKernel",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.radialGreen_deriv_integrable",
       "QuantumTheory.Models.MassiveDirac.radialShellFirst_regular",
       "QuantumTheory.Models.MassiveDirac.radialShellZeroth_regular",
@@ -97440,7 +97409,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.intervalIntegrable_gaussianCrossed_K2",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics.0.QuantumTheory.Models.MassiveDirac.intervalIntegrable_gaussianCrossed_diagonal_harmonics"
     ],
-    "compiledConsumerCount": 49,
+    "compiledConsumerCount": 50,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -97852,9 +97821,8 @@
     "directWrapperOf": null,
     "dependents": [
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.differentiableAt_deriv_bornDysonRadialGenerator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "dependencies": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierFirstCosineAngularKernel",
@@ -97864,11 +97832,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.differentiableAt_deriv_bornDysonRadialGenerator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -98000,8 +97967,8 @@
     "dependents": [
       "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierAngularKernel",
@@ -98014,8 +97981,8 @@
     "compiledConsumers": [
       "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
-      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -99833,7 +99800,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierAngularKernel",
@@ -99845,7 +99812,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -101856,8 +101823,8 @@
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
       "PowerSeries.intervalIntegrable_taylorSeries_coeff",
       "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
       "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff",
-      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.0.QuantumTheory.LinearResponse.taylorSeries_comp_map",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.taylorSeries_eq_of_eventually_eq_real"
     ],
     "dependencies": [
@@ -101871,8 +101838,8 @@
       "PowerSeries.hasFPowerSeriesAt_coeff_iff",
       "PowerSeries.intervalIntegrable_taylorSeries_coeff",
       "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
+      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
       "SecondQuantization.Common.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_factorial_mul_coeff",
-      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.0.QuantumTheory.LinearResponse.taylorSeries_comp_map",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Transport.DiagrammaticLiouville.0.SecondQuantization.Fermionic.Transport.taylorSeries_eq_of_eventually_eq_real"
     ],
     "compiledConsumerCount": 7,
@@ -101924,7 +101891,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara"
@@ -101936,12 +101902,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse",
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsThermalResponse",
       "SecondQuantization.Fermionic.Transport.taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse_at_matsubara"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -102077,7 +102042,6 @@
       "PowerSeries.taylorSeries_clog",
       "PowerSeries.taylorSeries_inv",
       "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace"
     ],
     "dependencies": [
@@ -102091,10 +102055,9 @@
       "PowerSeries.taylorSeries_clog",
       "PowerSeries.taylorSeries_inv",
       "PowerSeries.taylorSeries_mul_inv_of_hasFPowerSeriesAt",
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117531,7 +117494,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  [FiniteDimensional ℂ H] (channel : QuantumTheory.LinearResponse.ResponseChannel H) (K V : H →L[ℂ] H) (z : ℂ),\n  IsUnit (QuantumTheory.LinearResponse.liouvilleShift K z) →\n    ∀ {state : ℂ → (H →L[ℂ] H) →L[ℂ] ℂ} {p : FormalMultilinearSeries ℂ ℂ ((H →L[ℂ] H) →L[ℂ] ℂ)},\n      HasFPowerSeriesAt state p 0 →\n        ∀ (n : ℕ),\n          (PowerSeries.coeff n) (PowerSeries.taylorSeries fun t => channel.liouvilleResponse (K + t • V) (state t) z) =\n            (∑ ij ∈ Finset.antidiagonal n,\n                have X := (QuantumTheory.LinearResponse.liouvilleNeumannCoefficient K V z ij.2) channel.source;\n                (p.coeff ij.1) (X * channel.measured - channel.measured * X)) +\n              (p.coeff n) channel.observableVariation",
+    "statement": "∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℂ H] [inst_2 : CompleteSpace H]\n  (channel : QuantumTheory.LinearResponse.ResponseChannel H) (K V : H →L[ℂ] H) (z : ℂ),\n  IsUnit (QuantumTheory.LinearResponse.liouvilleShift K z) →\n    ∀ {state : ℂ → (H →L[ℂ] H) →L[ℂ] ℂ} {p : FormalMultilinearSeries ℂ ℂ ((H →L[ℂ] H) →L[ℂ] ℂ)},\n      HasFPowerSeriesAt state p 0 →\n        ∀ (n : ℕ),\n          (PowerSeries.coeff n) (PowerSeries.taylorSeries fun t => channel.liouvilleResponse (K + t • V) (state t) z) =\n            (∑ ij ∈ Finset.antidiagonal n,\n                have X := (QuantumTheory.LinearResponse.liouvilleNeumannCoefficient K V z ij.2) channel.source;\n                (p.coeff ij.1) (X * channel.measured - channel.measured * X)) +\n              (p.coeff n) channel.observableVariation",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -117565,16 +117528,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.2685808800._hygCtx._hyg.15",
-        "index": 4,
-        "implicit": true
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hz",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -117582,7 +117537,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hstate",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -117594,11 +117549,10 @@
       "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
     ],
     "dependencies": [
+      "HasFPowerSeriesAt.bilinear_pairing",
       "PowerSeries.taylorSeries_add",
-      "PowerSeries.taylorSeries_finiteWeightedSum",
-      "PowerSeries.taylorSeries_mul",
-      "QuantumTheory.LinearResponse.hasFPowerSeriesAt_liouvilleInverse_affine",
-      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.0.QuantumTheory.LinearResponse.taylorSeries_comp_map"
+      "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt",
+      "QuantumTheory.LinearResponse.hasFPowerSeriesAt_liouvilleInverse_affine"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -138438,6 +138392,131 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  QuantumTheory.Transport.circleHarmonicRate (QuantumTheory.Models.MassiveDirac.diracFactor m fermiEnergy hfermiEnergy)\n        1 /\n      ⨍ (θ : ℝ) in 0..2 * Real.pi, QuantumTheory.Models.MassiveDirac.diracFactor m fermiEnergy hfermiEnergy θ =\n    (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hfermiEnergy",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The ratio of the two dimensionless collision weights, independent of the common\nrate prefactor. Its reciprocal dresses the projected current in the metallic regime.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_one_diracFactor",
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor",
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor_pos"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  QuantumTheory.Transport.circleHarmonicRate (QuantumTheory.Models.MassiveDirac.diracFactor m fermiEnergy hfermiEnergy)\n      1 =\n    (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_one_diracFactor",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hfermiEnergy",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
+    ],
+    "dependencies": [
+      "QuantumTheory.Transport.circleHarmonicRate_one_affineCosine"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (band : QuantumTheory.TwoBand) (e v m px py : ℝ) (hE : QuantumTheory.Models.MassiveDirac.energy v m px py ≠ 0),\n  QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity band e v m px py hE =\n    -(e ^ 2 * QuantumTheory.Models.MassiveDirac.berryCurvature band v m px py)",
     "standardAxioms": [
       "Classical.choice",
@@ -139849,7 +139928,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadial_ra_pole_moment_mul_center_gap_eq_log",
@@ -139889,7 +139967,6 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadial_ra_pole_moment_mul_center_gap_eq_log",
@@ -139910,7 +139987,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.gaussianCrossed_GreenGenerator_sub_eq_K0_integral",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.intervalIntegrable_gaussianCrossed_K0"
     ],
-    "compiledConsumerCount": 33,
+    "compiledConsumerCount": 32,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142376,7 +142453,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0),\n  QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy\n      ⋯ =\n    (⨍ (θ : ℝ) in 0..2 * Real.pi, QuantumTheory.Models.MassiveDirac.diracFactor m probeEnergy hprobe θ * Real.cos θ) /\n      QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight m probeEnergy hprobe",
+    "statement": "∀ (m probeEnergy : ℝ) (hprobe : probeEnergy ≠ 0),\n  QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m probeEnergy\n      ⋯ =\n    (⨍ (θ : ℝ) in 0..2 * Real.pi, QuantumTheory.Models.MassiveDirac.diracFactor m probeEnergy hprobe θ * Real.cos θ) /\n      ⨍ (θ : ℝ) in 0..2 * Real.pi, QuantumTheory.Models.MassiveDirac.diracFactor m probeEnergy hprobe θ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142414,8 +142491,8 @@
     "dependents": [],
     "dependencies": [
       "AngularHarmonics.intervalAverage_mul_affineCosine",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos"
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor",
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -142810,7 +142887,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ) [inst : NeZero v] [inst_1 : NeZero hbar] (hv : v ≠ 0) (hhbar : hbar ≠ 0)\n  (hfermiEnergy : fermiEnergy ≠ 0),\n  QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength\n      hbar hhbar hfermiEnergy =\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy disorderStrength hbar\n        hv hhbar *\n      QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy",
+    "statement": "∀ (v m fermiEnergy disorderStrength hbar : ℝ) [inst : NeZero v] [inst_1 : NeZero hbar] (hv : v ≠ 0) (hhbar : hbar ≠ 0)\n  (hfermiEnergy : fermiEnergy ≠ 0),\n  QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate v m fermiEnergy disorderStrength\n      hbar hhbar hfermiEnergy =\n    QuantumTheory.Models.MassiveDirac.continuumBornUpperBandFermiCircleRatePrefactor v fermiEnergy disorderStrength hbar\n        hv hhbar *\n      ⨍ (θ : ℝ) in 0..2 * Real.pi, QuantumTheory.Models.MassiveDirac.diracFactor m fermiEnergy hfermiEnergy θ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -142881,7 +142958,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -143359,9 +143436,9 @@
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime"
     ],
     "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
       "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -143438,7 +143515,7 @@
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq"
     ],
     "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_one_diracFactor"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -143815,6 +143892,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj",
       "QuantumTheory.Models.MassiveDirac.tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered",
@@ -143829,13 +143907,14 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj",
       "QuantumTheory.Models.MassiveDirac.tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_differentiable_radial_generator",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.exists_uniform_retarded_generator_and_deriv"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -143912,8 +143991,8 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
     ],
     "dependencies": [
-      "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial"
+      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -155239,12 +155318,12 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered"
     ],
     "dependencies": [
-      "InternalSpace.eq_pauliAffine_coefficients",
-      "InternalSpace.pauliCombination_eq_components",
+      "QuantumTheory.Models.MassiveDirac.differentiableAt_bornDysonRadialGenerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_y_eq_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_z_eq_generator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator",
+      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -155610,90 +155689,6 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax radius : ℝ) (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)\n  (hpMax : 0 ≤ pMax),\n  have hc := ⋯;\n  have hk := ⋯;\n  have hq := ⋯;\n  have _hi := ⋯;\n  HasDerivAt\n    (deriv fun r =>\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m probeEnergy\n        broadening disorderStrength hbar pMax r)\n    (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n                  broadening disorderStrength hbar pMax)⁻¹ *\n            (Complex.I * ↑(p / hbar)) *\n          (↑(p / hbar) *\n            (Complex.I / 2 *\n              (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) +\n                PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)))))\n    radius",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt_deriv",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "_hbar_ne",
-        "index": 7,
-        "implicit": true
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbroadening",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdisorder",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpMax",
-        "index": 12,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The second derivative of the *physical* finite-cutoff radial Dyson\nGreen generator contains both the K0 and K2 Fourier harmonics. This\nderivative is taken before removing cutoff or broadening.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "PolarRadialKernels.continuous_polarFourierAngularKernel",
-      "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
-      "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
     "terminal": false,
     "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)\n  [inst : NeZero hbar] (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)\n  (hpMax : 0 ≤ pMax),\n  have hc := ⋯;\n  have hk := ⋯;\n  have _hi := ⋯;\n  have _hd := ⋯;\n  ↑hbar ^ 2 *\n      (↑radius *\n          deriv\n            (deriv fun r =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                probeEnergy broadening disorderStrength hbar pMax r)\n            radius -\n        deriv\n          (fun r =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n              probeEnergy broadening disorderStrength hbar pMax r)\n          radius) =\n    -↑radius * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..pMax,\n        ↑p ^ 3 * PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) *\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 probeEnergy\n              broadening disorderStrength hbar pMax)⁻¹",
     "standardAxioms": [
@@ -155767,11 +155762,11 @@
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierAngularKernel",
-      "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
-      "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial",
-      "QuantumTheory.Models.MassiveDirac.differentiableAt_deriv_bornDysonRadialGenerator"
+      "QuantumTheory.Models.MassiveDirac.differentiableAt_deriv_bornDysonRadialGenerator",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -161905,6 +161900,137 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  ⨍ (θ : ℝ) in 0..2 * Real.pi, QuantumTheory.Models.MassiveDirac.diracFactor m fermiEnergy hfermiEnergy θ =\n    (1 + m ^ 2 / fermiEnergy ^ 2) / 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "directWrapper",
+      "crossModuleWrapper"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "hfermiEnergy",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The unweighted scalar-disorder overlap average is `(1 + m²/ε_F²)/2`.",
+    "directWrapperTargetModule": "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+    "directWrapperOf": "AngularHarmonics.intervalAverage_affineCosine",
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor_pos"
+    ],
+    "dependencies": [
+      "AngularHarmonics.intervalAverage_affineCosine"
+    ],
+    "crossModuleDirectWrapper": true,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor_pos"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  0 < ⨍ (θ : ℝ) in 0..2 * Real.pi, QuantumTheory.Models.MassiveDirac.diracFactor m fermiEnergy hfermiEnergy θ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor_pos",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hfermiEnergy",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The dimensionless loss weight stays positive even when the common rate vanishes.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_diracFactor_div_average",
+      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
+      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m E η W hbar P r : ℝ) [inst : NeZero hbar],\n  η ≠ 0 →\n    0 ≤ W →\n      0 ≤ P →\n        IntervalIntegrable\n          (fun p =>\n            ↑p *\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar\n                    P)⁻¹ *\n              (Complex.I * ↑(p / hbar) * PolarRadialKernels.polarFourierAngularKernel 1 (p * r / hbar)))\n          MeasureTheory.volume 0 P",
     "standardAxioms": [
       "Classical.choice",
@@ -163288,259 +163414,6 @@
       "QuantumTheory.Models.MassiveDirac.zeroTemperatureRelaxationTimeLongitudinalConductivity_pos"
     ],
     "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy =\n    (1 + m ^ 2 / fermiEnergy ^ 2) / 2",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hfermiEnergy",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The unweighted scalar-disorder overlap average is `(1 + m²/ε_F²)/2`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
-    ],
-    "dependencies": [
-      "AngularHarmonics.intervalAverage_affineCosine"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
-    ],
-    "compiledConsumerCount": 4,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  0 < QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hfermiEnergy",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The dimensionless loss weight stays positive even when the common rate vanishes.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_eq_normalizedCosineMean",
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight m fermiEnergy hfermiEnergy /\n      QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight m fermiEnergy hfermiEnergy =\n    (fermiEnergy ^ 2 + 3 * m ^ 2) / (2 * (fermiEnergy ^ 2 + m ^ 2))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hfermiEnergy",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The ratio of the two dimensionless collision weights, independent of the common\nrate prefactor. Its reciprocal dresses the projected current in the metallic regime.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_eq",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandSingleParticleAngularWeight_pos",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (m fermiEnergy : ℝ) (hfermiEnergy : fermiEnergy ≠ 0),\n  QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight m fermiEnergy hfermiEnergy =\n    (1 + 3 * (m ^ 2 / fermiEnergy ^ 2)) / 4",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_eq",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.TransportRate",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hfermiEnergy",
-        "index": 2,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The scalar-disorder transport angular weight is `(1 + 3 m²/ε_F²)/4`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
-    ],
-    "dependencies": [
-      "AngularHarmonics.intervalAverage_mul_affineCosine"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportScatteringRate_eq",
-      "QuantumTheory.Models.MassiveDirac.isotropicUpperBandTransportAngularWeight_div_singleParticleAngularWeight"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -166294,12 +166167,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -166329,7 +166199,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "dependencies": [
       "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
@@ -166339,7 +166211,253 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (f : ℝ → ℂ) (hbar P : ℝ) (hf : Continuous f) [inst : NeZero hbar] (radius : ℝ),\n  have hk := ⋯;\n  have hq := ⋯;\n  have _hi := ⋯;\n  HasDerivAt (deriv (QuantumTheory.Models.MassiveDirac.radialGreenGenerator f hbar P hf))\n    (↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..P,\n        ↑p * f p * (Complex.I * ↑(p / hbar)) *\n          (↑(p / hbar) *\n            (Complex.I / 2 *\n              (PolarRadialKernels.polarFourierAngularKernel 0 (p * radius / hbar) +\n                PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar)))))\n    radius",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator.1911056792._hygCtx._hyg.17",
+        "index": 4,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Second radial derivative, including the zeroth and second angular harmonics.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.differentiableAt_deriv_bornDysonRadialGenerator",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
+    ],
+    "dependencies": [
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
+      "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator.0.QuantumTheory.Models.MassiveDirac.radialGreen_integrable"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.differentiableAt_deriv_bornDysonRadialGenerator",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (f : ℝ → ℂ) (hbar P : ℝ) (hf : Continuous f) [inst : NeZero hbar] (radius : ℝ),\n  have hk := ⋯;\n  have _hi := ⋯;\n  have _hd₁ := ⋯;\n  have _hd := ⋯;\n  ↑hbar ^ 2 *\n      (↑radius * deriv (deriv (QuantumTheory.Models.MassiveDirac.radialGreenGenerator f hbar P hf)) radius -\n        deriv (QuantumTheory.Models.MassiveDirac.radialGreenGenerator f hbar P hf) radius) =\n    -↑radius * ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n      ∫ (p : ℝ) in 0..P, ↑p ^ 3 * PolarRadialKernels.polarFourierAngularKernel 2 (p * radius / hbar) * f p",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator.2261094168._hygCtx._hyg.17",
+        "index": 4,
+        "implicit": true
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The signed-radius form of the traceless Hessian needs no division by radius.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
+    ],
+    "dependencies": [
+      "PolarRadialKernels.continuous_polarFourierAngularKernel",
+      "PolarRadialKernels.hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.hasDerivAt_integral_polarFourierZerothAngularKernel",
+      "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator.0.QuantumTheory.Models.MassiveDirac.radialGreen_integrable"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (G : InternalSpace.PauliMatrix) (z M : ℂ) (v hbar r : ℝ) (F : ℝ → ℂ),\n  DifferentiableAt ℝ F r →\n    InternalSpace.pauliScalarCoefficient G = z * F r →\n      InternalSpace.pauliVectorCoefficient G InternalSpace.PauliAxis.x = -Complex.I * ↑(hbar * v) * deriv F r →\n        InternalSpace.pauliVectorCoefficient G InternalSpace.PauliAxis.y = 0 →\n          InternalSpace.pauliVectorCoefficient G InternalSpace.PauliAxis.z = M * F r →\n            G =\n              (z * F r) • 1 + (-Complex.I * ↑(hbar * v) * deriv F r) • InternalSpace.pauliX +\n                (M * F r) • InternalSpace.pauliZ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "_hd",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hy",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hz",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Reconstruct the radial Green matrix on the x-axis from the scalar generator\nand its radial derivative for arbitrary complex energy and mass.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator"
+    ],
+    "dependencies": [
+      "InternalSpace.eq_pauliAffine_coefficients",
+      "InternalSpace.pauliCombination_eq_components"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -218402,6 +218520,59 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (a b : ℝ), QuantumTheory.Transport.circleHarmonicRate (fun θ => a + b * Real.cos θ) 1 = a - b / 2",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Transport.circleHarmonicRate_one_affineCosine",
+    "module": "LeanCondensedMatter.Transport.Analysis.FermiCircle",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "For an affine cosine kernel the first harmonic relaxes at the mean loss\nminus half the cosine amplitude. No positivity of the kernel is needed.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_one_diracFactor"
+    ],
+    "dependencies": [
+      "AngularHarmonics.intervalAverage_mul_affineCosine"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.circleHarmonicRate_one_diracFactor"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -313045,6 +313216,7 @@
     "singleConsumerChain": [
       "_private.LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative.0.PolarRadialKernels.tracelessHessian_scalar",
       "PolarRadialKernels.prefactor_integral_polarFourierZerothAngularKernel_tracelessHessian",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian"
     ],
@@ -343669,7 +343841,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierAngularKernel"
@@ -343678,9 +343852,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.radialGreenGenerator",
-      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt"
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_hasDerivAt_deriv",
+      "QuantumTheory.Models.MassiveDirac.radialGreenGenerator_tracelessHessian"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -368321,72 +368497,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville.0.QuantumTheory.LinearResponse.liouvilleInverse_matrixEntry"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {E : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℂ E] {f : ℂ → E}\n  {p : FormalMultilinearSeries ℂ ℂ E},\n  HasFPowerSeriesAt f p 0 →\n    ∀ (L : E →L[ℂ] ℂ),\n      AnalyticAt ℂ (fun t => L (f t)) 0 ∧\n        (PowerSeries.taylorSeries fun t => L (f t)) = PowerSeries.mk fun n => L (p.coeff n)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.0.QuantumTheory.LinearResponse.taylorSeries_comp_map",
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine",
-      "SecondQuantization.Fermionic.Transport.coeff_taylorSeries_finiteWeightedSum_peierlsLiouvilleResponse"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor.0.QuantumTheory.LinearResponse.taylorSeries_comp_map",
-    "module": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.LiouvilleTaylor",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hp",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine"
-    ],
-    "dependencies": [
-      "PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.LinearResponse.ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
