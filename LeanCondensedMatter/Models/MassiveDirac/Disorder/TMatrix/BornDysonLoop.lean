@@ -100,7 +100,7 @@ theorem matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disord
     ← map_one (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)),
     ← map_smul, ← map_smul, ← map_add, ← map_smul]
   congr 1
-  have hchannel (channel : BornSelfEnergyChannel) :=
+  have hchannel (channel : DiagonalPauliComponent) :=
     (continuous_continuumBornRadialIntegrandOfRegulator
       channel v m probeEnergy (side.regulator broadening) hregulator).intervalIntegrable
         (μ := MeasureTheory.volume) 0 pMax

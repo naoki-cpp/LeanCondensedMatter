@@ -18,7 +18,9 @@ The boundary values are defined separately.
 The radial integral keeps the `p dp` Jacobian explicit, and the continuum prefactor keeps the
 physical-momentum measure `d²p/(2πℏ)²`. The two surviving isotropic Pauli channels are represented
 by one indexed API. Both use the same radial integral, with the angular factor `2π`
-included exactly once in the measure.
+included exactly once in the measure. For momentum-independent scalar disorder only `I` and
+`σ_z` survive. Correlated disorder can retain an in-plane term proportional to `α₁`
+(Ado et al., arXiv:1710.09354, Eqs. (4)–(6)).
 
 No ultraviolet limit, zero-broadening limit, exact disorder average, SCBA closure, scattering-rate
 identification, or current-vertex resummation is claimed here.
@@ -32,24 +34,16 @@ open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
-/-- The two isotropic Pauli channels that survive angular reduction of the momentum-independent scalar
-disorder: `I` and `σ_z`. For correlated disorder the vector channel can survive; see Ado et al.,
-arXiv:1710.09354, Eqs. (4)–(6), where the extra term is proportional to `α₁`. -/
-inductive BornSelfEnergyChannel where
-  | scalar
-  | z
-  deriving DecidableEq
-
 /-- Multiplicative numerator carried by a Born self-energy channel at arbitrary signed regulator. -/
 def bornSelfEnergyChannelWeightOfRegulator
-    (channel : BornSelfEnergyChannel) (m probeEnergy regulator : ℝ) : ℂ :=
+    (channel : DiagonalPauliComponent) (m probeEnergy regulator : ℝ) : ℂ :=
   match channel with
   | .scalar => spectralParameterOfRegulator probeEnergy regulator
   | .z => (m : ℂ)
 
 /-- Physical-side specialization of the Born self-energy channel numerator. -/
 def bornSelfEnergyChannelWeight
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (m probeEnergy broadening : ℝ) : ℂ :=
   bornSelfEnergyChannelWeightOfRegulator
     channel m probeEnergy (side.regulator broadening)
@@ -57,7 +51,7 @@ def bornSelfEnergyChannelWeight
 /-- Radial Born integrand for either surviving isotropic self-energy channel at a nonzero signed
 regulator, including the `p dp` Jacobian. -/
 noncomputable def continuumBornRadialIntegrandOfRegulator
-    (channel : BornSelfEnergyChannel)
+    (channel : DiagonalPauliComponent)
     (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) (p : ℝ) : ℂ :=
   have _hden := pauliGreenDenominatorOfRegulator_ne_zero v m p 0 probeEnergy regulator hregulator
   (p : ℂ) * ((pauliGreenDenominatorOfRegulator v m p 0 probeEnergy regulator)⁻¹ *
@@ -87,7 +81,7 @@ private theorem continuumBornRadialGreenKernelOfRegulator_eq
 
 /-- Every surviving Born self-energy radial channel is continuous away from zero regulator. -/
 theorem continuous_continuumBornRadialIntegrandOfRegulator
-    (channel : BornSelfEnergyChannel)
+    (channel : DiagonalPauliComponent)
     (v m probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     Continuous (continuumBornRadialIntegrandOfRegulator
       channel v m probeEnergy regulator hregulator) := by
@@ -110,7 +104,7 @@ theorem continuous_continuumBornRadialGreenKernelOfRegulator
 /-- Finite-cutoff radial integral of either surviving Born self-energy channel at a nonzero
 signed regulator. -/
 noncomputable def finiteCutoffContinuumBornIntegralOfRegulator
-    (channel : BornSelfEnergyChannel)
+    (channel : DiagonalPauliComponent)
     (v m probeEnergy regulator pMax : ℝ) (hregulator : regulator ≠ 0) : ℂ :=
   have _hi := (continuous_continuumBornRadialIntegrandOfRegulator channel v m probeEnergy regulator
     hregulator).intervalIntegrable (μ := volume) 0 pMax
@@ -195,14 +189,14 @@ theorem finiteCutoffContinuumBornDenominatorIntegral_eq_ofRegulator
 `finiteCutoffContinuumBornIntegral_eq_ofRegulator` identifies this product with the convergent
 integral of the signed channel kernel. -/
 noncomputable def finiteCutoffContinuumBornIntegral
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening pMax : ℝ) : ℂ :=
   bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
     finiteCutoffContinuumBornDenominatorIntegral side v m probeEnergy broadening pMax
 
 /-- At nonzero broadening the channel factorization agrees with the ordinary convergent integral. -/
 theorem finiteCutoffContinuumBornIntegral_eq_ofRegulator
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening pMax : ℝ) (hbroadening : broadening ≠ 0) :
     finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax =
       finiteCutoffContinuumBornIntegralOfRegulator channel v m probeEnergy
@@ -234,7 +228,7 @@ theorem finiteCutoffContinuumBornGreenIntegralOfRegulator_eq
           v m probeEnergy regulator pMax hregulator • 1 +
         finiteCutoffContinuumBornIntegralOfRegulator .z
           v m probeEnergy regulator pMax hregulator • (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)) InternalSpace.pauliZ := by
-  have hchannelOp (channel : BornSelfEnergyChannel)
+  have hchannelOp (channel : DiagonalPauliComponent)
       (op : DiracHilbert →L[ℂ] DiracHilbert) :
       IntervalIntegrable
         (fun p : ℝ => continuumBornRadialIntegrandOfRegulator
@@ -280,7 +274,7 @@ private theorem star_finiteCutoffContinuumBornGreenIntegralOfRegulator
 /-- Finite-cutoff coefficient of either surviving Born self-energy channel at nonzero signed
 regulator. -/
 noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator
-    (channel : BornSelfEnergyChannel)
+    (channel : DiagonalPauliComponent)
     (v m probeEnergy regulator disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hregulator : regulator ≠ 0) : ℂ :=
   (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
@@ -289,13 +283,13 @@ noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficientOfRegulator
 
 /-- Physical-side finite-cutoff coefficient of either surviving Born self-energy channel. -/
 noncomputable def finiteCutoffContinuumBornSelfEnergyCoefficient
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
     finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax
 
 @[simp] theorem finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornSelfEnergyCoefficient
       channel side v m probeEnergy broadening 0 hbar pMax = 0 := by
@@ -400,7 +394,7 @@ theorem finiteCutoffContinuumBornPolarGreenIntegralOfRegulator_eq
 
 /-- Physical-side factorization of either surviving Born self-energy channel. -/
 theorem finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening pMax : ℝ) :
     finiteCutoffContinuumBornIntegral channel side v m probeEnergy broadening pMax =
       bornSelfEnergyChannelWeight channel side m probeEnergy broadening *
@@ -410,7 +404,7 @@ theorem finiteCutoffContinuumBornIntegral_eq_weight_mul_denominatorIntegral
 
 /-- Channel dependence enters only through the numerator; the measure occurs once. -/
 theorem finiteCutoffContinuumBornSelfEnergyCoefficient_eq_denominatorIntegral
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] :
     finiteCutoffContinuumBornSelfEnergyCoefficient channel side
       v m probeEnergy broadening disorderStrength hbar pMax =

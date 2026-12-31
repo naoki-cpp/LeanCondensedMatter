@@ -29,7 +29,7 @@ physical disorder/measure/numerator factor, tends to negative infinity as
 the momentum cutoff increases. This is the sharp obstruction to taking
 an unrenormalized ultraviolet limit at fixed nonzero Born coupling. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0) (hbroadening : broadening ≠ 0)
     (hfactor :
@@ -174,7 +174,7 @@ exists for a channel's continuum Born self-energy coefficient. The proof
 reduces a hypothetical finite complex limit to a finite limit of the
 normalized real projection, contradicting its proved `atBot` behavior. -/
 theorem finiteCutoffContinuumBornSelfEnergyCoefficient_no_finite_uv_limit
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0) (hbroadening : broadening ≠ 0)
     (hfactor :
