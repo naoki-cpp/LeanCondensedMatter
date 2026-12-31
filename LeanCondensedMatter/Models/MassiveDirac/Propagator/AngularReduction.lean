@@ -41,6 +41,12 @@ open MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
+/-- Components of the diagonal part of a Pauli expansion, in the basis `I, σ_z`. -/
+inductive DiagonalPauliComponent where
+  | scalar
+  | z
+  deriving DecidableEq
+
 theorem pauliGreenDenominatorOfRegulator_polar
     (v m p θ probeEnergy regulator : ℝ) :
     pauliGreenDenominatorOfRegulator v m (p * Real.cos θ) (p * Real.sin θ)

@@ -320,7 +320,7 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_broadening_zero
 /-- At fixed finite cutoff beyond the on-shell circle, either surviving Born self-energy channel
 converges to its zero-broadening numerator times the common complex denominator boundary value. -/
 theorem tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy pMax : ℝ)
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -357,7 +357,7 @@ theorem tendsto_finiteCutoffContinuumBornIntegral_broadening_zero
 /-- The finite-cutoff coefficient of either surviving Born self-energy channel has the corresponding
 metallic positive-broadening boundary value. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :

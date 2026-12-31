@@ -48,7 +48,7 @@ theorem continuumBornDampingScale_eq_selfEnergyPrefactor
 /-- The physical continuum prefactor rescales the metallic imaginary limit of either
 surviving Pauli channel. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
-    (channel : BornSelfEnergyChannel) (side : SpectralSide)
+    (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
@@ -167,7 +167,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
         (-((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
           (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) *
             (fermiEnergy + m ^ 2 / fermiEnergy)))) := by
-  have hcoeff (channel : BornSelfEnergyChannel) :=
+  have hcoeff (channel : DiagonalPauliComponent) :=
     tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
       channel .retarded v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff
   have hsum := (hcoeff .scalar).add ((hcoeff .z).const_mul (m / fermiEnergy))

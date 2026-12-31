@@ -16,6 +16,8 @@ spectral-center difference converts the two-resolvent first harmonics into a sin
 The integrated difference moment is then identified with the difference of the actual
 radial scalar Green-generator derivatives, retaining the Fourier scale and momentum measure.
 
+The first angular harmonic carries the diagonal Pauli components. The in-plane components
+use the zeroth and second harmonics.
 The scalar and Pauli-z channels for source-x use the sums of effective energies and masses;
 source-y uses the corresponding differences with its Pauli/Fourier phase.
 These are exact center-difference-weighted identities at finite broadening and cutoff.
@@ -30,15 +32,9 @@ noncomputable section
 open QuantumTheory.Transport
 open PolarRadialKernels
 
-/-- The two Pauli components carried by the first angular harmonic of the crossed current.
-The in-plane Pauli components instead use zeroth and second harmonics. -/
-inductive CrossedFirstHarmonicComponent where
-  | scalar
-  | z
-
 /-- Momentum-independent first-harmonic weight for either component and source direction. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight
-    (component : CrossedFirstHarmonicComponent) (source : Fin 2)
+    (component : DiagonalPauliComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar] : ℂ :=
   let eR := finiteCutoffContinuumBornEffectiveEnergy
     .retarded v m probeEnergy broadening disorderStrength hbar pMax
@@ -60,7 +56,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeig
 
 /-- Select the physical scalar or Pauli-z first-harmonic kernel. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel
-    (component : CrossedFirstHarmonicComponent) (source : Fin 2)
+    (component : DiagonalPauliComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius p : ℝ) : ℂ :=
   match component with
@@ -71,7 +67,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKern
 
 /-- Select the physical scalar or Pauli-z integrated crossed-current coefficient. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent
-    (component : CrossedFirstHarmonicComponent) (source : Fin 2)
+    (component : DiagonalPauliComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ) : ℂ :=
   match component with
@@ -83,7 +79,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurr
 /-- Both first-harmonic components become a single-resolvent difference after multiplication
 by the physical spectral-center difference, for either source direction. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
-    (component : CrossedFirstHarmonicComponent) (source : Fin 2)
+    (component : DiagonalPauliComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius p : ℝ) [NeZero hbar]
     (_hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
@@ -161,7 +157,7 @@ noncomputable def finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
 
 /-- Each integrated first harmonic is its weight times the physical R/A difference moment. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
-    (component : CrossedFirstHarmonicComponent) (source : Fin 2)
+    (component : DiagonalPauliComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
@@ -336,7 +332,7 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
 /-- Exact center-difference-weighted gradient identity for both first-harmonic components
 and both source directions, without dividing by the gap. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient
-    (component : CrossedFirstHarmonicComponent) (source : Fin 2)
+    (component : DiagonalPauliComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hhbar : hbar ≠ 0) (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
