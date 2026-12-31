@@ -54,7 +54,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
           (T.energy i - T.energy j) ^ 2) =
       (e / hbar) ^ 2 * (G X Y i j - G Y X j i) := by
     by_cases he : E i = E j
-    · rw [if_pos (show T.energy i = T.energy j from he)]
+    · rw [ite_eq_left (show T.energy i = T.energy j from he)]
       have hz (A B : ι → ι → ℂ) (m n : ι) (hmn : E m = E n) : G A B m n = 0 := by
         unfold G
         split
@@ -63,7 +63,7 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
         · rfl
       rw [hz X Y i j he, hz Y X j i he.symm, sub_self, mul_zero]
     have _hd : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr he)
-    have _hr : (E j - E i) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr he.symm)
+    have _hr : (E j - E i) ^ 2 ≠ 0 := pow_ne_zero _ (sub_ne_zero.mpr (Ne.symm he))
     by_cases hi : E i < S.fermiLevel <;> by_cases hj : E j < S.fermiLevel <;>
       simp [T, blochCurrentTable, G, X, Y, hi, hj, he, Complex.mul_im, Complex.mul_re] <;>
       ring
