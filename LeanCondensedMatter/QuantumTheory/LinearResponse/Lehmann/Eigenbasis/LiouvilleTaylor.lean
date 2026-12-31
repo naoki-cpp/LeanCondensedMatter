@@ -87,18 +87,19 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
   have hC : HasFPowerSeriesAt (C ∘ F) (C.compFormalMultilinearSeries r) 0 := by
     obtain ⟨_, h⟩ := hr
     exact ⟨_, C.comp_hasFPowerSeriesOnBall h⟩
-  have hpair := hstate.bilinear_pairing hC (ContinuousLinearMap.apply ℂ ℂ).flip
+  let B : (Op →L[ℂ] ℂ) →L[ℂ] Op →L[ℂ] ℂ := (ContinuousLinearMap.apply ℂ ℂ).flip
+  have hpair := hstate.bilinear_pairing hC B
   let L := ContinuousLinearMap.apply ℂ ℂ channel.observableVariation
   have hL : HasFPowerSeriesAt (L ∘ state) (L.compFormalMultilinearSeries p) 0 := by
     obtain ⟨_, h⟩ := hstate
     exact ⟨_, L.comp_hasFPowerSeriesOnBall h⟩
   change PowerSeries.coeff n (PowerSeries.taylorSeries
-    ((fun t => state t (C (F t))) + (L ∘ state))) = _
+    ((fun t => B (state t) ((C ∘ F) t)) + (L ∘ state))) = _
   rw [PowerSeries.taylorSeries_add hpair.analyticAt hL.analyticAt, map_add,
     PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hpair,
     PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hL,
     PowerSeries.coeff_mk, PowerSeries.coeff_mk, FormalMultilinearSeries.coeff_ofScalars]
-  apply congrArg (· + p.coeff n channel.observableVariation)
+  refine congrArg (· + p.coeff n channel.observableVariation) ?_
   refine Finset.sum_congr rfl fun ij _ => ?_
   change p.coeff ij.1 (C (r.coeff ij.2)) = _
   rw [hc]
