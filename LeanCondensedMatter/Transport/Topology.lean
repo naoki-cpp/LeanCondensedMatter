@@ -384,6 +384,79 @@ theorem berryCurvature_eq_pointwiseBerryCurvature_of_rankOne
     (spectralData.differentiatedOrthonormality u n n)
     (spectralData.differentiatedOrthonormality v n n)
 
+open ContinuousLinearMap in
+/-- In a moving frame with right logarithmic derivatives A and B, the
+Maurer–Cartan identity gives the curl of the traced connection. The
+operators C and D represent the cross derivatives of B and A. -/
+theorem berryCurvature_eq_connection_curl {Lstar : Submodule ℤ K}
+    (P : PeriodicBlochProjector (H := H) Lstar) (k u v : K) (A B C D : H →L[ℂ] H)
+    (hu : P.directionalDerivative k u = A * P.projector k - P.projector k * A)
+    (hv : P.directionalDerivative k v = B * P.projector k - P.projector k * B)
+    (hMC : C - D = A * B - B * A) :
+    -P.berryCurvature k u v =
+      (finiteDimensionalOperatorTrace
+        (P.directionalDerivative k u * B + P.projector k * C)).im -
+      (finiteDimensionalOperatorTrace
+        (P.directionalDerivative k v * A + P.projector k * D)).im := by
+  let p := P.projector k
+  have hp : p * p = p := (P.isStarProjection k).isIdempotentElem
+  have block (X Y : H →L[ℂ] H) :
+      finiteDimensionalOperatorTrace (p * ((X * p - p * X) * (Y * p - p * Y))) =
+        finiteDimensionalOperatorTrace ((p * X) * (p * Y)) -
+        finiteDimensionalOperatorTrace (p * (X * Y)) := by
+    have hz : p * (X * p - p * X) * p = 0 := by
+      rw [mul_sub, ← mul_assoc p p X, hp, ← mul_assoc p X p, sub_mul,
+        mul_assoc (p * X) p p, hp, sub_self]
+    rw [← mul_assoc, mul_sub, ← mul_assoc _ p Y, hz, zero_mul, sub_zero,
+      ← mul_assoc _ Y p, finiteDimensionalOperatorTrace_mul_comm _ p,
+      ← mul_assoc p _ Y, ← mul_assoc p p _, hp, mul_sub, sub_mul, map_sub]
+    simp only [← mul_assoc, hp]
+  have hc : finiteDimensionalOperatorTrace (p * C) -
+      finiteDimensionalOperatorTrace (p * D) =
+      finiteDimensionalOperatorTrace (p * (A * B)) -
+      finiteDimensionalOperatorTrace (p * (B * A)) := by
+    rw [← map_sub, ← mul_sub, hMC, mul_sub, map_sub]
+  have h := congrArg Complex.re (P.coe_berryCurvature k u v)
+  rw [Complex.ofReal_re, BerryGeometry.projectorCurvatureComplex, hu, hv,
+    mul_sub, map_sub, block A B, block B A,
+    finiteDimensionalOperatorTrace_mul_comm (p * A) (p * B)] at h
+  rw [h, hu, hv]
+  change _ = (finiteDimensionalOperatorTrace ((A * p - p * A) * B + p * C)).im -
+    (finiteDimensionalOperatorTrace ((B * p - p * B) * A + p * D)).im
+  simp only [sub_mul, map_add, map_sub, mul_assoc,
+    finiteDimensionalOperatorTrace_mul_comm A (p * B),
+    finiteDimensionalOperatorTrace_mul_comm B (p * A),
+    Complex.add_im, Complex.sub_im, Complex.mul_re, Complex.I_re, Complex.I_im,
+    zero_mul, one_mul]
+  have hc' := congrArg Complex.im hc
+  simp only [Complex.sub_im, mul_assoc] at hc'
+  linear_combination -hc'
+
+open ContinuousLinearMap in
+/-- The imaginary trace of the projected frame derivative is a potential
+for the signed curvature wherever the moving-frame equations hold. -/
+theorem berryCurvature_eq_fderiv_trace {Lstar : Submodule ℤ K}
+    (P : PeriodicBlochProjector (H := H) Lstar) (k u v : K)
+    (A B : K → H →L[ℂ] H) (hA : DifferentiableAt ℝ A k) (hB : DifferentiableAt ℝ B k)
+    (hu : P.directionalDerivative k u = A k * P.projector k - P.projector k * A k)
+    (hv : P.directionalDerivative k v = B k * P.projector k - P.projector k * B k)
+    (hMC : fderiv ℝ B k u - fderiv ℝ A k v = A k * B k - B k * A k) :
+    -P.berryCurvature k u v =
+      fderiv ℝ (fun x => (finiteDimensionalOperatorTrace (P.projector x * B x)).im) k u -
+      fderiv ℝ (fun x => (finiteDimensionalOperatorTrace (P.projector x * A x)).im) k v := by
+  have hp := P.smooth.differentiable (by simp) k
+  let T := Complex.imCLM.comp
+    ((finiteDimensionalOperatorTrace (H := H)).restrictScalars ℝ)
+  have htr (F : K → H →L[ℂ] H) (hF : DifferentiableAt ℝ F k) (w : K) :
+      fderiv ℝ (fun x => (finiteDimensionalOperatorTrace (P.projector x * F x)).im) k w =
+        (finiteDimensionalOperatorTrace
+          (P.directionalDerivative k w * F k + P.projector k * fderiv ℝ F k w)).im := by
+    have hd := T.hasFDerivAt.comp k (hp.hasFDerivAt.mul' hF.hasFDerivAt)
+    rw [add_comm]
+    exact DFunLike.congr_fun hd.fderiv w
+  rw [htr B hB, htr A hA]
+  exact P.berryCurvature_eq_connection_curl k u v _ _ _ _ hu hv hMC
+
 section ChernIntegral
 
 open MeasureTheory Real
@@ -489,8 +562,10 @@ private theorem edge_transport (a : ℝ → ℝ) (ha : Continuous a) (z : ℝ �
     (fun t ht => (hw t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt)
     1 (Set.right_mem_Icc.mpr zero_le_one)
   unfold w at he
-  rw [Complex.exp_neg, inv_mul_eq_iff₀ (Complex.exp_ne_zero _)] at he
-  simpa [A] using he
+  have h := congrArg (fun c => Complex.exp (A 1 * Complex.I) * c) he
+  dsimp only at h
+  rw [← mul_assoc, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, one_mul] at h
+  simpa [A] using h
 
 /-- Green's theorem on the cut unit square supplies the flux identity for
 the edge-phase criterion. Write the signed connection as `-g dx + f dy`.
