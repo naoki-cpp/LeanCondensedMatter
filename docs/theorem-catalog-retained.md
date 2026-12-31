@@ -1027,6 +1027,13 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply` — Relates the averaged Green quadratic form to configuration norm squares, with the half-plane sign fixed by the signed regulator.
 - `QuantumTheory.Transport.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator` — Characterizes the unique exact self-energy by the two-sided Dyson relation in arbitrary Hilbert-space dimension.
 - `QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator` — The physical Cartesian angular momentum equals iℏ times the entrywise rotation derivative at angle zero. The bare derivative is the skew generator, not the Hermitian observable.
+- `Matrix.cartesianRotation_mulVec_axis` — The axial component is invariant for each coordinate rotation, so the plane perpendicular to the axis is invariant as well.
+- `QuantumTheory.cartesianAngularMomentum_isHermitian` — Each Cartesian generator scaled by iℏ defines a Hermitian observable.
+- `QuantumTheory.cartesianOrbitalRepresentation_unitary` — Real spatial rotations preserve the complex inner product on p-orbital coefficients.
+- `QuantumTheory.cartesianOrbitalFunction_rotation` — Inverse rotation of the spatial argument induces forward rotation of the coefficients under radial invariance.
+- `QuantumTheory.cartesianOrbitalFunction_angularMomentum` — The derivative of the inverse spatial pullback fixes the sign and normalization of orbital angular momentum.
+- `QuantumTheory.sum_cartesianAngularMomentum_sq` — The Casimir value 2ℏ² identifies the angular momentum of the p-orbital representation.
+- `QuantumTheory.trace_mul_cartesianAngularMomentum` — The imaginary part of transverse coherence determines the orbital moment for a Hermitian density matrix.
 - `QuantumTheory.cartesianOrbitalFunction_pullback` — Transports a linear orbital coefficient by the transpose of an arbitrary finite-dimensional matrix under radial invariance.
 - `Matrix.cartesianRotationGenerator_commutator` — Fixes the cyclic Cartesian bracket orientation over arbitrary commutative rings.
 - `Matrix.cartesianRotation_transpose` — Relates the transpose of the finite vector rotation to the opposite angle, independently of a wavefunction model.

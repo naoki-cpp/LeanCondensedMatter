@@ -109,6 +109,13 @@ noncomputable def cartesianRotation (axis : Fin 3) (t : ℝ) :
   let G := cartesianRotationGenerator (R := ℂ) axis
   1 + (Real.sin t : ℂ) • G + (1 - (Real.cos t : ℂ)) • (G * G)
 
+/-- A rotation about a coordinate axis fixes the component along that axis. -/
+theorem cartesianRotation_mulVec_axis (axis : Fin 3) (t : ℝ) (c : Fin 3 → ℂ) :
+    (cartesianRotation axis t).mulVec c axis = c axis := by
+  fin_cases axis <;>
+    simp [cartesianRotation, cartesianRotationGenerator, LinearMap.toMatrix'_apply,
+      cross_apply, Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_three]
+
 open scoped Matrix.Norms.L2Operator in
 /-- Rodrigues' formula is the exponential of the vector representation. -/
 theorem cartesianRotation_eq_exponential (axis : Fin 3) (t : ℝ) :
