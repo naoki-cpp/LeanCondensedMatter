@@ -2524,10 +2524,10 @@ private theorem usedRadicand (x y : ℝ) (h : x = y) (hy : 0 ≤ y) : Real.sqrt 
 private theorem wrongRadicand (x y : ℝ) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
   have _hy := hy
   rfl
-private theorem nestedOffset (a b c : ℝ) (z : ℂ) (hz : z.im ≠ 0) :
+private theorem nestedOffset (a b c : ℝ) (z : ℂ) (_hz : z.im ≠ 0) :
     ((↑a * (↑b : ℂ) - ↑c + z)⁻¹ : ℂ) = (↑a * (↑b : ℂ) - ↑c + z)⁻¹ := rfl
 
-private theorem possibleCancellation (w z : ℂ) (hz : z.im ≠ 0) :
+private theorem possibleCancellation (w z : ℂ) (_hz : z.im ≠ 0) :
     (w + z)⁻¹ = (w + z)⁻¹ := rfl
 
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
