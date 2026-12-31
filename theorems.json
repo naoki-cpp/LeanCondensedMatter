@@ -135721,6 +135721,7 @@
       "Matrix.tendsto_planarRotationBlock_mulVec",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_sameSideEndpoint",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.weightedPrefactor_ne",
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.velocity_ne_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero",
       "QuantumTheory.Models.MassiveDirac.instNeZeroRealHbar",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
@@ -136161,6 +136162,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing",
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_conductivity",
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.velocity_ne_zero",
       "QuantumTheory.Models.MassiveDirac.hallDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.instNeZeroRealHbar"
     ],
@@ -136243,6 +136245,64 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (r : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime), r.v ≠ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "directWrapper"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.velocity_ne_zero",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": "The velocity bound follows from the two shell conditions.",
+    "directWrapperTargetModule": "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
+    "directWrapperOf": "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_momentumIntegral",
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.tendsto_weakDisorder",
+      "QuantumTheory.Models.MassiveDirac.instNeZeroRealV",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_momentumIntegral",
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.tendsto_weakDisorder",
+      "QuantumTheory.Models.MassiveDirac.instNeZeroRealV",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one"
+    ],
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137691,7 +137751,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P R : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      (∃ C,\n          ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n            ∀ (s : QuantumTheory.Transport.SpectralSide),\n              ∀ r ∈ Set.Icc (-R) R,\n                ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2\n                      q.1 hbar P r‖ ≤\n                  C) ∧\n        ∀ (s : QuantumTheory.Transport.SpectralSide),\n          ContinuousOn\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary s v m E hbar P ⋯)\n            (Set.Icc (-R) R)",
+    "statement": "∀ (v m E hbar P R : ℝ) (hh : hbar ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      (∃ C,\n          ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n            ∀ (s : QuantumTheory.Transport.SpectralSide),\n              ∀ r ∈ Set.Icc (-R) R,\n                ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2\n                      q.1 hbar P r‖ ≤\n                  C) ∧\n        ∀ (s : QuantumTheory.Transport.SpectralSide),\n          ContinuousOn\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary s v m E hbar P ⋯)\n            (Set.Icc (-R) R)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -137714,16 +137774,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hh",
-        "index": 7,
+        "index": 6,
         "implicit": false
       },
       {
@@ -137731,7 +137783,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -137739,7 +137791,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -137747,7 +137799,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -137771,6 +137823,7 @@
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_differentiable_radial_generator",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_ordered_regulators_pos",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.exists_uniform_retarded_generator_and_deriv"
@@ -144335,7 +144388,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : Fin 2 → QuantumTheory.Transport.SpectralSide) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          ∃ b,\n            ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n              ∀ (i : Fin 2) (r : Fin 2 → ℝ) (j k : Fin 2),\n                ‖QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j\n                        k -\n                      QuantumTheory.Models.MassiveDirac.bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1\n                        ℏ P r j k‖ ≤\n                  b",
+    "statement": "∀ (side : Fin 2 → QuantumTheory.Transport.SpectralSide) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        ∃ b,\n          ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n            ∀ (i : Fin 2) (r : Fin 2 → ℝ) (j k : Fin 2),\n              ‖QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P r j k -\n                    QuantumTheory.Models.MassiveDirac.bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ\n                      P r j k‖ ≤\n                b",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144366,7 +144419,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -144374,7 +144427,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -144382,16 +144435,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -144411,6 +144456,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex_sub",
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation.0.QuantumTheory.Models.MassiveDirac.norm_inPlaneLadderPauliSource_le",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation.0.QuantumTheory.Models.MassiveDirac.pauliSource_sub_eq_weighted"
@@ -144692,7 +144738,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          ∃ C,\n            ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n              ∀ (s : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ)\n                (i j : Fin 2),\n                ‖↑q.1 *\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s V v m E q.2 q.1 ℏ\n                        P r i j‖ ≤\n                  C * ‖V‖",
+    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        ∃ C,\n          ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n            ∀ (s : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ) (i j : Fin 2),\n              ‖↑q.1 *\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonFourierVertex s V v m E q.2 q.1 ℏ P\n                      r i j‖ ≤\n                C * ‖V‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144726,7 +144772,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 6,
         "implicit": false
       },
@@ -144734,7 +144780,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 7,
         "implicit": false
       },
@@ -144742,16 +144788,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 9,
+        "index": 8,
         "implicit": false
       }
     ],
@@ -144789,7 +144827,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s : Fin 2),\n  v ≠ 0 →\n    0 < ℏ →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have G := fun q side p θ =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n                (p * Real.sin θ) E q.2 q.1 ℏ P;\n            have V := fun q =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1\n                  ℏ P •\n                InternalSpace.inPlanePauli s;\n            ∀ ε > 0,\n              ∃ R₀,\n                ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                  ∀ R ≥ R₀,\n                    ∀ (θ : ℝ) (t : QuantumTheory.Transport.SpectralSide) (i j : Fin 2),\n                      ‖↑q.1 *\n                            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P\n                              (fun p φ => (G q t p φ * V q * G q t.opposite p φ) i j)\n                              (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                        ε",
+    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s : Fin 2),\n  0 < ℏ →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q side p θ =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n              (p * Real.sin θ) E q.2 q.1 ℏ P;\n          have V := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ\n                P •\n              InternalSpace.inPlanePauli s;\n          ∀ ε > 0,\n            ∃ R₀,\n              ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                ∀ R ≥ R₀,\n                  ∀ (θ : ℝ) (t : QuantumTheory.Transport.SpectralSide) (i j : Fin 2),\n                    ‖↑q.1 *\n                          QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P\n                            (fun p φ => (G q t p φ * V q * G q t.opposite p φ) i j)\n                            (PolarRadialKernels.polarPoint2D R θ)‖ ≤\n                      ε",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144820,7 +144858,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hh",
         "index": 7,
         "implicit": false
       },
@@ -144828,7 +144866,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hh",
+        "name": "hP",
         "index": 8,
         "implicit": false
       },
@@ -144836,7 +144874,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 9,
         "implicit": false
       },
@@ -144844,16 +144882,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -144871,6 +144901,7 @@
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonWeightedShellMass_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_longitudinalLadderFactor",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.eventually_weighted_annulus_fourier_current_le"
     ],
@@ -144896,7 +144927,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s : Fin 2),\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q side p θ =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n              (p * Real.sin θ) E q.2 q.1 hbar P;\n          have V := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1\n                hbar P •\n              InternalSpace.inPlanePauli s;\n          have J := fun q side r i j =>\n            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n              (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r;\n          ∃ C,\n            ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n              ∀ (r : Fin 2 → ℝ) (i j : Fin 2),\n                (∀ (t : QuantumTheory.Transport.SpectralSide), ‖↑q.1 * J q t r i j‖ ≤ C) ∧\n                  ‖J q QuantumTheory.Transport.SpectralSide.retarded r i j -\n                        J q QuantumTheory.Transport.SpectralSide.advanced r i j‖ ≤\n                    C",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s : Fin 2),\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q side p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n            (p * Real.sin θ) E q.2 q.1 hbar P;\n        have V := fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1\n              hbar P •\n            InternalSpace.inPlanePauli s;\n        have J := fun q side r i j =>\n          QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n            (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r;\n        ∃ C,\n          ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n            ∀ (r : Fin 2 → ℝ) (i j : Fin 2),\n              (∀ (t : QuantumTheory.Transport.SpectralSide), ‖↑q.1 * J q t r i j‖ ≤ C) ∧\n                ‖J q QuantumTheory.Transport.SpectralSide.retarded r i j -\n                      J q QuantumTheory.Transport.SpectralSide.advanced r i j‖ ≤\n                  C",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144927,7 +144958,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -144935,7 +144966,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -144943,16 +144974,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -145005,7 +145028,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P a : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    0 ≤ P →\n      0 ≤ a →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            v ^ 2 * a ^ 2 < E ^ 2 - m ^ 2 →\n              have l := nhdsWithin 0 (Set.Ioi 0);\n              have G := fun q s p θ =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n                  (p * Real.sin θ) E q.2 q.1 hbar P;\n              ∃ C,\n                ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                  ∀ (s : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ)\n                    (i j : Fin 2),\n                    ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar a\n                          (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) r‖ ≤\n                      C * ‖V‖",
+    "statement": "∀ (v m E hbar P a : ℝ) [inst : NeZero hbar],\n  0 ≤ P →\n    0 ≤ a →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          v ^ 2 * a ^ 2 < E ^ 2 - m ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have G := fun q s p θ =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n                (p * Real.sin θ) E q.2 q.1 hbar P;\n            ∃ C,\n              ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                ∀ (s : QuantumTheory.Transport.SpectralSide) (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ)\n                  (i j : Fin 2),\n                  ‖QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar a\n                        (fun p θ => (G q s p θ * V * G q s.opposite p θ) i j) r‖ ≤\n                    C * ‖V‖",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145039,7 +145062,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -145047,7 +145070,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "ha",
         "index": 8,
         "implicit": false
       },
@@ -145055,7 +145078,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "ha",
+        "name": "hmetal",
         "index": 9,
         "implicit": false
       },
@@ -145063,7 +145086,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
+        "name": "hcut",
         "index": 10,
         "implicit": false
       },
@@ -145071,16 +145094,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hcut",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "haShell",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -145434,7 +145449,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    0 ≤ P →\n      ∀ (hmetal : |m| < E),\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          Filter.Tendsto\n              (fun q =>\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m E q.2 q.1 hbar P\n                  0)\n              (l.curry l)\n              (nhds\n                ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                    m E ⋯)) ∧\n            ∀ (s : QuantumTheory.Transport.SpectralSide),\n              Filter.Tendsto\n                  (fun q =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy s v m E q.2 q.1 hbar P)\n                  (l.curry l) (nhds ↑E) ∧\n                Filter.Tendsto\n                  (fun q =>\n                    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass s v m E q.2 q.1 hbar P)\n                  (l.curry l) (nhds ↑m)",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  0 ≤ P →\n    ∀ (hmetal : |m| < E),\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        Filter.Tendsto\n            (fun q =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector v m E q.2 q.1 hbar P 0)\n            (l.curry l)\n            (nhds\n              ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m E ⋯)) ∧\n          ∀ (s : QuantumTheory.Transport.SpectralSide),\n            Filter.Tendsto\n                (fun q =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy s v m E q.2 q.1 hbar P)\n                (l.curry l) (nhds ↑E) ∧\n              Filter.Tendsto\n                (fun q =>\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass s v m E q.2 q.1 hbar P)\n                (l.curry l) (nhds ↑m)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -145465,16 +145480,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hP",
-        "index": 7,
+        "index": 6,
         "implicit": false
       },
       {
@@ -145482,7 +145489,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -145490,7 +145497,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 9,
+        "index": 8,
         "implicit": false
       }
     ],
@@ -145520,6 +145527,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.tendsto_ordered_of_boundaries"
     ],
     "crossModuleDirectWrapper": false,
@@ -160447,7 +160455,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
-    "dependencies": [],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.velocity_ne_zero"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -162045,7 +162055,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide) (i j : Fin 2),\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          Filter.IsBoundedUnder (fun x1 x2 => x1 ≤ x2) (l.curry l) fun q =>\n            q.1 *\n              ∫ (r : Fin 2 → ℝ),\n                ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1\n                      hbar P r i j‖ ^\n                  2",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide) (i j : Fin 2),\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        Filter.IsBoundedUnder (fun x1 x2 => x1 ≤ x2) (l.curry l) fun q =>\n          q.1 *\n            ∫ (r : Fin 2 → ℝ),\n              ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 hbar\n                    P r i j‖ ^\n                2",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162079,7 +162089,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 9,
         "implicit": false
       },
@@ -162087,7 +162097,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 10,
         "implicit": false
       },
@@ -162095,16 +162105,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -167143,7 +167145,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide) (i j : Fin 2),\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q p θ =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n              (p * Real.sin θ) E q.2 q.1 hbar P;\n          TendstoUniformly\n            (fun q r =>\n              ↑√q.1 * QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => G q p θ i j) r)\n            (fun x => 0) (l.curry l)",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s : QuantumTheory.Transport.SpectralSide) (i j : Fin 2),\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ)\n            (p * Real.sin θ) E q.2 q.1 hbar P;\n        TendstoUniformly\n          (fun q r =>\n            ↑√q.1 * QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => G q p θ i j) r)\n          (fun x => 0) (l.curry l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167174,7 +167176,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 9,
         "implicit": false
       },
@@ -167182,7 +167184,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 10,
         "implicit": false
       },
@@ -167190,16 +167192,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -167217,6 +167211,7 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonWeightedShellMass_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos",
       "QuantumTheory.Transport.norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.continuous_bornDyson_polar_entry",
@@ -167244,7 +167239,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          TendstoUniformly\n            (fun q => QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)\n            (fun x => 0) (l.curry l)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        TendstoUniformly\n          (fun q => QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)\n          (fun x => 0) (l.curry l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167275,7 +167270,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 8,
         "implicit": false
       },
@@ -167283,7 +167278,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 9,
         "implicit": false
       },
@@ -167291,16 +167286,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -167341,7 +167328,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          TendstoUniformly\n            (fun q => QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)\n            (fun x => 0) (l.curry l)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        TendstoUniformly\n          (fun q => QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P) (fun x => 0)\n          (l.curry l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167372,7 +167359,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -167380,7 +167367,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -167388,16 +167375,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -167436,7 +167415,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s i j : Fin 2),\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q side p θ =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n              (p * Real.sin θ) E q.2 q.1 hbar P;\n          have V := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1\n                hbar P •\n              InternalSpace.inPlanePauli s;\n          have J := fun q side r =>\n            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n              (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r;\n          TendstoUniformly\n            (fun q r =>\n              ↑q.1 *\n                (J q QuantumTheory.Transport.SpectralSide.retarded r -\n                  J q QuantumTheory.Transport.SpectralSide.advanced r))\n            (fun x => 0) (l.curry l)",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (s i j : Fin 2),\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q side p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n            (p * Real.sin θ) E q.2 q.1 hbar P;\n        have V := fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1\n              hbar P •\n            InternalSpace.inPlanePauli s;\n        have J := fun q side r =>\n          QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier hbar P\n            (fun p θ => (G q side p θ * V q * G q side.opposite p θ) i j) r;\n        TendstoUniformly\n          (fun q r =>\n            ↑q.1 *\n              (J q QuantumTheory.Transport.SpectralSide.retarded r -\n                J q QuantumTheory.Transport.SpectralSide.advanced r))\n          (fun x => 0) (l.curry l)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167470,7 +167449,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 9,
         "implicit": false
       },
@@ -167478,7 +167457,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 10,
         "implicit": false
       },
@@ -167486,16 +167465,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -167672,7 +167643,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      ∀ (hmetal : |m| < E),\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have S := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P;\n          have F := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor v\n              m E q.2 q.1 ℏ P;\n          have a :=\n            1 -\n              ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m E ⋯);\n          have b :=\n            ↑(Real.pi * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor ℏ * E * m /\n                (v ^ 2 * (E ^ 2 + m ^ 2)));\n          Filter.Tendsto (fun q => (S q 0 - F q) / ↑q.1 ^ 2) (l.curry l) (nhds (-b ^ 2 / a ^ 3)) ∧\n            Filter.Tendsto (fun q => S q 1 / ↑q.1) (l.curry l) (nhds (b / a ^ 2))",
+    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    ∀ (hmetal : |m| < E),\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have S := fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector v m E q.2 q.1 ℏ P;\n        have F := fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor v m\n            E q.2 q.1 ℏ P;\n        have a :=\n          1 -\n            ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m\n                E ⋯);\n        have b :=\n          ↑(Real.pi * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor ℏ * E * m / (v ^ 2 * (E ^ 2 + m ^ 2)));\n        Filter.Tendsto (fun q => (S q 0 - F q) / ↑q.1 ^ 2) (l.curry l) (nhds (-b ^ 2 / a ^ 3)) ∧\n          Filter.Tendsto (fun q => S q 1 / ↑q.1) (l.curry l) (nhds (b / a ^ 2))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167703,16 +167674,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hP",
-        "index": 7,
+        "index": 6,
         "implicit": false
       },
       {
@@ -167720,7 +167683,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -167728,7 +167691,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 9,
+        "index": 8,
         "implicit": false
       }
     ],
@@ -167747,6 +167710,7 @@
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero",
       "QuantumTheory.Transport.inPlaneLadderSolvedVector_apply_x",
       "QuantumTheory.Transport.tendsto_inPlaneLadderSolvedVector_y_div"
@@ -167773,7 +167737,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (s : Fin 2) (e v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      ∀ (hmetal : |m| < E),\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have Γ := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n              s e v m E q.2 q.1 ℏ P;\n          have F := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor v\n              m E q.2 q.1 ℏ P;\n          have a :=\n            1 -\n              ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient\n                  m E ⋯);\n          have b :=\n            ↑(Real.pi * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor ℏ * E * m /\n                (v ^ 2 * (E ^ 2 + m ^ 2)));\n          Filter.Tendsto (fun q => (↑q.1)⁻¹ • (Γ q - F q • QuantumTheory.Models.MassiveDirac.currentOperator s e v))\n            (l.curry l)\n            (nhds\n              (QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n                ((Matrix.planarRotationBlock ![0, b / a ^ 2]).transpose s)))",
+    "statement": "∀ (s : Fin 2) (e v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have _hv := ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      have Γ := fun q =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator s e\n          v m E q.2 q.1 ℏ P;\n      have F := fun q =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedLongitudinalCurrentFactor v m E\n          q.2 q.1 ℏ P;\n      have a :=\n        1 -\n          ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E\n              ⋯);\n      have b :=\n        ↑(Real.pi * QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor ℏ * E * m / (v ^ 2 * (E ^ 2 + m ^ 2)));\n      Filter.Tendsto (fun q => (↑q.1)⁻¹ • (Γ q - F q • QuantumTheory.Models.MassiveDirac.currentOperator s e v))\n        (l.curry l)\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.inPlaneCurrentOperator e v\n            ((Matrix.planarRotationBlock ![0, b / a ^ 2]).transpose s)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -167807,16 +167771,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hP",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -167824,15 +167780,15 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -167844,6 +167800,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder.0.QuantumTheory.Models.MassiveDirac.tendsto_scaled_current_error"
     ],
@@ -168160,7 +168117,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P r : ℝ) [inst : NeZero hbar] (hv : v ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)\n  (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n  have l := nhdsWithin 0 (Set.Ioi 0);\n  let F := fun x =>\n    Complex.I * ↑(QuantumTheory.Models.MassiveDirac.radialShellRoot x / |v| / hbar) *\n      PolarRadialKernels.polarFourierAngularKernel 1\n        (QuantumTheory.Models.MassiveDirac.radialShellRoot x / |v| * r / hbar);\n  have _hd := ⋯;\n  Filter.Tendsto\n    (fun q =>\n      deriv\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n          QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P)\n        r)\n    (l.curry l)\n    (nhds (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv ⋯ F ⋯))",
+    "statement": "∀ (v m E hbar P r : ℝ) [inst : NeZero hbar] (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n  have hv := ⋯;\n  have l := nhdsWithin 0 (Set.Ioi 0);\n  let F := fun x =>\n    Complex.I * ↑(QuantumTheory.Models.MassiveDirac.radialShellRoot x / |v| / hbar) *\n      PolarRadialKernels.polarFourierAngularKernel 1\n        (QuantumTheory.Models.MassiveDirac.radialShellRoot x / |v| * r / hbar);\n  have _hd := ⋯;\n  Filter.Tendsto\n    (fun q =>\n      deriv\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n          QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P)\n        r)\n    (l.curry l)\n    (nhds (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv ⋯ F ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168191,7 +168148,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -168199,7 +168156,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -168207,16 +168164,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -168237,6 +168186,7 @@
       "QuantumTheory.Models.MassiveDirac.radialShellFirst_regular",
       "QuantumTheory.Models.MassiveDirac.radialShellRoot_sq",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_differentiable_radial_generator",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_integrable_retarded_moment",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_ordered_regulators_pos",
@@ -168265,7 +168215,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have J := fun s =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue s v m E P;\n        have d :=\n          ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n            (J QuantumTheory.Transport.SpectralSide.retarded - J QuantumTheory.Transport.SpectralSide.advanced);\n        Filter.Tendsto\n          (fun q =>\n            (↑q.1)⁻¹ •\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                  QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P -\n                QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                  QuantumTheory.Transport.SpectralSide.advanced v m E q.2 q.1 hbar P))\n          (l.curry l) (nhds ((-d * ↑E) • 1 + (d * ↑m) • InternalSpace.pauliZ))",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  |m| < E →\n    E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      have J := fun s =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDenominatorIntegralBoundaryValue s v m E P;\n      have d :=\n        ↑(QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor hbar) *\n          (J QuantumTheory.Transport.SpectralSide.retarded - J QuantumTheory.Transport.SpectralSide.advanced);\n      Filter.Tendsto\n        (fun q =>\n          (↑q.1)⁻¹ •\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P -\n              QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonZeroMomentumNumerator\n                QuantumTheory.Transport.SpectralSide.advanced v m E q.2 q.1 hbar P))\n        (l.curry l) (nhds ((-d * ↑E) • 1 + (d * ↑m) • InternalSpace.pauliZ))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168299,7 +168249,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hmetal",
         "index": 6,
         "implicit": false
       },
@@ -168307,16 +168257,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 8,
+        "index": 7,
         "implicit": false
       }
     ],
@@ -168329,7 +168271,8 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -168407,7 +168350,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m E hbar P r : ℝ) (hv : v ≠ 0) (hh : hbar ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m E q.2 q.1\n            hbar P r)\n        (l.curry l)\n        (nhds (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P ⋯ r))",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m E hbar P r : ℝ) (hh : hbar ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m E q.2 q.1\n            hbar P r)\n        (l.curry l)\n        (nhds (QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P ⋯ r))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168430,16 +168373,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hh",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -168447,7 +168382,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -168455,7 +168390,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
@@ -168463,7 +168398,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -168487,6 +168422,7 @@
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_differentiable_radial_generator",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_ordered_regulators_pos"
     ],
@@ -168512,7 +168448,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P r : ℝ) [inst : NeZero hbar] (hv : v ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n            QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P r)\n        (l.curry l)\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv ⋯\n            (fun x =>\n              PolarRadialKernels.polarFourierAngularKernel 0\n                (QuantumTheory.Models.MassiveDirac.radialShellRoot x / |v| * r / hbar))\n            ⋯))",
+    "statement": "∀ (v m E hbar P r : ℝ) [inst : NeZero hbar],\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n            QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P r)\n        (l.curry l)\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv ⋯\n            (fun x =>\n              PolarRadialKernels.polarFourierAngularKernel 0\n                (QuantumTheory.Models.MassiveDirac.radialShellRoot x / |v| * r / hbar))\n            ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168540,19 +168476,11 @@
         "implicit": true
       },
       {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 7,
-        "implicit": false
-      },
-      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -168560,7 +168488,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -168568,7 +168496,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -168587,6 +168515,7 @@
       "QuantumTheory.Models.MassiveDirac.radialShellRoot_sq",
       "QuantumTheory.Models.MassiveDirac.radialShellZeroth_regular",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_integrable_retarded_moment",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_ordered_regulators_pos",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_retarded_denominator_ne_zero",
@@ -168614,7 +168543,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m E hbar P r θ : ℝ) [inst : NeZero hbar] (hv : v ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m E q.2 q.1 hbar P\n            (PolarRadialKernels.polarPoint2D r θ))\n        (l.curry l)\n        (nhds\n          (InternalSpace.inPlaneSpinRotation θ *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P ⋯ r *\n            InternalSpace.inPlaneSpinRotation (-θ)))",
+    "statement": "∀ (side : QuantumTheory.Transport.SpectralSide) (v m E hbar P r θ : ℝ) [inst : NeZero hbar],\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix side v m E q.2 q.1 hbar P\n            (PolarRadialKernels.polarPoint2D r θ))\n        (l.curry l)\n        (nhds\n          (InternalSpace.inPlaneSpinRotation θ *\n              QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P ⋯ r *\n            InternalSpace.inPlaneSpinRotation (-θ)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168650,19 +168579,11 @@
         "implicit": true
       },
       {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 9,
-        "implicit": false
-      },
-      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
@@ -168670,7 +168591,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 11,
+        "index": 10,
         "implicit": false
       },
       {
@@ -168678,7 +168599,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -168692,7 +168613,8 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
-      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered"
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -168715,7 +168637,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          Filter.Tendsto\n            (fun q => QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P)\n            (l.curry l) (nhds (2 * (E ^ 2 + m ^ 2))⁻¹)",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        Filter.Tendsto\n          (fun q => QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P)\n          (l.curry l) (nhds (2 * (E ^ 2 + m ^ 2))⁻¹)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -168746,7 +168668,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 6,
         "implicit": false
       },
@@ -168754,7 +168676,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 7,
         "implicit": false
       },
@@ -168762,16 +168684,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 9,
+        "index": 8,
         "implicit": false
       }
     ],
@@ -169371,6 +169285,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one"
     ],
     "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.velocity_ne_zero",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero",
       "QuantumTheory.Models.MassiveDirac.instNeZeroRealHbar",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero"
@@ -172945,6 +172860,7 @@
       "QuantumTheory.Models.MassiveDirac.metallicFermiRadius_pos",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
       "QuantumTheory.Models.MassiveDirac.sq_mul_metallicFermiRadius_sq",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.clean_radialTrace_psi",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.rescale_radial_integral",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.tendsto_crossed_radial"
@@ -173041,6 +172957,7 @@
       "QuantumTheory.Models.MassiveDirac.metallicFermiRadius_pos",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
       "QuantumTheory.Models.MassiveDirac.sq_mul_metallicFermiRadius_sq",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.clean_radialTrace_x",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.rescale_radial_integral",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.tendsto_crossed_radial"
@@ -173225,7 +173142,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P R : ℝ) [inst : NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)\n  (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n  let l := nhdsWithin 0 (Set.Ioi 0);\n  let G := fun q s =>\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P;\n  let J := fun q i => QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P;\n  let C := fun s => QuantumTheory.Models.MassiveDirac.bornDysonCleanFourierGreen s v m E ℏ P ⋯;\n  let K := QuantumTheory.Models.MassiveDirac.bornDysonOnShellFourierCurrent v m E ℏ hv ⋯ hmetal;\n  have _hlim := ⋯;\n  have _hi := ⋯;\n  Filter.Tendsto\n    (fun q =>\n      ↑q.1 ^ 2 *\n        ∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n          QuantumTheory.Transport.gaussianCrossedTraceKernel d (G q QuantumTheory.Transport.SpectralSide.retarded)\n            (G q QuantumTheory.Transport.SpectralSide.advanced) (J q) x)\n    (l.curry l)\n    (nhds\n      (∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n        QuantumTheory.Transport.gaussianCrossedTraceKernel d (C QuantumTheory.Transport.SpectralSide.retarded)\n          (C QuantumTheory.Transport.SpectralSide.advanced) K x))",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P R : ℝ) [inst : NeZero ℏ] (hP : 0 ≤ P) (hR : 0 ≤ R) (hmetal : |m| < E)\n  (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n  have hv := ⋯;\n  let l := nhdsWithin 0 (Set.Ioi 0);\n  let G := fun q s =>\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P;\n  let J := fun q i => QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P;\n  let C := fun s => QuantumTheory.Models.MassiveDirac.bornDysonCleanFourierGreen s v m E ℏ P ⋯;\n  let K := QuantumTheory.Models.MassiveDirac.bornDysonOnShellFourierCurrent v m E ℏ hv ⋯ hmetal;\n  have _hlim := ⋯;\n  have _hi := ⋯;\n  Filter.Tendsto\n    (fun q =>\n      ↑q.1 ^ 2 *\n        ∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n          QuantumTheory.Transport.gaussianCrossedTraceKernel d (G q QuantumTheory.Transport.SpectralSide.retarded)\n            (G q QuantumTheory.Transport.SpectralSide.advanced) (J q) x)\n    (l.curry l)\n    (nhds\n      (∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n        QuantumTheory.Transport.gaussianCrossedTraceKernel d (C QuantumTheory.Transport.SpectralSide.retarded)\n          (C QuantumTheory.Transport.SpectralSide.advanced) K x))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173256,7 +173173,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 9,
         "implicit": false
       },
@@ -173264,7 +173181,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hR",
         "index": 10,
         "implicit": false
       },
@@ -173272,7 +173189,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hR",
+        "name": "hmetal",
         "index": 11,
         "implicit": false
       },
@@ -173280,16 +173197,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 12,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 13,
+        "index": 12,
         "implicit": false
       }
     ],
@@ -173301,6 +173210,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_weightedBornDysonCrossed_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.eventually_integrableOn_scaledCrossed_disk"
     ],
     "crossModuleDirectWrapper": false,
@@ -173322,7 +173232,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P R : ℝ) [inst : NeZero ℏ] (hv : v ≠ 0),\n  0 ≤ P →\n    0 ≤ R →\n      ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q s =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P;\n        have J := fun q i x =>\n          ↑q.1 • QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x;\n        have C := fun s => QuantumTheory.Models.MassiveDirac.bornDysonCleanFourierGreen s v m E ℏ P ⋯;\n        have K := QuantumTheory.Models.MassiveDirac.bornDysonOnShellFourierCurrent v m E ℏ hv ⋯ hmetal;\n        MeasureTheory.IntegrableOn\n            (QuantumTheory.Transport.gaussianCrossedTraceKernel d (C QuantumTheory.Transport.SpectralSide.retarded)\n              (C QuantumTheory.Transport.SpectralSide.advanced) K)\n            (DiskGrid.momentumDisk R) MeasureTheory.volume ∧\n          (∀ᶠ (q : ℝ × ℝ) in l.curry l,\n              MeasureTheory.IntegrableOn\n                (QuantumTheory.Transport.gaussianCrossedTraceKernel d\n                  (G q QuantumTheory.Transport.SpectralSide.retarded)\n                  (G q QuantumTheory.Transport.SpectralSide.advanced) (J q))\n                (DiskGrid.momentumDisk R) MeasureTheory.volume) ∧\n            Filter.Tendsto\n              (fun q =>\n                ∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n                  QuantumTheory.Transport.gaussianCrossedTraceKernel d\n                    (G q QuantumTheory.Transport.SpectralSide.retarded)\n                    (G q QuantumTheory.Transport.SpectralSide.advanced) (J q) x)\n              (l.curry l)\n              (nhds\n                (∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n                  QuantumTheory.Transport.gaussianCrossedTraceKernel d (C QuantumTheory.Transport.SpectralSide.retarded)\n                    (C QuantumTheory.Transport.SpectralSide.advanced) K x))",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P R : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    0 ≤ R →\n      ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n        have hv := ⋯;\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q s =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P;\n        have J := fun q i x =>\n          ↑q.1 • QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x;\n        have C := fun s => QuantumTheory.Models.MassiveDirac.bornDysonCleanFourierGreen s v m E ℏ P ⋯;\n        have K := QuantumTheory.Models.MassiveDirac.bornDysonOnShellFourierCurrent v m E ℏ hv ⋯ hmetal;\n        MeasureTheory.IntegrableOn\n            (QuantumTheory.Transport.gaussianCrossedTraceKernel d (C QuantumTheory.Transport.SpectralSide.retarded)\n              (C QuantumTheory.Transport.SpectralSide.advanced) K)\n            (DiskGrid.momentumDisk R) MeasureTheory.volume ∧\n          (∀ᶠ (q : ℝ × ℝ) in l.curry l,\n              MeasureTheory.IntegrableOn\n                (QuantumTheory.Transport.gaussianCrossedTraceKernel d\n                  (G q QuantumTheory.Transport.SpectralSide.retarded)\n                  (G q QuantumTheory.Transport.SpectralSide.advanced) (J q))\n                (DiskGrid.momentumDisk R) MeasureTheory.volume) ∧\n            Filter.Tendsto\n              (fun q =>\n                ∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n                  QuantumTheory.Transport.gaussianCrossedTraceKernel d\n                    (G q QuantumTheory.Transport.SpectralSide.retarded)\n                    (G q QuantumTheory.Transport.SpectralSide.advanced) (J q) x)\n              (l.curry l)\n              (nhds\n                (∫ (x : Fin 2 → ℝ) in DiskGrid.momentumDisk R,\n                  QuantumTheory.Transport.gaussianCrossedTraceKernel d (C QuantumTheory.Transport.SpectralSide.retarded)\n                    (C QuantumTheory.Transport.SpectralSide.advanced) K x))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173353,10 +173263,10 @@
         "implicit": true
       },
       {
-        "usedByType": true,
+        "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 9,
         "implicit": false
       },
@@ -173364,16 +173274,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hR",
-        "index": 11,
+        "index": 10,
         "implicit": false
       },
       {
@@ -173381,7 +173283,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 12,
+        "index": 11,
         "implicit": false
       },
       {
@@ -173389,7 +173291,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 13,
+        "index": 12,
         "implicit": false
       }
     ],
@@ -173409,6 +173311,7 @@
       "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.continuous_bornDysonOnShellFourierCurrent",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_cartesian_eq_polar",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_eventually_pos",
@@ -173522,7 +173425,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 < ℏ →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            (∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                MeasureTheory.Integrable\n                  (QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)\n                  MeasureTheory.volume) ∧\n              Filter.Tendsto\n                (fun q =>\n                  ∫ (x : Fin 2 → ℝ),\n                    QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P x)\n                (l.curry l) (nhds 0)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 < ℏ →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          (∀ᶠ (q : ℝ × ℝ) in l.curry l,\n              MeasureTheory.Integrable\n                (QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)\n                MeasureTheory.volume) ∧\n            Filter.Tendsto\n              (fun q =>\n                ∫ (x : Fin 2 → ℝ),\n                  QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P x)\n              (l.curry l) (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173553,7 +173456,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hh",
         "index": 8,
         "implicit": false
       },
@@ -173561,7 +173464,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hh",
+        "name": "hP",
         "index": 9,
         "implicit": false
       },
@@ -173569,7 +173472,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 10,
         "implicit": false
       },
@@ -173577,16 +173480,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -173630,7 +173525,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 < ℏ →\n      0 ≤ P →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            (∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                MeasureTheory.Integrable\n                  (QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)\n                  MeasureTheory.volume) ∧\n              Filter.Tendsto\n                (fun q =>\n                  ∫ (x : Fin 2 → ℝ),\n                    QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x)\n                (l.curry l) (nhds 0)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 < ℏ →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          (∀ᶠ (q : ℝ × ℝ) in l.curry l,\n              MeasureTheory.Integrable\n                (QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)\n                MeasureTheory.volume) ∧\n            Filter.Tendsto\n              (fun q =>\n                ∫ (x : Fin 2 → ℝ),\n                  QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x)\n              (l.curry l) (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173661,7 +173556,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hh",
         "index": 7,
         "implicit": false
       },
@@ -173669,7 +173564,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hh",
+        "name": "hP",
         "index": 8,
         "implicit": false
       },
@@ -173677,7 +173572,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 9,
         "implicit": false
       },
@@ -173685,16 +173580,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -173739,7 +173626,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P R : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      0 ≤ R →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            Filter.Tendsto\n              (fun q =>\n                ∫ (ρ : ℝ) in 0..R,\n                  ∫ (θ : ℝ) in 0..2 * Real.pi,\n                    ↑ρ *\n                      QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P\n                        (PolarRadialKernels.polarPoint2D ρ θ))\n              (l.curry l) (nhds 0)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (side : Fin 2 → QuantumTheory.Transport.SpectralSide)\n  (v m E ℏ P R : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    0 ≤ R →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          Filter.Tendsto\n            (fun q =>\n              ∫ (ρ : ℝ) in 0..R,\n                ∫ (θ : ℝ) in 0..2 * Real.pi,\n                  ↑ρ *\n                    QuantumTheory.Models.MassiveDirac.weightedCrossedDressingError d side v m E q.2 q.1 ℏ P\n                      (PolarRadialKernels.polarPoint2D ρ θ))\n            (l.curry l) (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173773,7 +173660,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 9,
         "implicit": false
       },
@@ -173781,7 +173668,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hR",
         "index": 10,
         "implicit": false
       },
@@ -173789,7 +173676,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hR",
+        "name": "hmetal",
         "index": 11,
         "implicit": false
       },
@@ -173797,16 +173684,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 12,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 13,
+        "index": 12,
         "implicit": false
       }
     ],
@@ -173845,7 +173724,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P R : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      0 ≤ R →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            Filter.Tendsto\n              (fun q =>\n                ∫ (ρ : ℝ) in 0..R,\n                  ∫ (θ : ℝ) in 0..2 * Real.pi,\n                    ↑ρ *\n                      QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P\n                        (PolarRadialKernels.polarPoint2D ρ θ))\n              (l.curry l) (nhds 0)",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P R : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    0 ≤ R →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          Filter.Tendsto\n            (fun q =>\n              ∫ (ρ : ℝ) in 0..R,\n                ∫ (θ : ℝ) in 0..2 * Real.pi,\n                  ↑ρ *\n                    QuantumTheory.Models.MassiveDirac.weightedCrossedOrientationError d v m E q.2 q.1 ℏ P\n                      (PolarRadialKernels.polarPoint2D ρ θ))\n            (l.curry l) (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -173879,7 +173758,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 8,
         "implicit": false
       },
@@ -173887,7 +173766,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hR",
         "index": 9,
         "implicit": false
       },
@@ -173895,7 +173774,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hR",
+        "name": "hmetal",
         "index": 10,
         "implicit": false
       },
@@ -173903,16 +173782,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 11,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -174618,7 +174489,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s i j : Fin 2) (t : QuantumTheory.Transport.SpectralSide) (r : Fin 2 → ℝ)\n  (hv : v ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E),\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q side p θ =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n            (p * Real.sin θ) E q.2 q.1 ℏ P;\n        have V := fun q =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ\n              P •\n            InternalSpace.inPlanePauli s;\n        have p₀ := QuantumTheory.Models.MassiveDirac.metallicFermiRadius v m E hv ⋯;\n        have S := fun θ =>\n          ↑E • 1 + ↑m • InternalSpace.pauliZ +\n            (↑(v * p₀ * Real.cos θ) • InternalSpace.pauliX + ↑(v * p₀ * Real.sin θ) • InternalSpace.pauliY);\n        have κ :=\n          ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E\n              ⋯);\n        Filter.Tendsto\n          (fun q =>\n            ↑q.1 *\n              QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P\n                (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r)\n          (l.curry l)\n          (nhds\n            (↑((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi)) *\n              ∫ (θ : ℝ) in 0..2 * Real.pi,\n                Complex.exp (Complex.I * ↑(PolarRadialKernels.polarPoint2D p₀ θ ⬝ᵥ r / ℏ)) *\n                  (S θ * (1 - κ)⁻¹ • InternalSpace.inPlanePauli s * S θ) i j))",
+    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s i j : Fin 2) (t : QuantumTheory.Transport.SpectralSide) (r : Fin 2 → ℝ),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      have G := fun q side p θ =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenMatrix side v m (p * Real.cos θ)\n          (p * Real.sin θ) E q.2 q.1 ℏ P;\n      have V := fun q =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P •\n          InternalSpace.inPlanePauli s;\n      have p₀ := QuantumTheory.Models.MassiveDirac.metallicFermiRadius v m E hv ⋯;\n      have S := fun θ =>\n        ↑E • 1 + ↑m • InternalSpace.pauliZ +\n          (↑(v * p₀ * Real.cos θ) • InternalSpace.pauliX + ↑(v * p₀ * Real.sin θ) • InternalSpace.pauliY);\n      have κ :=\n        ↑(QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E\n            ⋯);\n      Filter.Tendsto\n        (fun q =>\n          ↑q.1 *\n            QuantumTheory.Transport.finiteCutoffMomentumPolarInverseFourier ℏ P\n              (fun p θ => (G q t p θ * V q * G q t.opposite p θ) i j) r)\n        (l.curry l)\n        (nhds\n          (↑((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi)) *\n            ∫ (θ : ℝ) in 0..2 * Real.pi,\n              Complex.exp (Complex.I * ↑(PolarRadialKernels.polarPoint2D p₀ θ ⬝ᵥ r / ℏ)) *\n                (S θ * (1 - κ)⁻¹ • InternalSpace.inPlanePauli s * S θ) i j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174646,19 +174517,11 @@
         "implicit": true
       },
       {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 11,
-        "implicit": false
-      },
-      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 12,
+        "index": 11,
         "implicit": false
       },
       {
@@ -174666,15 +174529,15 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 13,
+        "index": 12,
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 14,
+        "index": 13,
         "implicit": false
       }
     ],
@@ -174694,6 +174557,7 @@
       "QuantumTheory.Models.MassiveDirac.sq_mul_metallicFermiRadius_sq",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonWeightedShellMass_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_longitudinalLadderFactor",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero",
       "QuantumTheory.Transport.polarIntegral_const_mul",
       "QuantumTheory.Transport.polarIntegral_eq_integral",
@@ -174722,7 +174586,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P r : ℝ) (i : Fin 2) (hv : v ≠ 0) (hh : ℏ ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E),\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have p := QuantumTheory.Models.MassiveDirac.metallicFermiRadius v m E hv ⋯;\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        Filter.Tendsto\n          (fun q =>\n            ↑q.1 •\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock\n                i v m E q.2 q.1 ℏ P r)\n          (l.curry l) (nhds (QuantumTheory.Models.MassiveDirac.onShellRadialCurrent m E (v * p) (p * r / ℏ) ⋯ i))",
+    "statement": "∀ (v m E ℏ P r : ℝ) (i : Fin 2) (hh : ℏ ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have p := QuantumTheory.Models.MassiveDirac.metallicFermiRadius v m E hv ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          ↑q.1 •\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i\n              v m E q.2 q.1 ℏ P r)\n        (l.curry l) (nhds (QuantumTheory.Models.MassiveDirac.onShellRadialCurrent m E (v * p) (p * r / ℏ) ⋯ i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -174748,16 +174612,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hh",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -174765,7 +174621,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -174773,15 +174629,15 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -174798,6 +174654,7 @@
       "QuantumTheory.Models.MassiveDirac.sq_add_sq_ne_zero_of_metallic",
       "QuantumTheory.Models.MassiveDirac.sq_mul_metallicFermiRadius_sq",
       "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Models.MassiveDirac.weakDisorderTargetOneMinusRung_ne_zero",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OnShell.0.QuantumTheory.Models.MassiveDirac.shell_sandwich"
     ],
@@ -175375,6 +175232,125 @@
       "QuantumTheory.Models.MassiveDirac.velocityOperator_isSelfAdjoint"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {v m E P : ℝ}, |m| < E → E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 → v ≠ 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hmetal",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hcut",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A metallic shell strictly inside the radial cutoff forces nonzero velocity.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.velocity_ne_zero",
+      "QuantumTheory.Models.MassiveDirac.bounded_finiteCutoffBornDysonRadialGreen_ordered",
+      "QuantumTheory.Models.MassiveDirac.eventually_bounded_bornDysonDressedFourierCurrent_sub",
+      "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffBornDyson_ordered_fourierData",
+      "QuantumTheory.Models.MassiveDirac.tendstoUniformly_sqrtDisorder_fourierGreen_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder",
+      "QuantumTheory.Models.MassiveDirac.tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_disorderInv_smul_zeroMomentumNumerator_jump",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_gaussianCrossedPsi_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_gaussianCrossedX_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_fullBornDysonCrossed_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_weightedBornDysonCrossed_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_weightedRadialCurrent_ordered",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.tendsto_crossed_radial",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianWhiteNoise.0.QuantumTheory.Models.MassiveDirac.tendsto_surface_hall",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_pole_drift_le_sqrt",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.exists_uniform_retarded_radial_moment",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.retarded_radial_uniform_shell_data",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.tendsto_retarded_radial_moment",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.eventually_norm_realSpaceGreen_disk",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.measurable_bornDysonCleanFourierGreen",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.tendsto_weightedFullCurrent_onShell"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.velocity_ne_zero",
+      "QuantumTheory.Models.MassiveDirac.bounded_finiteCutoffBornDysonRadialGreen_ordered",
+      "QuantumTheory.Models.MassiveDirac.eventually_bounded_bornDysonDressedFourierCurrent_sub",
+      "QuantumTheory.Models.MassiveDirac.eventually_small_exterior_weightedFourier_current_ordered",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffBornDyson_ordered_fourierData",
+      "QuantumTheory.Models.MassiveDirac.tendstoUniformly_sqrtDisorder_fourierGreen_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_bornDysonDressedSource_sub_longitudinal_div_disorder",
+      "QuantumTheory.Models.MassiveDirac.tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_disorderInv_smul_zeroMomentumNumerator_jump",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_gaussianCrossedPsi_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_gaussianCrossedX_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_fullBornDysonCrossed_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_integral_disk_weightedBornDysonCrossed_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered",
+      "QuantumTheory.Models.MassiveDirac.tendsto_weightedRadialCurrent_ordered",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.tendsto_crossed_radial",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianWhiteNoise.0.QuantumTheory.Models.MassiveDirac.tendsto_surface_hall",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_pole_drift_le_sqrt",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.exists_uniform_retarded_radial_moment",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.retarded_radial_uniform_shell_data",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.tendsto_retarded_radial_moment",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.eventually_norm_realSpaceGreen_disk",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.measurable_bornDysonCleanFourierGreen",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.tendsto_weightedFullCurrent_onShell"
+    ],
+    "compiledConsumerCount": 28,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -332334,7 +332310,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (e v m E ℏ P R : ℝ) [inst : NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P),\n  0 ≤ R →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have p := QuantumTheory.Models.MassiveDirac.metallicFermiRadius v m E hv ⋯;\n      have G := fun s => QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P ⋯;\n      have J := fun r => QuantumTheory.Models.MassiveDirac.onShellRadialCurrent m E (v * p) (p * r / ℏ) ⋯;\n      ∃ (_ :\n        IntervalIntegrable\n          (fun r =>\n            QuantumTheory.Models.MassiveDirac.radialTrace✝ d r (G QuantumTheory.Transport.SpectralSide.retarded r)\n              (G QuantumTheory.Transport.SpectralSide.advanced r) (J r 0) (J r 1))\n          MeasureTheory.volume 0 R),\n        Filter.Tendsto\n          (fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity d e v m\n              E (↑q.2) (↑q.1) ℏ P R ⋯ ⋯ hP)\n          (Filter.atBot.curry Filter.atBot)\n          (nhds\n            (↑(ℏ * (e * v) ^ 2) *\n              ∫ (r : ℝ) in 0..R,\n                QuantumTheory.Models.MassiveDirac.radialTrace✝ d r (G QuantumTheory.Transport.SpectralSide.retarded r)\n                  (G QuantumTheory.Transport.SpectralSide.advanced r) (J r 0) (J r 1)))",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (e v m E ℏ P R : ℝ) [inst : NeZero ℏ] (hP : 0 ≤ P),\n  0 ≤ R →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have p := QuantumTheory.Models.MassiveDirac.metallicFermiRadius v m E hv ⋯;\n      have G := fun s => QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P ⋯;\n      have J := fun r => QuantumTheory.Models.MassiveDirac.onShellRadialCurrent m E (v * p) (p * r / ℏ) ⋯;\n      ∃ (_ :\n        IntervalIntegrable\n          (fun r =>\n            QuantumTheory.Models.MassiveDirac.radialTrace✝ d r (G QuantumTheory.Transport.SpectralSide.retarded r)\n              (G QuantumTheory.Transport.SpectralSide.advanced r) (J r 0) (J r 1))\n          MeasureTheory.volume 0 R),\n        Filter.Tendsto\n          (fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity d e v m\n              E (↑q.2) (↑q.1) ℏ P R ⋯ ⋯ hP)\n          (Filter.atBot.curry Filter.atBot)\n          (nhds\n            (↑(ℏ * (e * v) ^ 2) *\n              ∫ (r : ℝ) in 0..R,\n                QuantumTheory.Models.MassiveDirac.radialTrace✝ d r (G QuantumTheory.Transport.SpectralSide.retarded r)\n                  (G QuantumTheory.Transport.SpectralSide.advanced r) (J r 0) (J r 1)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -332365,16 +332341,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hP",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
@@ -332382,7 +332350,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hR",
-        "index": 11,
+        "index": 10,
         "implicit": false
       },
       {
@@ -332390,7 +332358,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 12,
+        "index": 11,
         "implicit": false
       },
       {
@@ -332398,7 +332366,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 13,
+        "index": 12,
         "implicit": false
       }
     ],
@@ -332424,6 +332392,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_positive_regulators",
       "QuantumTheory.Models.MassiveDirac.tendsto_weightedRadialCurrent_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.continuous_radialTrace",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.continuous_shell_current",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit.0.QuantumTheory.Models.MassiveDirac.weighted_trace_eq_radialTrace"
@@ -332582,7 +332551,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (e v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    ∀ (hh : 0 < ℏ) (hmetal : |m| < E) (hP : 0 ≤ P),\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        Filter.Tendsto\n          (fun q =>\n            (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor e v m E (↑q.2) (↑q.1) ℏ P ⋯ ⋯\n                  hP).hallComponent\n              0 1)\n          (Filter.atBot.curry Filter.atBot)\n          (nhds ↑(QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity e ℏ m E ⋯ ⋯))",
+    "statement": "∀ (e v m E ℏ P : ℝ) [inst : NeZero ℏ] (hh : 0 < ℏ) (hmetal : |m| < E) (hP : 0 ≤ P),\n  E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n    Filter.Tendsto\n      (fun q =>\n        (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor e v m E (↑q.2) (↑q.1) ℏ P ⋯ ⋯\n              hP).hallComponent\n          0 1)\n      (Filter.atBot.curry Filter.atBot)\n      (nhds ↑(QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity e ℏ m E ⋯ ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -332617,10 +332586,10 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hh",
         "index": 7,
         "implicit": false
       },
@@ -332628,7 +332597,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hh",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -332636,16 +332605,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hP",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
@@ -332653,7 +332614,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -332669,7 +332630,8 @@
       "QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_surfaceTensor_component",
       "QuantumTheory.Models.MassiveDirac.eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.hallDenominator_ne_zero",
-      "QuantumTheory.Models.MassiveDirac.instNeZeroRealHbar"
+      "QuantumTheory.Models.MassiveDirac.instNeZeroRealHbar",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -335362,7 +335324,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n          ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m 0 0 E q.2 q.1 hbar P -\n                ↑(E ^ 2 - m ^ 2)‖ ≤\n            √|q.1|",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  |m| < E →\n    E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n        ‖QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                QuantumTheory.Transport.SpectralSide.retarded v m 0 0 E q.2 q.1 hbar P -\n              ↑(E ^ 2 - m ^ 2)‖ ≤\n          √|q.1|",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -335395,7 +335357,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hmetal",
         "index": 6,
         "implicit": false
       },
@@ -335403,16 +335365,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 8,
+        "index": 7,
         "implicit": false
       }
     ],
@@ -335425,6 +335379,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.quadratic_pole_shift"
     ],
     "crossModuleDirectWrapper": false,
@@ -335909,7 +335864,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P R : ℝ),\n  v ≠ 0 →\n    ∀ (hh : hbar ≠ 0) (hP : 0 ≤ P),\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n              QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P;\n          have _hd := ⋯;\n          ∃ L₀ L₁,\n            Continuous L₀ ∧\n              Continuous L₁ ∧\n                TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧\n                  TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R)",
+    "statement": "∀ (v m E hbar P R : ℝ) (hh : hbar ≠ 0) (hP : 0 ≤ P),\n  |m| < E →\n    E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      have G := fun q =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator\n          QuantumTheory.Transport.SpectralSide.retarded v m E q.2 q.1 hbar P;\n      have _hd := ⋯;\n      ∃ L₀ L₁,\n        Continuous L₀ ∧\n          Continuous L₁ ∧\n            TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧\n              TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -335931,10 +335886,10 @@
     "module": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hh",
         "index": 6,
         "implicit": false
       },
@@ -335942,16 +335897,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hh",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hP",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -335959,7 +335906,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -335967,7 +335914,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -336013,7 +335960,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P R : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    ∀ (hP : 0 ≤ P),\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          ∀ (F dF : ℝ × ℝ → ℂ) (hF : Continuous F),\n            Continuous dF →\n              (∀ (r p : ℝ), HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) →\n                have l := nhdsWithin 0 (Set.Ioi 0);\n                have _hreg := ⋯;\n                have _hint := ⋯;\n                ∃ L,\n                  Continuous L ∧\n                    TendstoUniformlyOn\n                      (fun q r =>\n                        ∫ (p : ℝ) in 0..P,\n                          ↑p *\n                              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                                  QuantumTheory.Transport.SpectralSide.retarded v m p 0 E q.2 q.1 hbar P)⁻¹ *\n                            F (r, p))\n                      L (l.curry l) (Set.Icc (-R) R)",
+    "statement": "∀ (v m E hbar P R : ℝ) [inst : NeZero hbar] (hP : 0 ≤ P),\n  |m| < E →\n    E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n      ∀ (F dF : ℝ × ℝ → ℂ) (hF : Continuous F),\n        Continuous dF →\n          (∀ (r p : ℝ), HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have _hreg := ⋯;\n            have _hint := ⋯;\n            ∃ L,\n              Continuous L ∧\n                TendstoUniformlyOn\n                  (fun q r =>\n                    ∫ (p : ℝ) in 0..P,\n                      ↑p *\n                          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                              QuantumTheory.Transport.SpectralSide.retarded v m p 0 E q.2 q.1 hbar P)⁻¹ *\n                        F (r, p))\n                  L (l.curry l) (Set.Icc (-R) R)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -336043,19 +335990,11 @@
         "implicit": true
       },
       {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 7,
-        "implicit": false
-      },
-      {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -336063,7 +336002,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -336071,7 +336010,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
@@ -336079,7 +336018,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hF",
-        "index": 13,
+        "index": 12,
         "implicit": false
       },
       {
@@ -336087,7 +336026,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hdF",
-        "index": 14,
+        "index": 13,
         "implicit": false
       },
       {
@@ -336095,7 +336034,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hdF'",
-        "index": 15,
+        "index": 14,
         "implicit": false
       }
     ],
@@ -336107,6 +336046,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.exists_uniform_retarded_generator_and_deriv"
     ],
     "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_integrable_retarded_family",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_radial_mass_regular",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_retarded_denominator_ne_zero",
@@ -336424,7 +336364,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar],\n  v ≠ 0 →\n    ∀ (hP : 0 ≤ P),\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          let l := nhdsWithin 0 (Set.Ioi 0);\n          have a := E ^ 2 - m ^ 2;\n          let z := fun q =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n              QuantumTheory.Transport.SpectralSide.retarded v m 0 0 E q.2 q.1 hbar P;\n          have _hne := ⋯;\n          have _hi := ⋯;\n          0 < a ∧\n            Filter.Tendsto z (l.curry l) (nhds ↑a) ∧\n              (∀ᶠ (q : ℝ × ℝ) in l.curry l, 0 < (z q).im) ∧\n                Filter.Tendsto (fun q => q.1) (l.curry l) l ∧\n                  (∀ᶠ (q : ℝ × ℝ) in l.curry l, ‖z q - ↑a‖ ≤ 1 * √|q.1|) ∧\n                    Filter.IsBoundedUnder (fun x1 x2 => x1 ≤ x2) (l.curry l) fun q =>\n                      q.1 * ∫ (p : ℝ) in 0..P, p / Complex.normSq (z q - ↑(v ^ 2 * p ^ 2))",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (hP : 0 ≤ P),\n  |m| < E →\n    E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n      let l := nhdsWithin 0 (Set.Ioi 0);\n      have a := E ^ 2 - m ^ 2;\n      let z := fun q =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n          QuantumTheory.Transport.SpectralSide.retarded v m 0 0 E q.2 q.1 hbar P;\n      have _hne := ⋯;\n      have _hi := ⋯;\n      0 < a ∧\n        Filter.Tendsto z (l.curry l) (nhds ↑a) ∧\n          (∀ᶠ (q : ℝ × ℝ) in l.curry l, 0 < (z q).im) ∧\n            Filter.Tendsto (fun q => q.1) (l.curry l) l ∧\n              (∀ᶠ (q : ℝ × ℝ) in l.curry l, ‖z q - ↑a‖ ≤ 1 * √|q.1|) ∧\n                Filter.IsBoundedUnder (fun x1 x2 => x1 ≤ x2) (l.curry l) fun q =>\n                  q.1 * ∫ (p : ℝ) in 0..P, p / Complex.normSq (z q - ↑(v ^ 2 * p ^ 2))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -336452,19 +336392,11 @@
         "implicit": true
       },
       {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 6,
-        "implicit": false
-      },
-      {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 7,
+        "index": 6,
         "implicit": false
       },
       {
@@ -336472,7 +336404,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -336480,7 +336412,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 9,
+        "index": 8,
         "implicit": false
       }
     ],
@@ -336499,6 +336431,7 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonWeightedShellMass_ordered",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero",
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "QuantumTheory.Transport.fullAngleMomentumMeasurePrefactor_pos",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_pole_drift_le_sqrt",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_radial_mass_regular",
@@ -336646,7 +336579,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (hv : v ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)\n  (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) (F : ℝ → ℂ) (hF : Continuous F) (hdF : DifferentiableAt ℝ F (E ^ 2 - m ^ 2)),\n  have l := nhdsWithin 0 (Set.Ioi 0);\n  have _hreg := ⋯;\n  have _hfc := ⋯;\n  have _hint := ⋯;\n  Filter.Tendsto\n    (fun q =>\n      ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n        ∫ (p : ℝ) in 0..P,\n          ↑p *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m p 0 E q.2 q.1 hbar P)⁻¹ *\n            F (v ^ 2 * p ^ 2))\n    (l.curry l)\n    (nhds (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv ⋯ F ⋯))",
+    "statement": "∀ (v m E hbar P : ℝ) [inst : NeZero hbar] (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2)\n  (F : ℝ → ℂ) (hF : Continuous F) (hdF : DifferentiableAt ℝ F (E ^ 2 - m ^ 2)),\n  have hv := ⋯;\n  have l := nhdsWithin 0 (Set.Ioi 0);\n  have _hreg := ⋯;\n  have _hfc := ⋯;\n  have _hint := ⋯;\n  Filter.Tendsto\n    (fun q =>\n      ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n        ∫ (p : ℝ) in 0..P,\n          ↑p *\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator\n                  QuantumTheory.Transport.SpectralSide.retarded v m p 0 E q.2 q.1 hbar P)⁻¹ *\n            F (v ^ 2 * p ^ 2))\n    (l.curry l)\n    (nhds (QuantumTheory.Models.MassiveDirac.finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hv ⋯ F ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -336677,7 +336610,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 6,
         "implicit": false
       },
@@ -336685,7 +336618,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 7,
         "implicit": false
       },
@@ -336693,7 +336626,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
+        "name": "hcut",
         "index": 8,
         "implicit": false
       },
@@ -336701,16 +336634,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hcut",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hF",
-        "index": 11,
+        "index": 10,
         "implicit": false
       },
       {
@@ -336718,7 +336643,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hdF",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -336732,6 +336657,7 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "RadialResolvent.tendsto_integral_radial_subtracted",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_integrable_retarded_moment",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_radial_mass_regular",
@@ -344309,7 +344235,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s : QuantumTheory.Transport.SpectralSide),\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q x =>\n            ↑√(max 0 q.1) •\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P\n                x;\n          ∃ B, ∀ᶠ (q : ℝ × ℝ) in l.curry l, QuantumTheory.Models.MassiveDirac.crossedGreenMassBound✝ (G q) B",
+    "statement": "∀ (v m E ℏ P : ℝ) [inst : NeZero ℏ] (s : QuantumTheory.Transport.SpectralSide),\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q x =>\n          ↑√(max 0 q.1) •\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x;\n        ∃ B, ∀ᶠ (q : ℝ × ℝ) in l.curry l, QuantumTheory.Models.MassiveDirac.crossedGreenMassBound✝ (G q) B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344342,7 +344268,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -344350,7 +344276,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -344358,16 +344284,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -344410,7 +344328,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q s x =>\n            ↑√(max 0 q.1) •\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P\n                x;\n          have R := fun q x => G q QuantumTheory.Transport.SpectralSide.retarded (-x);\n          have S := fun q x =>\n            match d with\n            | QuantumTheory.Transport.GaussianCrossedDiagram.x => G q QuantumTheory.Transport.SpectralSide.advanced (-x)\n            | QuantumTheory.Transport.GaussianCrossedDiagram.psi => G q QuantumTheory.Transport.SpectralSide.retarded x;\n          ∃ B,\n            0 ≤ B ∧\n              ∀ᶠ (q : ℝ × ℝ) in l.curry l, QuantumTheory.Models.MassiveDirac.crossedGreenPairMassBound✝ (R q) (S q) B",
+    "statement": "∀ (d : QuantumTheory.Transport.GaussianCrossedDiagram) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have G := fun q s x =>\n          ↑√(max 0 q.1) •\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x;\n        have R := fun q x => G q QuantumTheory.Transport.SpectralSide.retarded (-x);\n        have S := fun q x =>\n          match d with\n          | QuantumTheory.Transport.GaussianCrossedDiagram.x => G q QuantumTheory.Transport.SpectralSide.advanced (-x)\n          | QuantumTheory.Transport.GaussianCrossedDiagram.psi => G q QuantumTheory.Transport.SpectralSide.retarded x;\n        ∃ B,\n          0 ≤ B ∧\n            ∀ᶠ (q : ℝ × ℝ) in l.curry l, QuantumTheory.Models.MassiveDirac.crossedGreenPairMassBound✝ (R q) (S q) B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344441,7 +344359,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -344449,7 +344367,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -344457,16 +344375,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -344577,7 +344487,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m E ℏ P R : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      0 ≤ R →\n        |m| < E →\n          E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n            have l := nhdsWithin 0 (Set.Ioi 0);\n            have G := fun q s =>\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P;\n            ∃ B,\n              0 ≤ B ∧\n                ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                  ∀ (s : QuantumTheory.Transport.SpectralSide), ∀ x ∈ DiskGrid.momentumDisk R, ‖G q s x‖ ≤ B",
+    "statement": "∀ (v m E ℏ P R : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    0 ≤ R →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have G := fun q s =>\n            QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P;\n          ∃ B,\n            0 ≤ B ∧\n              ∀ᶠ (q : ℝ × ℝ) in l.curry l,\n                ∀ (s : QuantumTheory.Transport.SpectralSide), ∀ x ∈ DiskGrid.momentumDisk R, ‖G q s x‖ ≤ B",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344610,7 +344520,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -344618,7 +344528,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hR",
         "index": 8,
         "implicit": false
       },
@@ -344626,7 +344536,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hR",
+        "name": "hmetal",
         "index": 9,
         "implicit": false
       },
@@ -344634,16 +344544,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
@@ -344658,6 +344560,7 @@
       "QuantumTheory.Models.MassiveDirac.bounded_finiteCutoffBornDysonRadialGreen_ordered",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation",
       "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.crossed_cartesian_eq_polar",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.norm_spin_rotation"
     ],
@@ -344682,7 +344585,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : Fin 2 → QuantumTheory.Transport.SpectralSide) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  v ≠ 0 →\n    0 ≤ P →\n      |m| < E →\n        E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n          have l := nhdsWithin 0 (Set.Ioi 0);\n          have J := fun q i x =>\n            ↑q.1 • QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x;\n          ∃ L, 0 ≤ L ∧ ∀ᶠ (q : ℝ × ℝ) in l.curry l, ∀ (i : Fin 2) (x : Fin 2 → ℝ), ‖J q i x‖ ≤ L",
+    "statement": "∀ (side : Fin 2 → QuantumTheory.Transport.SpectralSide) (v m E ℏ P : ℝ) [inst : NeZero ℏ],\n  0 ≤ P →\n    |m| < E →\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        have J := fun q i x =>\n          ↑q.1 • QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x;\n        ∃ L, 0 ≤ L ∧ ∀ᶠ (q : ℝ × ℝ) in l.curry l, ∀ (i : Fin 2) (x : Fin 2 → ℝ), ‖J q i x‖ ≤ L",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344720,7 +344623,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
+        "name": "hP",
         "index": 7,
         "implicit": false
       },
@@ -344728,7 +344631,7 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hP",
+        "name": "hmetal",
         "index": 8,
         "implicit": false
       },
@@ -344736,16 +344639,8 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hmetal",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -344782,7 +344677,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (v m E ℏ P : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      Measurable (QuantumTheory.Models.MassiveDirac.bornDysonCleanFourierGreen s v m E ℏ P ⋯)",
+    "statement": "∀ (s : QuantumTheory.Transport.SpectralSide) (v m E ℏ P : ℝ) (hh : ℏ ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      Measurable (QuantumTheory.Models.MassiveDirac.bornDysonCleanFourierGreen s v m E ℏ P ⋯)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -344812,16 +344707,8 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hv",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hh",
-        "index": 7,
+        "index": 6,
         "implicit": false
       },
       {
@@ -344829,7 +344716,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 8,
+        "index": 7,
         "implicit": false
       },
       {
@@ -344837,7 +344724,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 9,
+        "index": 8,
         "implicit": false
       },
       {
@@ -344845,7 +344732,7 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 10,
+        "index": 9,
         "implicit": false
       }
     ],
@@ -344860,7 +344747,8 @@
       "QuantumTheory.Models.MassiveDirac.bounded_finiteCutoffBornDysonRadialGreen_ordered",
       "QuantumTheory.Models.MassiveDirac.instBorelSpacePauliMatrix",
       "QuantumTheory.Models.MassiveDirac.instMeasurableMul₂PauliMatrix",
-      "QuantumTheory.Models.MassiveDirac.radialShell_metallic"
+      "QuantumTheory.Models.MassiveDirac.radialShell_metallic",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -345061,7 +344949,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : Fin 2 → QuantumTheory.Transport.SpectralSide) (s : Fin 2) (v m E ℏ P : ℝ) [inst : NeZero ℏ] (r : Fin 2 → ℝ)\n  (hv : v ≠ 0),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E),\n      E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 →\n        have l := nhdsWithin 0 (Set.Ioi 0);\n        Filter.Tendsto\n          (fun q =>\n            ↑q.1 • QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r)\n          (l.curry l) (nhds (QuantumTheory.Models.MassiveDirac.bornDysonOnShellFourierCurrent v m E ℏ hv ⋯ hmetal s r))",
+    "statement": "∀ (side : Fin 2 → QuantumTheory.Transport.SpectralSide) (s : Fin 2) (v m E ℏ P : ℝ) [inst : NeZero ℏ] (r : Fin 2 → ℝ),\n  0 ≤ P →\n    ∀ (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2),\n      have hv := ⋯;\n      have l := nhdsWithin 0 (Set.Ioi 0);\n      Filter.Tendsto\n        (fun q =>\n          ↑q.1 • QuantumTheory.Models.MassiveDirac.bornDysonFullDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r)\n        (l.curry l) (nhds (QuantumTheory.Models.MassiveDirac.bornDysonOnShellFourierCurrent v m E ℏ hv ⋯ hmetal s r))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -345096,19 +344984,11 @@
         "implicit": true
       },
       {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hv",
-        "index": 9,
-        "implicit": false
-      },
-      {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hP",
-        "index": 10,
+        "index": 9,
         "implicit": false
       },
       {
@@ -345116,15 +344996,15 @@
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hmetal",
-        "index": 11,
+        "index": 10,
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hcut",
-        "index": 12,
+        "index": 11,
         "implicit": false
       }
     ],
@@ -345137,7 +345017,8 @@
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.eventually_bounded_bornDysonDressedFourierCurrent_sub",
-      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered"
+      "QuantumTheory.Models.MassiveDirac.tendsto_weightedFourier_current_onShell_ordered",
+      "QuantumTheory.Models.MassiveDirac.velocity_ne_zero_of_cutoff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,

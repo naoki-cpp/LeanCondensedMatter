@@ -3775,7 +3775,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/TransportDomain.lean",
       "imports": [],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac",
