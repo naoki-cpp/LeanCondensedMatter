@@ -800,7 +800,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
   have hG (s : SpectralSide) (x : Fin 2 → ℝ) : Tendsto (fun q => G q s x) (l.curry l) (nhds (C s x)) := by
     apply (tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
       s v m E ℏ P ‖Complex.measurableEquivPi.symm x‖ (Complex.measurableEquivPi.symm x).arg
-      (NeZero.ne ℏ) hP hmetal hcut).congr
+      hv hP hmetal hcut).congr
     intro q
     exact congrArg (G q s) (crossed_cartesian_eq_polar x).symm
   have hJ (i : Fin 2) (x : Fin 2 → ℝ) : Tendsto (fun q => J q i x) (l.curry l) (nhds (K i x)) :=

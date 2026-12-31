@@ -126,7 +126,7 @@ same leading conductivity as the diagonal-current expression, separately for
 X and Ψ. Both error bounds are used on each fixed disk, before either cutoff
 is removed. -/
 theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiagram)
-    (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ) (hmetal : |m| < E) :
+    (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0) (_hh : 0 < ℏ) (hmetal : |m| < E) :
     let G (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2.2.2 q.2.2.1 ℏ q.2.1
     let J (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
