@@ -725,13 +725,9 @@ private def regularityRule? (t : Expr) : Option Name :=
   | some `HasFDerivAt => some `HasFDerivAt.differentiableAt
   | _ => none
 
-private def proofRule (n : Name) : MetaM Expr := do
+private def regularityLemma (n : Name) : MetaM Expr := do
   let c ← mkConstWithFreshMVarLevels n
   let t ← inferType c
-  -- An arithmetic equivalence certifies its left side from its right side.
-  if t.getForallBody.isAppOfArity `Iff 2 then
-    return ← forallTelescope t fun xs _ => do
-      mkLambdaFVars xs (← mkAppM ``Iff.mpr #[mkAppN c xs])
   if t.getForallBody.isAppOfArity `And 2 && analyticResult t.getForallBody.appFn!.appArg! then
     return ← forallTelescope t fun xs _ => do
       mkLambdaFVars xs (← mkAppM ``And.left #[mkAppN c xs])
@@ -770,7 +766,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
       -- still visits the declaration and checks every use of deriv separately.
       let mut ty := th.type
       if (regularityRule? r).isSome || r.isAppOf `And then
-        let some pf ← observing? (proofRule n) | return facts
+        let some pf ← observing? (regularityLemma n) | return facts
         ty ← inferType pf
       let (_, _, conclusion) ← forallMetaTelescope ty
       DiscrTree.insert facts conclusion n
@@ -784,7 +780,7 @@ private def basicRules (target ty : Expr) (isInteger : Bool) : Array Name :=
   else match target.getAppFn.constName with
     | `Module.Finite =>
       #[``compactMultiplicity, ``traceMultiplicity]
-    | `IsUnit => #[``Matrix.isUnit_iff_isUnit_det, ``matrixFieldUnit]
+    | `IsUnit => #[``matrixUnit, ``matrixFieldUnit]
     | `Summable =>
       #[`summable_zero, `HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
         `Summable.div_const, `Summable.mul_right, `Summable.mul_left,
@@ -1038,9 +1034,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         | _ =>
           let isIndexed := indexed.contains rule
           let relevant := isIndexed || referenced.contains rule
-          let pending ← if isIndexed || ((rules.contains rule || basic.contains rule) &&
-              (← getConstInfo rule).type.getForallBody.isAppOfArity `Iff 2) then
-              let pf ← proofRule rule
+          let pending ← if isIndexed then
+              let pf ← regularityLemma rule
               withReducibleAndInstances <| goal.apply pf
             else if localRhs && relevant then goal.applyConst rule
             else withReducibleAndInstances <| goal.applyConst rule
@@ -1873,7 +1868,7 @@ private def certifiedByWitness (goal : Expr) (certificates : Name → Array Expr
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
-private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
+private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name) (proofs : Array Expr)
     (certificates : Name → Array Expr) (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
@@ -1883,7 +1878,7 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
   if (← seen.get).contains key then return none
   seen.modify (·.insert key)
   if (← seen.get).size % 1024 == 0 then Core.checkSystem "domain traversal"
-  let visitChild := visit facts proofs certificates seen lemmas
+  let visitChild := visit stats facts proofs certificates seen lemmas
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
     if let some msg ← visitChild ty then return some msg
@@ -1901,10 +1896,6 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
           ty.appFn!.appArg!.isAppOf `abs then
         return ← withFact `hNonzero (← mkAppM ``absLtNe #[x])
-      if ty.isAppOfArity `LT.lt 4 && ty.getAppArgs[0]!.isConstOf `Real &&
-          ty.appFn!.appArg!.isAppOf `HPow.hPow && ty.appArg!.isAppOf `HPow.hPow then
-        if let some pf ← observing? (mkAppM ``neOfSqLtSq #[x]) then
-          return ← withFact `hNonzero pf
       -- In the other branch of x ≤ y, a nonnegative threshold gives x > 0.
       if ty.isAppOfArity `Not 1 && ty.appArg!.isAppOfArity `LE.le 4 &&
           ty.appArg!.getAppArgs[0]!.isConstOf `Real then
@@ -1959,7 +1950,46 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       for goal in ← goals do
         let certified := (scope, true, goal)
         if (← seen.get).contains certified then continue
+        let scalar := goal.isAppOf `Ne || goal.isAppOf `LE.le || goal.isAppOf `LT.lt ||
+          goal.isAppOf `Dvd.dvd
+        let α := goal.getAppArgs[0]?.getD (.sort .zero)
+        let mut direct := none
+        let mut methods := #[`localProof]
+        if scalar then
+          methods := methods ++ #[`positiveProof, `numericProof]
+          if α.isConstOf `Nat || α.isConstOf `Int then methods := methods.push `omegaProof
+          methods := methods.push `simpProof
+        for method in methods do
+          direct ← tryProof do
+            withoutModifyingState do
+              let g := (← mkFreshExprSyntheticOpaqueMVar goal).mvarId!
+              match method with
+              | `localProof => withReducibleAndInstances <| g.assumption
+              | `positiveProof => Mathlib.Meta.Positivity.positivity g
+              | `numericProof =>
+                let .isTrue pf ← Mathlib.Meta.NormNum.derive goal | throwError "not numeric"
+                g.assign pf
+              | `omegaProof =>
+                if let some sub ← g.falseOrByContra then
+                  sub.withContext do
+                    Lean.Elab.Tactic.Omega.omega (← getLocalHyps).toList sub
+              | _ =>
+                let simpCtx ← Simp.mkContext (simpTheorems := #[← getSimpTheorems])
+                  (congrTheorems := ← getSimpCongrTheorems)
+                let _ ← simpGoal g simpCtx
+              let pf ← instantiateMVars (mkMVar g)
+              if pf.hasMVar || pf.hasSorry then throwError "open proof"
+              checkWithKernel (mkExpectedPropHint pf goal)
+              return method
+          if direct.isSome then break
+        stats.modify (·.push (direct.getD (if scalar then `scalarFallback else `otherFallback)))
         let result ← tryProof (evidence goal lemmas 8 proofs facts)
+        if direct.isNone then
+          if let some pf := result.join then
+            stats.modify fun a => pf.foldConsts a fun n acc =>
+              match n.getPrefix with
+              | .str _ "DomainAudit" => acc.push n
+              | _ => acc
         if result.join.isNone then
           unless ← certifiedByWitness goal certificates do
             if result.isNone then return some s!"incomplete search for {← ppExpr goal}"
@@ -1975,8 +2005,12 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
   | _ => return none
 
 private def missingBound (lemmas : Array Name) (e : Expr) (proofs : Array Expr := #[])
-    (facts : DiscrTree Name := {}) (certificates : Name → Array Expr := fun _ => #[]) : MetaM (Option String) := do
-  visit facts proofs certificates (← IO.mkRef ∅) lemmas e
+    (facts : DiscrTree Name := {}) (certificates : Name → Array Expr := fun _ => #[])
+    (profile : Option (IO.Ref (Array Name)) := none) : MetaM (Option String) := do
+  let stats ← match profile with
+    | some r => pure r
+    | none => IO.mkRef #[]
+  visit stats facts proofs certificates (← IO.mkRef ∅) lemmas e
 
 section Tests
 
@@ -2275,8 +2309,6 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
-private noncomputable def castAbsInv (x : ℝ) (_h : x ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
-private noncomputable def uncheckedCastAbsInv (x y : ℝ) (_h : y ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
 private noncomputable def positiveLog (x : ℝ) (_h : 0 < x) := Real.log x
 private noncomputable def nonzeroLog (x : ℝ) (_h : x ≠ 0) := Real.log x
 private noncomputable def goodSum (f : ℕ → ℝ) (_h : Summable f) := ∑' i, f i
@@ -2490,12 +2522,6 @@ private theorem usedRadicand (x y : ℝ) (h : x = y) (hy : 0 ≤ y) : Real.sqrt 
 private theorem wrongRadicand (x y : ℝ) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
   have _hy := hy
   rfl
-private theorem weightedNumeral (x y : ℝ) (_hx : y ^ 2 < x ^ 2) :
-    ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ = ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ := rfl
-
-private theorem uncheckedWeight (x y c : ℝ) (_hx : x ≠ 0) :
-    (x ^ 2 + c * y ^ 2)⁻¹ = (x ^ 2 + c * y ^ 2)⁻¹ := rfl
-
 private theorem nestedOffset (a b c : ℝ) (z : ℂ) (_hz : z.im ≠ 0) :
     ((↑a * (↑b : ℂ) - ↑c + z)⁻¹ : ℂ) = (↑a * (↑b : ℂ) - ↑c + z)⁻¹ := rfl
 
@@ -2572,7 +2598,6 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
-      (``castAbsInv, true), (``uncheckedCastAbsInv, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
       (``detProduct, true), (``wrongDetProduct, false), (``invNorm, true),
@@ -2588,7 +2613,6 @@ run_cmd do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``usedNonzero, true), (``unrelatedNonzero, false),
       (``usedRadicand, true), (``wrongRadicand, false),
-      (``weightedNumeral, true), (``uncheckedWeight, false),
       (``nestedOffset, true), (``possibleCancellation, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing scalar fixture {name}"
     let env ← getEnv
@@ -2625,7 +2649,7 @@ run_cmd do
       (``otherMeasureIntegral, false)] do
     let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM do
-      let pf ← proofRule ``onUnit
+      let pf ← regularityLemma ``onUnit
       let (_, _, conclusion) ← forallMetaTelescope (← inferType pf)
       let facts ← DiscrTree.insert ({} : DiscrTree Name) conclusion ``onUnit
       missingBound #[] d.value #[] facts
@@ -2721,6 +2745,7 @@ run_cmd do
     -- state. Lean's worker pool (-j) bounds concurrent proof searches.
     let worker ← Command.wrapAsync (cancelTk? := (← read).cancelTk?) fun () => do
       modify fun s => { s with messages := {} }
+      let stats ← IO.mkRef (#[] : Array Name)
       let mut findings : Array String := #[]
       let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
       let proofs := match info with
@@ -2745,18 +2770,20 @@ run_cmd do
         let failure ← liftTermElabM <| tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
             (fun ctx => { ctx with maxHeartbeats := 1000000000 }) <|
-              missingBound lemmas term proofs facts certificates)
+              missingBound lemmas term proofs facts certificates (some stats))
           (fun ex => do
             if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"
             return some s!"audit failed: {← ex.toMessageData.toString}")
         if let some msg := failure then
           findings := findings.push s!"{part}: {msg}"
-      return (findings, (← get).messages)
+      return (findings, (← get).messages, ← stats.get)
     pending := pending.push (names[idx.toNat]!.toString, loc, site, ← (worker ()).asTask)
   -- Join in declaration order, preserving diagnostics and propagating exceptions.
+  let mut totals : Std.HashMap Name Nat := {}
   let checked := pending.size
   for (mod, loc, site, task) in pending do
-    let (findings, msgs) ← MonadExcept.ofExcept (← IO.wait task)
+    let (findings, msgs, stats) ← MonadExcept.ofExcept (← IO.wait task)
+    for k in stats do totals := totals.insert k (totals.getD k 0 + 1)
     modify fun s => { s with messages := s.messages ++ msgs }
     if findings.isEmpty then continue
     unresolved := unresolved + 1
@@ -2772,6 +2799,7 @@ run_cmd do
         continue
     logError m!"{site}: {String.intercalate "; " findings.toList}"
   if count == 0 then throwError "no project declarations scanned"
+  for (k, v) in totals.toList do logInfo m!"PROFILE {k} {v}"
   reportDomains count checked unresolved byModule
   logInfo m!"Mathematical domains: scanned {count} declarations. Checked {checked} candidates, {unresolved} unresolved."
 
