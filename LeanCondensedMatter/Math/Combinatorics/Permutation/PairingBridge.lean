@@ -122,6 +122,8 @@ private theorem pairingWeight_sidePairing {R : Type*} [CommSemiring R]
     ζ ^ (sidePairing e σ).crossingCount =
       sideSplittingWeight ζ e * ζ ^ sideReversedCount e σ *
         ζ ^ (Fintype.card (Fin m) - (orbitFinpartition σ).parts.card) := by
+  have _ho : (orbitFinpartition σ).parts.card ≤ Fintype.card (Fin m) := by
+    simpa only [Finset.card_univ] using (orbitFinpartition σ).card_parts_le_card
   let weight : ℤˣ →* R := {
     toFun := exchangeUnitWeight ζ
     map_one' := by simp [exchangeUnitWeight]

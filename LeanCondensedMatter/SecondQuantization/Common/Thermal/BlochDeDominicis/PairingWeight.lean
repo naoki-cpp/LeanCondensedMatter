@@ -13,10 +13,6 @@ finite reindexing laws independently of statistics. The exchange-statistics weig
 `ζ ^ crossingCount`, where `ζ = +1` for bosons and `ζ = -1` for fermions
 (`Statistics.zetaInt`). The general crossing-weighted evaluation laws live in the mathematical pairing modules;
 this file specializes the weight to quantum statistics.
-
-At four positions the adjacent, crossing, and nested pairings have weights `1`, `ζ`, and `1`,
-respectively (`four_position_pairings_and_weights`) — the sign pattern the four-point Bloch–de
-Dominicis formula uses.
 -/
 
 namespace Combinatorics

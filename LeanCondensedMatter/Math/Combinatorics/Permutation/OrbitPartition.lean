@@ -141,6 +141,7 @@ number of orbits, counting fixed points. -/
 theorem cycleType_mod_two_eq_card_sub_card_orbitFinpartition (σ : Perm α) :
     (σ.cycleType.sum + σ.cycleType.card) % 2 =
       (Fintype.card α - (orbitFinpartition σ).parts.card) % 2 := by
+  have _ho := orbit_card_le σ
   rw [← cycleType_sub_eq_card_sub_card_orbitFinpartition]
   have h := cycleType_card_le_sum σ
   omega

@@ -193,7 +193,9 @@ private noncomputable def permutationConnectedDecomposition
 /-- Exchange-weighted permutation sum. Each orbit of size `k` contributes `ζ ^ (k - 1)`. -/
 noncomputable def permutationSum {R : Type*} [CommSemiring R]
     (ζ : R) (K : α → α → R) (S : Finset α) : R :=
-  ∑ σ : Perm ↥S, ζ ^ (S.card - (orbitOn σ).parts.card) * ∏ i : S, K i (σ i)
+  ∑ σ : Perm ↥S,
+    have _h := (orbitOn σ).card_parts_le_card
+    ζ ^ (S.card - (orbitOn σ).parts.card) * ∏ i : S, K i (σ i)
 
 /-- Total weight of the single-orbit permutations on a finite support set.
 There is no cycle on empty support. -/
@@ -230,7 +232,9 @@ theorem permutationSum_eq_momentFromCumulant {R : Type*} [CommSemiring R]
   classical
   refine @ConnectedDecomposition.sum_eq_momentFromCumulant _ _ _ _
     (permutationConnectedDecomposition α) S (inferInstance : Fintype (Perm ↥S))
-    (fun (σ : Perm ↥S) => ζ ^ (S.card - (orbitOn σ).parts.card) * ∏ i : S, K i (σ i))
+    (fun (σ : Perm ↥S) =>
+      have _h := (orbitOn σ).card_parts_le_card
+      ζ ^ (S.card - (orbitOn σ).parts.card) * ∏ i : S, K i (σ i))
     (fun {T} (σ : SingleOrbitPerm T) =>
       have _h : 1 ≤ T.card := Finset.one_le_card.mpr σ.2.2
       ζ ^ (T.card - 1) * ∏ i : T, K i (σ.1 i)) ?_
