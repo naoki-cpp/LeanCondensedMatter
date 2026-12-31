@@ -39,20 +39,6 @@ theorem HasSum.map_weighted {ι R E F : Type*} [Semiring R]
     HasSum (fun i => w i • L (c i)) (L x) := by
   simpa only [Function.comp_def, map_smul] using h.map L L.continuous
 
-section
-variable {R A : Type*} [CommSemiring R] [NormedRing A] [Algebra R A]
-
-/-- Inserting a fixed operator on the right preserves absolute convergence. -/
-theorem hasSum_weighted_mul_right {ι : Type*} {w : ι → R} {f : ι → A} {F : A} (B : A)
-    (hf : HasSum (fun n => w n • f n) F ∧ Summable (fun n => ‖w n • f n‖)) :
-    HasSum (fun n => w n • (f n * B)) (F * B) ∧
-      Summable (fun n => ‖w n • (f n * B)‖) := by
-  simp only [← smul_mul_assoc]
-  exact ⟨hf.1.mul_right B, Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (fun _ => norm_mul_le _ _) (hf.2.mul_right ‖B‖)⟩
-
-end
-
 /-- A continuous bilinear map convolves absolutely convergent power series.
 Absolute convergence of the result permits repeated ordered products. -/
 theorem hasSum_pow_smul_cauchy {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
