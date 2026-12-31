@@ -283,23 +283,6 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
 
 end OrderedComponents
 
-/-- Crossing weights multiply over components for trivial exchange or even vertex valences. -/
-theorem orderedData_pow_crossingCount_eq_prod_components
-    [∀ a, Fintype (Leg a)] [∀ a, LinearOrder (Leg a)]
-    {R : Type*} [CommMonoid R] (ζ : R) (hζ : ζ ^ 2 = 1)
-    (hparity : ζ ≠ 1 → ∀ a, 2 ∣ Fintype.card (Leg a))
-    {S : Finset α} (d : VertexDiagram Leg S)
-    (orders : d.vertexGraph.componentPartitionOn.PartOrders)
-    (shuffle : d.vertexGraph.componentPartitionOn.PartShuffle) :
-    ζ ^ ((orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle)) d).2.crossingCount =
-      ∏ B : d.vertexGraph.componentPartitionOn.parts,
-        ζ ^ ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2.crossingCount := by
-  by_cases h : ζ = 1
-  · simp [h]
-  rw [Finset.prod_pow_eq_pow_sum]
-  exact pow_eq_pow_of_modEq (n := 2)
-    (d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (hparity h)) hζ
-
 section
 
 variable {T Field R : Type*} [CommMonoid R]
@@ -346,7 +329,15 @@ theorem orderedVertexEvaluation_eq_prod_components
             (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
       obtain ⟨i, l⟩ := p
       exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
-    have hw := orderedData_pow_crossingCount_eq_prod_components ζ hζ hparity d orders shuffle
+    have hw :
+        ζ ^ (orderedDataEquiv (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle) d).2.crossingCount =
+          ∏ B : d.vertexGraph.componentPartitionOn.parts,
+            ζ ^ (orderedDataEquiv (orders B) (d.restrictComponent B.2)).2.crossingCount := by
+      by_cases h : ζ = 1
+      · simp [h]
+      rw [Finset.prod_pow_eq_pow_sum]
+      exact pow_eq_pow_of_modEq (n := 2)
+        (d.orderedData_crossingCount_mod_two_eq_sum_components orders shuffle (hparity h)) hζ
     simpa only [one_mul] using!
       PairingOn.evaluation_eq_mul_prod_components
         (((orderedDataEquiv
