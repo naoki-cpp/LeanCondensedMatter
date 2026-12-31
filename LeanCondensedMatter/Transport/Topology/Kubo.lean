@@ -72,7 +72,6 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
       simp only [G, hi, hj, dite_true, dite_false] <;>
       simp [T, blochCurrentTable, weight, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
       field_simp [hhbar.ne', _hd, _hr]
-    all_goals ring
   have hw : (S.interbandHallWeightInBasis k u v b E).re =
       ∑ i, ∑ j, (G X Y i j - G Y X j i) := by
     simp only [interbandHallWeightInBasis, BerryGeometry.interbandSum, neg_mul,

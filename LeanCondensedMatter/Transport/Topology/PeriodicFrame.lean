@@ -235,6 +235,18 @@ theorem chernIntegral_eq_one_of_winding
       fderiv ℝ B k (1, 0) + (-fderiv ℝ A k) (0, 1) := by
     rw [Q.berryCurvature_eq_frameCurl ψ hψ hnorm hQ]
     rfl
+  have hiA (y : ℝ) : IntervalIntegrable (fun x => -A (x, y)) volume 0 1 :=
+    (hA.continuous.comp (continuous_id.prodMk (continuous_const (y := y)))).neg.intervalIntegrable 0 1
+  have hiB (x : ℝ) : IntervalIntegrable (fun y => B (x, y)) volume 0 1 :=
+    (hB.continuous.comp ((continuous_const (y := x)).prodMk continuous_id)).intervalIntegrable 0 1
+  have _ha₀ := hiA 0
+  have _ha₁ := hiA 1
+  have _hb₁ := hiB 1
+  have hbi := hiB 0
+  have _hshift : IntervalIntegrable (fun t => B (0, t) - 2 * Real.pi) volume 0 1 :=
+    hbi.sub intervalIntegrable_const
+  have _hdiv : IntegrableOn (fun k => fderiv ℝ B k (1, 0) + (-fderiv ℝ A k) (0, 1))
+      (Icc (0, 0) (1, 1)) := hi.congr_fun (fun {k} _ => he k) measurableSet_Icc
   have hj := integral_divergence_prod_Icc_of_hasFDerivAt_of_le B (fun k => -A k)
     (fderiv ℝ B) (fun k => -fderiv ℝ A k) (0, 0) (1, 1) ⟨zero_le_one, zero_le_one⟩
     hB.continuous.continuousOn hA.continuous.neg.continuousOn
@@ -243,8 +255,6 @@ theorem chernIntegral_eq_one_of_winding
   unfold chernIntegral
   simp_rw [he]
   rw [hj]
-  have hbi : IntervalIntegrable (fun t => B (0, t)) volume 0 1 :=
-    (hB.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
   simp only [hAface, sub_self, zero_add, hBface]
   rw [intervalIntegral.integral_sub (f := fun t => B (0, t)) hbi intervalIntegrable_const,
     intervalIntegral.integral_const]
