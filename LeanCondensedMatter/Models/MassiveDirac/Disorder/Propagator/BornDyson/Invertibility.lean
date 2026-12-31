@@ -120,7 +120,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
       v m p probeEnergy broadening disorderStrength hbar pMax ≠ 0 := by
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct]
   exact mul_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero
       .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax
@@ -163,7 +163,7 @@ theorem continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProd
   have hn (p : ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
     v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   refine Continuous.inv₀ ?_ hn
-  simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
+  simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct]
   unfold finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
   fun_prop
 
@@ -269,12 +269,10 @@ theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
     Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 1))
   apply continuous_matrix
   intro i j
-  simp only [finiteCutoffContinuumBornDysonGreenMatrix_eq_pauli, finiteCutoffContinuumBornDysonScalarCoefficient,
-    finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
+  simp only [finiteCutoffContinuumBornDysonGreenMatrix, massiveDiracGreenMatrix,
     Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  exact (((hi.mul continuous_const).mul continuous_const).add
-    ((hi.mul hx).mul continuous_const) |>.add
-    ((hi.mul hy).mul continuous_const)).add ((hi.mul continuous_const).mul continuous_const)
+  exact hi.mul (((continuous_const.add (hx.mul continuous_const)).add
+    (hy.mul continuous_const)).add continuous_const)
 
 end
 

@@ -212,7 +212,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
     .retarded v m p probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
   have hadv := tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
     .advanced v m p probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-  simpa only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
+  simpa only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary] using
     hret.mul hadv
 

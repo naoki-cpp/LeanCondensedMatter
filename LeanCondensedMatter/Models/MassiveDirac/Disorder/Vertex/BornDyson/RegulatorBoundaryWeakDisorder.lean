@@ -433,7 +433,7 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
       v m p E η W hbar P = (Complex.normSq (D p) : ℂ) := by
     have hs : star (D p) = finiteCutoffContinuumBornDysonDenominator .advanced v m p 0 E η W hbar P :=
       star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
-    rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, ← hs]
+    rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct, ← hs]
     exact Complex.mul_conj _
   have hn (p : ℝ) : (Complex.normSq (D p) : ℂ) ≠ 0 := by
     rw [← hd]

@@ -270,7 +270,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
           ‖finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
             v m p probeEnergy broadening disorderStrength hbar pMax‖ := by
       dsimp only [cDen]
-      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, norm_mul]
+      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct, norm_mul]
       exact mul_le_mul (hRlowerAt p hp) (hAlowerAt p hp)
         (le_of_lt hcA) (norm_nonneg _)
     have hne := norm_pos_iff.mp (lt_of_lt_of_le hcDen hproductLower)

@@ -67,14 +67,14 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_scalar_sub_z_product_eq
           finiteCutoffContinuumBornEffectiveMass
             .retarded v m probeEnergy broadening disorderStrength hbar pMax) := by
   have hproduct := hden
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hproduct
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct] at hproduct
   have _hR := left_ne_zero_of_mul hproduct
   have _hA := right_ne_zero_of_mul hproduct
   simp only [finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient,
     diracGreenReciprocal_of_ne_zero _hR, diracGreenReciprocal_of_ne_zero _hA,
     InternalSpace.pauliAxisComponent,
-    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
+    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
     mul_inv_rev]
   ring
 
@@ -92,13 +92,13 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_x_product_eq
         v m p probeEnergy broadening disorderStrength hbar pMax)⁻¹ *
         (((v * p : ℝ) : ℂ) ^ 2) := by
   have hproduct := hden
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hproduct
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct] at hproduct
   have _hR := left_ne_zero_of_mul hproduct
   have _hA := right_ne_zero_of_mul hproduct
   simp only [finiteCutoffContinuumBornDysonPauliCoefficient,
     diracGreenReciprocal_of_ne_zero _hR, diracGreenReciprocal_of_ne_zero _hA,
     InternalSpace.pauliAxisComponent,
-    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
+    finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
     mul_inv_rev]
   push_cast
   ring

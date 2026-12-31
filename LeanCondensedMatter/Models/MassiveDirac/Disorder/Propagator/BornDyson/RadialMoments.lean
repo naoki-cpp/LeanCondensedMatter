@@ -121,7 +121,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
     (continuous_const.sub hd).inv₀ (hn s)
   have _hdiffRadial := hweight.mul_continuousOn ((hr .retarded).fun_sub (hr .advanced)).continuousOn
   have _hprodRadial := hweight.mul_continuousOn ((hr .retarded).fun_mul (hr .advanced)).continuousOn
-  simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv,
+  simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct, mul_inv,
     finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, zero_pow (by decide : 2 ≠ 0), add_zero]
   exact RadialResolvent.center_sub_mul_integral_inv_mul _ _ 0 pMax d weight hd.continuousOn hweight
     (hn .retarded) (hn .advanced)

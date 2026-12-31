@@ -573,7 +573,7 @@ private theorem gaussianCrossed_radialRAProduct_eq_realLorentzian
         hbroadening)
   calc
     _ = D * star D := by
-      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul,
+      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
         ← hstar]
     _ = (Complex.normSq D : ℂ) := by
       simpa using (Complex.mul_conj D)
