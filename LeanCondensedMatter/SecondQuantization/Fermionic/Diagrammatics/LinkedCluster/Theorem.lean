@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.Replica
+import LeanCondensedMatter.Math.RingTheory.PowerSeries.Cumulant
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion
 
 set_option linter.style.header false
@@ -6,9 +6,8 @@ set_option linter.style.header false
 /-!
 # Fermionic Dyson linked cluster theorem
 
-The factorial-normalized Dyson moments are identified with the object moments of the multiplicative
-interaction-vertex Wick-diagram decomposition. The statistics-independent formal power-series/connected-
-decomposition theorem then yields the canonical formal Linked Cluster Theorem.
+The Dyson moments are partition sums of connected Wick amplitudes. Cumulant
+inversion identifies the connected sums with the coefficients of the formal logarithm.
 -/
 
 open scoped BigOperators
@@ -36,7 +35,7 @@ theorem factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWick
         wickDiagramAmplitude legs ε β g d.1 := by
   let D := Combinatorics.VertexDiagram.connectedDecomposition (α := Fin n) (fun q => Fin (width q))
   simpa only [Finset.card_univ, Fintype.card_fin] using!
-    (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution_replica
+    (Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution
       (D.connectedSum (fun d => wickDiagramAmplitude legs ε β g d.1))
       (D.connectedSum_empty _)
       (dysonPartitionSeriesMoment_eq_momentFromCumulant heven legs ε β g)

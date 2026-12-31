@@ -431,7 +431,7 @@
     "SecondQuantization.Common.Perturbation.DysonTraceSeries",
     "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Theorem",
     "SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion",
-    "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Inversion",
+    "Combinatorics.factorial_mul_coeff_logOf_eq_connectedContribution",
     "SecondQuantization.Common.Perturbation.AnalyticLinkedCluster",
     "SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.Analytic"
   ],
