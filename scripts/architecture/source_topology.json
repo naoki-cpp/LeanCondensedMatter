@@ -84,19 +84,19 @@
       "id": "transportEigenbasisSpectralBridge",
       "sourceRoots": [
         "LeanCondensedMatter/QuantumTheory/LinearResponse",
-        "LeanCondensedMatter/Transport/Resolvent",
+        "LeanCondensedMatter/QuantumTheory/GreenFunction",
         "LeanCondensedMatter/Transport/LehmannResolvent",
         "LeanCondensedMatter/Transport/Streda"
       ],
       "coveragePrefixes": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
         "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
         "LeanCondensedMatter.Transport.Streda.TraceSpectral"
       ],
       "layers": [
         {"id": "lehmann", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann"]},
-        {"id": "resolventSpectral", "modulePrefixes": ["LeanCondensedMatter.Transport.Resolvent.Spectral"]},
+        {"id": "resolventSpectral", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral"]},
         {"id": "lehmannResolventFinite", "modulePrefixes": ["LeanCondensedMatter.Transport.LehmannResolvent.Finite"]},
         {"id": "stredaTraceSpectral", "modulePrefixes": ["LeanCondensedMatter.Transport.Streda.TraceSpectral"]}
       ],
@@ -115,7 +115,7 @@
       "layers": [
         {"id": "finiteTrace", "modulePrefixes": ["LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace"]},
         {"id": "stredaTraceKernel", "modulePrefixes": ["LeanCondensedMatter.Transport.Streda.TraceKernel"]},
-        {"id": "resolvent", "modulePrefixes": ["LeanCondensedMatter.Transport.Resolvent.Basic"]},
+        {"id": "resolvent", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent"]},
         {"id": "finiteDisorderCore", "modulePrefixes": ["LeanCondensedMatter.Transport.Disorder.Finite", "LeanCondensedMatter.Transport.Disorder.Resolvent"]},
         {"id": "bornScba", "modulePrefixes": ["LeanCondensedMatter.Transport.Disorder.Born", "LeanCondensedMatter.Transport.Disorder.SCBA"]}
       ],

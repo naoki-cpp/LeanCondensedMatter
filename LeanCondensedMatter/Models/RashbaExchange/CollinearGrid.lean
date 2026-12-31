@@ -6,7 +6,7 @@ import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.Transport.Core.ConductivityNormalization
 import LeanCondensedMatter.Transport.FiniteConductivityTable
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 
 set_option linter.style.header false
 
@@ -209,8 +209,8 @@ theorem conductivity_zero_frequency [Fintype κ] (V : Transport.PositiveVolume)
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ) := by
   have hΓ := (mul_pos hh hη).ne'
   have hz (d : ℝ) : (d : ℂ) + ((hbar * η : ℝ) : ℂ) * Complex.I ≠ 0 := by
-    simpa [Transport.spectralParameterOfRegulator] using
-      Transport.spectralParameterOfRegulator_sub_real_ne_zero d (hbar * η) 0 hΓ
+    simpa [spectralParameterOfRegulator] using
+      spectralParameterOfRegulator_sub_real_ne_zero d (hbar * η) 0 hΓ
   rw [Transport.finiteConductivityTableValue, add_zero,
     finiteLehmannTableResponse_eq_complexEnergyResponse _ _ _ _ hh.ne',
     Complex.ofReal_zero, mul_zero, zero_add, ← Complex.ofReal_mul, mul_comm Complex.I,

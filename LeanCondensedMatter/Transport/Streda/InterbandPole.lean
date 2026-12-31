@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral
 import LeanCondensedMatter.Transport.Streda.OperatorKernel
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
 import Mathlib.Analysis.Normed.Group.Bounded

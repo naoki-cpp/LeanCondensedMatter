@@ -4,7 +4,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
 import LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge
 import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Transport.Keldysh.Disk
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 
 set_option linter.style.header false

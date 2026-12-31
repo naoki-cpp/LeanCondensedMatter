@@ -5,7 +5,7 @@ import LeanCondensedMatter.Transport.Core.ConductivityScaling
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Transport.Keldysh.Disk
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.Transport.Streda.ConductivityNormalization
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic

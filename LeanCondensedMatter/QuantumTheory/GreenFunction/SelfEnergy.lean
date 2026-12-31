@@ -26,7 +26,6 @@ approximation satisfies the exact Dyson relation.
 -/
 
 namespace QuantumTheory
-namespace Transport
 
 variable {A : Type*}
 
@@ -116,5 +115,4 @@ theorem iff_eq_inverse_sub_inverse [Ring A]
 
 end IsSelfEnergy
 
-end Transport
 end QuantumTheory

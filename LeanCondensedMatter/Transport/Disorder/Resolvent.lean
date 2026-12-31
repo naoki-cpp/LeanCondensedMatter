@@ -2,8 +2,8 @@ import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Finite
-import LeanCondensedMatter.Transport.Resolvent.Basic
-import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
+import LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy
 
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Data.Fintype.Order

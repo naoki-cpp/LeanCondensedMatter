@@ -5,7 +5,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
 import LeanCondensedMatter.Transport.Disorder.TMatrix
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse

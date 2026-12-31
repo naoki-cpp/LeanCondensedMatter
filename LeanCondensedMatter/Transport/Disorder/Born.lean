@@ -1,10 +1,11 @@
+import LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy
 import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Ring
 import LeanCondensedMatter.Transport.Disorder.Ladder

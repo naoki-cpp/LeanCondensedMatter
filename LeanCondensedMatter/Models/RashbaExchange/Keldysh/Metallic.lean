@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.Math.Analysis.Lorentzian.DoublePole
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Pole
@@ -318,7 +319,7 @@ private theorem loop_endpoints {D : ℝ → FieldResponse} {ρ : ℝ → ℝ →
       IntervalIntegrable.refl
     have _ha (p : ℝ) (hp : p ∈ Set.uIcc 0 X.cutoff) :
         IntervalIntegrable (fun θ =>
-          (QuantumTheory.Transport.spectralParameter .retarded μ X.broadening •
+          (QuantumTheory.spectralParameter .retarded μ X.broadening •
               (1 : InternalSpace.PauliMatrix) -
             hamiltonian X.params (p * Real.cos θ) (p * Real.sin θ) - X.selfEnergy .retarded μ)⁻¹ j j)
           volume 0 (2 * Real.pi) := by

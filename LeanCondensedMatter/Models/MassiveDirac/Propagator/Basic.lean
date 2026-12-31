@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 
 set_option linter.style.header false
 

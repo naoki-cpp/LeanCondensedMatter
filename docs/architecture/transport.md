@@ -511,7 +511,7 @@ use `RashbaExchange.HamiltonianParameters` with \(m_\mathrm{eff}=m>0\),
 Dyson shift. Mathlib's `Matrix.conjTranspose_nonsing_inv` and
 `intervalIntegral.intervalIntegral_conj` transport the adjoint through the inverse
 and both integrals. `IsAxialTMatrixSolution.opposite` uses the same cutoff and
-`Transport.spectralParameter` on opposite sides. The radial pole condition guards
+`QuantumTheory.spectralParameter` on opposite sides. The radial pole condition guards
 the propagator at every momentum. A separate determinant guards the impurity shift.
 
 `MassiveDirac.Disorder.TMatrix.BornDysonLoop` owns the finite-cutoff Born-Dyson loop at the

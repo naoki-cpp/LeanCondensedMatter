@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 
@@ -14,7 +15,7 @@ by this theorem.
 
 namespace SecondQuantization.Fermionic.Transport
 
-open QuantumTheory.Transport ContinuousLinearMap
+open QuantumTheory QuantumTheory.Transport ContinuousLinearMap
 open scoped Topology
 
 noncomputable section
