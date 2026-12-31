@@ -69,7 +69,7 @@ structure PeriodicBlochHamiltonian (Lstar : Submodule ℤ K) where
   /-- Reciprocal-lattice periodicity on the covering momentum space. -/
   periodic : ∀ (G : Lstar) (k : K), hamiltonian (G +ᵥ k) = hamiltonian k
   /-- Smooth momentum dependence. -/
-  smooth : ContDiff ℝ ⊤ hamiltonian
+  smooth : ContDiff ℝ ∞ hamiltonian
 
 namespace PeriodicBlochHamiltonian
 
@@ -106,7 +106,7 @@ structure PeriodicBlochProjector (Lstar : Submodule ℤ K) where
   /-- Reciprocal-lattice periodicity on the covering momentum space. -/
   periodic : ∀ (G : Lstar) (k : K), projector (G +ᵥ k) = projector k
   /-- Smooth momentum dependence. -/
-  smooth : ContDiff ℝ ⊤ projector
+  smooth : ContDiff ℝ ∞ projector
 
 /-- Finite-band clean Bloch data with an explicitly supplied occupied spectral projector.
 
@@ -970,7 +970,7 @@ theorem exists_int_chernIntegral_unitSquare
       ⟨by nlinarith [sq_nonneg (x.1-1), sq_nonneg x.2, sq_nonneg x.1],
       by nlinarith [sq_nonneg (x.2-1), sq_nonneg x.1, sq_nonneg x.2]⟩⟩
   obtain ⟨U, hU, hu⟩ := exists_unitary_frame_of_exhaustion P.projector
-    (P.smooth.of_le le_top) P.isStarProjection r hr hn hk
+    P.smooth P.isStarProjection r hr hn hk
   exact P.exists_int_chernIntegral_of_frame U (fun x => star (U x)) (P.projector 0)
     hU (hU.differentiable (by simp)).star (fun x => (hu x).2.1)
     (fun x => (hu x).1) (fun _ => rfl) (fun x => (hu x).2.2) hx hy
