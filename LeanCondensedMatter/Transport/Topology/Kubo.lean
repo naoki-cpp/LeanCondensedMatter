@@ -73,6 +73,10 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
       simp [T, blochCurrentTable, weight, X, Y, hi, hj, Complex.mul_im, Complex.mul_re] <;>
       field_simp [hhbar.ne', _hd, _hr]
     ring
+  have _hgap (i j : ι) (hi : E i < S.fermiLevel) (hj : ¬ E j < S.fermiLevel) :
+      ((E i : ℂ) - (E j : ℂ)) ^ 2 ≠ 0 := by
+    exact pow_ne_zero _ (sub_ne_zero.mpr (Complex.ofReal_injective.ne
+      (ne_of_lt (hi.trans_le (le_of_not_gt hj)))))
   have hw : (S.interbandHallWeightInBasis k u v b E).re =
       ∑ i, ∑ j, (G X Y i j - G Y X j i) := by
     simp only [interbandHallWeightInBasis, BerryGeometry.interbandSum, neg_mul,
@@ -83,13 +87,15 @@ theorem finiteLehmannDCSpectralCoefficient_blochCurrentTable
     apply Finset.sum_congr rfl
     intro i _
     by_cases hi : E i < S.fermiLevel
-    · simp only [dite_eq_left hi, Complex.im_sum, ← Finset.sum_sub_distrib]
+    · have _hrow := _hgap i
+      simp only [dite_eq_left hi, Complex.im_sum, ← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl
       intro j _
       by_cases hj : E j < S.fermiLevel
       · simp only [G, dite_eq_left hi, dite_eq_left hj, Complex.zero_im, sub_zero]
       · have _hd : E i - E j ≠ 0 :=
           sub_ne_zero.mpr (ne_of_lt (hi.trans_le (le_of_not_gt hj)))
+        have _hc := _hgap i j hi hj
         have _hd2 : (E i - E j) ^ 2 ≠ 0 := pow_ne_zero _ _hd
         simp only [G, dite_eq_left hi, dite_eq_right hj, weight, X, Y, ← Complex.ofReal_sub,
           ← Complex.ofReal_pow, div_eq_mul_inv, ← Complex.ofReal_inv,
