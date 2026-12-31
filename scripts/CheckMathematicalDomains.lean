@@ -1913,7 +1913,7 @@ private def certifiedByWitness (goal : Expr) (certificates : Name → Array Expr
 
 -- Open binders one at a time. A later hypothesis, a sibling branch or a
 -- bound on different operands cannot certify an earlier occurrence.
-private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
+private partial def visit (stats : IO.Ref (Array Name)) (facts : DiscrTree Name) (proofs : Array Expr)
     (certificates : Name → Array Expr) (seen : IO.Ref (Std.HashSet (Option FVarId × Bool × Expr)))
     (lemmas : Array Name) (e : Expr) : MetaM (Option String) := do
   if (e.find? needsBound).isNone then return none
@@ -1923,7 +1923,7 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
   if (← seen.get).contains key then return none
   seen.modify (·.insert key)
   if (← seen.get).size % 1024 == 0 then Core.checkSystem "domain traversal"
-  let visitChild := visit facts proofs certificates seen lemmas
+  let visitChild := visit stats facts proofs certificates seen lemmas
   match e with
   | .forallE n ty body bi | .lam n ty body bi =>
     if let some msg ← visitChild ty then return some msg
@@ -1995,7 +1995,29 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
       for goal in ← goals do
         let certified := (scope, true, goal)
         if (← seen.get).contains certified then continue
+        let direct ← tryProof do
+          withoutModifyingState do
+            let g := (← mkFreshExprSyntheticOpaqueMVar goal).mvarId!
+            let kind ← try
+              withReducibleAndInstances <| g.assumption
+              pure `localProof
+            catch _ =>
+              unless goal.isAppOf `Ne || goal.isAppOf `LE.le || goal.isAppOf `LT.lt do
+                throwError "non-scalar"
+              Mathlib.Meta.Positivity.positivity g
+              pure `positiveProof
+            let pf ← instantiateMVars (mkMVar g)
+            if pf.hasMVar || pf.hasSorry then throwError "open proof"
+            checkWithKernel (mkExpectedPropHint pf goal)
+            return kind
+        stats.modify (·.push (direct.getD `fallback))
         let result ← tryProof (evidence goal lemmas 8 proofs facts)
+        if direct.isNone then
+          if let some pf := result.join then
+            stats.modify fun a => pf.foldConsts a fun n acc =>
+              match n.getPrefix with
+              | .str _ "DomainAudit" => acc.push n
+              | _ => acc
         if result.join.isNone then
           unless ← certifiedByWitness goal certificates do
             if result.isNone then return some s!"incomplete search for {← ppExpr goal}"
@@ -2011,8 +2033,12 @@ private partial def visit (facts : DiscrTree Name) (proofs : Array Expr)
   | _ => return none
 
 private def missingBound (lemmas : Array Name) (e : Expr) (proofs : Array Expr := #[])
-    (facts : DiscrTree Name := {}) (certificates : Name → Array Expr := fun _ => #[]) : MetaM (Option String) := do
-  visit facts proofs certificates (← IO.mkRef ∅) lemmas e
+    (facts : DiscrTree Name := {}) (certificates : Name → Array Expr := fun _ => #[])
+    (profile : Option (IO.Ref (Array Name)) := none) : MetaM (Option String) := do
+  let stats ← match profile with
+    | some r => pure r
+    | none => IO.mkRef #[]
+  visit stats facts proofs certificates (← IO.mkRef ∅) lemmas e
 
 section Tests
 
@@ -2747,6 +2773,7 @@ run_cmd do
     -- state. Lean's worker pool (-j) bounds concurrent proof searches.
     let worker ← Command.wrapAsync (cancelTk? := (← read).cancelTk?) fun () => do
       modify fun s => { s with messages := {} }
+      let stats ← IO.mkRef (#[] : Array Name)
       let mut findings : Array String := #[]
       let lemmas := (terms.foldl (fun acc (_, t) => acc ++ boundLemmas env t) #[]).toList.eraseDups.toArray
       let proofs := match info with
@@ -2771,18 +2798,20 @@ run_cmd do
         let failure ← liftTermElabM <| tryCatchRuntimeEx
           (withCurrHeartbeats <| withTheReader Core.Context
             (fun ctx => { ctx with maxHeartbeats := 1000000000 }) <|
-              missingBound lemmas term proofs facts certificates)
+              missingBound lemmas term proofs facts certificates (some stats))
           (fun ex => do
             if ex.isMaxHeartbeat then return some "audit failed: traversal heartbeat limit exceeded"
             return some s!"audit failed: {← ex.toMessageData.toString}")
         if let some msg := failure then
           findings := findings.push s!"{part}: {msg}"
-      return (findings, (← get).messages)
+      return (findings, (← get).messages, ← stats.get)
     pending := pending.push (names[idx.toNat]!.toString, loc, site, ← (worker ()).asTask)
   -- Join in declaration order, preserving diagnostics and propagating exceptions.
+  let mut totals : Std.HashMap Name Nat := {}
   let checked := pending.size
   for (mod, loc, site, task) in pending do
-    let (findings, msgs) ← MonadExcept.ofExcept (← IO.wait task)
+    let (findings, msgs, stats) ← MonadExcept.ofExcept (← IO.wait task)
+    for k in stats do totals := totals.insert k (totals.getD k 0 + 1)
     modify fun s => { s with messages := s.messages ++ msgs }
     if findings.isEmpty then continue
     unresolved := unresolved + 1
@@ -2798,6 +2827,7 @@ run_cmd do
         continue
     logError m!"{site}: {String.intercalate "; " findings.toList}"
   if count == 0 then throwError "no project declarations scanned"
+  for (k, v) in totals.toList do logInfo m!"PROFILE {k} {v}"
   reportDomains count checked unresolved byModule
   logInfo m!"Mathematical domains: scanned {count} declarations. Checked {checked} candidates, {unresolved} unresolved."
 
