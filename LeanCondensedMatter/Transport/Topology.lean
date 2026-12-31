@@ -10,6 +10,8 @@ import LeanCondensedMatter.Math.OperatorTheory.Spectral.FunctionalCalculus
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import Mathlib.Algebra.Star.StarProjection
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Star
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -439,6 +441,33 @@ theorem chernIntegral_orthogonalSum (hPQ : ∀ k, P.projector k * Q.projector k 
   simp only [chernIntegral, berryCurvature_orthogonalSum]
   rw [integral_add hP hQ]
   ring
+
+/-- Reduction of integrality to the boundary formula on a cut cell.
+The two determinant transition phases are lifted along the edges parametrized
+by the unit interval. Their products agree at the corner. The signed flux
+identity is an explicit Stokes hypothesis, still to be derived from a frame
+on the cell. No periodic frame or integer lift is assumed. -/
+theorem exists_int_chernIntegral_of_edge_phases
+    {F : Set (ℝ × ℝ)} (hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F)
+    (α β a b : ℝ → ℝ)
+    (hα : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt α (a t) t)
+    (hβ : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt β (b t) t)
+    (ha : IntervalIntegrable a volume 0 1) (hb : IntervalIntegrable b volume 0 1)
+    (hcorner : Complex.exp (α 1 * Complex.I) * Complex.exp (β 0 * Complex.I) =
+      Complex.exp (α 0 * Complex.I) * Complex.exp (β 1 * Complex.I))
+    (hflux : -(∫ k in F, P.berryCurvature k (1, 0) (0, 1)) =
+      (∫ t in (0 : ℝ)..1, a t) - (∫ t in (0 : ℝ)..1, b t)) :
+    ∃ n : ℤ, P.chernIntegral F hi = (n : ℝ) := by
+  rw [← Complex.exp_add, ← Complex.exp_add] at hcorner
+  obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.mp hcorner
+  have hphase : α 1 + β 0 = α 0 + β 1 + (n : ℝ) * (2 * π) := by
+    simpa [Complex.mul_im, Complex.mul_re] using congrArg Complex.im hn
+  refine ⟨n, ?_⟩
+  unfold chernIntegral
+  rw [hflux, intervalIntegral.integral_eq_sub_of_hasDerivAt hα ha,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt hβ hb,
+    div_eq_iff (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero)]
+  linear_combination hphase
 
 end ChernIntegral
 
