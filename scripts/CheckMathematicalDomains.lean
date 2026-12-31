@@ -537,7 +537,7 @@ private theorem partCardBound {α : Type*} [DecidableEq α] {S : Finset α}
 private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.isLt
 
 -- Keep operand-specific rules ahead of the generic sign tests.
-open QuantumTheory QuantumTheory.Models QuantumTheory.Transport in
+open QuantumTheory QuantumTheory.Transport in
 private def nonzeroHeadRules (α x : Expr) : Array Name :=
   match x.getAppFn.constName with
   | `HAdd.hAdd =>
@@ -594,14 +594,6 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
   | `Complex.exp => #[`Complex.exp_ne_zero]
   | `Fintype.card => #[`Fintype.card_ne_zero]
   | `Nat.factorial => #[`Nat.factorial_ne_zero]
-  | ``SpectralSide.regulator => #[``SpectralSide.regulator_ne_zero]
-  | ``TwoBand.bandSign => #[``TwoBand.bandSign_ne_zero]
-  | ``MassiveDirac.finiteCutoffContinuumBornDysonDenominator =>
-    #[``MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero]
-  | ``MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct =>
-    #[``MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero]
-  | ``MassiveDirac.interbandEnergyGap => #[``MassiveDirac.interbandEnergyGap_ne_zero]
-  | ``RashbaExchange.interbandEnergyGap => #[``RashbaExchange.interbandEnergyGap_ne_zero]
   | _ =>
     if x.isFVar then
       if α.isConstOf `Real then #[`NeZero.ne, ``positiveMemberNe, ``puncturedMemberNe]
@@ -613,7 +605,6 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
     else #[]
 
 -- Each unresolved premise is checked recursively, and the final term must pass the kernel.
-open QuantumTheory SecondQuantization.Common in
 private def arithmeticRules (target : Expr) : Array Name := Id.run do
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
@@ -638,11 +629,6 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
       | `HMul.hMul => #[`mul_pos]
       | `Norm.norm => #[``normPositive]
       | `Real.exp => #[`Real.exp_pos]
-      | ``canonicalPartitionFunction => #[``canonicalPartitionFunction_pos]
-      | ``grandCanonicalPartitionFunction => #[``grandCanonicalPartitionFunction_pos]
-      | ``eigenbasisPartitionFunction => #[``eigenbasisPartitionFunction_pos]
-      | ``gibbsPartitionFunction => #[``gibbsPartitionFunction_pos]
-      | ``eigenbasisBoltzmannWeight => #[``eigenbasisBoltzmannWeight_pos]
       | _ => #[]
   unless target.isAppOfArity `Ne 3 do return #[]
   if target.appArg!.isAppOf `Top.top then
@@ -854,7 +840,8 @@ private def regularityLemma (n : Name) : MetaM Expr := do
   forallTelescope t fun xs _ => do
     mkLambdaFVars xs (← mkAppM r #[mkAppN c xs])
 
--- Index sign theorems only for a named project function. Avoid matching
+-- Discover sign lemmas by their conclusion, independently of the model or lemma name.
+-- Only index signs of named project functions. Avoid matching
 -- arbitrary arithmetic, variables, and implications about a different bound.
 private def namedSign? (t : Expr) : Option Name := do
   if t.isAppOfArity `Ne 3 && numeral? t.appArg! == some 0 then
@@ -901,7 +888,7 @@ private def basicRules (target ty : Expr) (isInteger : Bool) : Array Name :=
     | `Summable =>
       #[`summable_zero, `HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
         `Summable.div_const, `Summable.mul_right, `Summable.mul_left,
-        `summable_of_hasFiniteSupport, `QuantumTheory.eigenbasisBoltzmannWeight_summable]
+        `summable_of_hasFiniteSupport]
     | `Multipliable =>
       #[`HasProd.multipliable, `Multipliable.of_finite, `multipliable_one_add_of_summable]
     | `IntervalIntegrable =>
