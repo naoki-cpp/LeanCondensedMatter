@@ -79,57 +79,6 @@ private theorem sourceOrderSign_zero :
 
 variable [LinearOrder Mode] [Fintype Mode]
 
-/-- On the ordered time chamber, the usual oriented vacuum integrand is the
-zero-external specialization of the general fixed-time Dyson amplitude. -/
-theorem WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude
-    {k : ℕ} (x : VertexDiagram.OrderedData (fun _ : NumberConservingVertexLabel Mode r => Fin (2 * r)) k)
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (σ : Fin k → ℝ) (hσ : StrictAnti σ) :
-    (WickDiagram.ofOrderedVacuum x).dysonFixedTimeAmplitude
-        ε β g (Fin.elim0 : Fin 0 → ℝ) σ =
-      (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
-        orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x σ := by
-  let d := WickDiagram.ofOrderedVacuum x
-  let e := orderedVacuumMixedPositionEquiv (r := r) σ
-  let P := d.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) σ
-  let K := timeOrderedPairValue ε β d.externalLabel
-    (Fin.elim0 : Fin 0 → ℝ) d.vertexLabelSequence σ
-  have hp : P = x.2.transport e.symm :=
-    orderedVacuum_pairingInMixedOrder x σ
-  have hkernel (a b : Lex (Σ _ : Fin k, Fin (2 * r))) :
-      K (e a) (e b) =
-        grandCanonicalContraction ε β 0
-          ⟨σ a.1, Common.NumberConservingVertexLabel.localLeg (x.1 a.1) a.2⟩
-          ⟨σ b.1, Common.NumberConservingVertexLabel.localLeg (x.1 b.1) b.2⟩ := by
-    simp only [K, e, orderedVacuumMixedPositionEquiv, Equiv.trans_apply,
-      timeOrderedPairValue,
-      timeOrderedInsertions, Equiv.apply_symm_apply]
-    rfl
-  have heval : d.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) σ =
-      orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x σ := by
-    unfold orderedVacuumPairingEvaluation Combinatorics.VertexDiagram.orderedDataPairingEvaluation
-    change P.evaluation (P.weight .fermion) K = _
-    have hmono : StrictMono e := by
-      let flat := FiniteIndex.evenBlockLexOrderIso r k
-      intro a b hab
-      obtain ⟨a, rfl⟩ := flat.surjective a
-      obtain ⟨b, rfl⟩ := flat.surjective b
-      exact timeOrderedLegPosition_zero_strictMono_of_strictAnti (r := r)
-        σ hσ (flat.lt_iff_lt.mp hab)
-    unfold PairingOn.weight
-    rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
-      _ x.2 ⟨e, hmono.le_iff_le⟩ K]
-    apply congrArg (x.2.evaluation ((Common.Statistics.fermion.zetaInt : ℂ) ^
-      x.2.crossingCount))
-    funext a b
-    exact hkernel a b
-  change d.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ = _
-  rw [WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul]
-  unfold WickDiagram.fixedTimeAmplitude
-  rw [heval, orderedVacuum_vertexWeight x g,
-    sourceOrderSign_zero, one_mul]
-  ring
-
 /-- The physical Dyson amplitude factors into two standalone diagrams at arbitrary
 times. The vacuum sector is an ordinary external-insertion amplitude with E = 0. -/
 theorem assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
@@ -292,10 +241,53 @@ private theorem orderedVacuum_dysonAmplitude_eq_orderedContribution
   have hx := intervalIntegral.Continuous.measurableLocallyBounded
     (continuous_orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x)
   rw [WickDiagram.dysonAmplitude, ← intervalIntegral.orderedSimplexIntegral_smul k β _ _ hx]
-  exact intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp)
+  refine intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti (s := ∅) (by simp)
     k β hβ _ _ ((intervalIntegral.measurableLocallyBounded_const
       ((-1 : ℂ) ^ k * ∏ q : Fin k, g (x.1 q))).mul hx)
-    (fun σ hσ _ => WickDiagram.ofOrderedVacuum_dysonFixedTimeAmplitude x ε β g σ hσ)
+    ?_
+  intro σ hσ _
+  let d := WickDiagram.ofOrderedVacuum x
+  let e := orderedVacuumMixedPositionEquiv (r := r) σ
+  let P := d.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) σ
+  let K := timeOrderedPairValue ε β d.externalLabel
+    (Fin.elim0 : Fin 0 → ℝ) d.vertexLabelSequence σ
+  have hp : P = x.2.transport e.symm :=
+    orderedVacuum_pairingInMixedOrder x σ
+  have hkernel (a b : Lex (Σ _ : Fin k, Fin (2 * r))) :
+      K (e a) (e b) =
+        grandCanonicalContraction ε β 0
+          ⟨σ a.1, Common.NumberConservingVertexLabel.localLeg (x.1 a.1) a.2⟩
+          ⟨σ b.1, Common.NumberConservingVertexLabel.localLeg (x.1 b.1) b.2⟩ := by
+    simp only [K, e, orderedVacuumMixedPositionEquiv, Equiv.trans_apply,
+      timeOrderedPairValue,
+      timeOrderedInsertions, Equiv.apply_symm_apply]
+    rfl
+  have heval : d.mixedPairingValue ε β (Fin.elim0 : Fin 0 → ℝ) σ =
+      orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x σ := by
+    unfold orderedVacuumPairingEvaluation Combinatorics.VertexDiagram.orderedDataPairingEvaluation
+    change P.evaluation (P.weight .fermion) K = _
+    have hmono : StrictMono e := by
+      let flat := FiniteIndex.evenBlockLexOrderIso r k
+      intro a b hab
+      obtain ⟨a, rfl⟩ := flat.surjective a
+      obtain ⟨b, rfl⟩ := flat.surjective b
+      exact timeOrderedLegPosition_zero_strictMono_of_strictAnti (r := r)
+        σ hσ (flat.lt_iff_lt.mp hab)
+    unfold PairingOn.weight
+    rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso
+      _ x.2 ⟨e, hmono.le_iff_le⟩ K]
+    apply congrArg (x.2.evaluation ((Common.Statistics.fermion.zetaInt : ℂ) ^
+      x.2.crossingCount))
+    funext a b
+    exact hkernel a b
+  change d.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ) σ =
+    (-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) *
+      orderedVacuumPairingEvaluation Common.NumberConservingVertexLabel.localLeg ε β x σ
+  rw [WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul]
+  unfold WickDiagram.fixedTimeAmplitude
+  rw [heval, orderedVacuum_vertexWeight x g,
+    sourceOrderSign_zero, one_mul]
+  ring
 
 open Classical in
 /-- The sum over all fixed-cardinality external-support fibers is one factor

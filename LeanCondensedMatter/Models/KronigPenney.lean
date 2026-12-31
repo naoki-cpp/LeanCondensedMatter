@@ -185,15 +185,6 @@ theorem discriminant_eq_closedForm
   field_simp [hw, hb]
   ring
 
-/-- Reciprocal-lattice shifts preserve the one-cell Bloch phase whenever the model period is a
-translation in the ambient real-space lattice. This is the bridge from the model coordinate to the
-canonical `Crystal.reciprocalLattice`/Brillouin convention. -/
-theorem cellBlochPhase_add_eq_of_mem_reciprocalLattice
-    (params : Parameters) {L : Submodule ℤ ℝ} {G k : ℝ}
-    (hG : G ∈ reciprocalLattice L) (hperiod : params.period ∈ L) :
-    blochPhase (k + G) params.period = blochPhase k params.period :=
-  blochPhase_add_eq_of_mem_reciprocalLattice k hG hperiod
-
 /-- Bloch condition for the fixed left-to-right transfer convention.
 
 The condition is stored once in the real discriminant form. The equivalent canonical complex-phase
