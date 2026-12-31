@@ -512,6 +512,9 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
   have hcomm (w : K) :
       P.directionalDerivative k w = A w k * P.projector k - P.projector k * A w k := by
     have hp := P.smooth.differentiable (by simp) k
+    have _hpU : DifferentiableAt ℝ (fun y => P.projector y * U y) k := hp.mul hu
+    have _hUp : DifferentiableAt ℝ (fun y => U y * p) k := hu.mul (differentiableAt_const p)
+    have _hc : DifferentiableAt ℝ (fun _ : K => p) k := differentiableAt_const p
     have he := congrArg (fun F : K → H →L[ℂ] H => fderiv ℝ F k w) (funext hP)
     rw [fderiv_fun_mul' hp hu, fderiv_fun_mul' hu (differentiableAt_const p),
       fderiv_const_apply] at he
@@ -528,6 +531,9 @@ theorem berryCurvature_eq_frame_curl {Lstar : Submodule ℤ K}
   apply P.berryCurvature_eq_fderiv_trace k u v (A u) (A v) (hA u) (hA v) (hcomm u) (hcomm v)
   have hcross (w r : K) :
       A w k * d r k + fderiv ℝ (A w) k r * U k = fderiv ℝ (fderiv ℝ U) k r w := by
+    have _hAU : DifferentiableAt ℝ (fun y => A w y * U y) k := (hA w).mul hu
+    have _hdw := hdw w
+    have _hc : DifferentiableAt ℝ (fun _ : K => w) k := differentiableAt_const w
     have he := congrArg (fun F : K → H →L[ℂ] H => fderiv ℝ F k r) (funext (hAU w))
     unfold d at he
     rw [fderiv_fun_mul' (hA w) hu, fderiv_clm_apply hd (differentiableAt_const w),
