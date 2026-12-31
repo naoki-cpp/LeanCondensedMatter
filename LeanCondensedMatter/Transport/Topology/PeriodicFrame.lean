@@ -259,7 +259,7 @@ def flattenedSystem (P : PeriodicBlochProjector (H := H) Lrect) :
     { hamiltonian := fun k => 1 - (P.projector k + P.projector k)
       selfAdjoint := fun k => by
         change star (1 - (P.projector k + P.projector k)) = _
-        rw [star_sub, star_one, star_add, (P.isStarProjection k).isSelfAdjoint.eq]
+        rw [star_sub, star_one, star_add, (P.isStarProjection k).isSelfAdjoint]
       periodic := fun G k => by rw [P.periodic G k]
       smooth := contDiff_const.sub (P.smooth.add P.smooth) }
   fermiLevel := 0
@@ -411,7 +411,7 @@ theorem frame_norm (u v : H) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (ho : ⟪u, v
 
 def lattice : Submodule ℤ (ℝ × ℝ) := Submodule.span ℤ {(1, 0), (0, 1)}
 
-omit [FiniteDimensional ℂ H] in
+omit [CompleteSpace H] [FiniteDimensional ℂ H] in
 private theorem periodic (u v : H) (G : lattice) (k : ℝ × ℝ) :
     rankOne ℂ (frame u v (G +ᵥ k)) (frame u v (G +ᵥ k)) =
       rankOne ℂ (frame u v k) (frame u v k) := by
