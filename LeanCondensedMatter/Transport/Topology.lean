@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.Tactic.Module
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -999,13 +1000,17 @@ theorem berryCurvature_map_basis (e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) (k : 
   have hcomm : D u * D v - D v * D u = e.toContinuousLinearMap.det •
       (D (1, 0) * D (0, 1) - D (0, 1) * D (1, 0)) := by
     rw [hdet, he u, he v]
-    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_smul]
+    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm]
     module
   apply Complex.ofReal_injective
   rw [Complex.ofReal_mul, coe_berryCurvature, coe_berryCurvature]
   unfold BerryGeometry.projectorCurvatureComplex
-  rw [hcomm, mul_smul_comm, map_smul_of_tower, Complex.real_smul]
-  ring
+  have ht (a : ℝ) (X : H →L[ℂ] H) :
+      ContinuousLinearMap.finiteDimensionalOperatorTrace (a • X) =
+      a • ContinuousLinearMap.finiteDimensionalOperatorTrace X :=
+    map_smul ((ContinuousLinearMap.finiteDimensionalOperatorTrace (H := H)).restrictScalars ℝ) a X
+  rw [hcomm, mul_smul_comm, ht, Complex.real_smul]
+  exact mul_left_comm _ _ _
 
 /-- The sign in an oriented pullback is canceled by choosing the
 corresponding signed integer. No covolume factor remains. -/
@@ -1038,8 +1043,9 @@ theorem exists_int_chernIntegral_parallelogram
     rw [← P.berryCurvature_map_basis e]
     apply Complex.ofReal_injective
     rw [Q.coe_berryCurvature, P.coe_berryCurvature, hd, hd]
-    rfl
   obtain ⟨n, hn⟩ := Q.exists_int_chernIntegral_unitSquare hx hy
+  haveI : Measure.IsAddHaarMeasure volume (G := ℝ × ℝ) :=
+    Measure.prod.instIsAddHaarMeasure _ _
   have hj := integral_image_eq_integral_abs_det_fderiv_smul volume
     (f := ⇑e) (f' := fun _ => e.toContinuousLinearMap)
     (measurableSet_Icc (a := ((0, 0) : ℝ × ℝ)) (b := (1, 1)))
