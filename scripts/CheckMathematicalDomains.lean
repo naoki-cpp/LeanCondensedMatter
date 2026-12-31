@@ -725,9 +725,13 @@ private def regularityRule? (t : Expr) : Option Name :=
   | some `HasFDerivAt => some `HasFDerivAt.differentiableAt
   | _ => none
 
-private def regularityLemma (n : Name) : MetaM Expr := do
+private def proofRule (n : Name) : MetaM Expr := do
   let c ← mkConstWithFreshMVarLevels n
   let t ← inferType c
+  -- An arithmetic equivalence certifies its left side from its right side.
+  if t.getForallBody.isAppOfArity `Iff 2 then
+    return ← forallTelescope t fun xs _ => do
+      mkLambdaFVars xs (← mkAppM ``Iff.mpr #[mkAppN c xs])
   if t.getForallBody.isAppOfArity `And 2 && analyticResult t.getForallBody.appFn!.appArg! then
     return ← forallTelescope t fun xs _ => do
       mkLambdaFVars xs (← mkAppM ``And.left #[mkAppN c xs])
@@ -766,7 +770,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
       -- still visits the declaration and checks every use of deriv separately.
       let mut ty := th.type
       if (regularityRule? r).isSome || r.isAppOf `And then
-        let some pf ← observing? (regularityLemma n) | return facts
+        let some pf ← observing? (proofRule n) | return facts
         ty ← inferType pf
       let (_, _, conclusion) ← forallMetaTelescope ty
       DiscrTree.insert facts conclusion n
@@ -780,7 +784,7 @@ private def basicRules (target ty : Expr) (isInteger : Bool) : Array Name :=
   else match target.getAppFn.constName with
     | `Module.Finite =>
       #[``compactMultiplicity, ``traceMultiplicity]
-    | `IsUnit => #[``matrixUnit, ``matrixFieldUnit]
+    | `IsUnit => #[``Matrix.isUnit_iff_isUnit_det, ``matrixFieldUnit]
     | `Summable =>
       #[`summable_zero, `HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
         `Summable.div_const, `Summable.mul_right, `Summable.mul_left,
@@ -1034,8 +1038,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
         | _ =>
           let isIndexed := indexed.contains rule
           let relevant := isIndexed || referenced.contains rule
-          let pending ← if isIndexed then
-              let pf ← regularityLemma rule
+          let pending ← if isIndexed || ((rules.contains rule || basic.contains rule) &&
+              (← getConstInfo rule).type.getForallBody.isAppOfArity `Iff 2) then
+              let pf ← proofRule rule
               withReducibleAndInstances <| goal.apply pf
             else if localRhs && relevant then goal.applyConst rule
             else withReducibleAndInstances <| goal.applyConst rule
@@ -2309,6 +2314,8 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def castAbsInv (x : ℝ) (_h : x ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
+private noncomputable def uncheckedCastAbsInv (x y : ℝ) (_h : y ≠ 0) := ((|x| : ℝ) : ℂ)⁻¹
 private noncomputable def positiveLog (x : ℝ) (_h : 0 < x) := Real.log x
 private noncomputable def nonzeroLog (x : ℝ) (_h : x ≠ 0) := Real.log x
 private noncomputable def goodSum (f : ℕ → ℝ) (_h : Summable f) := ∑' i, f i
@@ -2522,6 +2529,12 @@ private theorem usedRadicand (x y : ℝ) (h : x = y) (hy : 0 ≤ y) : Real.sqrt 
 private theorem wrongRadicand (x y : ℝ) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
   have _hy := hy
   rfl
+private theorem weightedNumeral (x y : ℝ) (_hx : y ^ 2 < x ^ 2) :
+    ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ = ((x : ℂ) ^ 2 + 7 * (y : ℂ) ^ 2)⁻¹ := rfl
+
+private theorem uncheckedWeight (x y c : ℝ) (_hx : x ≠ 0) :
+    (x ^ 2 + c * y ^ 2)⁻¹ = (x ^ 2 + c * y ^ 2)⁻¹ := rfl
+
 private theorem nestedOffset (a b c : ℝ) (z : ℂ) (_hz : z.im ≠ 0) :
     ((↑a * (↑b : ℂ) - ↑c + z)⁻¹ : ℂ) = (↑a * (↑b : ℂ) - ↑c + z)⁻¹ := rfl
 
@@ -2598,6 +2611,7 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``castAbsInv, true), (``uncheckedCastAbsInv, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
       (``detProduct, true), (``wrongDetProduct, false), (``invNorm, true),
@@ -2613,6 +2627,7 @@ run_cmd do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``usedNonzero, true), (``unrelatedNonzero, false),
       (``usedRadicand, true), (``wrongRadicand, false),
+      (``weightedNumeral, true), (``uncheckedWeight, false),
       (``nestedOffset, true), (``possibleCancellation, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing scalar fixture {name}"
     let env ← getEnv
@@ -2649,7 +2664,7 @@ run_cmd do
       (``otherMeasureIntegral, false)] do
     let .defnInfo d ← getConstInfo name | throwError "missing fixture {name}"
     let missing ← liftTermElabM do
-      let pf ← regularityLemma ``onUnit
+      let pf ← proofRule ``onUnit
       let (_, _, conclusion) ← forallMetaTelescope (← inferType pf)
       let facts ← DiscrTree.insert ({} : DiscrTree Name) conclusion ``onUnit
       missingBound #[] d.value #[] facts
