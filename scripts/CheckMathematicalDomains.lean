@@ -303,14 +303,10 @@ private theorem castProductPow (x y : ℝ) (n : ℕ) :
 private theorem reCastPow (x : ℝ) (n : ℕ) : ((x : ℂ) ^ n).re = x ^ n := by
   rw [← Complex.ofReal_pow, Complex.ofReal_re]
 
-private theorem imCastPow (x : ℝ) (n : ℕ) : ((x : ℂ) ^ n).im = 0 := by
-  rw [← Complex.ofReal_pow, Complex.ofReal_im]
-
--- Leave the residual real
--- nonvanishing condition to the same scoped search as an explicit real goal.
+-- Leave the residual real nonvanishing condition to the same scoped search as an explicit real goal.
 private def componentContext : MetaM Simp.Context := do
   let mut thms : SimpTheorems := {}
-  for n in #[``castProductPow, ``reCastPow, ``imCastPow, ``Complex.re_ofNat, ``Complex.im_ofNat, ``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
+  for n in #[``castProductPow, ``reCastPow, ``Complex.re_ofNat, ``Complex.im_ofNat, ``Complex.add_re, ``Complex.add_im, ``Complex.sub_re, ``Complex.sub_im,
       ``Complex.mul_re, ``Complex.mul_im, ``Complex.neg_re, ``Complex.neg_im,
       ``Complex.ofReal_re, ``Complex.ofReal_im, ``Complex.I_re, ``Complex.I_im,
       ``starAsConj, ``Complex.conj_re, ``Complex.conj_im, ``zero_add, ``add_zero, ``zero_sub,
@@ -439,8 +435,8 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
       | `Nat.cast => #[``castPos]
       | `HDiv.hDiv => #[`div_pos]
       | `HMul.hMul => #[`mul_pos]
-      | `HAdd.hAdd => #[``add_pos_of_pos_of_nonneg, ``add_pos_of_nonneg_of_pos]
-      | `HPow.hPow => #[`positivity]
+      | `HAdd.hAdd => #[``add_pos_of_nonneg_of_pos, ``add_pos_of_pos_of_nonneg]
+      | `HPow.hPow => #[`positivity, ``sq_pos_of_ne_zero]
       | `Norm.norm => #[``norm_pos_iff]
       | `Real.exp => #[`Real.exp_pos]
       | _ => #[]
