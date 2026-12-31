@@ -92,7 +92,8 @@ private def analyticResult (t : Expr) : Bool :=
 
 private def boundResult (t : Expr) : Bool :=
   analyticResult t ||
-  #[`LE.le, `Nat.le, `Ne, `LT.lt, `Even, `Dvd.dvd, `IsUnit, `Module.Finite].contains t.getAppFn.constName
+  #[`LE.le, `Nat.le, `Ne, `LT.lt, `Even, `Dvd.dvd, `IsUnit, `Module.Finite,
+    `ContinuousLinearMap.IsTraceClass].contains t.getAppFn.constName
 
 private def boundLemmas (env : Environment) (e : Expr) : Array Name :=
   e.foldConsts #[] fun n acc =>
@@ -119,30 +120,6 @@ private theorem diffNe {K : Type*} [Field K] {x y : K} (h : x ≠ y) : x - y ≠
 
 private theorem reversedDiffNe {K : Type*} [Field K] {x y : K} (h : y ≠ x) : x - y ≠ 0 :=
   sub_ne_zero.mpr h.symm
-
-open QuantumTheory.Transport in
-private theorem regulatorParameterNe (x : ℝ) {γ : ℝ} (h : γ ≠ 0) :
-    spectralParameterOfRegulator x γ ≠ 0 := by
-  simpa only [Complex.ofReal_zero, sub_zero] using
-    spectralParameterOfRegulator_sub_real_ne_zero x γ 0 h
-
-open QuantumTheory.Transport in
-private theorem parameterNe (s : SpectralSide) (x : ℝ) {γ : ℝ} (h : γ ≠ 0) :
-    spectralParameter s x γ ≠ 0 :=
-  regulatorParameterNe x (s.regulator_ne_zero h)
-
-open QuantumTheory.Transport in
-private theorem shiftedParameterNe (s : SpectralSide) (x y : ℝ) {γ : ℝ} (h : γ ≠ 0) :
-    spectralParameter s x γ - (y : ℂ) ≠ 0 :=
-  spectralParameterOfRegulator_sub_real_ne_zero x _ y (s.regulator_ne_zero h)
-
-private theorem scatteringRateNe {ħ γ : ℝ} (hħ : ħ ≠ 0) (hγ : γ ≠ 0) :
-    QuantumTheory.scatteringRateOfDamping ħ γ hħ ≠ 0 :=
-  div_ne_zero (mul_ne_zero two_ne_zero hγ) hħ
-
-private theorem planckNe {x : ℝ} (hx : x ≠ 0) :
-    QuantumTheory.planckConstantFromReduced x ≠ 0 :=
-  mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hx
 
 private theorem evenDvd {n : ℕ} (h : Even n) : 2 ∣ n := even_iff_two_dvd.mp h
 
@@ -188,20 +165,6 @@ private theorem traceSeries {ι : Type*} (d : HilbertBasis ι ℂ H) (hT : IsTra
 private theorem traceMultiplicity (hT : IsTraceClass T) :
     Module.Finite ℂ (Module.End.eigenspace (T : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
   compactMultiplicity (μ := μ) hT.isCompact
-
-private theorem densityMultiplicity {ρ : QuantumTheory.DensityOperator H} :
-    Module.Finite ℂ (Module.End.eigenspace (ρ.op : H →ₗ[ℂ] H) (μ.1 : ℂ)) :=
-  compactMultiplicity (μ := μ) ρ.isTraceClass.isCompact
-
-private theorem entropyTrace (ρ : QuantumTheory.DensityOperator H)
-    (h : IsTraceClass (QuantumTheory.entropyOp ρ)) :
-    QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ := by
-  rw [QuantumTheory.vonNeumannEntropy_eq_ofReal_entropyOp_realTrace ρ h]
-  exact ENNReal.ofReal_ne_top
-
-private theorem entropyFinite [FiniteDimensional ℂ H] (ρ : QuantumTheory.DensityOperator H) :
-    QuantumTheory.vonNeumannEntropy ρ ≠ ⊤ :=
-  entropyTrace ρ (isTraceClass_of_finiteDimensional _)
 
 end Multiplicity
 
@@ -537,7 +500,6 @@ private theorem partCardBound {α : Type*} [DecidableEq α] {S : Finset α}
 private theorem indexBound {n : ℕ} (i : Fin n) : 0 < n := Nat.zero_lt_of_lt i.isLt
 
 -- Keep operand-specific rules ahead of the generic sign tests.
-open QuantumTheory QuantumTheory.Transport in
 private def nonzeroHeadRules (α x : Expr) : Array Name :=
   match x.getAppFn.constName with
   | `HAdd.hAdd =>
@@ -557,11 +519,6 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
     let diffs := if α.isConstOf `Complex then
         #[``shiftedWidthNe, ``rateSubNe, ``widthSubNe, ``complexSubRealNe, ``realCastSubNe]
       else #[]
-    let diffs := match x.appFn!.appArg!.getAppFn.constName with
-      | ``spectralParameter => diffs.push ``shiftedParameterNe
-      | ``spectralParameterOfRegulator =>
-        diffs.push ``spectralParameterOfRegulator_sub_real_ne_zero
-      | _ => diffs
     let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``thermalGapNe else diffs
     diffs ++ #[``diffNe, ``reversedDiffNe]
   | `Complex.im => #[``conjImagNe, ``negImagNe, ``widthImagNe, ``imagRealMulNe, ``imagProductNe,
@@ -576,10 +533,6 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
   | `Inv.inv => #[`inv_ne_zero]
   | `Neg.neg => #[``negNe]
   | `Mathlib.Tactic.FieldSimp.NF.eval => #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
-  | ``spectralParameterOfRegulator => #[``regulatorParameterNe]
-  | ``spectralParameter => #[``parameterNe]
-  | ``scatteringRateOfDamping => #[``scatteringRateNe]
-  | ``planckConstantFromReduced => #[``planckNe]
   | `OfNat.ofNat => #[`OfNat.ofNat_ne_zero, `one_ne_zero, `NeZero.ne]
   | `HMul.hMul => #[`mul_ne_zero]
   | `HPow.hPow => #[`pow_ne_zero]
@@ -606,6 +559,8 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
 
 -- Each unresolved premise is checked recursively, and the final term must pass the kernel.
 private def arithmeticRules (target : Expr) : Array Name := Id.run do
+  if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
+    return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
@@ -634,7 +589,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   if target.appArg!.isAppOf `Top.top then
     return #[`ne_of_lt, `ENNReal.ofNat_ne_top, `ENNReal.natCast_ne_top, `ENNReal.ofReal_ne_top,
       `ENNReal.one_ne_top, `ENNReal.zero_ne_top, `ENNReal.mul_ne_top,
-      `MeasureTheory.measure_ne_top, ``entropyFinite, ``entropyTrace]
+      `MeasureTheory.measure_ne_top]
   let α := target.getAppArgs[0]!
   let x := target.appFn!.appArg!.consumeMData
   let mut rs := nonzeroHeadRules α x
@@ -840,12 +795,13 @@ private def regularityLemma (n : Name) : MetaM Expr := do
   forallTelescope t fun xs _ => do
     mkLambdaFVars xs (← mkAppM r #[mkAppN c xs])
 
--- Discover sign lemmas by their conclusion, independently of the model or lemma name.
--- Only index signs of named project functions. Avoid matching
--- arbitrary arithmetic, variables, and implications about a different bound.
-private def namedSign? (t : Expr) : Option Name := do
-  if t.isAppOfArity `Ne 3 && numeral? t.appArg! == some 0 then
-    t.appFn!.appArg!.getAppFn.constName?
+-- Index bounds on named project functions by their conclusion, including
+-- finiteness of extended reals and separation from a shifted pole.
+private def namedBound? (t : Expr) : Option Name := do
+  if t.isAppOfArity `Ne 3 && (numeral? t.appArg! == some 0 || t.appArg!.isAppOf `Top.top) then
+    let x := t.appFn!.appArg!
+    if x.isAppOfArity `HSub.hSub 6 then x.appFn!.appArg!.getAppFn.constName?
+    else x.getAppFn.constName?
   else if (t.isAppOfArity `LT.lt 4 || t.isAppOfArity `LE.le 4) &&
       numeral? t.appFn!.appArg! == some 0 then
     t.appArg!.getAppFn.constName?
@@ -861,7 +817,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
     unless modules[idx.toNat]?.getD false do continue
     let r := th.type.getForallBody
     unless witnessKind r do
-      let some op := namedSign? r | continue
+      let some op := namedBound? r | continue
       let some i := env.const2ModIdx.get? op | continue
       unless modules[i.toNat]?.getD false do continue
     facts ← withoutModifyingState do
@@ -883,7 +839,7 @@ private def basicRules (target ty : Expr) (isInteger : Bool) : Array Name :=
         target.appFn!.appArg!.appArg!.isFVar then #[``separatedNe]
   else match target.getAppFn.constName with
     | `Module.Finite =>
-      #[``compactMultiplicity, ``traceMultiplicity, ``densityMultiplicity]
+      #[``compactMultiplicity, ``traceMultiplicity]
     | `IsUnit => #[``matrixUnit, ``matrixFieldUnit]
     | `Summable =>
       #[`summable_zero, `HasSum.summable, `Summable.of_finite, `ENNReal.summable, `Summable.of_norm,
@@ -994,7 +950,8 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   -- getMatch visits wildcard branches first. Prefer specialized conclusions
   -- before applying generic lemmas whose premises introduce new searches.
   let analytic := analyticResult target
-  let indexed ← if analytic || (namedSign? target).isSome || target.isAppOf `Continuous ||
+  let bound := namedBound? target
+  let indexed ← if analytic || bound.isSome || target.isAppOf `Continuous ||
       target.isAppOf `ContinuousOn || target.isAppOf `MeasureTheory.IntegrableOn then
       (·.reverse) <$> facts.getMatch target else pure #[]
   let referenced := lemmas.filter fun n => Id.run do
@@ -1026,6 +983,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
     order := order.push `normNum
   order := order ++ basic ++ #[`instanceProof] ++ rules ++ referenced
+  -- Expose one named scalar definition at a time. The recursive search
+  -- uses the same hypotheses and decreasing fuel as for arithmetic rules.
+  if indexed.isEmpty && target.isAppOfArity `Ne 3 && numeral? target.appArg! == some 0 &&
+      (ty.isConstOf `Real || ty.isConstOf `Complex) then
+    if let some idx := bound.bind env.const2ModIdx.get? then
+      if env.header.moduleNames[idx.toNat]!.getRoot == `LeanCondensedMatter then
+        order := order.push `unfoldScalar
   if (target.isAppOfArity `LE.le 4 || target.isAppOfArity `LT.lt 4) && ty.isConstOf `Real &&
       (numeral? target.appArg!).isSome then order := order.push `positivity
   else if isRoot then
@@ -1046,6 +1010,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       try
         let goal := (← mkFreshExprSyntheticOpaqueMVar target).mvarId!
         match rule with
+        | `unfoldScalar =>
+          let x := target.appFn!.appArg!
+          let shifted := x.isAppOfArity `HSub.hSub 6
+          let some y ← unfoldDefinition? (if shifted then x.appFn!.appArg! else x) | return none
+          let z := if shifted then mkApp2 x.appFn!.appFn! y x.appArg! else y
+          let some pf ← recurse (mkApp2 target.appFn!.appFn! z target.appArg!) | return none
+          goal.assign pf
         | `assumption =>
           -- Coercions can hide bounds such as a contraction factor below one.
           -- Avoid unfolding arbitrary expressions in the ubiquitous sign tests.
@@ -1134,7 +1105,7 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
             let t ← instantiateMVars raw
             if isIndexed && t == target then return none
             if (!t.hasMVar && (rules.contains rule || (relevant && fuel > 5))) ||
-                (target.isAppOf `IsUnit && basic.contains rule) then
+                ((target.isAppOf `IsUnit || rule == ``traceMultiplicity) && basic.contains rule) then
               let some pf ← recurse t | return none
               sub.assign pf
             else if relevant && (localRhs || raw.isAppOf `Membership.mem) then
