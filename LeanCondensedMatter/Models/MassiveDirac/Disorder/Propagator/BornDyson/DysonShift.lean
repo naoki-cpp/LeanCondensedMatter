@@ -46,7 +46,8 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_det
         side v m px py probeEnergy broadening disorderStrength hbar pMax := by
   rw [Matrix.det_fin_two]
   simp [finiteCutoffContinuumBornDysonShiftMatrix,
-    finiteCutoffContinuumBornDysonDenominator, InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
+    finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator,
+    InternalSpace.pauliX, InternalSpace.pauliY, InternalSpace.pauliZ]
   ring_nf
   rw [Complex.I_sq]
   ring
@@ -62,53 +63,11 @@ theorem finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix
         side v m px py probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGreenMatrix
         side v m px py probeEnergy broadening disorderStrength hbar pMax = 1 := by
-  have hdenEq :
-      finiteCutoffContinuumBornEffectiveEnergy
-            side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 -
-          (((v * px : ℝ) : ℂ)) ^ 2 - (((v * py : ℝ) : ℂ)) ^ 2 -
-          finiteCutoffContinuumBornEffectiveMass
-            side v m probeEnergy broadening disorderStrength hbar pMax ^ 2 =
-        finiteCutoffContinuumBornDysonDenominator
-          side v m px py probeEnergy broadening disorderStrength hbar pMax := by
-    unfold finiteCutoffContinuumBornDysonDenominator
-    push_cast
-    ring
-  have hgreen :
-      finiteCutoffContinuumBornDysonGreenMatrix
-          side v m px py probeEnergy broadening disorderStrength hbar pMax =
-        (finiteCutoffContinuumBornDysonDenominator
-          side v m px py probeEnergy broadening disorderStrength hbar pMax)⁻¹ •
-          (finiteCutoffContinuumBornEffectiveEnergy
-              side v m probeEnergy broadening disorderStrength hbar pMax • (1 : InternalSpace.PauliMatrix) +
-            (((v * px : ℝ) : ℂ)) • InternalSpace.pauliX +
-            (((v * py : ℝ) : ℂ)) • InternalSpace.pauliY +
-            finiteCutoffContinuumBornEffectiveMass
-              side v m probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliZ) := by
-    simp [finiteCutoffContinuumBornDysonGreenMatrix,
-      finiteCutoffContinuumBornDysonScalarCoefficient,
-      finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
-      bornDysonReciprocal_of_ne_zero hden, smul_add, smul_smul]
-  have hshift :
-      finiteCutoffContinuumBornDysonShiftMatrix
-          side v m px py probeEnergy broadening disorderStrength hbar pMax =
-        finiteCutoffContinuumBornEffectiveEnergy
-            side v m probeEnergy broadening disorderStrength hbar pMax • (1 : InternalSpace.PauliMatrix) -
-          ((((v * px : ℝ) : ℂ)) • InternalSpace.pauliX +
-            (((v * py : ℝ) : ℂ)) • InternalSpace.pauliY +
-            finiteCutoffContinuumBornEffectiveMass
-              side v m probeEnergy broadening disorderStrength hbar pMax • InternalSpace.pauliZ) := by
-    unfold finiteCutoffContinuumBornDysonShiftMatrix
-    module
-  have hnormal := ne_of_eq_of_ne hdenEq hden
-  rw [hgreen, ← hdenEq, hshift]
-  simpa only [add_assoc] using
-    (InternalSpace.pauliShiftMatrix_mul_closedInverse
-      (finiteCutoffContinuumBornEffectiveEnergy
-        side v m probeEnergy broadening disorderStrength hbar pMax)
-      (((v * px : ℝ) : ℂ)) (((v * py : ℝ) : ℂ))
-      (finiteCutoffContinuumBornEffectiveMass
-        side v m probeEnergy broadening disorderStrength hbar pMax)
-      hnormal)
+  exact massiveDiracShift_mul_greenMatrix v px py
+    (finiteCutoffContinuumBornEffectiveEnergy
+      side v m probeEnergy broadening disorderStrength hbar pMax)
+    (finiteCutoffContinuumBornEffectiveMass
+      side v m probeEnergy broadening disorderStrength hbar pMax) hden
 
 /-- Operator-level Dyson shift corresponding exactly to the existing finite-cutoff Born self-energy. -/
 noncomputable def finiteCutoffContinuumBornDysonShiftOperator

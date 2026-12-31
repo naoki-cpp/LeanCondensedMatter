@@ -189,7 +189,7 @@ private theorem eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_
           finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
             side v m 0 probeEnergy disorderStrength hbar pMax := by
     dsimp [D, D0]
-    unfold finiteCutoffContinuumBornDysonDenominator
+    unfold finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
       finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     ring_nf
   have herr : ‖D - D0‖ < c := by

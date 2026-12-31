@@ -68,7 +68,7 @@ theorem radialCoefficient_xx_eq_denominatorForm
   unfold InternalSpace.integratedPauliSandwichCoefficients InternalSpace.pauliSandwichInPlaneCoefficients
     finiteCutoffContinuumBornDysonScalarCoefficient
     finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.pauliAxisComponent
-  simp only [bornDysonReciprocal_of_ne_zero hretarded, bornDysonReciprocal_of_ne_zero hadvanced,
+  simp only [diracGreenReciprocal_of_ne_zero hretarded, diracGreenReciprocal_of_ne_zero hadvanced,
     Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
   push_cast
   ring

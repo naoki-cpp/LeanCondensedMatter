@@ -398,7 +398,7 @@ theorem continuous_finiteCutoffBornDysonShellDensity
       (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P) := by
   have hd : Continuous fun p : ℝ =>
       finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P := by
-    unfold finiteCutoffContinuumBornDysonDenominator
+    unfold finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
     fun_prop
   exact continuous_id.div (Complex.continuous_normSq.comp hd) fun p =>
     (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero

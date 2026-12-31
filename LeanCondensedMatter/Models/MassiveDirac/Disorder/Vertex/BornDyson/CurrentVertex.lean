@@ -157,7 +157,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularCoefficient_eq_deno
       integratedPauliSandwichCoefficients, pauliSandwichInPlaneCoefficients,
       finiteCutoffContinuumBornDysonScalarCoefficient,
       finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
-      bornDysonReciprocal_of_ne_zero hretarded, bornDysonReciprocal_of_ne_zero hadvanced,
+      diracGreenReciprocal_of_ne_zero hretarded, diracGreenReciprocal_of_ne_zero hadvanced,
       mul_inv_rev] <;>
     ring
 

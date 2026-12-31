@@ -40,7 +40,7 @@ theorem continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
   have hinv := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     side v m probeEnergy broadening disorderStrength hbar pMax
     hbroadening hdisorder hpMax
-  have hrec (p : ℝ) := bornDysonReciprocal_of_ne_zero
+  have hrec (p : ℝ) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero side v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax)
   simp only [finiteCutoffContinuumBornDysonScalarCoefficient, hrec]
@@ -59,7 +59,7 @@ theorem continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
   have hinv := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     side v m probeEnergy broadening disorderStrength hbar pMax
     hbroadening hdisorder hpMax
-  have hrec (p : ℝ) := bornDysonReciprocal_of_ne_zero
+  have hrec (p : ℝ) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero side v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax)
   simp only [finiteCutoffContinuumBornDysonPauliCoefficient, hrec]

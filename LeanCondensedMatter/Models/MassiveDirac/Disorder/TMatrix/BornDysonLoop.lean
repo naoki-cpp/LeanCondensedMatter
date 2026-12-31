@@ -76,7 +76,7 @@ private theorem finiteCutoffContinuumBornDysonRadialGreenEntryKernel_zero_disord
       polarFourierZerothAngularKernel_zero, polarFourierFirstCosineAngularKernel_zero,
       finiteCutoffContinuumBornDysonScalarCoefficient, finiteCutoffContinuumBornDysonPauliCoefficient,
       finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
-      finiteCutoffContinuumBornDysonDenominator_zero_disorder, bornDysonReciprocal_of_ne_zero _hclean,
+      finiteCutoffContinuumBornDysonDenominator_zero_disorder, diracGreenReciprocal_of_ne_zero _hclean,
       finiteCutoffContinuumBornSelfEnergyCoefficient_zero_disorder,
       continuumBornRadialIntegrandOfRegulator, bornSelfEnergyChannelWeightOfRegulator,
       InternalSpace.pauliAxisComponent, spectralParameter, pauliGreenDenominator,

@@ -112,7 +112,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
       finiteCutoffContinuumBornEffectiveMass s v m probeEnergy broadening disorderStrength hbar pMax ^ 2
   let d (p : ℝ) := ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have hn (s : SpectralSide) (p : ℝ) : center s - d p ≠ 0 := by
-    simpa only [center, d, finiteCutoffContinuumBornDysonDenominator,
+    simpa only [center, d, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator,
       zero_pow (by decide : 2 ≠ 0), add_zero] using
       finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
         disorderStrength hbar pMax hbroadening hdisorder hpMax
@@ -122,7 +122,7 @@ theorem finiteCutoffContinuumBornDysonRadial_ra_weighted_moment_mul_center_gap
   have _hdiffRadial := hweight.mul_continuousOn ((hr .retarded).fun_sub (hr .advanced)).continuousOn
   have _hprodRadial := hweight.mul_continuousOn ((hr .retarded).fun_mul (hr .advanced)).continuousOn
   simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv,
-    finiteCutoffContinuumBornDysonDenominator, zero_pow (by decide : 2 ≠ 0), add_zero]
+    finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, zero_pow (by decide : 2 ≠ 0), add_zero]
   exact RadialResolvent.center_sub_mul_integral_inv_mul _ _ 0 pMax d weight hd.continuousOn hweight
     (hn .retarded) (hn .advanced)
 

@@ -148,7 +148,7 @@ theorem continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
   have hdenContinuous : Continuous fun p : ℝ =>
       finiteCutoffContinuumBornDysonDenominator
         side v m p 0 probeEnergy broadening disorderStrength hbar pMax := by
-    unfold finiteCutoffContinuumBornDysonDenominator
+    unfold finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
     fun_prop
   exact hdenContinuous.inv₀ hden
 
@@ -164,7 +164,7 @@ theorem continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProd
     v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   refine Continuous.inv₀ ?_ hn
   simp_rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul]
-  unfold finiteCutoffContinuumBornDysonDenominator
+  unfold finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
   fun_prop
 
 /-- Advanced minus retarded quadratic spectral center, not a band gap.
@@ -239,7 +239,7 @@ theorem finiteCutoffContinuumBornDysonRACenterDifference_ne_zero_of_re_pos
   have hstar : star (energyR ^ 2 - massR ^ 2) = energyA ^ 2 - massA ^ 2 := by
     have hx := star_finiteCutoffContinuumBornDysonDenominator
       .retarded v m 0 0 probeEnergy broadening disorderStrength hbar pMax hbroadening
-    simpa [finiteCutoffContinuumBornDysonDenominator, SpectralSide.opposite,
+    simpa [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, SpectralSide.opposite,
       energyR, energyA, massR, massA] using hx
   intro hgap
   apply him
@@ -255,13 +255,13 @@ theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
   let D (p : Fin 2 → ℝ) :=
     finiteCutoffContinuumBornDysonDenominator side v m (p 0) (p 1) μ η g hbar pMax
   have hd : Continuous D := by
-    unfold D finiteCutoffContinuumBornDysonDenominator
+    unfold D finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator
     fun_prop
   have hn (p : Fin 2 → ℝ) : D p ≠ 0 :=
     finiteCutoffContinuumBornDysonDenominator_ne_zero
       side v m (p 0) (p 1) μ η g hbar pMax hη hg hpMax
-  have hi : Continuous (fun p => bornDysonReciprocal (D p)) := by
-    simp only [bornDysonReciprocal_of_ne_zero (hn _)]
+  have hi : Continuous (fun p => diracGreenReciprocal (D p)) := by
+    simp only [diracGreenReciprocal_of_ne_zero (hn _)]
     exact hd.inv₀ hn
   have hx : Continuous (fun p : Fin 2 → ℝ => ((v * p 0 : ℝ) : ℂ)) :=
     Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 0))
@@ -269,7 +269,7 @@ theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
     Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 1))
   apply continuous_matrix
   intro i j
-  simp only [finiteCutoffContinuumBornDysonGreenMatrix, finiteCutoffContinuumBornDysonScalarCoefficient,
+  simp only [finiteCutoffContinuumBornDysonGreenMatrix_eq_pauli, finiteCutoffContinuumBornDysonScalarCoefficient,
     finiteCutoffContinuumBornDysonPauliCoefficient, InternalSpace.pauliAxisComponent,
     Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   exact (((hi.mul continuous_const).mul continuous_const).add

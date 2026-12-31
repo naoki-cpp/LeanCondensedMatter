@@ -105,7 +105,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
   have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
     v m probeEnergy broadening disorderStrength hbar pMax p
     hbroadening hdisorder hpMax
-  have hinv (s : SpectralSide) := bornDysonReciprocal_of_ne_zero
+  have hinv (s : SpectralSide) := diracGreenReciprocal_of_ne_zero
     (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
       disorderStrength hbar pMax hbroadening hdisorder hpMax)
   cases component

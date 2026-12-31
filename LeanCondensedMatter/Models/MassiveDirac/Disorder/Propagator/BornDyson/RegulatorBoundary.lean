@@ -177,7 +177,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
   have hmass :=
     tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
       side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
-  simpa [finiteCutoffContinuumBornDysonDenominator,
+  simpa [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator,
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary, pow_two] using
     ((henergy.mul henergy).sub (hmass.mul hmass)).sub
       (tendsto_const_nhds : Tendsto
