@@ -400,8 +400,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
     return match x.getAppFn.constName with
-      -- A local strict bound on the difference avoids comparing its operands.
-      | `HSub.hSub => #[`le_of_lt, ``sub_nonneg]
+      | `HSub.hSub => #[``sub_nonneg, `le_of_lt]
       | `Nat.cast => #[``Nat.cast_le, `le_refl, `le_of_lt]
       | `abs => #[`abs_nonneg, `le_of_lt, ``abs_le_abs_of_nonneg, ``le_abs]
       | `Max.max => #[`le_max_left, `le_max_right, `le_of_lt]
@@ -762,6 +761,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   -- Try exact local evidence before unifying with potentially large terms.
   for decl in ← getLCtx do
     if decl.type == target then return ← accept decl.toExpr
+  -- Weaken local strict inequalities without starting a second recursive search.
+  if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
+    let strict ← mkAppM ``LT.lt #[target.appFn!.appArg!, target.appArg!]
+    for decl in ← getLCtx do
+      unless decl.type.isAppOfArity `LT.lt 4 do continue
+      if ← withReducibleAndInstances <| isDefEq decl.type strict then
+        return ← accept (← mkAppM ``le_of_lt #[decl.toExpr])
   -- A value extracted from a dependent pair retains the subtype predicate,
   -- even if the pair itself was introduced under a different binder.
   if target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isAppOf `Subtype.val then
