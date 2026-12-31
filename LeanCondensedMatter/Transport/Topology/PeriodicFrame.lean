@@ -227,7 +227,7 @@ theorem chernIntegral_eq_one_of_winding
     rw [inner_smul_left, inner_add_right, inner_smul_right, inner_smul_right,
       hn, mul_one, mul_add, ← mul_assoc, hz, one_mul, ← mul_assoc, hz, one_mul]
     simp [c]
-    <;> ring
+    ring
   have ha := hA.differentiable one_ne_zero
   have hb := hB.differentiable one_ne_zero
   have he (k : ℝ × ℝ) : Q.berryCurvature k (1, 0) (0, 1) =
@@ -257,8 +257,9 @@ def flattenedSystem (P : PeriodicBlochProjector (H := H) Lrect) :
     GappedBlochSystem (H := H) Lrect where
   blochHamiltonian :=
     { hamiltonian := fun k => 1 - (P.projector k + P.projector k)
-      selfAdjoint := fun k => IsSelfAdjoint.one.sub
-        ((P.isStarProjection k).isSelfAdjoint.add (P.isStarProjection k).isSelfAdjoint)
+      selfAdjoint := fun k => by
+        change star (1 - (P.projector k + P.projector k)) = _
+        rw [star_sub, star_one, star_add, (P.isStarProjection k).isSelfAdjoint.eq]
       periodic := fun G k => by rw [P.periodic G k]
       smooth := contDiff_const.sub (P.smooth.add P.smooth) }
   fermiLevel := 0
@@ -401,7 +402,7 @@ theorem frame_norm (u v : H) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (ho : ⟪u, v
     rw [inner_smul_left, inner_smul_right, ho, mul_zero, mul_zero]
   have hn : ‖frame u v k‖ ^ 2 = 1 := by
     unfold frame
-    rw [sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero ℂ _ _ (horth _ _),
+    rw [sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ (horth _ _),
       ← sq, ← sq]
     simp only [norm_smul, mode, norm_mul, phase_norm, hu, hv, mul_one,
       Complex.norm_real, Real.norm_eq_abs, sq_abs]
@@ -424,7 +425,7 @@ private theorem periodic (u v : H) (G : lattice) (k : ℝ × ℝ) :
         change rankOne ℂ (frame u v (x + 1, y + 0)) (frame u v (x + 1, y + 0)) = _
         rw [add_zero, frame_x]
         let z := Complex.exp ((y : ℂ) * (2 * Real.pi * Complex.I))
-        have hz : star z * z = 1 := by
+        have hz : (starRingEnd ℂ) z * z = 1 := by
           have he : ‖z‖ = 1 := by simp [z, Complex.norm_exp, Complex.mul_re, Complex.mul_im]
           rw [Complex.conj_mul', he]
           norm_num
@@ -458,7 +459,7 @@ private theorem smooth_projector (u v : H) :
       simp [rankOne_apply]
     · intro r a b
       ext w
-      simp only [rankOne_apply, ContinuousLinearMap.smul_apply]
+      simp only [rankOne_apply, smul_apply]
       rw [← Complex.coe_smul, inner_smul_left, Complex.conj_ofReal, mul_smul,
         Complex.coe_smul]
     · exact ⟨1, one_pos, fun x y => by simp [norm_rankOne]⟩
