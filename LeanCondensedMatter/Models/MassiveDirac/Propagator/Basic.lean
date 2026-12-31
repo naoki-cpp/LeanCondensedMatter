@@ -91,19 +91,6 @@ def pauliGreenPauliCoefficientOfRegulator
   (pauliGreenDenominatorOfRegulator v m px py probeEnergy regulator)⁻¹ *
     ((InternalSpace.pauliAxisComponent axis (v * px) (v * py) m : ℝ) : ℂ)
 
-/-- Physical-side identity-matrix coefficient. -/
-def pauliGreenScalarCoefficient
-    (side : SpectralSide) (v m px py probeEnergy broadening : ℝ) (hbroadening : broadening ≠ 0) : ℂ :=
-  pauliGreenScalarCoefficientOfRegulator
-    v m px py probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening)
-
-/-- Physical-side direction-indexed Pauli-vector coefficient. -/
-def pauliGreenPauliCoefficient
-    (axis : InternalSpace.PauliAxis) (side : SpectralSide)
-    (v m px py probeEnergy broadening : ℝ) (hbroadening : broadening ≠ 0) : ℂ :=
-  pauliGreenPauliCoefficientOfRegulator axis
-    v m px py probeEnergy (side.regulator broadening) (side.regulator_ne_zero hbroadening)
-
 /-- Pauli-basis Green-operator candidate at a nonzero signed regulator. -/
 noncomputable def pauliGreenOperatorOfRegulator
     (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) : DiracHilbert →L[ℂ] DiracHilbert :=
@@ -171,51 +158,20 @@ theorem pauliGreenOperatorOfRegulator_eq_closedForm
     Algebra.algebraMap_eq_smul_one, smul_add, smul_smul]
   module
 
-private theorem spectralShift_mul_pauliGreenOperatorOfRegulator
-    (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
-    (algebraMap ℂ (DiracHilbert →L[ℂ] DiracHilbert)
-          (spectralParameterOfRegulator probeEnergy regulator) -
-        hamiltonianOperator v m px py) *
-      pauliGreenOperatorOfRegulator v m px py probeEnergy regulator hregulator = 1 := by
-  have hdenEq :
-      spectralParameterOfRegulator probeEnergy regulator ^ 2 -
-          (((v * px : ℝ) : ℂ)) ^ 2 - (((v * py : ℝ) : ℂ)) ^ 2 - (((m : ℝ) : ℂ)) ^ 2 =
-        pauliGreenDenominatorOfRegulator v m px py probeEnergy regulator := by
-    unfold pauliGreenDenominatorOfRegulator energySq
-    push_cast
-    ring
-  have hden :
-      spectralParameterOfRegulator probeEnergy regulator ^ 2 -
-          (((v * px : ℝ) : ℂ)) ^ 2 - (((v * py : ℝ) : ℂ)) ^ 2 - (((m : ℝ) : ℂ)) ^ 2 ≠ 0 := by
-    rw [hdenEq]
-    exact pauliGreenDenominatorOfRegulator_ne_zero
-      v m px py probeEnergy regulator hregulator
-  have hmatrix := congrArg (Matrix.toEuclideanCLM : InternalSpace.PauliMatrix ≃⋆ₐ[ℂ] (DiracHilbert →L[ℂ] DiracHilbert))
-    (InternalSpace.pauliShiftMatrix_mul_closedInverse
-      (spectralParameterOfRegulator probeEnergy regulator)
-      (((v * px : ℝ) : ℂ)) (((v * py : ℝ) : ℂ)) (((m : ℝ) : ℂ)) hden)
-  rw [pauliGreenOperatorOfRegulator_eq_closedForm, ← hdenEq, hamiltonianOperator_eq_pauli,
-    Algebra.algebraMap_eq_smul_one]
-  simpa only [map_mul, map_add, map_sub, map_smul, map_one] using hmatrix
-
 /-- The resolvent at an arbitrary nonzero signed regulator equals the explicit Pauli Green operator. -/
 theorem resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
     (v m px py probeEnergy regulator : ℝ) (hregulator : regulator ≠ 0) :
     resolvent (hamiltonianOperator v m px py)
         (spectralParameterOfRegulator probeEnergy regulator) =
       pauliGreenOperatorOfRegulator v m px py probeEnergy regulator hregulator := by
-  have hres : spectralParameterOfRegulator probeEnergy regulator ∈
-      resolventSet ℂ (hamiltonianOperator v m px py) := by
-    apply spectrum.notMem_iff.mp
-    apply QuantumTheory.not_mem_spectrum_of_isSelfAdjoint_of_im_ne_zero
-      (hamiltonianOperator v m px py)
-      (hamiltonianOperator_isSelfAdjoint v m px py)
-    rw [spectralParameterOfRegulator_im]
-    exact hregulator
-  rw [spectrum.resolvent_eq hres]
-  exact left_inv_eq_right_inv hres.val_inv_mul
-    (spectralShift_mul_pauliGreenOperatorOfRegulator
-      v m px py probeEnergy regulator hregulator)
+  rw [pauliGreenOperatorOfRegulator_eq_closedForm]
+  exact left_inv_eq_right_inv
+    (resolvent_spectralParameterOfRegulator_mul_spectralShift
+      _ (hamiltonianOperator_isSelfAdjoint v m px py) probeEnergy regulator hregulator)
+    (spectralShift_mul_inverse_of_mul_self_eq_smul_one
+      (hamiltonianOperator v m px py) (spectralParameterOfRegulator probeEnergy regulator)
+      (energySq v m px py : ℂ) (hamiltonianOperator_mul_self v m px py)
+      (pauliGreenDenominatorOfRegulator_ne_zero v m px py probeEnergy regulator hregulator))
 
 /-- Adjointing the explicit Pauli Green operator reverses the signed regulator. -/
 theorem star_pauliGreenOperatorOfRegulator
