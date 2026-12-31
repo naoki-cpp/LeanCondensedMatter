@@ -226,22 +226,15 @@ private theorem sqIntegralNonneg {α : Type*} [MeasurableSpace α] {μ : Measure
     0 ≤ ∫ x, f x ^ 2 ∂μ :=
   integral_nonneg fun _ => sq_nonneg _
 
-private theorem realLowerPos {a b : ℝ} (hab : a ≤ b) (ha : 0 < a) : 0 < b :=
-  ha.trans_le hab
-
-private theorem maxOneLowerPos {a b : ℝ} (h : max 1 a ≤ b) : 0 < b :=
-  zero_lt_one.trans_le ((le_max_left _ _).trans h)
-
-private theorem expLowerPos {u q : ℝ} (h : Real.exp u ≤ q) : 0 < q :=
-  (Real.exp_pos _).trans_le h
-
 private theorem normPositive {E : Type*} [NormedAddCommGroup E] {x : E} (h : x ≠ 0) :
     0 < ‖x‖ := norm_pos_iff.mpr h
 
-private theorem thermalGapNe {β ε : ℝ} (h : 0 < β * ε) : 1 - Real.exp (-β * ε) ≠ 0 :=
-  sub_ne_zero.mpr (ne_of_gt <| Real.exp_lt_one_iff.mpr (by rwa [neg_mul, neg_lt_zero]))
+private theorem oneSubExpNe {x : ℝ} (hx : x ≠ 0) : 1 - Real.exp x ≠ 0 :=
+  sub_ne_zero.mpr fun h => hx (Real.exp_injective (h.symm.trans Real.exp_zero.symm))
 
-private theorem realPosNe {x : ℝ} (h : 0 < x) : x ≠ 0 := h.ne'
+private theorem negMulNe {x y : ℝ} (h : x * y ≠ 0) : -x * y ≠ 0 := by
+  rw [neg_mul]
+  exact neg_ne_zero.mpr h
 
 private theorem fourNe {K : Type*} [Field K] [NeZero (2 : K)] : (4 : K) ≠ 0 := by
   rw [show (4 : K) = (2 : K) ^ 2 by ring]
@@ -495,7 +488,7 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
     let diffs := if α.isConstOf `Complex then
         #[``realSubIMulNe, ``realCastSubNe, ``neOfIm]
       else #[]
-    let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``thermalGapNe else diffs
+    let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``oneSubExpNe else diffs
     diffs ++ #[``diffNe, ``reversedDiffNe]
   | `Complex.im => #[``conjImagNe, ``negImagNe, ``widthImagNe, ``imagRealMulNe, ``imagProductNe,
       ``productImagNe, ``imAddNe, ``imSubNe, ``imSubNeRight, ``imINe]
@@ -510,7 +503,9 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
   | `Neg.neg => #[``negNe]
   | `Mathlib.Tactic.FieldSimp.NF.eval => #[``nfEmptyNe, `Mathlib.Tactic.FieldSimp.NF.cons_ne_zero]
   | `OfNat.ofNat => #[`OfNat.ofNat_ne_zero, `one_ne_zero, `NeZero.ne]
-  | `HMul.hMul => #[`mul_ne_zero]
+  | `HMul.hMul =>
+    if α.isConstOf `Real && x.appFn!.appArg!.isAppOf `Neg.neg then #[``negMulNe, `mul_ne_zero]
+    else #[`mul_ne_zero]
   | `HPow.hPow => #[`pow_ne_zero]
   | `HDiv.hDiv => #[`div_ne_zero]
   | `Real.cauchy => #[``cauchyNe]
@@ -569,6 +564,7 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
       | `HMul.hMul => #[`mul_pos]
       | `Norm.norm => #[``normPositive]
       | `Real.exp => #[`Real.exp_pos]
+      | `Max.max => #[`lt_max_of_lt_left, `lt_max_of_lt_right]
       | _ => #[]
   unless target.isAppOfArity `Ne 3 do return #[]
   if target.appArg!.isAppOf `Top.top then
@@ -580,7 +576,6 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   let mut rs := nonzeroHeadRules α x
   if numeral? x == some 4 then rs := #[``fourNe] ++ rs
   if α.isConstOf `Real then
-    rs := rs.push ``realPosNe
     if x.isFVar then rs := rs.push ``squareOneNe
   return rs ++ #[`ne_of_gt, `ne_of_lt]
 
@@ -818,9 +813,7 @@ private def analyticFacts (env : Environment) (modules : Array Bool) : MetaM (Di
   return facts
 
 private def basicRules (target ty : Expr) (isInteger : Bool) : Array Name :=
-  if target.isAppOfArity `LT.lt 4 && ty.isConstOf `Real && target.appArg!.isFVar then
-    #[``expLowerPos, ``maxOneLowerPos, ``realLowerPos]
-  else if target.isAppOf `Ne && ty.isConstOf `Real && target.appFn!.appArg!.isApp &&
+  if target.isAppOf `Ne && ty.isConstOf `Real && target.appFn!.appArg!.isApp &&
         target.appFn!.appArg!.appArg!.isFVar then #[``separatedNe]
   else match target.getAppFn.constName with
     | `Module.Finite =>
@@ -967,6 +960,9 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       (target.find? (·.isAppOf `Finset.sum)).isSome then order := order.push `integralSum
   if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
     order := order.push `normNum
+  if target.isAppOfArity `LT.lt 4 && ty.isConstOf `Real && target.appArg!.isFVar &&
+      numeral? target.appFn!.appArg! == some 0 then
+    order := order.push `positiveLowerBound
   order := order ++ basic ++ #[`instanceProof] ++ rules ++ referenced
   -- Expose one named scalar definition at a time. The recursive search
   -- uses the same hypotheses and decreasing fuel as for arithmetic rules.
@@ -995,6 +991,17 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
       try
         let goal := (← mkFreshExprSyntheticOpaqueMVar target).mvarId!
         match rule with
+        | `positiveLowerBound =>
+          -- Reuse the same bounded search for every local a ≤ b, regardless of a's form.
+          for decl in ← getLCtx do
+            let t := decl.type.consumeMData
+            unless t.isAppOfArity `LE.le 4 && t.getAppArgs[0]!.isConstOf `Real &&
+                t.appArg!.consumeMData == target.appArg! do continue
+            let lower := t.appFn!.appArg!.consumeMData
+            if lower == target.appArg! || numeral? lower == some 0 then continue
+            let some h ← recurse (mkApp target.appFn! lower) | continue
+            goal.assign (← mkAppM ``lt_of_lt_of_le #[h, decl.toExpr])
+            break
         | `unfoldScalar =>
           let x := target.appFn!.appArg!
           let shifted := x.isAppOfArity `HSub.hSub 6
@@ -2311,6 +2318,11 @@ private def wrongInv {K : Type} [Field K] (x y : K) (_h : y ≠ 0) := x⁻¹
 private noncomputable def invBranch (x : ℝ) := if x = 0 then 0 else x⁻¹
 private noncomputable def realRoot (x : ℝ) (_h : 0 ≤ x) := Real.sqrt x
 private noncomputable def negativeRoot (x : ℝ) (_h : x < 0) := Real.sqrt x
+private noncomputable def chainedLog (x y z : ℝ) (_h : 0 < x) (_h₁ : x ≤ y) (_h₂ : y ≤ z) :=
+  Real.log z
+private noncomputable def cyclicLog (x y : ℝ) (_h : x ≤ y) (_h' : y ≤ x) := Real.log y
+private noncomputable def expRatio (x : ℝ) (_h : x ≠ 0) := (1 - Real.exp x)⁻¹
+private noncomputable def possibleExpZero (x : ℝ) (_h : 0 ≤ x) := (1 - Real.exp x)⁻¹
 private noncomputable def positiveLog (x : ℝ) (_h : 0 < x) := Real.log x
 private noncomputable def nonzeroLog (x : ℝ) (_h : x ≠ 0) := Real.log x
 private noncomputable def goodSum (f : ℕ → ℝ) (_h : Summable f) := ∑' i, f i
@@ -2600,6 +2612,7 @@ run_cmd do
       (``uniformOnPositive, true), (``wrongUniformSet, false),
       (``onProduct, true), (``wrongProduct, false),
       (``guardedInv, true), (``wrongInv, false), (``invBranch, true),
+      (``chainedLog, true), (``cyclicLog, false), (``expRatio, true), (``possibleExpZero, false),
       (``realRoot, true), (``negativeRoot, false), (``positiveLog, true), (``nonzeroLog, false),
       (``goodSum, true), (``wrongSum, false), (``goodProd, true), (``badProd, false),
       (``detProduct, true), (``wrongDetProduct, false), (``invNorm, true),
