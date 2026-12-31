@@ -115,7 +115,7 @@ theorem sameSide_integrable_and_integral_eq_endpoint
       side v m p 0 probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder hpMax
   have hD (p : ℝ) : D p = A - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) := by
-    simp [D, A, finiteCutoffContinuumBornDysonDenominator]
+    simp [D, A, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
   exact integral_radialQuadraticInverseSquare v pMax A D hD hden
 
 private theorem continuousAt_simplePoleFinitePart (a d : ℂ) (hd : d ≠ 0) :

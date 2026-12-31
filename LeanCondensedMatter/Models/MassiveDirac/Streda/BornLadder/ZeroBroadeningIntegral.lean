@@ -134,7 +134,7 @@ private theorem momentumIntegral_eq_endpoint
       simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
         Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero,
         InternalSpace.pauliSandwichInPlaneCoefficients]
-      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul, mul_inv_rev]
+      rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct, mul_inv_rev]
       dsimp only [pref] at hpref ⊢
       set dRinv : ℂ :=
         (finiteCutoffContinuumBornDysonDenominator

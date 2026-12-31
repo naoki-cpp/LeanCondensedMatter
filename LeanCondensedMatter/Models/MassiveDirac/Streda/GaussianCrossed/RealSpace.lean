@@ -250,11 +250,11 @@ theorem clean_zeroMomentum_yCurrent_orientation_defect
   let N := fun s => spectralParameter s E η • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ
   have hG (s : SpectralSide) :
       finiteCutoffContinuumBornDysonGreenMatrix s v m 0 0 E η 0 hbar pMax = (D s)⁻¹ • N s := by
-    simp [finiteCutoffContinuumBornDysonGreenMatrix, finiteCutoffContinuumBornDysonScalarCoefficient,
-      finiteCutoffContinuumBornDysonPauliCoefficient, bornDysonReciprocal_of_ne_zero (_hclean s),
-      pauliAxisComponent, N, D, smul_add,
-      smul_smul, finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass,
-      -Complex.coe_smul]
+    have heq := finiteCutoffContinuumBornDysonDenominator_zero_disorder s v m 0 0 E η hbar pMax
+    unfold finiteCutoffContinuumBornDysonDenominator at heq
+    rw [finiteCutoffContinuumBornDysonGreenMatrix, massiveDiracGreenMatrix, heq,
+      diracGreenReciprocal_of_ne_zero (_hclean s)]
+    simp [D, N, finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass]
   have hN : N .retarded * InternalSpace.pauliY * N .advanced - N .advanced * InternalSpace.pauliY * N .retarded =
       (-4 * (m : ℂ) * η) • InternalSpace.pauliX := by
     ext i j

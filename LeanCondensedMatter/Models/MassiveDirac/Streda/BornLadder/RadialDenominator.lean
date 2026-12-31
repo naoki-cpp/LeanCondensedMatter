@@ -45,7 +45,7 @@ theorem radialCoefficient_xx_eq_denominatorForm
       let den (s : SpectralSide) := finiteCutoffContinuumBornDysonDenominator
         s v m p 0 probeEnergy broadening disorderStrength hbar pMax;
       let _hregular (s : SpectralSide) : den s ≠ 0 := by
-        rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hden
+        rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct] at hden
         cases s
         · exact left_ne_zero_of_mul hden
         · exact right_ne_zero_of_mul hden
@@ -57,7 +57,7 @@ theorem radialCoefficient_xx_eq_denominatorForm
             ((energy R * energy A - mass R * mass A) * solved 0 -
               Complex.I * (energy A * mass R - energy R * mass A) * solved 1) -
           (1 / 2 : ℂ) * (same R + same A)) := by
-  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_eq_mul] at hden
+  rw [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct] at hden
   have hretarded := left_ne_zero_of_mul hden
   have hadvanced := right_ne_zero_of_mul hden
   unfold radialCoefficient
@@ -68,7 +68,7 @@ theorem radialCoefficient_xx_eq_denominatorForm
   unfold InternalSpace.integratedPauliSandwichCoefficients InternalSpace.pauliSandwichInPlaneCoefficients
     finiteCutoffContinuumBornDysonScalarCoefficient
     finiteCutoffContinuumBornDysonPauliCoefficient InternalSpace.pauliAxisComponent
-  simp only [bornDysonReciprocal_of_ne_zero hretarded, bornDysonReciprocal_of_ne_zero hadvanced,
+  simp only [diracGreenReciprocal_of_ne_zero hretarded, diracGreenReciprocal_of_ne_zero hadvanced,
     Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, sub_zero]
   push_cast
   ring

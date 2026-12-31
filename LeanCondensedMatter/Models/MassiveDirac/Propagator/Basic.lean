@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
 import LeanCondensedMatter.Transport.Resolvent.Basic
 
@@ -27,6 +28,54 @@ namespace QuantumTheory.Models.MassiveDirac
 noncomputable section
 
 open QuantumTheory.Transport
+
+/-- Cartesian denominator at arbitrary complex energy and mass. -/
+def massiveDiracDenominator (v px py : ℝ) (z M : ℂ) : ℂ :=
+  z ^ 2 - M ^ 2 - ((v ^ 2 * (px ^ 2 + py ^ 2) : ℝ) : ℂ)
+
+/-- Common reciprocal factor for the zero extension of the Dirac Green kernel. -/
+def diracGreenReciprocal (d : ℂ) : ℂ :=
+  if d = 0 then 0 else d⁻¹
+
+theorem diracGreenReciprocal_of_eq_zero {d : ℂ} (hd : d = 0) :
+    diracGreenReciprocal d = 0 :=
+  ite_eq_left hd
+
+theorem diracGreenReciprocal_of_ne_zero {d : ℂ} (hd : d ≠ 0) :
+    diracGreenReciprocal d = d⁻¹ :=
+  ite_eq_right hd
+
+open InternalSpace in
+/-- Green matrix for complex energy and mass, extended by zero at poles.
+Only the specialization of these two parameters depends on a self-energy model. -/
+def massiveDiracGreenMatrix (v px py : ℝ) (z M : ℂ) : PauliMatrix :=
+  diracGreenReciprocal (massiveDiracDenominator v px py z M) •
+    (z • (1 : PauliMatrix) + ((v * px : ℝ) : ℂ) • pauliX +
+      ((v * py : ℝ) : ℂ) • pauliY + M • pauliZ)
+
+theorem massiveDiracGreenMatrix_of_denominator_eq_zero (v px py : ℝ) (z M : ℂ)
+    (hd : massiveDiracDenominator v px py z M = 0) :
+    massiveDiracGreenMatrix v px py z M = 0 := by
+  simp only [massiveDiracGreenMatrix, diracGreenReciprocal_of_eq_zero hd, zero_smul]
+
+open InternalSpace in
+/-- The Dirac shift has the stated right inverse away from its poles. -/
+theorem massiveDiracShift_mul_greenMatrix (v px py : ℝ) (z M : ℂ)
+    (hd : massiveDiracDenominator v px py z M ≠ 0) :
+    (z • (1 : PauliMatrix) - ((v * px : ℝ) : ℂ) • pauliX -
+      ((v * py : ℝ) : ℂ) • pauliY - M • pauliZ) *
+      massiveDiracGreenMatrix v px py z M = 1 := by
+  have heq : z ^ 2 - ((v * px : ℝ) : ℂ) ^ 2 - ((v * py : ℝ) : ℂ) ^ 2 - M ^ 2 =
+      massiveDiracDenominator v px py z M := by
+    unfold massiveDiracDenominator
+    push_cast
+    ring
+  have hn := ne_of_eq_of_ne heq hd
+  have hshift (a b c d : PauliMatrix) : a - b - c - d = a - (b + c + d) := by
+    simp only [sub_eq_add_neg, neg_add, add_assoc]
+  rw [hshift, massiveDiracGreenMatrix, diracGreenReciprocal_of_ne_zero hd, ← heq]
+  simpa only [add_assoc] using
+    (pauliShiftMatrix_mul_closedInverse z ((v * px : ℝ) : ℂ) ((v * py : ℝ) : ℂ) M hn)
 
 /-- Radial massive-Dirac denominator for arbitrary complex effective energy and mass. -/
 def massiveDiracRadialDenominator
