@@ -374,38 +374,48 @@ private theorem separatedNe {f : ℝ → ℝ} {x a b δ : ℝ}
     (hx : x ∈ Set.Icc a b) (hs : ∀ p ∈ Set.Icc a b, δ ≤ |f p|) (hd : 0 < δ) : f x ≠ 0 :=
   abs_pos.mp (hd.trans_le (hs x hx))
 
-private theorem rateAddNe {x y : ℝ} (h : x ≠ 0) :
-    (x : ℂ) + Complex.I * (y : ℂ) ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa using h)
+-- Real offsets preserve the imaginary component. Prove reality recursively,
+-- so the shape and number of offsets need not be enumerated.
+private theorem imAddZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
+    (z + w).im = 0 := by simp [hz, hw]
 
-private theorem rateSubNe {x y : ℝ} (h : x ≠ 0) :
-    (x : ℂ) - Complex.I * (y : ℂ) ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa using h)
+private theorem imSubZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
+    (z - w).im = 0 := by simp [hz, hw]
 
-private theorem widthAddNe {x y : ℝ} (h : y ≠ 0) :
-    (x : ℂ) + (y : ℂ) * Complex.I ≠ 0 :=
+private theorem imMulZero {z w : ℂ} (hz : z.im = 0) (hw : w.im = 0) :
+    (z * w).im = 0 := by simp [Complex.mul_im, hz, hw]
+
+private theorem imNegZero {z : ℂ} (hz : z.im = 0) : (-z).im = 0 := by simp [hz]
+
+private theorem imAddNe {z w : ℂ} (hz : z.im = 0) (hw : w.im ≠ 0) :
+    (z + w).im ≠ 0 := by simpa [hz] using hw
+
+private theorem imSubNe {z w : ℂ} (hz : z.im ≠ 0) (hw : w.im = 0) :
+    (z - w).im ≠ 0 := by simpa [hw] using hz
+
+private theorem imSubNeRight {z w : ℂ} (hz : z.im = 0) (hw : w.im ≠ 0) :
+    (z - w).im ≠ 0 := by simpa [hz] using hw
+
+private theorem neOfIm {z : ℂ} (h : z.im ≠ 0) : z ≠ 0 :=
   ne_of_apply_ne Complex.im (by simpa using h)
 
-private theorem widthSubNe {x y : ℝ} (h : y ≠ 0) :
-    (x : ℂ) - (y : ℂ) * Complex.I ≠ 0 :=
-  ne_of_apply_ne Complex.im (by simpa using h)
+private theorem imINe : Complex.I.im ≠ 0 := by simp
 
-private theorem realAddINe (d : ℝ) : (d : ℂ) + Complex.I ≠ 0 :=
-  ne_of_apply_ne Complex.im (by simp)
+private theorem realAddIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
+    (d : ℂ) + Complex.I * z ≠ 0 :=
+  ne_of_apply_ne Complex.re (by simpa [Complex.mul_re, hz] using hd)
+
+private theorem realSubIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
+    (d : ℂ) - Complex.I * z ≠ 0 :=
+  ne_of_apply_ne Complex.re (by simpa [Complex.mul_re, hz] using hd)
+
+private theorem realAddNegIMulNe {d : ℝ} {z : ℂ} (hd : d ≠ 0) (hz : z.im = 0) :
+    (d : ℂ) + -(Complex.I * z) ≠ 0 := by
+  rw [← sub_eq_add_neg]
+  exact realSubIMulNe hd hz
 
 private theorem realCastSubNe {a b : ℝ} (h : a ≠ b) : (a : ℂ) - (b : ℂ) ≠ 0 :=
   sub_ne_zero.mpr (Complex.ofReal_injective.ne h)
-
-private theorem realAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : (d : ℂ) + z ≠ 0 :=
-  ne_of_apply_ne Complex.im (by simpa using hz)
-
-private theorem negRealAddComplexNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
-    -(d : ℂ) + z ≠ 0 := by
-  simpa using realAddComplexNe (d := -d) hz
-
-private theorem shiftedWidthNe {d γ e : ℝ} (hγ : γ ≠ 0) :
-    (d : ℂ) + (γ : ℂ) * Complex.I - (e : ℂ) ≠ 0 :=
-  ne_of_apply_ne Complex.im (by simpa using hγ)
 
 private theorem widthImagNe {γ : ℝ} (hγ : γ ≠ 0) :
     ((γ : ℂ) * Complex.I).im ≠ 0 := by simpa using hγ
@@ -413,27 +423,10 @@ private theorem widthImagNe {γ : ℝ} (hγ : γ ≠ 0) :
 private theorem negImagNe {z : ℂ} (h : z.im ≠ 0) : (-z).im ≠ 0 :=
   neg_ne_zero.mpr h
 
-private theorem realSumAddComplexNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
-    (a : ℂ) + (b : ℂ) + z ≠ 0 := by
-  simpa only [Complex.ofReal_add] using realAddComplexNe (d := a + b) hz
-
-private theorem rateAddNegNe {x y : ℝ} (hx : x ≠ 0) :
-    (x : ℂ) + -(Complex.I * (y : ℂ)) ≠ 0 := by
-  rw [← sub_eq_add_neg]
-  exact rateSubNe hx
-
 private theorem conjImagNe {z : ℂ} (h : z.im ≠ 0) : (starRingEnd ℂ z).im ≠ 0 := by
   rw [Complex.conj_im]
   exact neg_ne_zero.mpr h
 
-private theorem complexSubRealNe {d : ℝ} {z : ℂ} (hz : z.im ≠ 0) : z - (d : ℂ) ≠ 0 :=
-  ne_of_apply_ne Complex.im (by simpa using hz)
-
-private theorem diffAddComplexNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
-    (a : ℂ) - (b : ℂ) + z ≠ 0 := by
-  simpa using realAddComplexNe (d := a - b) hz
-
--- Decompose only expressions with a real offset and a provably nonzero imaginary part.
 private theorem imagRealMulNe {a : ℝ} (ha : a ≠ 0) :
     (Complex.I * (a : ℂ)).im ≠ 0 := by simpa [Complex.mul_im] using ha
 
@@ -445,21 +438,6 @@ private theorem productImagNe {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     ((a : ℂ) * (b : ℂ) * Complex.I).im ≠ 0 := by
   rw [mul_comm _ Complex.I]
   exact imagProductNe ha hb
-
-private theorem imagOffsetNe {a b : ℝ} {z : ℂ} (hz : z.im ≠ 0) :
-    ((a : ℂ) * (b : ℂ) + z).im ≠ 0 := by simpa [Complex.mul_im] using hz
-
-private theorem realAddImagNe {d a b : ℝ} (hd : d ≠ 0) :
-    (d : ℂ) + Complex.I * ((a : ℂ) * (b : ℂ)) ≠ 0 :=
-  ne_of_apply_ne Complex.re (by simpa [Complex.mul_im] using hd)
-
-private theorem regulatedNe {d a b c : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) :
-    (d : ℂ) + (a : ℂ) * (b : ℂ) + Complex.I * ((a : ℂ) * (c : ℂ)) ≠ 0 :=
-  ne_of_apply_ne Complex.im (by simpa [Complex.mul_re, Complex.mul_im] using mul_ne_zero ha hc)
-
-private theorem imagShiftNe {a b c : ℝ} (ha : a ≠ 0) (hc : c ≠ 0) :
-    (a : ℂ) * (b : ℂ) + Complex.I * ((a : ℂ) * (c : ℂ)) ≠ 0 := by
-  simpa only [Complex.ofReal_zero, zero_add] using regulatedNe (d := 0) (b := b) ha hc
 
 private theorem castNatSuccNe {K : Type*} [Field K] [CharZero K] (n : ℕ) :
     (n : K) + 1 ≠ 0 := by
@@ -509,20 +487,18 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
       else if α.isConstOf `Complex then
         #[``fourAddSqNe, ``complexWeightedSqSumRightFactor, ``complexWeightedSqSumLeft,
           ``complexSqSumLeft, ``complexSqSumRight, ``complexProductWidthNe, ``offsetNe,
-          ``rateAddNe, ``widthAddNe, ``rateAddNegNe, ``realAddImagNe, ``regulatedNe,
-          ``imagShiftNe, ``realAddComplexNe, ``realSumAddComplexNe, ``negRealAddComplexNe,
-          ``diffAddComplexNe, ``realAddINe]
+          ``realAddIMulNe, ``realAddNegIMulNe, ``neOfIm]
       else #[]
     let sums := if numeral? x.appArg! == some 1 then sums.push ``castNatSuccNe else sums
     if α.isConstOf `Nat then sums.push `Nat.succ_ne_zero else sums
   | `HSub.hSub =>
     let diffs := if α.isConstOf `Complex then
-        #[``shiftedWidthNe, ``rateSubNe, ``widthSubNe, ``complexSubRealNe, ``realCastSubNe]
+        #[``realSubIMulNe, ``realCastSubNe, ``neOfIm]
       else #[]
     let diffs := if x.appArg!.isAppOf `Real.exp then diffs.push ``thermalGapNe else diffs
     diffs ++ #[``diffNe, ``reversedDiffNe]
   | `Complex.im => #[``conjImagNe, ``negImagNe, ``widthImagNe, ``imagRealMulNe, ``imagProductNe,
-      ``productImagNe, ``imagOffsetNe]
+      ``productImagNe, ``imAddNe, ``imSubNe, ``imSubNeRight, ``imINe]
   | `Units.val => #[`Units.ne_zero]
   | `Star.star => #[``starNe]
   | `DFunLike.coe => #[``conjNe, ``normSqNe, ``algebraMapNe]
@@ -559,6 +535,15 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
 
 -- Each unresolved premise is checked recursively, and the final term must pass the kernel.
 private def arithmeticRules (target : Expr) : Array Name := Id.run do
+  if target.isAppOfArity `Eq 3 && target.appFn!.appArg!.isAppOf `Complex.im &&
+      numeral? target.appArg! == some 0 then
+    return match target.appFn!.appArg!.appArg!.getAppFn.constName with
+      | `Complex.ofReal => #[`Complex.ofReal_im]
+      | `HAdd.hAdd => #[``imAddZero]
+      | `HSub.hSub => #[``imSubZero]
+      | `HMul.hMul => #[``imMulZero]
+      | `Neg.neg => #[``imNegZero]
+      | _ => #[]
   if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
     return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
@@ -2539,6 +2524,12 @@ private theorem usedRadicand (x y : ℝ) (h : x = y) (hy : 0 ≤ y) : Real.sqrt 
 private theorem wrongRadicand (x y : ℝ) (hy : 0 ≤ y) : Real.sqrt x = Real.sqrt x := by
   have _hy := hy
   rfl
+private theorem nestedOffset (a b c : ℝ) (z : ℂ) (hz : z.im ≠ 0) :
+    ((↑a * (↑b : ℂ) - ↑c + z)⁻¹ : ℂ) = (↑a * (↑b : ℂ) - ↑c + z)⁻¹ := rfl
+
+private theorem possibleCancellation (w z : ℂ) (hz : z.im ≠ 0) :
+    (w + z)⁻¹ = (w + z)⁻¹ := rfl
+
 private theorem proofZeroDiv (n : Nat) : ∃ _ : Nat, True := ⟨n / 0, True.intro⟩
 private theorem proofUnderflow : ∃ _ : Nat, True := ⟨(0 : Nat) - 1, True.intro⟩
 private theorem proofSigned : ∃ _ : Int, True := ⟨(0 : Int) - 1, True.intro⟩
@@ -2623,7 +2614,8 @@ run_cmd do
     unless missing.isNone == expected do
       throwError "domain proof regression for {name}: {missing}"
   for (name, expected) in #[(``usedNonzero, true), (``unrelatedNonzero, false),
-      (``usedRadicand, true), (``wrongRadicand, false)] do
+      (``usedRadicand, true), (``wrongRadicand, false),
+      (``nestedOffset, true), (``possibleCancellation, false)] do
     let .thmInfo t ← getConstInfo name | throwError "missing scalar fixture {name}"
     let env ← getEnv
     let missing ← liftTermElabM <| missingBound #[] t.type
