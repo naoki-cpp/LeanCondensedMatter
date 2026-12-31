@@ -324,6 +324,7 @@ theorem ContinuousLinearMap.hasDerivAt_det {H : Type*} [NormedAddCommGroup H]
   have hentry (i j) : HasDerivAt (fun s => M s i j) (N i j) t := by
     let T := ((b.coord i).toContinuousLinearMap.comp
       (ContinuousLinearMap.apply ℂ H (b j))).restrictScalars ℝ
+    simp only [M, N, LinearMap.toMatrix_apply]
     exact T.hasFDerivAt.comp_hasDerivAt t (hd.mul_const G)
   have h := (Matrix.hasDerivAt_det_of_eq_one ht hentry).mul_const
     (LinearMap.det (F t : H →ₗ[ℂ] H))
