@@ -178,21 +178,6 @@ private theorem ioiValueNe (x : Set.Ioi (0 : ℝ)) : (x : ℝ) ≠ 0 := x.2.ne'
 private theorem castPos {n : ℕ} (h : n ≠ 0) : 0 < (n : ℝ) :=
   Nat.cast_pos.mpr (Nat.pos_of_ne_zero h)
 
-private theorem remainingCastNonneg {m n : ℕ} (h : n ≤ m) : 0 ≤ (m : ℝ) - n :=
-  sub_nonneg.mpr (Nat.cast_le.mpr h)
-
-private theorem sqGapNonneg {m E : ℝ} (h : |m| ≤ E) : 0 ≤ E ^ 2 - m ^ 2 :=
-  sub_nonneg.mpr (sq_le_sq.mpr (h.trans (le_abs_self _)))
-
-private theorem sqGapStrict {u v : ℝ} (h : |v| < |u|) : 0 ≤ u ^ 2 - v ^ 2 :=
-  sub_nonneg.mpr (sq_lt_sq.mpr h).le
-
-private theorem sqGapAbove {m E : ℝ} (h : |m| < E) : 0 ≤ E ^ 2 - m ^ 2 :=
-  sqGapNonneg h.le
-
-private theorem sqGapOrdered {u v : ℝ} (hv : 0 ≤ v) (h : v < u) : 0 ≤ u ^ 2 - v ^ 2 :=
-  sub_nonneg.mpr ((sq_le_sq₀ hv (hv.trans h.le)).mpr h.le)
-
 open MeasureTheory in
 private theorem sqMass {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     {μ : Measure α} {f : α → E} (hf : MemLp f 2 μ) :
@@ -401,7 +386,8 @@ private def nonzeroHeadRules (α x : Expr) : Array Name :=
 
 -- Each unresolved premise is checked recursively, and the final term must pass the kernel.
 private def arithmeticRules (target : Expr) : Array Name := Id.run do
-  if target.isAppOfArity `Or 2 && target.getAppArgs.all (·.isAppOfArity `Ne 3) then
+  if target.isAppOfArity `Or 2 && target.getAppArgs.all (fun p =>
+      p.isAppOfArity `Ne 3 || p.isAppOfArity `LE.le 4) then
     return #[``Or.inr, ``Or.inl]
   if target.isAppOf `Dvd.dvd then return #[``evenDvd]
   -- A weak sign on both summands suffices for a weak bound. Strictness
@@ -414,22 +400,24 @@ private def arithmeticRules (target : Expr) : Array Name := Id.run do
   if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
     let x := target.appArg!
     return match x.getAppFn.constName with
-      | `HSub.hSub => if x.appFn!.appArg!.isAppOf `Nat.cast then #[``remainingCastNonneg, `le_of_lt]
-        else #[``sqGapStrict, ``sqGapOrdered, ``sqGapNonneg, ``sqGapAbove, `le_of_lt]
+      | `HSub.hSub => #[``sub_nonneg, `le_of_lt]
+      | `Nat.cast => #[``Nat.cast_le, `le_refl, `le_of_lt]
+      | `abs => #[`abs_nonneg, `le_of_lt, ``abs_le_abs_of_nonneg, ``le_abs]
       | `Max.max => #[`le_max_left, `le_max_right, `le_of_lt]
       | `HDiv.hDiv => #[`div_nonneg, `le_of_lt]
       | `MeasureTheory.integral => #[``sqIntegralNonneg, `MeasureTheory.integral_nonneg]
       | `HMul.hMul => #[`mul_nonneg, `le_of_lt]
       | `HAdd.hAdd => #[`add_nonneg, `le_of_lt]
-      | `HPow.hPow => #[`sq_nonneg, `pow_nonneg, `le_of_lt]
+      | `HPow.hPow => #[`sq_nonneg, ``sq_le_sq, `pow_nonneg, `le_of_lt]
       | `Norm.norm => #[`norm_nonneg]
       | `ContinuousLinearMap.IsHilbertSchmidt.normSq => #[`ContinuousLinearMap.IsHilbertSchmidt.normSq_nonneg]
       | `ContinuousLinearMap.IsTraceClass.traceNorm => #[`ContinuousLinearMap.IsTraceClass.traceNorm_nonneg]
-      | _ => #[`abs_nonneg, `le_of_lt]
+      | _ => #[`le_refl, `le_of_lt]
   if target.isAppOfArity `LT.lt 4 && target.getAppArgs[0]!.isConstOf `Real &&
       numeral? target.appFn!.appArg! == some 0 then
     return match target.appArg!.getAppFn.constName with
       | `Nat.cast => #[``castPos]
+      | `HSub.hSub => #[``sub_pos]
       | `HDiv.hDiv => #[`div_pos]
       | `HMul.hMul => #[`mul_pos]
       | `HAdd.hAdd => #[``add_pos_of_nonneg_of_pos, ``add_pos_of_pos_of_nonneg]
@@ -773,6 +761,13 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
   -- Try exact local evidence before unifying with potentially large terms.
   for decl in ← getLCtx do
     if decl.type == target then return ← accept decl.toExpr
+  -- Weaken local strict inequalities without starting a second recursive search.
+  if target.isAppOfArity `LE.le 4 && target.getAppArgs[0]!.isConstOf `Real then
+    let strict ← mkAppM ``LT.lt #[target.appFn!.appArg!, target.appArg!]
+    for decl in ← getLCtx do
+      unless decl.type.isAppOfArity `LT.lt 4 do continue
+      if ← withReducibleAndInstances <| isDefEq decl.type strict then
+        return ← accept (← mkAppM ``le_of_lt #[decl.toExpr])
   -- A value extracted from a dependent pair retains the subtype predicate,
   -- even if the pair itself was introduced under a different binder.
   if target.isAppOfArity `Ne 3 && target.appFn!.appArg!.isAppOf `Subtype.val then
@@ -2318,6 +2313,13 @@ private noncomputable def remaining (m n : ℕ) (_h : n ≤ m) :=
   Real.sqrt ((m : ℝ) - n)
 private noncomputable def beyond (m n : ℕ) (_h : m ≤ n) :=
   Real.sqrt ((m : ℝ) - n)
+private noncomputable def orderedRoot (x y : ℝ) (_h : y ≤ x) := Real.sqrt (x - y)
+private noncomputable def reversedRoot (x y : ℝ) (_h : x < y) := Real.sqrt (x - y)
+private noncomputable def strictLog (x y : ℝ) (_h : y < x) := Real.log (x - y)
+private noncomputable def weakLog (x y : ℝ) (_h : y ≤ x) := Real.log (x - y)
+private noncomputable def orderedSquares (x y : ℝ) (_hy : 0 ≤ y) (_h : y ≤ x) :=
+  Real.sqrt (x ^ 2 - y ^ 2)
+private noncomputable def signedSquares (x y : ℝ) (_h : y ≤ x) := Real.sqrt (x ^ 2 - y ^ 2)
 private noncomputable def gapRoot (u v x : ℝ) (_h : |v| < |u|) :=
   Real.sqrt (x ^ 2 + (u ^ 2 - v ^ 2))
 private noncomputable def wrongGapRoot (u v x : ℝ) (_h : |u| < |v|) :=
@@ -2511,6 +2513,8 @@ run_cmd do
       (``restrictedFamily, true), (``otherRestriction, false),
       (``remaining, true), (``beyond, false),
       (``matrixL2Guard, true), (``wrongMatrixL2Guard, false),
+      (``orderedRoot, true), (``reversedRoot, false), (``strictLog, true), (``weakLog, false),
+      (``orderedSquares, true), (``signedSquares, false),
       (``l2Guard, true), (``wrongL2Guard, false), (``gapRoot, true), (``wrongGapRoot, false),
       (``positiveCoordinate, true), (``wrongCoordinate, false), (``mappedLimit, true), (``mappedZero, false),
       (``cauchyDiv, true), (``otherCauchy, false),
