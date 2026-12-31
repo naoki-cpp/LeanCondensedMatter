@@ -218,32 +218,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTransverse_gap_eq_Gr
   push_cast
   ring
 
-/-- Along the radial x-axis the AR current consists of the transposed RA block
-in the zeroth harmonic and a traceless diagonal second harmonic. The latter
-does not contribute to either transverse component at any separation. -/
-theorem gaussianCrossed_inPlaneKernel_eq_transpose_add_quadrupole
-    (i j : Fin 2) (v m E η W hbar P r p : ℝ) [NeZero hbar] :
-    let R := finiteCutoffContinuumBornDysonRadialPauliData .retarded v m p E η W hbar P
-    let A := finiteCutoffContinuumBornDysonRadialPauliData .advanced v m p E η W hbar P
-    let c := InternalSpace.pauliSandwichInPlaneCoefficients R.1 A.1 (R.2 .z) (A.2 .z)
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel
-        (InternalSpace.inPlanePauliAxis i) j v m E η W hbar P r p =
-      (p : ℂ) * finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar P *
-        (polarFourierAngularKernel 0 (p * r / hbar) * Matrix.planarRotationBlock c j i +
-          polarFourierAngularKernel 2 (p * r / hbar) * (A.2 .x * R.2 .x) *
-            (!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ) i j) := by
-  intro R A c
-  have hswap : Matrix.planarRotationBlock
-      (InternalSpace.pauliSandwichInPlaneCoefficients A.1 R.1 (A.2 .z) (R.2 .z)) i j =
-      Matrix.planarRotationBlock c j i := by
-    rw [InternalSpace.pauliSandwichInPlane_swap]
-    rfl
-  rw [← hswap]
-  fin_cases i <;> fin_cases j <;>
-    simp [InternalSpace.inPlanePauliAxis,
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients, A, R] <;> ring
-
 /-- At coincident sites K₀(0) = 2π and K₂(0) = 0. The AR Fourier current with
 one disorder line is the transposed RA rung times the longitudinal dressing.
 The undivided identity also holds at zero disorder. -/
