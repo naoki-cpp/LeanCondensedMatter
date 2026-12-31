@@ -1012,6 +1012,47 @@ theorem berryCurvature_map_basis (e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) (k : 
   rw [hcomm, mul_smul_comm, ht, Complex.real_smul]
   exact mul_left_comm _ _ _
 
+private theorem chernIntegral_change_variables {L : Submodule ℤ (ℝ × ℝ)}
+    (e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ))
+    (Q : PeriodicBlochProjector (H := H) L)
+    (hcurv : ∀ k, Q.berryCurvature k (1, 0) (0, 1) =
+      e.toContinuousLinearMap.det * P.berryCurvature (e k) (1, 0) (0, 1))
+    (n : ℤ) (hn : Q.chernIntegral (Set.Icc (0, 0) (1, 1))
+      ((Q.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc) = (n : ℝ)) :
+    let F := e '' Set.Icc (0, 0) (1, 1)
+    let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F :=
+      (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact
+        (isCompact_Icc.image e.continuous)
+    ∃ n : ℤ, P.chernIntegral F hi = (n : ℝ) := by
+  intro F hi
+  haveI : Measure.IsAddHaarMeasure volume (G := ℝ × ℝ) :=
+    Measure.prod.instIsAddHaarMeasure _ _
+  have hw (a : ℝ) : IntegrableOn (fun x => a • P.berryCurvature (e x) (1, 0) (0, 1))
+      (Set.Icc (0, 0) (1, 1)) :=
+    (continuous_const.smul ((P.continuous_berryCurvature (1, 0) (0, 1)).comp
+      e.continuous)).continuousOn.integrableOn_compact isCompact_Icc
+  have _habs := hw |e.toContinuousLinearMap.det|
+  have _hdet := hw e.toContinuousLinearMap.det
+  have _hneg := hw (-e.toContinuousLinearMap.det)
+  have _hq : IntegrableOn (fun x => Q.berryCurvature x (1, 0) (0, 1))
+      (Set.Icc (0, 0) (1, 1)) :=
+    (Q.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
+  have hj := integral_image_eq_integral_abs_det_fderiv_smul volume
+    (f := ⇑e) (f' := fun _ => e.toContinuousLinearMap)
+    (measurableSet_Icc (a := ((0, 0) : ℝ × ℝ)) (b := (1, 1)))
+    (fun _ _ => e.toContinuousLinearMap.hasFDerivAt.hasFDerivWithinAt)
+    e.injective.injOn (fun k => P.berryCurvature k (1, 0) (0, 1))
+  unfold chernIntegral at hn ⊢
+  unfold F
+  rw [hj]
+  simp only [hcurv, smul_eq_mul] at hn ⊢
+  rcases le_total 0 e.toContinuousLinearMap.det with h | h
+  · exact ⟨n, by rwa [abs_of_nonneg h]⟩
+  · refine ⟨-n, ?_⟩
+    simp only [abs_of_nonpos h, neg_mul, integral_neg, neg_neg, Int.cast_neg]
+    rw [← hn]
+    ring
+
 /-- The sign in an oriented pullback is canceled by choosing the
 corresponding signed integer. No covolume factor remains. -/
 theorem exists_int_chernIntegral_parallelogram
@@ -1044,33 +1085,7 @@ theorem exists_int_chernIntegral_parallelogram
     apply Complex.ofReal_injective
     rw [Q.coe_berryCurvature, P.coe_berryCurvature, hd, hd]
   obtain ⟨n, hn⟩ := Q.exists_int_chernIntegral_unitSquare hx hy
-  haveI : Measure.IsAddHaarMeasure volume (G := ℝ × ℝ) :=
-    Measure.prod.instIsAddHaarMeasure _ _
-  have hw (a : ℝ) : IntegrableOn (fun x => a • P.berryCurvature (e x) (1, 0) (0, 1))
-      (Set.Icc (0, 0) (1, 1)) :=
-    (continuous_const.smul ((P.continuous_berryCurvature (1, 0) (0, 1)).comp
-      e.continuous)).continuousOn.integrableOn_compact isCompact_Icc
-  have _habs := hw |e.toContinuousLinearMap.det|
-  have _hdet := hw e.toContinuousLinearMap.det
-  have _hneg := hw (-e.toContinuousLinearMap.det)
-  have _hq : IntegrableOn (fun x => Q.berryCurvature x (1, 0) (0, 1))
-      (Set.Icc (0, 0) (1, 1)) :=
-    (Q.continuous_berryCurvature _ _).continuousOn.integrableOn_compact isCompact_Icc
-  have hj := integral_image_eq_integral_abs_det_fderiv_smul volume
-    (f := ⇑e) (f' := fun _ => e.toContinuousLinearMap)
-    (measurableSet_Icc (a := ((0, 0) : ℝ × ℝ)) (b := (1, 1)))
-    (fun _ _ => e.toContinuousLinearMap.hasFDerivAt.hasFDerivWithinAt)
-    e.injective.injOn (fun k => P.berryCurvature k (1, 0) (0, 1))
-  unfold chernIntegral at hn ⊢
-  unfold F
-  rw [hj]
-  simp only [hcurv, smul_eq_mul] at hn ⊢
-  rcases le_total 0 e.toContinuousLinearMap.det with h | h
-  · exact ⟨n, by rwa [abs_of_nonneg h]⟩
-  · refine ⟨-n, ?_⟩
-    simp only [abs_of_nonpos h, neg_mul, integral_neg, neg_neg, Int.cast_neg]
-    rw [← hn]
-    ring
+  exact P.chernIntegral_change_variables e Q hcurv n hn
 
 end ChernIntegral
 
