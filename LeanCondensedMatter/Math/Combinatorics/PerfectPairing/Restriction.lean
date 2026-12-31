@@ -116,6 +116,15 @@ theorem PairingOn.restrictAlongEquiv_change_coordinates
   rw [PairingOn.transport_trans, Equiv.symm_trans, Equiv.symm_symm,
     Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.trans_refl]
 
+/-- A pairing is determined by its partners in the coordinates of each summand. -/
+theorem PairingOn.sigmaCongrRight_transport_eq {α ι : Type*} {β : ι → Type*}
+    (F : ∀ i, PairingOn (β i)) (e : α ≃ Σ i, β i) (P : PairingOn α)
+    (h : ∀ i x, e.symm ⟨i, (F i).val x⟩ = P.val (e.symm ⟨i, x⟩)) :
+    (PairingOn.sigmaCongrRight F).transport e = P := by
+  refine Subtype.ext (Equiv.ext fun a => ?_)
+  obtain ⟨⟨i, x⟩, rfl⟩ := e.symm.surjective a
+  exact (PairingOn.sigmaCongrRight_transport_partner F e i x).trans (h i x)
+
 /-- Independent local pairings correspond to ambient pairings whose partners
 have the same fiber index. The inverse restricts along the given leg coordinates. -/
 noncomputable def PairingOn.sigmaFiberEquiv {α ι : Type*} {β : ι → Type*}
@@ -130,13 +139,8 @@ noncomputable def PairingOn.sigmaFiberEquiv {α ι : Type*} {β : ι → Type*}
     P.1.restrictAlongEquiv (fun x => (e x).1 = i) (fun x => by rw [P.2 x]) (fiber i)
   have right : Function.RightInverse split assemble := by
     intro P
-    apply Subtype.ext
-    apply Subtype.ext
-    apply Equiv.ext
-    intro a
-    obtain ⟨⟨i, x⟩, rfl⟩ := e.symm.surjective a
-    exact (PairingOn.sigmaCongrRight_transport_partner (split P) e i x).trans
-      (P.1.restrictAlongEquiv_partner_symm_val _ (fun y => by rw [P.2 y]) (fiber i) x)
+    refine Subtype.ext (PairingOn.sigmaCongrRight_transport_eq (split P) e P.1 fun i x => ?_)
+    exact P.1.restrictAlongEquiv_partner_symm_val _ (fun y => by rw [P.2 y]) (fiber i) x
   refine ⟨assemble, split, fun F => ?_, right⟩
   exact PairingOn.sigmaCongrRight_injective ((PairingOn.transportEquiv e).injective
     (congrArg Subtype.val (right (assemble F))))
