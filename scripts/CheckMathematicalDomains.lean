@@ -977,6 +977,12 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     order := order.push `localWitness
     if !proofs.isEmpty then order := order.push `witness
   order := order ++ indexed
+  if isRoot && lambda then order := order.push `continuousIntegral
+  if (interval || target.isAppOf `MeasureTheory.Integrable) &&
+      (target.find? (·.isAppOf `Finset.sum)).isSome then order := order.push `integralSum
+  if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
+    order := order.push `normNum
+  order := order ++ basic ++ #[`instanceProof] ++ rules ++ referenced
   -- Expose one named scalar definition at a time. The recursive search
   -- uses the same hypotheses and decreasing fuel as for arithmetic rules.
   if indexed.isEmpty && target.isAppOfArity `Ne 3 && numeral? target.appArg! == some 0 &&
@@ -984,12 +990,6 @@ private partial def evidence (target : Expr) (lemmas : Array Name) (fuel : Nat) 
     if let some idx := bound.bind env.const2ModIdx.get? then
       if env.header.moduleNames[idx.toNat]!.getRoot == `LeanCondensedMatter then
         order := order.push `unfoldScalar
-  if isRoot && lambda then order := order.push `continuousIntegral
-  if (interval || target.isAppOf `MeasureTheory.Integrable) &&
-      (target.find? (·.isAppOf `Finset.sum)).isSome then order := order.push `integralSum
-  if target.isAppOfArity `Ne 3 && (numeral? target.appFn!.appArg!).isSome then
-    order := order.push `normNum
-  order := order ++ basic ++ #[`instanceProof] ++ rules ++ referenced
   if (target.isAppOfArity `LE.le 4 || target.isAppOfArity `LT.lt 4) && ty.isConstOf `Real &&
       (numeral? target.appArg!).isSome then order := order.push `positivity
   else if isRoot then
