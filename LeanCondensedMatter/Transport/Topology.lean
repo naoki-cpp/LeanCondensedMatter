@@ -15,7 +15,9 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+import Mathlib.Tactic.Module
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -975,6 +977,85 @@ theorem exists_int_chernIntegral_unitSquare
     hU (hU.differentiable (by simp)).star (fun x => (hu x).2.1)
     (fun x => (hu x).1) (fun _ => rfl) (fun x => (hu x).2.2) hx hy
 
+/-- The two coordinate derivatives transform the commutator by the
+signed determinant, including for a reversed orientation. -/
+theorem berryCurvature_map_basis (e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) (k : ℝ × ℝ) :
+    P.berryCurvature k (e (1, 0)) (e (0, 1)) =
+      e.toContinuousLinearMap.det * P.berryCurvature k (1, 0) (0, 1) := by
+  let u := e (1, 0)
+  let v := e (0, 1)
+  have hdet : e.toContinuousLinearMap.det = u.1 * v.2 - v.1 * u.2 := by
+    change LinearMap.det e.toLinearEquiv.toLinearMap = _
+    rw [← LinearMap.det_toMatrix (Module.Basis.finTwoProd ℝ), Matrix.det_fin_two]
+    simp [LinearMap.toMatrix_apply, Module.Basis.coe_finTwoProd_repr, u, v]
+  have _hp := P.smooth.differentiable (by simp) k
+  let D := P.directionalDerivative k
+  have he (w : ℝ × ℝ) : D w = w.1 • D (1, 0) + w.2 • D (0, 1) := by
+    have hw : w = w.1 • ((1, 0) : ℝ × ℝ) + w.2 • ((0, 1) : ℝ × ℝ) := by
+      ext <;> simp
+    change fderiv ℝ P.projector k w = _
+    conv_lhs => rw [hw, map_add, map_smul, map_smul]
+    rfl
+  have hcomm : D u * D v - D v * D u = e.toContinuousLinearMap.det •
+      (D (1, 0) * D (0, 1) - D (0, 1) * D (1, 0)) := by
+    rw [hdet, he u, he v]
+    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_smul]
+    module
+  apply Complex.ofReal_injective
+  rw [Complex.ofReal_mul, coe_berryCurvature, coe_berryCurvature]
+  unfold BerryGeometry.projectorCurvatureComplex
+  rw [hcomm, mul_smul_comm, map_smul_of_tower, Complex.real_smul]
+  ring
+
+/-- The sign in an oriented pullback is canceled by choosing the
+corresponding signed integer. No covolume factor remains. -/
+theorem exists_int_chernIntegral_parallelogram
+    (e : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ))
+    (hx : e (1, 0) ∈ Lstar) (hy : e (0, 1) ∈ Lstar) :
+    let F := e '' Set.Icc (0, 0) (1, 1)
+    let hi : IntegrableOn (fun k => P.berryCurvature k (1, 0) (0, 1)) F :=
+      (P.continuous_berryCurvature _ _).continuousOn.integrableOn_compact
+        (isCompact_Icc.image e.continuous)
+    ∃ n : ℤ, P.chernIntegral F hi = (n : ℝ) := by
+  intro F hi
+  let L := Lstar.comap (e.toLinearEquiv.toLinearMap.restrictScalars ℤ)
+  let Q : PeriodicBlochProjector (H := H) L :=
+    { projector := fun k => P.projector (e k)
+      isStarProjection := fun k => P.isStarProjection (e k)
+      periodic := by
+        intro g k
+        change P.projector (e ((g : ℝ × ℝ) + k)) = _
+        rw [map_add]
+        exact P.periodic ⟨e g, g.property⟩ (e k)
+      smooth := P.smooth.comp e.toContinuousLinearMap.contDiff }
+  have hcurv (k : ℝ × ℝ) : Q.berryCurvature k (1, 0) (0, 1) =
+      e.toContinuousLinearMap.det * P.berryCurvature (e k) (1, 0) (0, 1) := by
+    have hp := P.smooth.differentiable (by simp) (e k)
+    have _hq := Q.smooth.differentiable (by simp) k
+    have hd (w : ℝ × ℝ) : Q.directionalDerivative k w =
+        P.directionalDerivative (e k) (e w) :=
+      DFunLike.congr_fun (hp.hasFDerivAt.comp k e.toContinuousLinearMap.hasFDerivAt).fderiv w
+    rw [← P.berryCurvature_map_basis e]
+    apply Complex.ofReal_injective
+    rw [Q.coe_berryCurvature, P.coe_berryCurvature, hd, hd]
+    rfl
+  obtain ⟨n, hn⟩ := Q.exists_int_chernIntegral_unitSquare hx hy
+  have hj := integral_image_eq_integral_abs_det_fderiv_smul volume
+    (f := ⇑e) (f' := fun _ => e.toContinuousLinearMap)
+    (measurableSet_Icc (a := ((0, 0) : ℝ × ℝ)) (b := (1, 1)))
+    (fun _ _ => e.toContinuousLinearMap.hasFDerivAt.hasFDerivWithinAt)
+    e.injective.injOn (fun k => P.berryCurvature k (1, 0) (0, 1))
+  unfold chernIntegral at hn ⊢
+  unfold F
+  rw [hj]
+  simp only [hcurv, smul_eq_mul] at hn ⊢
+  rcases le_total 0 e.toContinuousLinearMap.det with h | h
+  · exact ⟨n, by rwa [abs_of_nonneg h]⟩
+  · refine ⟨-n, ?_⟩
+    simp only [abs_of_nonpos h, neg_mul, integral_neg, neg_neg, Int.cast_neg]
+    rw [← hn]
+    ring
+
 end ChernIntegral
 
 end PeriodicBlochProjector
@@ -1088,6 +1169,26 @@ theorem interbandHallIntegral_eq_chernIntegral
   simp only [interbandHallWeight_eq_neg_berryCurvature,
     MeasureTheory.integral_neg, PeriodicBlochProjector.chernIntegral, planckConstantFromReduced]
   field_simp [Real.pi_ne_zero, hhbar.ne']
+
+/-- Quantization of the clean interband expression on a reciprocal
+parallelogram. Both equalities use the same integer. -/
+theorem exists_int_interbandHallIntegral
+    {L : Submodule ℤ (ℝ × ℝ)} (B : GappedBlochSystem (H := H) L)
+    (b : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ))
+    (hx : b (1, 0) ∈ L) (hy : b (0, 1) ∈ L)
+    (e hbar : ℝ) (hhbar : 0 < hbar) :
+    let F := b '' Set.Icc (0, 0) (1, 1)
+    let hi : MeasureTheory.IntegrableOn
+        (fun k => B.occupiedProjector.berryCurvature k (1, 0) (0, 1)) F :=
+      (B.occupiedProjector.continuous_berryCurvature _ _).continuousOn.integrableOn_compact
+        (isCompact_Icc.image b.continuous)
+    ∃ n : ℤ, B.occupiedProjector.chernIntegral F hi = (n : ℝ) ∧
+      (e ^ 2 / hbar) * (∫ k in F, B.interbandHallWeight k (1, 0) (0, 1)) /
+        (2 * Real.pi) ^ 2 = (e ^ 2 / planckConstantFromReduced hbar) * (n : ℝ) := by
+  intro F hi
+  obtain ⟨n, hn⟩ := B.occupiedProjector.exists_int_chernIntegral_parallelogram b hx hy
+  refine ⟨n, hn, ?_⟩
+  rw [B.interbandHallIntegral_eq_chernIntegral F e hbar hhbar hi, hn]
 
 end GappedBlochSystem
 
