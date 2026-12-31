@@ -184,6 +184,8 @@ theorem finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessia
             (finiteCutoffContinuumBornDysonDenominator
               side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
   intro hc hk hi hd
+  have _hd₁ := (radialGreenGenerator_hasDerivAt _ hbar pMax hc radius).differentiableAt
+  have _hd₂ := (radialGreenGenerator_hasDerivAt_deriv _ hbar pMax hc radius).differentiableAt
   simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   exact radialGreenGenerator_tracelessHessian _ hbar pMax hc radius

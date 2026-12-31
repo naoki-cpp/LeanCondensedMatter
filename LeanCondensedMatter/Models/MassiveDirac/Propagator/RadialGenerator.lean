@@ -91,13 +91,20 @@ theorem radialGreenGenerator_tracelessHessian [NeZero hbar] (radius : ℝ) :
       (continuous_polarFourierAngularKernel 2).comp (by fun_prop)
     have _hi := (((Complex.continuous_ofReal.pow 3).mul hk).mul hf).intervalIntegrable
       (μ := volume) 0 P
+    have _hd₁ := (radialGreenGenerator_hasDerivAt f hbar P hf radius).differentiableAt
     have _hd := (radialGreenGenerator_hasDerivAt_deriv f hbar P hf radius).differentiableAt
     (hbar : ℂ) ^ 2 *
       ((radius : ℂ) * deriv (deriv (radialGreenGenerator f hbar P hf)) radius -
         deriv (radialGreenGenerator f hbar P hf) radius) =
       -(radius : ℂ) * (momentumMeasurePrefactor hbar : ℂ) *
         ∫ p in (0 : ℝ)..P, (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar) * f p := by
-  intro hk hi hd
+  intro hk hi hd₁ hd
+  have _hfirst := ((hasDerivAt_integral_polarFourierZerothAngularKernel _
+    (Complex.continuous_ofReal.mul hf) P hbar radius).const_mul
+      (momentumMeasurePrefactor hbar : ℂ)).differentiableAt
+  have _hsecond := (hasDerivAt_deriv_prefactor_integral_polarFourierZerothAngularKernel _
+    (Complex.continuous_ofReal.mul hf) (momentumMeasurePrefactor hbar : ℂ)
+      P hbar radius).differentiableAt
   have _hi₀ (r : ℝ) := radialGreen_integrable f hbar P hf r
   have _hi₂ := (((Complex.continuous_ofReal.pow 2).mul hk).mul
     (Complex.continuous_ofReal.mul hf)).intervalIntegrable (μ := volume) 0 P
