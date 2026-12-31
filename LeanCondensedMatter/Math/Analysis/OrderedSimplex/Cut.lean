@@ -86,7 +86,7 @@ private theorem measurable_aboveCutCount {n : ℕ} (c : ℝ) :
     (measurableSet_lt measurable_const (continuous_apply i).measurable)
     measurable_const measurable_const
 
-private theorem measurableLocallyBounded_mask {n : ℕ} {f : (Fin n → ℝ) → ℂ}
+theorem measurableLocallyBounded_mask {n : ℕ} {f : (Fin n → ℝ) → ℂ}
     (hf : MeasurableLocallyBounded f) {p : (Fin n → ℝ) → Prop} [DecidablePred p]
     (hs : MeasurableSet {σ | p σ}) :
     MeasurableLocallyBounded (fun σ => if p σ then f σ else 0) := by

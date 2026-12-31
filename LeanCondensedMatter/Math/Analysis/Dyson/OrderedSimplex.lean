@@ -94,12 +94,12 @@ private theorem integral_map_shifted_coeff_succ (V : ℝ → A) (hV : Continuous
 product on the left by the translated Dyson coefficient. -/
 theorem orderedSimplexBlockIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
     (L : A →L[ℂ] ℂ) (n k : ℕ) (hk : k ≤ n) (c β : ℝ)
-    (lower : (r : ℕ) → ((Fin r → ℝ) → ℂ) → ℂ) (P : List A → A) (D : A)
+    (lower : (r : ℕ) → ((Fin r → ℝ) → ℂ) → ℂ) (P : List A → List ℝ → A) (D : A)
     (h : ∀ M : A →L[ℂ] ℂ, lower (n - k)
-      (fun σ => M (P (List.ofFn (fun i => -V (σ i))))) = M D) :
+      (fun σ => M (P (List.ofFn (fun i => -V (σ i))) (List.ofFn σ))) = M D) :
     orderedSimplexBlockIntegral lower n k c β (fun σ =>
       let xs := List.ofFn (fun i => -V (σ i))
-      L ((xs.take k).prod * P (xs.drop k))) =
+      L ((xs.take k).prod * P (xs.drop k) ((List.ofFn σ).drop k))) =
       L (coeff (fun s => V (c + s)) k (β - c) * D) := by
   induction k generalizing n L β with
   | zero => simpa [orderedSimplexBlockIntegral] using h L
@@ -110,7 +110,8 @@ theorem orderedSimplexBlockIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
       have boundary (t : ℝ) :
           orderedSimplexBlockIntegral lower n k c t (fun rest =>
             let xs := List.ofFn (fun i => -V ((Fin.cons t rest : Fin (n + 1) → ℝ) i))
-            L ((xs.take (k + 1)).prod * P (xs.drop (k + 1)))) =
+            L ((xs.take (k + 1)).prod *
+              P (xs.drop (k + 1)) ((List.ofFn (Fin.cons t rest : Fin (n + 1) → ℝ)).drop (k + 1)))) =
           L ((-V t) * (coeff (fun s => V (c + s)) k (t - c) * D)) := by
         let M := L.comp ((ContinuousLinearMap.mul ℂ A) (-V t))
         simpa [M, List.ofFn_succ, Fin.cons_zero, Fin.cons_succ, mul_assoc,
@@ -139,7 +140,7 @@ theorem orderedSimplexCutIntegral_map_prod (V : ℝ → A) (hV : Continuous V)
   have h (F : A →L[ℂ] ℂ) := orderedSimplexIntegral_map_prod V hV (F.comp M) (n - k) c
   simpa only [orderedSimplexCutIntegral, mul_assoc] using
     orderedSimplexBlockIntegral_map_prod V hV L n k hk c β
-      (fun r => orderedSimplexIntegral r c) (fun xs => B * xs.prod) (B * coeff V (n - k) c) h
+      (fun r => orderedSimplexIntegral r c) (fun xs _ => B * xs.prod) (B * coeff V (n - k) c) h
 
 /-- A sector for two fixed insertion times factors into three interval
 Dyson coefficients in the original operator order. Each interval has its
@@ -157,7 +158,7 @@ theorem orderedSimplexTwoCutIntegral_map_prod (V : ℝ → A) (hV : Continuous V
   simpa only [orderedSimplexTwoCutIntegral, List.drop_drop, mul_assoc] using
     orderedSimplexBlockIntegral_map_prod V hV L n k (by omega) d β
       (fun r => orderedSimplexCutIntegral r m c d)
-      (fun xs => B * ((xs.take m).prod * C * (xs.drop m).prod))
+      (fun xs _ => B * ((xs.take m).prod * C * (xs.drop m).prod))
       (B * (coeff (fun s => V (c + s)) m (d - c) * C * coeff V (n - k - m) c)) h
 
 end
