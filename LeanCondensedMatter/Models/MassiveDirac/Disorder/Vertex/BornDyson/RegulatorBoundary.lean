@@ -126,18 +126,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_b
   have hX := (hER.mul hEA).sub (hMR.mul hMA)
   have hY := ((hEA.mul hMR).sub (hER.mul hMA)).const_mul Complex.I
   fin_cases i <;> fin_cases j
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hX
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hY.neg
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hY
-  · simpa [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
-      finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-      Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients] using hX
+  · exact hX
+  · exact hY.neg
+  · exact hY
+  · exact hX
 
 /-- Fixed-`p` zero-broadening boundary of normalized output/input current-rung entry `(i,j)`.
 Extend by zero at poles. Only regular radii enter the boundary limit. -/

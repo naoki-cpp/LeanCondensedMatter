@@ -325,50 +325,28 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
   rw [tendsto_pi_nhds]
   intro output
   let n0 : ℂ := ![(probeEnergy ^ 2 - m ^ 2 : ℝ), 0] output
-  have hE (side : SpectralSide) :
-      Tendsto
-        (fun disorderStrength : ℝ =>
-          finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-            side v m probeEnergy disorderStrength hbar pMax)
-        l (nhds (probeEnergy : ℂ)) := by
-    have hcont : ContinuousAt
-        (fun disorderStrength : ℝ =>
-          finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-            side v m probeEnergy disorderStrength hbar pMax) 0 := by
-      unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
-      fun_prop
-    convert hcont.tendsto.mono_left hl using 1
-    simp [finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary]
-  have hM (side : SpectralSide) :
-      Tendsto
-        (fun disorderStrength : ℝ =>
-          finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-            side v m probeEnergy disorderStrength hbar pMax)
-        l (nhds (m : ℂ)) := by
-    have hcont : ContinuousAt
-        (fun disorderStrength : ℝ =>
-          finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-            side v m probeEnergy disorderStrength hbar pMax) 0 := by
-      unfold finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
-      fun_prop
-    convert hcont.tendsto.mono_left hl using 1
-    simp [finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary]
-  have hX := (hE .retarded).mul (hE .advanced) |>.sub ((hM .retarded).mul (hM .advanced))
-  have hY := (((hE .advanced).mul (hM .retarded)).sub
-    ((hE .retarded).mul (hM .advanced))).const_mul Complex.I
+  -- Only the shell integral is singular. The full numerator is continuous at W = 0.
   have hnum' :
       Tendsto
         (fun disorderStrength : ℝ =>
           finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
             output 0 v m probeEnergy disorderStrength hbar pMax)
         l (nhds n0) := by
-    fin_cases output
-    · simpa [n0,
-        finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients, pow_two] using hX
-    · simpa [n0,
-        finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
-        Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients, pow_two] using hY
+    have hc : ContinuousAt (fun W : ℝ =>
+        finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
+          output 0 v m probeEnergy W hbar pMax) 0 := by
+      fin_cases output <;>
+        simp only [finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
+          Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients,
+          Matrix.cons_val_zero, Matrix.cons_val_one,
+          finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
+          finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] <;> fun_prop
+    convert hc.tendsto.mono_left hl using 1
+    fin_cases output <;>
+      simp [n0, finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary,
+        Matrix.planarRotationBlock, InternalSpace.pauliSandwichInPlaneCoefficients,
+        finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary,
+        finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary, pow_two]
   have hclosed := hnum'.mul hkernel.ofReal
   have htarget :
       n0 * ((((2 * Real.pi * (probeEnergy ^ 2 + m ^ 2))⁻¹ * Real.pi : ℝ) : ℂ)) =
