@@ -187,7 +187,7 @@ theorem quadratic_mass_relative_hall {a b : ℝ} (hab : a < b)
     simp only [sub_pos, sub_neg]
     exact or_iff_left (fun h => (not_lt_of_ge hab.le) (h.2.trans h.1))
   unfold σ
-  rw [relative_hall_of_mass_sign e hbar (M z) hhbar hm, hneg]
+  simp only [relative_hall_of_mass_sign e hbar (M z) hhbar hm, hneg]
 
 /-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where
