@@ -182,7 +182,7 @@ theorem inf_eq_iff_support_of_sum_Iic {α R : Type*} [SemilatticeInf α]
   classical
   constructor
   · intro h x
-    refine wellFounded_lt.induction x ?_
+    refine wellFounded_lt.induction (C := fun b => ¬ b ≤ a → f b = 0) x ?_
     intro b ih hb
     have hlt : b ⊓ a < b := lt_of_le_not_ge inf_le_left fun e => hb (e.trans inf_le_right)
     have he : (∑ y ∈ Iic (b ⊓ a), f y) = ∑ y ∈ Iio b, f y := by
