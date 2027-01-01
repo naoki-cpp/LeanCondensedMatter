@@ -94,7 +94,7 @@ theorem BinaryShuffle.card_eq_choose (m n : ℕ) :
     Fintype.card (BinaryShuffle m n) = Nat.choose (m + n) m := by
   apply mul_right_cancel₀ (mul_ne_zero (Nat.factorial_ne_zero m) (Nat.factorial_ne_zero n))
   have h := ShuffleTo.card_mul_prod_factorial (size := fun b : Bool => if b then n else m)
-    (n := m + n) (by simp [Fintype.sum_bool, Nat.add_comm])
+    (n := m + n) (by simp [Nat.add_comm])
   rw [← mul_assoc (Nat.choose _ _)]
   trans (m + n).factorial
   · simpa [BinaryShuffle, Fintype.prod_bool, Nat.mul_comm] using h
