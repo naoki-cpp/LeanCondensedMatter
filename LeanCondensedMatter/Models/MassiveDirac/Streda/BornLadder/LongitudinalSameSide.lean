@@ -129,7 +129,7 @@ zero-broadening boundary along positive broadening. -/
 theorem tendsto_sameSideEndpoint
     (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hdenMax : finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       side v m pMax probeEnergy disorderStrength hbar pMax ≠ 0) :
@@ -141,7 +141,7 @@ theorem tendsto_sameSideEndpoint
         side v m probeEnergy disorderStrength hbar pMax)) := by
   exact (continuousAt_simplePoleFinitePart _ _ hdenMax).tendsto.comp
     (tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
-      side v m pMax probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff)
+      side v m pMax probeEnergy disorderStrength hbar pMax hmetal hcutoff)
 
 private theorem continuousAt_sameSideBoundary_zero
     (side : SpectralSide) (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]

@@ -38,7 +38,7 @@ namespace FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
 endpoint and is the antisymmetric projection of the conductivity tensor. -/
 theorem tendsto_hallComponent
     (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
+    (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -48,11 +48,12 @@ theorem tendsto_hallComponent
       (nhds
         (((-2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
           (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hresponse :=
     tendsto_orderedXY_momentumIntegral
-      e v m probeEnergy hbar pMax hvelocity hmetal hcutoff
+      e v m probeEnergy hbar pMax hmetal hcutoff
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]

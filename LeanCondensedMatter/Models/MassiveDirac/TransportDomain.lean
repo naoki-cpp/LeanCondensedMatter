@@ -41,14 +41,21 @@ structure FixedCutoffMetallicBornRegime where
   /-- The cutoff contains the metallic shell. -/
   cutoff_shell : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * (pMax : ℝ) ^ 2
 
+/-- Both factors are nonzero when their squared product exceeds a positive value. -/
+theorem ne_zero_of_pos_lt_sq_mul_sq {v P a : ℝ} (ha : 0 < a)
+    (h : a < v ^ 2 * P ^ 2) : v ≠ 0 ∧ P ≠ 0 := by
+  have hp := ha.trans h
+  constructor
+  · rintro rfl
+    simp at hp
+  · rintro rfl
+    simp at hp
+
 /-- A metallic shell strictly inside the radial cutoff forces nonzero velocity. -/
 theorem velocity_ne_zero_of_cutoff {v m E P : ℝ} (hmetal : |m| < E)
-    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) : v ≠ 0 := by
-  have h : 0 < v ^ 2 * P ^ 2 :=
-    (sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self E)))).trans hcut
-  intro hv
-  rw [hv, zero_pow (by decide : 2 ≠ 0), zero_mul] at h
-  exact (lt_irrefl _ h)
+    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) : v ≠ 0 :=
+  (ne_zero_of_pos_lt_sq_mul_sq
+    (sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self E)))) hcut).1
 
 instance (r : FixedCutoffMetallicBornRegime) : NeZero r.v :=
   ⟨velocity_ne_zero_of_cutoff r.metallic r.cutoff_shell⟩

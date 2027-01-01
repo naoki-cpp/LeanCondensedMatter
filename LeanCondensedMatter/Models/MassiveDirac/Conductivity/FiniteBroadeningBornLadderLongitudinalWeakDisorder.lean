@@ -31,7 +31,7 @@ namespace FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 the finite Drude coefficient. -/
 theorem tendsto_disorder_mul_conductivity
     (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
+    (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -42,11 +42,12 @@ theorem tendsto_disorder_mul_conductivity
       (nhds
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))) := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hmomentum :=
     tendsto_disorder_mul_momentum_integral
-      e v m probeEnergy hbar pMax hvelocity hmetal hcutoff
+      e v m probeEnergy hbar pMax hmetal hcutoff
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
@@ -74,10 +75,11 @@ theorem tendsto_disorder_mul_conductivity
 benchmark evaluated at any positive reference disorder strength. -/
 theorem tendsto_disorder_mul_conductivity_born_rta
     (e v m probeEnergy hbar pMax referenceDisorderStrength : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
+    (hhbar : 0 < hbar)
     (hdisorder : 0 < referenceDisorderStrength)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
+    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) =>
         (W.1 : ℂ) *
@@ -90,11 +92,12 @@ theorem tendsto_disorder_mul_conductivity_born_rta
             (continuumBornUpperBandPositiveTransportLifetime
               v m probeEnergy referenceDisorderStrength hbar
               hvelocity hhbar hdisorder hmetal) : ℝ) : ℂ))) := by
+  intro hvelocity
   rw [disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
     e hbar v m probeEnergy referenceDisorderStrength hvelocity hhbar hdisorder hmetal]
   exact
     tendsto_disorder_mul_conductivity
-      e v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+      e v m probeEnergy hbar pMax hhbar hmetal hcutoff
 
 end FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 

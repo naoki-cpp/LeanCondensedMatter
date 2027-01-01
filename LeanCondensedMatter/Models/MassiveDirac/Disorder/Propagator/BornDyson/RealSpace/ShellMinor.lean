@@ -21,13 +21,15 @@ open scoped ComplexConjugate
 local notation "J₀" => (fun x : ℝ => Complex.besselJ 0 x)
 local notation "J₁" => (fun x : ℝ => Complex.besselJ 1 x)
 
-private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hP : 0 ≤ P)
+private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hP : 0 ≤ P)
     (hshell : v ^ 2 * p ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2))
     (F : ℝ → ℂ) (hreg : Continuous F ∧ DifferentiableAt ℝ F (v ^ 2 * p ^ 2))
     (hF : ∀ x, conj (F x) = F x) :
+    have hv : v ≠ 0 := (ne_zero_of_pos_lt_sq_mul_sq hshell.1 hshell.2).1
     let a := v ^ 2 * p ^ 2
-    let z := finiteCutoffRetardedRadialShellMoment v ℏ P a hv hshell F hreg
+    let z := finiteCutoffRetardedRadialShellMoment v ℏ P a hshell F hreg
     conj z - z = Complex.I * Real.pi * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2 * F a := by
+  intro hv
   intro a z
   have _ha := hshell.1
   have _hb := sub_pos.mpr hshell.2
@@ -85,7 +87,7 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
     (hr : 0 ≤ p * r / ℏ) (a' : ℝ) (hsp : v ^ 2 * p ^ 2 = a') :
     let hshell : a' ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) :=
       by rw [← hsp]; exact radialShell_interior hv hp hP
-    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P a' hv hshell
+    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P a' hshell
     let M₀ := moment _ (radialShellZeroth_regular v ℏ r hv hshell.1)
     let M₁ := moment _ (radialShellFirst_regular v ℏ r hv hshell.1)
     (r : ℂ) * (M₁ * conj M₀ - M₀ * conj M₁) =
@@ -122,13 +124,13 @@ theorem finiteCutoffRetardedRadialShellMoment_minor
     Complex.conj_eq_iff_re.mpr (besselJ_nat_ofReal_re n t)
   have h₀ : conj M₀ - M₀ = Complex.I * Real.pi * μ / (v : ℂ) ^ 2 * (τ * J₀ s) := by
     rw [← hFa]
-    apply shell_moment_jump v ℏ P p hv hP0 hshell F hreg₀
+    apply shell_moment_jump v ℏ P p hP0 hshell F hreg₀
     intro x
     rw [hF, map_mul, Complex.conj_ofReal]
     exact congrArg (τ * ·) (by simpa only [Nat.cast_zero] using j 0 (radialShellRoot x / |v| * r / ℏ))
   have h₁ : conj M₁ - M₁ = Complex.I * Real.pi * μ / (v : ℂ) ^ 2 * (-k * τ * J₁ s) := by
     rw [← hDa]
-    apply shell_moment_jump v ℏ P p hv hP0 hshell D hreg₁
+    apply shell_moment_jump v ℏ P p hP0 hshell D hreg₁
     intro x
     rw [hD, map_mul, map_mul, map_neg, Complex.conj_ofReal, Complex.conj_ofReal]
     exact congrArg ((-((radialShellRoot x / |v| / ℏ : ℝ) : ℂ) * τ) * ·) (by simpa only [Nat.cast_one] using j 1 (radialShellRoot x / |v| * r / ℏ))

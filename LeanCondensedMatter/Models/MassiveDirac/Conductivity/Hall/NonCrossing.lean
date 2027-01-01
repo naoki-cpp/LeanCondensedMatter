@@ -71,7 +71,7 @@ open QuantumTheory.Transport
 non-crossing conductivity formula. -/
 theorem tendsto_hallComponent_nonCrossing
     (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
+    (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -81,7 +81,7 @@ theorem tendsto_hallComponent_nonCrossing
       (nhds (((nonCrossingHallConductivity e hbar m probeEnergy hhbar.ne' (hallDenominator_ne_zero hmetal) : ℝ) : ℂ))) := by
   have h :=
     tendsto_hallComponent
-      e v m probeEnergy hbar pMax hvelocity hhbar hmetal hcutoff
+      e v m probeEnergy hbar pMax hhbar hmetal hcutoff
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]

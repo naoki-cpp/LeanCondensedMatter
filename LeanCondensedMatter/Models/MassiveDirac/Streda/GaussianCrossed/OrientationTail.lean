@@ -463,7 +463,7 @@ private theorem crossed_cartesian_eq_polar (x : Fin 2 → ℝ) :
 
 /-- The clean hard-cutoff Green matrix in the same Cartesian coordinates as the Fourier phase. -/
 def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ)
-    [_hv_ne : NeZero v] [_hbar_ne : NeZero ℏ] (P : ℝ)
+    [_hbar_ne : NeZero ℏ] (P : ℝ)
     (hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2)) (x : Fin 2 → ℝ) : InternalSpace.PauliMatrix :=
   let z := Complex.measurableEquivPi.symm x
   InternalSpace.inPlaneSpinRotation z.arg *
@@ -563,7 +563,7 @@ private theorem measurable_bornDysonCleanFourierGreen
     (s : SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0) (hh : ℏ ≠ 0)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
-    Measurable (bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh⟩) s v m E ℏ P
+    Measurable (bornDysonCleanFourierGreen (_hbar_ne := ⟨hh⟩) s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩) := by
   intro hv
   letI : NeZero v := ⟨hv⟩
@@ -722,7 +722,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
     let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
     let J (q : ℝ × ℝ) i x := (q.1 : ℂ) •
       bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
-    let C s := bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) s v m E ℏ P
+    let C s := bornDysonCleanFourierGreen s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩
     let K := bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal
     IntegrableOn (gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K) (momentumDisk R) ∧
@@ -814,7 +814,7 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
     let J (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
-    let C s := bornDysonCleanFourierGreen (_hv_ne := ⟨hv⟩) s v m E ℏ P
+    let C s := bornDysonCleanFourierGreen s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩
     let K := bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal
     have _hlim : IntegrableOn (gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K)

@@ -140,7 +140,7 @@ noncomputable def finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningB
 private theorem eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_bound
     (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hpMax : 0 ≤ pMax) (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hpMax : 0 ≤ pMax) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hden : ∀ p ∈ Set.Icc (0 : ℝ) pMax,
       finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -165,7 +165,7 @@ private theorem eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_
     exact norm_pos_iff.mpr (hden pMin hpMin)
   have hzero :=
     tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
-      side v m 0 probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      side v m 0 probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hclose :
       ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
         dist
@@ -210,7 +210,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
     (i j : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hpMax : 0 ≤ pMax) (hdisorder : 0 ≤ disorderStrength)
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hden : ∀ p ∈ Set.Icc (0 : ℝ) pMax,
       finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
@@ -226,17 +226,17 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
   obtain ⟨cR, hcR, hRlower⟩ :=
     eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_bound
       .retarded v m probeEnergy disorderStrength hbar pMax
-      hpMax hvelocity hmetal hcutoff (fun p hp => left_ne_zero_of_mul (hden p hp))
+      hpMax hmetal hcutoff (fun p hp => left_ne_zero_of_mul (hden p hp))
   obtain ⟨cA, hcA, hAlower⟩ :=
     eventually_norm_finiteCutoffContinuumBornDysonDenominator_lower_bound
       .advanced v m probeEnergy disorderStrength hbar pMax
-      hpMax hvelocity hmetal hcutoff (fun p hp => right_ne_zero_of_mul (hden p hp))
+      hpMax hmetal hcutoff (fun p hp => right_ne_zero_of_mul (hden p hp))
   let numeratorBoundary : ℂ :=
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
       i j v m probeEnergy disorderStrength hbar pMax
   have hnum :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_broadening_zero
-      i j v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      i j v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hnumClose :
       ∀ᶠ broadening : ℝ in nhdsWithin 0 (Set.Ioi 0),
         dist
@@ -318,8 +318,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoeffic
   · rw [Set.uIoc_of_le hpMax]
     exact Eventually.of_forall fun p hp =>
       tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero
-        i j v m p probeEnergy disorderStrength hbar pMax
-        hvelocity hmetal hcutoff (hden p (Set.Ioc_subset_Icc_self hp))
+        i j v m p probeEnergy disorderStrength hbar pMax hmetal hcutoff (hden p (Set.Ioc_subset_Icc_self hp))
 
 /-- Real Born renormalization below one keeps both boundary denominators nonzero,
 so the finite-η canonical current-rung vector converges at fixed disorder. -/
@@ -344,13 +343,11 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_
   letI : NeZero hbar := ⟨hhbar⟩
   apply
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero
-      output 0 v m probeEnergy disorderStrength hbar pMax hpMax hdisorder.le
-      hvelocity hmetal hcutoff
+      output 0 v m probeEnergy disorderStrength hbar pMax hpMax hdisorder.le hmetal hcutoff
   intro p _
   exact
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
-      v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hdisorder hmetal hcutoff hrenorm
+      v m p probeEnergy disorderStrength hbar pMax hdisorder hmetal hcutoff hrenorm
 
 end
 

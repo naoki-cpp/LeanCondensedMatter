@@ -222,10 +222,9 @@ theorem tendsto_momentumIntegral
   have hAction := Matrix.tendsto_planarRotationBlock_mulVec hRung hSolved
   have hden (side : SpectralSide) (p : ℝ) :=
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
-      side v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hdisorder hmetal hcutoff hrenorm
+      side v m p probeEnergy disorderStrength hbar pMax hdisorder hmetal hcutoff hrenorm
   have same (side : SpectralSide) := tendsto_sameSideEndpoint
-    side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    side v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
     (hden side pMax)
   let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
   let pref : ℂ := weightedMomentumMeasurePrefactor disorderStrength hbar

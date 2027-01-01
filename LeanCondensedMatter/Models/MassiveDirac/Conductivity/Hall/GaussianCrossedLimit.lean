@@ -120,8 +120,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let p := metallicFermiRadius v m E hv hmetal.le
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P ⟨radialShell_metallic hmetal, hcut⟩
     let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
     ∃ _hi : IntervalIntegrable (fun r => radialTrace d r (G .retarded r) (G .advanced r)
       (J r 0) (J r 1)) volume 0 R,
@@ -308,8 +307,7 @@ private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (h
 private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p) (hr : 0 ≤ r)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
         (by rw [← ha]; exact radialShell_interior hv hp hP) r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s hE
@@ -340,7 +338,7 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
   have hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) := by
     rw [← ha]
     exact radialShell_interior hv hp hP
-  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2) hv hshell
+  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2) hshell
   let g := M _ (radialShellZeroth_regular v ℏ r hv hshell.1)
   let z := M _ (radialShellFirst_regular v ℏ r hv hshell.1)
   let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
@@ -542,8 +540,7 @@ private theorem mixed_moment (s L : ℝ) (hL : 1 < L) :
 private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary
-      (_hv_ne := ⟨hv⟩) (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
         (by rw [← ha]; exact radialShell_interior hv hp hP) r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s hE
@@ -580,7 +577,7 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
   have hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) := by
     rw [← ha]
     exact radialShell_interior hv hp hP
-  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2) hv hshell
+  let M := finiteCutoffRetardedRadialShellMoment v ℏ P (E ^ 2 - m ^ 2) hshell
   let M₀ := M _ (radialShellZeroth_regular v ℏ r hv hshell.1)
   let M₁ := M _ (radialShellFirst_regular v ℏ r hv hshell.1)
   have hM := finiteCutoffRetardedRadialShellMoment_pv v ℏ P p r hv hp hP (E ^ 2 - m ^ 2) ha

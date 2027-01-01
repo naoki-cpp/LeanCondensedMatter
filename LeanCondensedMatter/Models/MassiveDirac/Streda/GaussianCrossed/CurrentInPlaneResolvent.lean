@@ -247,7 +247,7 @@ of `W` suppresses this orientation error even though the unscaled correction gen
 does **not** tend to zero. The two x/y signs are the transpose and the odd y vertex;
 there is no assertion at nonzero separation, or after the position integral. -/
 theorem gaussianCrossed_origin_signedOrientation_ordered_limit
-    (v m E hbar pMax : ℝ) [NeZero hbar] (hv : v ≠ 0) (hP : 0 ≤ pMax)
+    (v m E hbar pMax : ℝ) [NeZero hbar] (hP : 0 ≤ pMax)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let J := fun η W : ℝ => finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
@@ -259,6 +259,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x) l (nhds (δ W))) ∧
       Tendsto δ l (nhds (-2 * (1 - κ)⁻¹ * B)) ∧
       Tendsto (fun W : ℝ => (W : ℂ) * δ W) l (nhds 0) := by
+  have hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   intro l J κ B
   let R := fun η W : ℝ => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar pMax
@@ -266,13 +267,13 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     v m E W hbar pMax
   have hl : l ≤ nhds 0 := inf_le_left
   have hR := tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
-    v m E hbar pMax hv hmetal hcut
+    v m E hbar pMax hmetal hcut
   have hRx : Tendsto (fun W => Rb W 0) l (nhds κ) := by
     simpa only [Rb, l, κ, Matrix.cons_val_zero, Matrix.cons_val_one] using
       tendsto_pi_nhds.mp hR 0
   have hQ : Tendsto (fun W : ℝ => Rb W 1 / (W : ℂ)) l (nhds B) :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
-      v m E hbar pMax hv hmetal hcut
+      v m E hbar pMax hmetal hcut
   have hk : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
     tendsto_const_nhds.sub hRx
@@ -845,7 +846,6 @@ needed to split the physical finite-cutoff energy-shell integral into a
 centered window and two off-shell tails. -/
 theorem eventually_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanWindow_in_boundaryShell
     (v m probeEnergy hbar pMax windowRadius : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hwindowLower : windowRadius < probeEnergy ^ 2 - m ^ 2)
@@ -857,6 +857,7 @@ theorem eventually_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanWindow_i
       windowRadius < v ^ 2 * pMax ^ 2 -
         (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
           .retarded v m 0 probeEnergy W hbar pMax).re := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let A : ℝ → ℝ := fun W =>
@@ -864,7 +865,7 @@ theorem eventually_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanWindow_i
       .retarded v m 0 probeEnergy W hbar pMax).re
   have hcenter : Tendsto A l (nhds (probeEnergy ^ 2 - m ^ 2)) :=
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hmetal hcutoff).1
+      v m probeEnergy hbar pMax hmetal hcutoff).1
   have hright : probeEnergy ^ 2 - m ^ 2 <
       v ^ 2 * pMax ^ 2 - windowRadius := by linarith
   have hinside := hcenter.eventually (Ioo_mem_nhds hwindowLower hright)
@@ -884,10 +885,10 @@ theorem; the distinct moving-center correction and asymmetric tails
 still need to be controlled for the full crossed-current limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWindow
     (v m probeEnergy hbar pMax radius windowRadius : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hwindowPos : 0 < windowRadius) :
+    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     let E0 := probeEnergy ^ 2 - m ^ 2
     let width := fun W : ℝ =>
       (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -904,6 +905,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
         ((E0 : ℂ) *
           (polarFourierAngularKernel 2)
             (metallicFermiRadius v m probeEnergy hvelocity hmetal.le * radius / hbar)))) := by
+  intro hvelocity
   letI : NeZero v := ⟨hvelocity⟩
   dsimp only
   let E0 : ℝ := probeEnergy ^ 2 - m ^ 2
@@ -942,7 +944,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_cleanCenteredWin
   have hWidth : Tendsto width
       (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 (Set.Ioi 0)) :=
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hmetal hcutoff).2.1
+      v m probeEnergy hbar pMax hmetal hcutoff).2.1
   have hResult := hPole.comp hWidth
   have hsq : E0 / v ^ 2 = metallicFermiRadius v m probeEnergy hvelocity hmetal.le ^ 2 :=
     (metallicFermiRadius_sq v m probeEnergy hvelocity hmetal.le).symm
@@ -963,9 +965,9 @@ singular Lorentzian kernel. Below the band edge we take the positive part of
 the squared momentum, extending the radial argument by zero. -/
 theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movingCenterFactor
     (v m probeEnergy hbar pMax radius windowRadius : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
+    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     let E0 := probeEnergy ^ 2 - m ^ 2
     let center := fun W : ℝ =>
       (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -981,6 +983,7 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
             (Real.sqrt (max 0 ((E0 + offset) / v ^ 2)) * radius / hbar))
       (nhdsWithin 0 (Set.Ioi 0))
       (Set.Icc (-windowRadius) windowRadius) := by
+  intro hvelocity
   letI : NeZero v := ⟨hvelocity⟩
   dsimp only
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -1009,7 +1012,7 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
     huniformContinuous.tendstoUniformlyOn hE0
   have hCenter : Tendsto center l (nhds E0) :=
     (tendsto_finiteCutoffContinuumBornDysonBoundarySpectralShell_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hmetal hcutoff).1
+      v m probeEnergy hbar pMax hmetal hcutoff).1
   have hCenterWithin : Tendsto center l (nhdsWithin E0 U) :=
     tendsto_nhdsWithin_iff.mpr ⟨hCenter,
       (hCenter.eventually (Ioo_mem_nhds
@@ -1425,9 +1428,9 @@ theorem tendsto_disorderInv_smul_zeroMomentumNumerator_jump
     (1 : InternalSpace.PauliMatrix) + finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary s v m E W hbar P • InternalSpace.pauliZ
   have hB (s : SpectralSide) :
       Tendsto (fun η => finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P) l (nhds (B s)) :=
-    ((tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero s v m E W hbar P hv hmetal hcut).smul
+    ((tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero s v m E W hbar P hmetal hcut).smul
       (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))).add
-      ((tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero s v m E W hbar P hv hmetal hcut).smul
+      ((tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero s v m E W hbar P hmetal hcut).smul
         (tendsto_const_nhds (x := InternalSpace.pauliZ)))
   have h := (tendsto_const_nhds (x := (W : ℂ)⁻¹)).smul ((hB .retarded).sub (hB .advanced))
   have eqB : (W : ℂ)⁻¹ • (B .retarded - B .advanced) =

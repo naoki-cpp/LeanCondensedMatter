@@ -37,7 +37,7 @@ private theorem scale_moment (v ℏ P p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hp :
     (F f : ℝ → ℂ) (c : ℂ) (hreg : Continuous F ∧ DifferentiableAt ℝ F (v ^ 2 * p ^ 2))
     (hi : IntervalIntegrable (shellRemainder f) volume 0 (P / p))
     (hf : ∀ x : ℝ, 0 ≤ x → F (v ^ 2 * x ^ 2) = c * f (x / p)) :
-    finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2) hv (radialShell_interior hv hp hP) F hreg =
+    finiteCutoffRetardedRadialShellMoment v ℏ P (v ^ 2 * p ^ 2) (radialShell_interior hv hp hP) F hreg =
       momentumMeasurePrefactor ℏ * c / (v : ℂ) ^ 2 *
         (radialPV (P / p) f ((one_lt_div hp).mpr hP) hi - Complex.I * Real.pi / 2 * f 1) := by
   have _hi := intervalIntegrable_radialShellDifference v (v ^ 2 * p ^ 2) P F hreg.1 hreg.2
@@ -96,7 +96,7 @@ theorem finiteCutoffRetardedRadialShellMoment_pv (v ℏ : ℝ) [_hbar_ne : NeZer
     (hv : v ≠ 0) (hp : 0 < p) (hP : p < P) (a' : ℝ) (hsp : v ^ 2 * p ^ 2 = a') :
     let hshell : a' ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2) :=
       by rw [← hsp]; exact radialShell_interior hv hp hP
-    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P a' hv hshell
+    let moment := finiteCutoffRetardedRadialShellMoment v ℏ P a' hshell
     let s := p * r / ℏ
     let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
     moment _ (radialShellZeroth_regular v ℏ r hv hshell.1) =

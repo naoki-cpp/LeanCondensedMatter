@@ -35,7 +35,7 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0) [NeZero �
   letI : NeZero v := ⟨hv⟩
   let l := 𝓝[>] (0 : ℝ)
   have hN := Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
-    e v m E ℏ P hv hh hmetal hcut
+    e v m E ℏ P hh hmetal hcut
   refine tendsto_iff_forall_eventually_mem.mpr fun s hs => eventually_curry_iff.mpr ?_
   rw [comap_coe_Ioi_nhdsGT (0 : ℝ)] at hN
   have hboundary := hN.eventually (eventually_mem_nhds_iff.mpr hs)
@@ -48,7 +48,7 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0) [NeZero �
       (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue .retarded v m E P).re)
   filter_upwards [(hr.comp ht).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
       ht.eventually (eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
-        v m E ℏ P hv hmetal hcut), hboundary] with W hren hdet hb
+        v m E ℏ P hmetal hcut), hboundary] with W hren hdet hb
   let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hh.ne', W.property, hmetal, hcut⟩
   have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
     (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
