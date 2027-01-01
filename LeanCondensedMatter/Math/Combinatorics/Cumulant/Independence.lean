@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement
-import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
+import LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius
 
 set_option linter.style.header false
 
@@ -45,24 +45,9 @@ products are supported on its refinements (Zwiernik, arXiv:1011.1722, Theorem 5.
 theorem partitionProduct_inf_eq_iff_cumulant_support {m : Finset α → R} {T : Finset α}
     (σ : Finpartition T) :
     (∀ π : Finpartition T, partitionProduct m (π ⊓ σ) = partitionProduct m π) ↔
-      ∀ π : Finpartition T, ¬ π ≤ σ → partitionProduct (cumulantFromMoment m) π = 0 := by
-  classical
-  let f : Finpartition T → R := partitionProduct (cumulantFromMoment m)
-  have hsum := sum_Iic_partitionProduct_cumulantFromMoment (S := T) m
-  constructor
-  · intro h π hπ
-    have hcut (τ : Finpartition T) :
-        partitionProduct m τ = ∑ ρ ∈ Finset.Iic τ, if ρ ≤ σ then f ρ else 0 := by
-      rw [← h τ, ← hsum, ← Finset.sum_filter]
-      congr 1
-      ext
-      simp [le_inf_iff]
-    rw [← sum_Iic_mu_partitionProduct_eq, ← IncidenceAlgebra.moebius_inversion_bot
-      (fun ρ => if ρ ≤ σ then f ρ else 0) (partitionProduct m) hcut, ite_eq_right hπ]
-  · intro h π
-    rw [← hsum, ← hsum]
-    refine Finset.sum_subset (Finset.Iic_subset_Iic.mpr inf_le_left) fun ρ hρ hn => h ρ ?_
-    exact fun hσ => hn (Finset.mem_Iic.mpr (le_inf (Finset.mem_Iic.mp hρ) hσ))
+      ∀ π : Finpartition T, ¬ π ≤ σ → partitionProduct (cumulantFromMoment m) π = 0 :=
+  IncidenceAlgebra.inf_eq_iff_support_of_sum_Iic
+    (sum_Iic_partitionProduct_cumulantFromMoment (S := T) m) σ
 
 /-- Mixed cumulants vanish across independent regions (Speed, 1983). -/
 theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Finset α}
@@ -70,14 +55,12 @@ theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Fin
     (hTB : ¬T ≤ B) : cumulantFromMoment m T = 0 := by
   classical
   have hu : T ⊓ A ⊔ T ⊓ B = T := by rw [← inf_sup_left, inf_eq_left.2 hT]
-  have hd : Disjoint (T ⊓ A) (T ⊓ B) := hind.1.mono inf_le_right inf_le_right
   have ha : T ⊓ A ≠ ⊥ := fun h => hTB (inf_eq_left.mp (by simpa [h] using hu))
   have hb : T ⊓ B ≠ ⊥ := fun h => hTA (inf_eq_left.mp (by simpa [h] using hu))
-  let σ := (indiscrete ha).extend hb hd hu
+  let σ := (indiscrete ha).extend hb (hind.1.mono inf_le_right inf_le_right) hu
   have hA : T ⊓ A ∈ σ.parts := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
   have hB : T ⊓ B ∈ σ.parts := Finset.mem_insert_self _ _
-  have hT0 : T ≠ ∅ := fun h => hTA (h ▸ bot_le)
-  rw [← partitionProduct_top hT0 (cumulantFromMoment m)]
+  rw [← partitionProduct_top (S := T) (fun h => hTA (h ▸ bot_le)) (cumulantFromMoment m)]
   apply (partitionProduct_inf_eq_iff_cumulant_support σ).mp _ ⊤
   · intro h
     rw [top_le_iff.mp h] at hB

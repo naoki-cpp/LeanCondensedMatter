@@ -173,4 +173,24 @@ theorem moebius_inversion_of_galoisConnection {R α β : Type*} [Ring R]
   ext x
   simp [adj x y]
 
+/-- Lower sums are invariant under meet with `a` exactly when the summand
+vanishes outside the principal ideal of `a`. -/
+theorem inf_eq_iff_support_of_sum_Iic {α R : Type*} [SemilatticeInf α]
+    [LocallyFiniteOrderBot α] [AddCancelCommMonoid R] {f g : α → R}
+    (hsum : ∀ x, (∑ y ∈ Iic x, f y) = g x) (a : α) :
+    (∀ x, g (x ⊓ a) = g x) ↔ ∀ x, ¬ x ≤ a → f x = 0 := by
+  constructor
+  · refine fun h x => wellFounded_lt.induction (C := fun b => ¬ b ≤ a → f b = 0) x ?_
+    intro b ih hb
+    have hlt : b ⊓ a < b := lt_of_le_not_ge inf_le_left fun e => hb (e.trans inf_le_right)
+    have he : (∑ y ∈ Iic (b ⊓ a), f y) = ∑ y ∈ Iio b, f y := by
+      refine sum_subset (fun y hy => mem_Iio.mpr ((mem_Iic.mp hy).trans_lt hlt)) ?_
+      intro y hy hn
+      exact ih y (mem_Iio.mp hy) fun ha => hn (mem_Iic.mpr (le_inf (mem_Iio.mp hy).le ha))
+    simpa only [Iic_eq_cons_Iio b, sum_cons, ← he, hsum, h b, add_eq_right] using hsum b
+  · intro h x
+    rw [← hsum, ← hsum]
+    exact sum_subset (Iic_subset_Iic.mpr inf_le_left) fun y hy hn =>
+      h y fun ha => hn (mem_Iic.mpr (le_inf (mem_Iic.mp hy) ha))
+
 end IncidenceAlgebra
