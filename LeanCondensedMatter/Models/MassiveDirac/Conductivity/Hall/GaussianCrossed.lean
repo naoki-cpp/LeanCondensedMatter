@@ -75,33 +75,6 @@ private theorem intervalIntegrable_crossedXGeneratorRadialAmplitude
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
     v m μ η g ℏ P r (NeZero.ne ℏ) hη hg hP, mul_div_cancel_left₀ _ (by norm_num : (2 : ℂ) ≠ 0)]
 
-private theorem intervalIntegrable_crossedXRetardedGeneratorRadialAmplitude
-    (v m μ η g ℏ P R : ℝ) [NeZero ℏ] (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
-    IntervalIntegrable (fun r : ℝ => (r : ℂ) *
-      finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude
-        v m μ η g ℏ P r hη hg hP) MeasureTheory.volume 0 R := by
-  simp_rw [← fun r => finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded
-    v m μ η g ℏ P r hη hg hP]
-  exact intervalIntegrable_crossedXGeneratorRadialAmplitude v m μ η g ℏ P R hη hg hP
-
-private theorem intervalIntegrable_crossedXFourierMomentKernel
-    (v m μ η g ℏ P R : ℝ) [NeZero ℏ] (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
-    IntervalIntegrable (fun r : ℝ => (r : ℂ) *
-      finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKernel
-        v m μ η g ℏ P r hη hg hP) MeasureTheory.volume 0 R := by
-  simp_rw [← fun r => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments
-    v m μ η g ℏ P r hη hg hP]
-  exact intervalIntegrable_gaussianCrossed_antisymmetric .x v m μ η g ℏ P R hη hg hP
-
-private theorem intervalIntegrable_crossedPsiFourierMomentKernel
-    (v m μ η g ℏ P R : ℝ) [NeZero ℏ] (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P) :
-    IntervalIntegrable (fun r : ℝ => (r : ℂ) *
-      finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
-        v m μ η g ℏ P r hη hg hP) MeasureTheory.volume 0 R := by
-  simp_rw [← fun r => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
-    v m μ η g ℏ P r hη hg hP]
-  exact intervalIntegrable_gaussianCrossed_antisymmetric .psi v m μ η g ℏ P R hη hg hP
-
 /-- The regulated physical X Hall conductivity is the radial integral of the
 three independent transverse-current Pauli minors. The retarded/advanced
 Green blocks retain their signed radial arguments, and each Fourier block
@@ -242,8 +215,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
+  have hi := intervalIntegrable_crossedXGeneratorRadialAmplitude
+    v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax
   simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax] at hi ⊢
 
 /-- The regulated physical X Hall radial integrand is expressed solely in the
 canonical K0/K1/K2 momentum moments, with the remaining retarded/advanced
@@ -266,8 +241,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
+  have hi := intervalIntegrable_gaussianCrossed_antisymmetric .x
+    v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax
   simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax] at hi ⊢
 
 /-- The regulated physical Psi Hall contribution is the finite-radius integral
 of its transverse-current-reduced antisymmetric Pauli amplitude and its
@@ -387,8 +364,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_e
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
+  have hi := intervalIntegrable_gaussianCrossed_antisymmetric .psi
+    v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax
   simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax] at hi ⊢
 
 /-- The physically normalized finite-cutoff finite-broadening Gaussian crossed correction.
 
