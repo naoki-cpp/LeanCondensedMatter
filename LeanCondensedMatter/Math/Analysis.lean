@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.Analysis.PolarPoint
+import LeanCondensedMatter.Math.Analysis.DiskGrid
 import LeanCondensedMatter.Math.Analysis.PolarDisk
 import LeanCondensedMatter.Math.Analysis.Fourier
 import LeanCondensedMatter.Math.Analysis.PowerSeries

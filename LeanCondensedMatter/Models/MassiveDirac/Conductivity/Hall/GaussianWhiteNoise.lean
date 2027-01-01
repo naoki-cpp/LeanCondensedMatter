@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
+import LeanCondensedMatter.Math.Analysis.DiskGrid
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid
 import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
