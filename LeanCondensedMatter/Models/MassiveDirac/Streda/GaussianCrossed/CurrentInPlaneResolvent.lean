@@ -1308,6 +1308,8 @@ private theorem green_current_eq_normSq_inv_smul
   intro G N D S
   have hd (t : SpectralSide) : D t ≠ 0 :=
     finiteCutoffContinuumBornDysonDenominator_ne_zero t v m p 0 E η W hbar P hη hW hP
+  have _hn : (Complex.normSq (D .retarded) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Complex.normSq_pos.mpr (hd .retarded)).ne'
   dsimp only [G]
   rw [greenMatrix_eq_split_numerator s v m E η W hbar P p θ (hd s),
     greenMatrix_eq_split_numerator s.opposite v m E η W hbar P p θ (hd s.opposite)]
