@@ -173,14 +173,6 @@ theorem continuousZonalCollisionAtNorth_P2 (W : ℝ → ℝ)
   simp_rw [hp, ← neg_sub (1 : ℝ) (legendreP2 _), mul_neg]
   rw [intervalIntegral.integral_neg, neg_div]
 
-/-- The degree-two loss rate is the continuous spherical-coordinate integral. -/
-theorem continuousDegreeTwoRate_eq_sphericalAverage (W : ℝ → ℝ)
-    (hi : IntervalIntegrable (fun μ => W μ * (1 - legendreP2 μ)) volume (-1) 1) :
-    continuousDegreeTwoRate W hi =
-      sphericalAverage 1 (fun q => W (q 2) * (1 - legendreP2 (q 2)))
-        (sphericalIntegrable_zonal hi) :=
-  (sphericalAverage_zonal (fun μ => W μ * (1 - legendreP2 μ)) hi).symm
-
 open Matrix
 
 private theorem col_dotProduct_mulVec (R : orthogonalGroup (Fin 3) ℝ) (k : Fin 3 → ℝ) :
@@ -420,12 +412,6 @@ theorem intervalIntegrable_quadraticZonalKernel (a c : ℝ) :
     IntervalIntegrable (quadraticZonalKernel a c) volume (-1) 1 :=
   Continuous.intervalIntegrable (by unfold quadraticZonalKernel; fun_prop) _ _
 
-theorem quadraticZonalKernel_nonneg (a c μ : ℝ)
-    (ha : 0 ≤ a) (hc : 0 ≤ c) :
-    0 ≤ quadraticZonalKernel a c μ := by
-  unfold quadraticZonalKernel
-  positivity
-
 /-- The degree-one transport rate samples a different angular moment
 than the degree-two rate, even for an inversion-symmetric profile. -/
 theorem quadraticZonal_momentumRate (a c : ℝ) :
@@ -462,13 +448,6 @@ theorem quadraticZonal_degreeTwoRate (a c : ℝ) :
     [intervalIntegral.integral_sub, intervalIntegral.integral_add,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const, integral_pow]
   ring
-
-theorem quadraticZonal_degreeTwoRate_pos (a c : ℝ)
-    (ha : 0 < a) (hc : 0 ≤ c) :
-    0 < continuousDegreeTwoRate (quadraticZonalKernel a c)
-      (intervalIntegrable_degreeTwoLoss (intervalIntegrable_quadraticZonalKernel a c)) := by
-  rw [quadraticZonal_degreeTwoRate]
-  positivity
 
 theorem quadraticZonal_momentumRate_pos (a c : ℝ)
     (ha : 0 ≤ a) (h : 0 < a + c) :

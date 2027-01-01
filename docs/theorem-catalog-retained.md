@@ -107,6 +107,14 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral` — Exact reduction of the one-band operator trace to the radial kernel with polar Jacobian, rather than a general claim about isotropy in multiband models.
 - `QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature` — At nonzero splitting, twice the imaginary part of the ordered x–y opposite-band current block, divided by the squared gap, equals charge squared times this band's Berry curvature. The swapped-order difference is a separate identity.
 - `QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature` — Antisymmetric interband current-block difference reproduces minus charge-squared Rashba–exchange Berry curvature away from the two-band degeneracy; a finite-model Bastin/Berry bridge.
+- `AngularKernel.sum_mul_finiteCollision_le_of_lower_bound` — A uniform lower bound on a symmetric kernel bounds the collision quadratic form on mean-zero functions with an explicit cardinality factor.
+- `AngularKernel.AngularKernelMoments.collision_coordinate` — The first angular moment fixes the eigenvalue of each coordinate mode on a finite grid.
+- `AngularKernel.AngularKernelMoments.sum_collision_quadrupole` — Symmetry transfers the quadrupole eigenvalue to the moment of an arbitrary distribution.
+- `AngularKernel.AngularKernelMoments.momentumRate_pos_and_angularRateRatio_mem_Ioo` — Positive quadrupole loss implies positive momentum loss and a strict ratio bound between zero and three.
+- `QuantumTheory.Models.OrbitalRelaxation.continuousCollision_coordinate` — Coordinate functions are eigenmodes of the continuous zonal collision operator in any rotated frame.
+- `QuantumTheory.Models.OrbitalRelaxation.continuousCollision_quadrupole` — Traceless quadratic modes relax at the second Legendre loss rate in any rotated frame.
+- `QuantumTheory.Models.OrbitalRelaxation.angularRateRatio_zonal_scale` — A nonzero common normalization of the scattering profile cancels from the ratio of the two angular loss rates.
+
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_momentumRate` — The degree-one loss rate for the six-direction kernel is I₁ = 2W(−1) + 4W(0): forward scattering drops out, while backward and orthogonal scattering contribute with different weights.
 - `AngularKernel.AngularKernelMoments.lossRates_eq_legendre` — The dipole and quadrupole loss sums hold for any supplied finite moment data, not only for a zonal profile or six axes.
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_polarization_eq_exp` — Exponential orbital-polarization decay at the six-direction quadrupole rate, conditional on an explicitly supplied quasistationary kinetic closure.
