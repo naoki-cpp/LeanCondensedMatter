@@ -187,7 +187,11 @@ The [static RPA equation](../../LeanCondensedMatter/SecondQuantization/Fermionic
 divides this extensive response by the positive volume once. For a repulsive
 interaction the dielectric function is at least one. Mathlib’s `eq_div_iff` and
 `div_le_iff₀` give a unique screened interaction in `[0, v]` without a series
-convergence assumption. The continuum long-wavelength limit remains separate.
+convergence assumption. For Thomas–Fermi screening, keep the 3D Coulomb kernel
+at nonzero q and use the zero-transfer polarization. Mathlib's `HasDerivAt.div_const`
+gives the density derivative D from the occupation sum. The screened kernel is
+`g / (q² + g D)` with `g = 4πe²` in Gaussian units. Replacing the polarization
+by its uniform value is an approximation. The continuum limit remains separate.
 
 The [finite quenched Bastin comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
 `tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin` sends positive
