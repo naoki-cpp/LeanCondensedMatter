@@ -132,15 +132,15 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r
   have _hi := hi (inPlanePauli i)
   have _hκ := hi ((1 - κ)⁻¹ • inPlanePauli i)
   have _hscaled := _hi.const_mul (1 - κ)⁻¹
-  have _hshell : IntervalIntegrable (fun θ =>
+  let A (θ : ℝ) :=
       Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) *
       (((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
           (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)) *
         ((1 - κ)⁻¹ • inPlanePauli i) *
         ((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY))) j k)
-      volume 0 (2 * Real.pi) := by
-    simp_rw [hph, hn]
+          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY))) j k
+  have _hshell : IntervalIntegrable A volume 0 (2 * Real.pi) := by
+    simp_rw [A, hph, hn]
     exact _hκ
   have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
     (polarPoint2D r 0) hmetal hcut
@@ -153,19 +153,9 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r
       (N θ * ((1 - κ)⁻¹ • inPlanePauli i) * N θ) j k =
       (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
     rw [mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul, mul_left_comm]
-  simp only [show metallicFermiRadius v m E hv hmetal.le = p from rfl,
-    show (↑(continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal)) : ℂ) =
-      κ from rfl] at ht
-  have entry (θ : ℝ) :
-      Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) *
-      (((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)) *
-        ((1 - κ)⁻¹ • inPlanePauli i) *
-        ((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY))) j k =
-      (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
-    rw [hph, hn, heq]
-  simp_rw [entry] at ht
+  change Tendsto _ _ (𝓝 ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
+    ∫ θ in (0 : ℝ)..(2 * Real.pi), A θ)) at ht
+  simp_rw [A, hph, hn, heq] at ht
   rw [intervalIntegral.integral_const_mul, shell_sandwich m E b s i j k hb,
     ← mul_assoc, ← mul_assoc, hc] at ht
   convert ht using 2
