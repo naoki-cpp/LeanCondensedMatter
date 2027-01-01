@@ -506,6 +506,14 @@ theorem finiteCutoffBornDyson_ordered_fourierData
       · have h : ContinuousAt b 0 := by unfold b finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary; fun_prop
         simpa [b, finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary] using h.tendsto.mono_left hl
 
+/-- The positive regulators are eventually in their defining physical ranges. -/
+theorem eventually_positive_born_regulators :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
+  intro l
+  have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
+  exact (h.prod_mk h).filter_mono curry_le_prod
+
 /-- The finite-cutoff positive shell mass has an actual finite limit as `η→0⁺`
 first and then `W→0⁺`; the curried filter does **not** permit diagonal paths.
 The limit is `κ/(E²−m²)` with `κ=(E²−m²)/(2(E²+m²))`, hence controls
@@ -532,7 +540,7 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
       Matrix.cons_val_zero, Complex.ofReal_sub, Complex.ofReal_pow, pow_two, Complex.ofReal_mul] using h
   have hg : ((E ^ 2 - m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hgap.ne'
   have hη : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 :=
-    eventually_curry_iff.mpr (.of_forall fun _ => self_mem_nhdsWithin)
+    eventually_positive_born_regulators.mono fun _ h => h.2
   have hmass : Tendsto (fun q : ℝ × ℝ => (finiteCutoffBornDysonWeightedShellMass
       v m E q.2 q.1 hbar P : ℂ)) (l.curry l) (nhds (κ / ((E ^ 2 - m ^ 2 : ℝ) : ℂ))) := by
     apply (hr.div hn hg).congr'
@@ -552,6 +560,77 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
   rw [he] at hmass
   exact Complex.continuous_re.continuousAt.tendsto.comp hmass
 
+/-- The radial momentum dependence is a real shift of the zero-momentum pole. -/
+theorem bornDyson_retarded_radial_shift (v m E hbar P : ℝ) [NeZero hbar] (q : ℝ × ℝ) (p : ℝ) :
+    finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P =
+      finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P -
+        ((v ^ 2 * p ^ 2 : ℝ) : ℂ) := by
+  simp [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
+
+/-- The retarded pole stays off the radial integration path at positive width. -/
+theorem eventually_retarded_shift_ne_zero (v m E hbar P : ℝ) [NeZero hbar] (hP : 0 ≤ P) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ,
+      finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P -
+        ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 := by
+  intro l
+  filter_upwards [eventually_positive_born_regulators] with q hq p
+  rw [← bornDyson_retarded_radial_shift]
+  exact finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
+
+private theorem radial_mass_regular (v P : ℝ) (z : ℂ)
+    (hne : ∀ p : ℝ, z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    IntervalIntegrable (fun p : ℝ => p / Complex.normSq (z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))
+      volume 0 P := by
+  have hc : Continuous (fun p : ℝ => z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
+  exact (continuous_id.div (Complex.continuous_normSq.comp hc)
+    (fun p => (Complex.normSq_pos.mpr (hne p)).ne')).intervalIntegrable _ _
+
+/-- The squared resolvent has a finite radial integral away from real poles. -/
+theorem eventually_radial_mass_regular {Q : Type*} {l : Filter Q}
+    (v P : ℝ) (z : Q → ℂ) (hne : ∀ᶠ q in l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
+    ∀ᶠ q in l, IntervalIntegrable
+      (fun p : ℝ => p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) volume 0 P :=
+  hne.mono fun q hq => radial_mass_regular v P (z q) hq
+
+/-- Removing the angular normalization from the weighted shell mass gives
+the common bound for the spectral boundary and the Fourier current. -/
+theorem isBoundedUnder_bornDyson_radial_shell (v m E hbar : ℝ) (P : ℝ≥0) [NeZero hbar]
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
+    have hne : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
+      eventually_retarded_shift_ne_zero v m E hbar P P.property
+    have _hn := hne.mono fun _ hq p => (Complex.normSq_pos.mpr (hq p)).ne'
+    have _hi := eventually_radial_mass_regular v P z hne
+    (l.curry l).IsBoundedUnder (· ≤ ·) (fun q => q.1 *
+      ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
+  intro l z hneShift hnShift hiShift
+  let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
+  have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
+      v m p 0 E q.2 q.1 hbar P = D q p := bornDyson_retarded_radial_shift v m E hbar P q p
+  let μ := fullAngleMomentumMeasurePrefactor hbar
+  have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar
+  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hmetal hcut
+  have hmass (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (hd : ∀ p, D q p ≠ 0)
+      (_hi : IntervalIntegrable (fun p => p / Complex.normSq (D q p)) volume 0 P) :
+      (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
+      q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
+    have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
+    have _hd (p : ℝ) : Complex.normSq (finiteCutoffContinuumBornDysonDenominator
+        .retarded v m p 0 E q.2 q.1 hbar P) ≠ 0 := by rw [heq]; exact _hn p
+    have _hi' : IntervalIntegrable (fun p : ℝ => p / Complex.normSq
+        (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)) volume 0 P := by
+      simpa only [heq] using _hi
+    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
+    unfold weightedMomentumMeasurePrefactor
+    simp_rw [heq]
+    apply (div_eq_iff hμ.ne').mpr
+    dsimp [μ, fullAngleMomentumMeasurePrefactor]
+    ring
+  have hpos := eventually_positive_born_regulators
+  exact ((hm.div_const μ).congr' ((hpos.and hneShift).mono fun q hq =>
+    hmass q hq.1 hq.2 (radial_mass_regular v P (z q) hq.2))).isBoundedUnder_le
 
 end
 

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Postulates
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
@@ -362,6 +363,22 @@ theorem spectralResolvent_mul_spectralShift
       1 := by
   exact resolvent_spectralParameterOfRegulator_mul_spectralShift hamiltonian hself energy
     (side.regulator broadening) (side.regulator_ne_zero hbroadening)
+
+/-- Inverse Green operator for a supplied self-energy `zˢ I - H₀ - Σˢ`. -/
+noncomputable def inverseGreen
+    (H₀ : Observable H)
+    (side : SpectralSide) (energy broadening : ℝ) (selfEnergy : H →L[ℂ] H) : H →L[ℂ] H :=
+  algebraMap ℂ (H →L[ℂ] H) (spectralParameter side energy broadening) -
+    H₀.1 - selfEnergy
+
+/-- Taking adjoints exchanges the retarded and advanced shifts. -/
+theorem star_inverseGreen_retarded
+    (H₀ : Observable H)
+    (energy broadening : ℝ) (selfEnergy : H →L[ℂ] H) :
+    star (inverseGreen H₀ .retarded energy broadening selfEnergy) =
+      inverseGreen H₀ .advanced energy broadening (star selfEnergy) := by
+  simp only [inverseGreen, Algebra.algebraMap_eq_smul_one, star_sub, star_smul, star_one,
+    H₀.2.star_eq, star_spectralParameter, SpectralSide.opposite]
 
 end
 end QuantumTheory

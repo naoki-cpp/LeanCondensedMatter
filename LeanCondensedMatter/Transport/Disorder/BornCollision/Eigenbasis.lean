@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.Disorder.Dynamics
 import LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Ladder

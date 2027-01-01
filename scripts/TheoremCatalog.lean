@@ -76,6 +76,7 @@ private def declarationModule? (env : Environment) (declName : Name) : Option Na
   return imported.module
 
 private structure Inputs where
+  generated : NameMap Expr := {}
   candidates : Array Candidate := #[]
   theoremNames : NameSet := {}
   otherConsumers : Array (Name × Expr) := #[]
@@ -90,7 +91,12 @@ private def collectInputs : CommandElabM Inputs := do
     let some moduleName := declarationModule? env declName | return acc
     unless projectModule? moduleName do return acc
     let sourceBacked := (← findDeclarationRangesCore? declName).isSome
-    unless sourceBacked || (← findDeclarationRanges? declName).isSome do return acc
+    unless sourceBacked do
+      match info with
+      | .thmInfo t => return { acc with generated := acc.generated.insert declName t.value }
+      | .defnInfo d => return { acc with generated := acc.generated.insert declName d.value }
+      | .opaqueInfo o => return { acc with generated := acc.generated.insert declName o.value }
+      | _ => return acc
     let acc := if sourceBacked then
       { acc with sourceNames := acc.sourceNames.push declName.toString } else acc
     match info with
@@ -112,6 +118,24 @@ private def directProjectTheoremDependencyNames
       dependencies.push dependency
     else
       dependencies
+
+/-- Follow generated values (including equation compiler helpers) only until the
+next source declaration. The full declaration graph keeps its immediate edges. -/
+private def sourceTheoremDependencies (inputs : Inputs) (owner : Name) (value : Expr) :
+    Array Name := Id.run do
+  let mut pending := #[value]
+  let mut seen : NameSet := ({} : NameSet).insert owner
+  let mut result := #[]
+  while let some body := pending.back? do
+    pending := pending.pop
+    for dep in body.foldConsts (#[] : Array Name) (fun n ns => ns.push n) do
+      unless seen.contains dep do
+        seen := seen.insert dep
+        if inputs.theoremNames.contains dep then
+          result := result.push dep
+        else if let some helper := inputs.generated.find? dep then
+          pending := pending.push helper
+  return result
 
 /-- Remove only packaging that preserves the direct-application shape. `let` bindings are not
 substituted: a theorem that constructs proof terms internally should not be classified as a thin
@@ -248,20 +272,19 @@ private def addConsumer
   consumers.insert dependency updated
 
 private def collectEntries
-    (candidates : Array Candidate) (projectTheorems : NameSet) :
+    (inputs : Inputs) :
     CommandElabM (Array Entry × NameMap (Array String)) := do
   let env ← getEnv
   let simpTheorems := simpExtension.getState env
   let mut entries := #[]
   let mut theoremDependents : NameMap (Array String) := {}
-  for candidate in candidates do
+  for candidate in inputs.candidates do
     let statement ← liftTermElabM do
       return (← ppExpr candidate.theoremInfo.type).pretty
     let docString ← liftIO <| findDocString? env candidate.name
-    let dependencyNames := directProjectTheoremDependencyNames
-      projectTheorems candidate.name candidate.theoremInfo.value
+    let dependencyNames := sourceTheoremDependencies inputs candidate.name candidate.theoremInfo.value
     let directWrapperTarget :=
-      directWrapperTarget? projectTheorems candidate.name candidate.theoremInfo.value
+      directWrapperTarget? inputs.theoremNames candidate.name candidate.theoremInfo.value
     let directWrapperOf := directWrapperTarget.map fun name => name.toString
     let directWrapperTargetModule :=
       directWrapperTarget.bind fun name =>
@@ -297,11 +320,10 @@ private def collectEntries
 /-- Reuse the edges already collected from audited theorem proofs and extend
 them with references from the remaining source-backed consumers. -/
 private def collectCompiledConsumers
-    (projectTheorems : NameSet) (theoremDependents : NameMap (Array String))
-    (otherConsumers : Array (Name × Expr)) : NameMap (Array String) := Id.run do
+    (inputs : Inputs) (theoremDependents : NameMap (Array String)) : NameMap (Array String) := Id.run do
   let mut consumers := theoremDependents
-  for (declName, value) in otherConsumers do
-    let dependencyNames := directProjectTheoremDependencyNames projectTheorems declName value
+  for (declName, value) in inputs.otherConsumers do
+    let dependencyNames := sourceTheoremDependencies inputs declName value
     for dependency in dependencyNames do
       consumers := addConsumer consumers dependency declName.toString
   return consumers
@@ -612,7 +634,7 @@ private def catalogReport
   let externalAxiomEntries := entries.filter fun entry => !entry.axiomProvenance.externalAxioms.isEmpty
   let mut output := "# LeanCondensedMatter theorem catalog\n\n"
   output := output ++ "This file is generated from source-declared theorems in LeanCondensedMatter modules. Do not edit it manually.\n\n"
-  output := output ++ "The JSON catalog records theorem attributes on one entry per declaration: direct theorem dependencies/dependents, compiled project-declaration consumers, kernel axiom provenance, simp status, terminal status, retained/completed annotations, and conservative direct-wrapper metadata. Dependencies and consumers are distinct declaration-level graph edges: repeated references from one compiled declaration are counted once. Compiled consumers scan source-declared project theorem, definition, and opaque-declaration values.\n\n"
+  output := output ++ "The JSON catalog records theorem attributes on one entry per declaration: direct theorem dependencies/dependents, compiled project-declaration consumers, kernel axiom provenance, simp status, terminal status, retained/completed annotations, and conservative direct-wrapper metadata. Dependencies and consumers are distinct declaration-level graph edges: repeated references from one compiled declaration are counted once. Generated helper bodies are followed up to the next source declaration. Compiled consumers scan source-declared project theorem, definition, and opaque-declaration values.\n\n"
   output := output ++ s!"Theorems: {entries.size}\n\n"
   output := output ++ s!"Dependency edges: {dependencyEdgeCount entries}\n\n"
   output := output ++ s!"Retained audit declarations: {retainedEntries.size}\n\n"
@@ -1032,10 +1054,10 @@ run_cmd do
   let start ← IO.monoMsNow
   let inputs ← collectInputs
   let collected ← IO.monoMsNow
-  let (entries, theoremDependents) ← collectEntries inputs.candidates inputs.theoremNames
+  let (entries, theoremDependents) ← collectEntries inputs
   let analyzed ← IO.monoMsNow
   logInfo m!"Theorem catalog: collection {collected - start} ms; entry analysis {analyzed - collected} ms."
-  let compiledConsumers := collectCompiledConsumers inputs.theoremNames theoremDependents inputs.otherConsumers
+  let compiledConsumers := collectCompiledConsumers inputs theoremDependents
   let completed ← liftIO <| IO.FS.readFile ("docs" / "completed.md")
   let retained ← liftIO <| IO.FS.readFile ("docs" / "theorem-catalog-retained.md")
   let idx := nameIndex inputs.sourceNames

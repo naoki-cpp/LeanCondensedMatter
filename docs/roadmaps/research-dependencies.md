@@ -13,11 +13,37 @@ See [status](../roadmap.md) and [target IDs](../../docs-site/roadmap.json). Each
 | [Conserving diffusion](impurity-vertex-correction.md#conservation-bridge) (R047 → R048) | Isolate the finite-momentum charge mode and control its frequency dependence and residue | Matched self-energy and vertex, Ward constraint, limiting estimates | Postulated Boltzmann equation or general determinant |
 | [Microscopic conductivity](transport.md#open-targets) (R031 → R032) | Account for RA, same-side, sea and contact terms before ordered limits | Regularized response and normalization (R029); exact or controlled disorder data (R030/R047) for disordered systems | Diffuson for a clean benchmark |
 | [Exchange spin pumping](../architecture/linear-response.md#continuum-exchange-driven-spin-current-response) (R050) | Match the interface kernel to the nonreal resolvent, then compute the driven current | L² source equation; local current, exchange drive, equilibrium and dynamics for response | Interacting Fock space (R043) for the kernel, full spin waves (R004) or device ISHE |
-| [Orbital relaxation](orbital-relaxation.md) (R034) | Derive the Bloch model and, independently, the spherical degree-two collision eigenvalue | [Local orbitals](atomic-orbitals.md), compression and hopping (R001/R046) for the model; rotationally invariant measure and kernel for collisions | Crystal classification (R045) or completed Fourier theory for finite-support identities |
-| [Topological transport](transport.md#clean-tknn-target) (R051) | Construct the occupied projector and relate its 2D curvature integral to transport | Smooth periodic finite-band Hamiltonian with a Fermi gap; oriented Brillouin cell and response formula for transport | Global smooth eigenvectors, material-derived basis or disorder |
+| [Orbital relaxation](orbital-relaxation.md) (R034) | Derive the Bloch model and the physical collision kernel, then control discarded modes on the relaxation timescale | [Local orbitals](atomic-orbitals.md), compression and hopping (R001/R046) for the model; elastic on-shell measure for the proved zonal eigenvalue formulas | Crystal classification (R045) or completed Fourier theory for finite-support identities |
+| [Topological transport](transport.md#clean-tknn-target) (R051) | Construct the smooth periodic occupied projector for the proved TKNN theorem | Smooth periodic finite-band Hamiltonian and a Fermi gap | Global smooth eigenvectors, material-derived basis or disorder |
 | [Spin waves](spin-waves.md) (R004) | Compute magnetization reduction or solve the linearized Gilbert equation | SW4: add a gap to the quadratic ring (R003) and use free Gibbs theory (R040) at β > 0. SW5: specify macroscopic dynamics before SW6 | Microscopic Gilbert derivation or SW4 before SW5 |
 | [Unbounded Gibbs theory](operator-algebra.md) (R013) | Prove the finite-energy Gibbs variational principle for noncommuting densities | Lower-bounded self-adjoint Hamiltonian, trace-class heat and energy control; a Hilbert–Schmidt lower resolvent suffices for heat summability | Interacting Fock theory or Fredholm determinants |
 | [Fredholm determinants](fredholm-determinant.md) (R025–R027) | Prove diagonal invertibility equivalence; choose a general construction | Trace ideal estimates and route-specific approximation, spectral or exterior-power results | Trace-norm completeness for all constructions |
+
+## Issue review by research target
+
+The [roadmap](../roadmap.md) records proved statements and open goals.
+Use the linked issues for acceptance criteria and implementation history.
+A review of a proved result need not reopen its proof.
+
+| Issue | Target | Review or next result |
+| --- | --- | --- |
+| [#2552](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2552) | R013 | The heat operator is constructed. Identify a non-heat multiplier that needs more than the continuous lower-resolvent calculus before extending it. |
+| [#2554](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2554) | R013 | Check the original trace and partition-series criteria against the compact-resolvent counting theorem. Finite-energy Gibbs minimization is separate. |
+| [#6305](https://github.com/naoki-cpp/LeanCondensedMatter/issues/6305) | R020 | Check the ordered subset and grouped graph identities against the acceptance tests, including ties. Analytic convergence belongs to R044. |
+| [#7348](https://github.com/naoki-cpp/LeanCondensedMatter/issues/7348) | R020, R037 | Explore separation rank for diagram sums independently of the connected graph identity. |
+| [#6378](https://github.com/naoki-cpp/LeanCondensedMatter/issues/6378) | R055 | Derive the finite-slice fermionic trace identity before taking a continuum limit. |
+| [#2532](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2532) | R033 | Connect the reversed-force identity to the electric source. The reference-matrix certificate still needs a Lean proof for the rectangle. |
+| [#3360](https://github.com/naoki-cpp/LeanCondensedMatter/issues/3360) | R034 | Derive the physical scattering kernel and bound the discarded angular dynamics beyond the two-mode model. |
+| [#5076](https://github.com/naoki-cpp/LeanCondensedMatter/issues/5076) | R045 | Check the explicit lattice example against the proved integral-conjugacy classification. Three-dimensional classification is separate. |
+| [#4659](https://github.com/naoki-cpp/LeanCondensedMatter/issues/4659) | R047, R048, R052 | Obtain a charge pole with controlled residue and compare its diffusion coefficient with kinetic transport. |
+| [#4206](https://github.com/naoki-cpp/LeanCondensedMatter/issues/4206) | R057 | Check the antiunitary proof and the nonzero magnetic triangle against the finite-time acceptance criteria. |
+| [#5082](https://github.com/naoki-cpp/LeanCondensedMatter/issues/5082) | R057 | Review the hopping-preserving point-group action and quarter-turn constraints separately from reversal. |
+| [#2836](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2836) | R059, R051 | Compare the QWZ current-vertex limit and the time-reversed block cancellation with the requested benchmark. The general TKNN proof uses a different two-band example. |
+| [#8222](https://github.com/naoki-cpp/LeanCondensedMatter/issues/8222) | R060 | Check that radial and Fourier identities are independent of the Born cutoff while damping estimates retain their model hypotheses. |
+| [#2391](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2391) | R061 | Control the extended-state scaling regimes across densities beyond the conditional single-circle limit. |
+| [#2395](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2395) | R061 | Derive activation-law inputs from localized hopping and triad statistics. |
+| [#2235](https://github.com/naoki-cpp/LeanCondensedMatter/issues/2235) | R056 | Reconcile compiled uses, assumptions and audit evidence. |
+| [#6251](https://github.com/naoki-cpp/LeanCondensedMatter/issues/6251) | R056 | Review terminology in its mathematical and physical context separately from automated checks. |
 
 ## Planar Bravais types
 
@@ -63,7 +89,7 @@ three-dimensional lattices are separate classification problems.
 
 1. **Near term:** charged insertions (R044), scattering normalization (R049), chains (R037), interface matching (R050).
 2. **Model comparisons:** kinetic/Kubo (R052/R031), diffusion (R047/R048), orbital relaxation (R034).
-3. **Analysis:** bulk/DC (R032), heat operators (R013), interacting Fock theory (R043), determinants (R027).
+3. **Analysis:** bulk/DC (R032), finite-energy Gibbs minimization (R013), interacting Fock theory (R043), determinants (R027).
 
 Measurement instruments (R008), crystal classification (R045), projector geometry
 (R051) and macroscopic magnetism (R004) can proceed independently. The finite

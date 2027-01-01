@@ -293,6 +293,10 @@ not stored as additional data. -/
 def IsCentered : Prop :=
   ensemble.average (fun ω => (ensemble.impurityPotential ω).1) = 0
 
+/-- Normalized third absolute operator-norm moment of the finite impurity ensemble. -/
+noncomputable def impurityThirdNormMoment : ℝ :=
+  ∑ ω, ensemble.law.weights ω * ‖(ensemble.impurityPotential ω).1‖ ^ 3
+
 end FiniteDisorderEnsemble
 
 /-- Minimal bounded charge-symmetry interface used by the Ward bridge. Besides commuting

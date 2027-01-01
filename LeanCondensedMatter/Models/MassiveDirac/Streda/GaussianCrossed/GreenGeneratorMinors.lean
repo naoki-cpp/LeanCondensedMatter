@@ -81,16 +81,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
       (-Complex.I * (((hbar * v : ℝ) : ℂ))) *
         (eA * fA * dfR - eR * fR * dfA)) := by
   dsimp only
-  have hs side := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_generator
-    side v m probeEnergy broadening disorderStrength hbar pMax radius
-    hbroadening hdisorder hpMax
-  have hz side := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_z_eq_generator
-    side v m probeEnergy broadening disorderStrength hbar pMax radius
-    hbroadening hdisorder hpMax
-  have hx side := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator
-    side v m probeEnergy broadening disorderStrength hbar pMax radius
-    (NeZero.ne hbar) hbroadening hdisorder hpMax
-  simp only [hs, hz, hx]
+  have h side := bornDysonRadialGreenCoefficients_eq_generator
+    side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  simp only [(h .retarded).1, (h .advanced).1, (h .retarded).2.1, (h .advanced).2.1,
+    (h .retarded).2.2, (h .advanced).2.2]
   constructor
   · ring
   constructor <;> ring

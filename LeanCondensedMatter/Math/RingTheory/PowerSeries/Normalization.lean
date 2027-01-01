@@ -28,6 +28,15 @@ theorem constantCoeff_normalizeByConstantCoeff {Z : PowerSeries R}
     constantCoeff (normalizeByConstantCoeff hZ) = 1 := by
   rw [normalizeByConstantCoeff, map_mul, constantCoeff_C, inv_mul_cancel₀ hZ]
 
+/-- Dividing by a normalized series preserves the constant coefficient. -/
+theorem constantCoeff_mul_inv_normalizeByConstantCoeff (A : PowerSeries R) {Z : PowerSeries R}
+    (hZ : constantCoeff Z ≠ 0) :
+    constantCoeff (A * (normalizeByConstantCoeff hZ)⁻¹) = constantCoeff A := by
+  have _hne : constantCoeff (normalizeByConstantCoeff hZ) ≠ 0 := by
+    rw [constantCoeff_normalizeByConstantCoeff hZ]
+    exact one_ne_zero
+  rw [map_mul, constantCoeff_inv, constantCoeff_normalizeByConstantCoeff, inv_one, mul_one]
+
 /-- A numerator expressed in free-state-normalized units has the same
 quotient as the unnormalized numerator divided by the original series. -/
 theorem mul_inv_normalizeByConstantCoeff {Z D T : PowerSeries R}
