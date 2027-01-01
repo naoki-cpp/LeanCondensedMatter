@@ -376,13 +376,14 @@ def finiteCutoffBornDysonRadialGreenCleanBoundary
     (side : SpectralSide) (v m E hbar : ℝ) [_hbar_ne : NeZero hbar]
     (P : ℝ) (hshell : E ^ 2 - m ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2))
     (r : ℝ) : InternalSpace.PauliMatrix :=
-  letI : NeZero v := ⟨(ne_zero_of_pos_lt_sq_mul_sq hshell.1 hshell.2).1⟩
+  have hv : v ≠ 0 := (ne_zero_of_pos_lt_sq_mul_sq hshell.1 hshell.2).1
+  have _hav : |v| ≠ 0 := (abs_pos.mpr hv).ne'
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) hshell
   let select (z : ℂ) := match side with
     | .retarded => z
     | .advanced => conj z
-  let M₀ := select (moment _ (radialShellZeroth_regular v hbar r (NeZero.ne v) hshell.1))
-  let M₁ := select (moment _ (radialShellFirst_regular v hbar r (NeZero.ne v) hshell.1))
+  let M₀ := select (moment _ (radialShellZeroth_regular v hbar r hv hshell.1))
+  let M₁ := select (moment _ (radialShellFirst_regular v hbar r hv hshell.1))
   ((E : ℂ) * M₀) • (1 : InternalSpace.PauliMatrix) +
     ((-Complex.I * (((hbar * v : ℝ) : ℂ))) * M₁) • InternalSpace.pauliX +
     ((m : ℂ) * M₀) • InternalSpace.pauliZ
