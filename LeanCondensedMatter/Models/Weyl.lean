@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
+import LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity
 import LeanCondensedMatter.Models.Weyl.Node
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
@@ -125,7 +125,8 @@ theorem quadratic_mass_node_pair {a b ax ay : ℝ} (hab : a < b)
 /-- Conditional two-node Hall response, following the slice integral of
 [Burkov and Balents](https://arxiv.org/abs/1105.5138). Extend the slice conductance
 by zero outside the Brillouin interval. In right-handed axes with σxy = jx/Ey,
-take G = e²/h for occupied-slice Chern number +1 in the convention σxy = C e²/h.
+G = e²/h corresponds to a change of −1 in the occupied Berry weight W
+under the MassiveDirac convention σxy = −W e²/h.
 The plateau and zero background are global inputs. Neither gapless slice
 requires a prescribed value. -/
 theorem hall_of_slice_plateau {a b G : ℝ} (hab : a < b) (σ : ℝ → ℝ)
@@ -145,6 +146,48 @@ theorem hall_of_slice_plateau {a b G : ℝ} (hab : a < b) (σ : ℝ → ℝ)
   intro he _hint
   rw [integral_congr_ae he, integral_indicator measurableSet_Ioo, setIntegral_const,
     Real.volume_real_Ioo_of_le hab.le, smul_eq_mul, mul_comm (b - a)]
+
+open MassiveDirac in
+/-- At the band edge the occupied lower cone has Berry weight sign(m)/2.
+Subtract the positive-mass reference at the same gap. With σxy = −(e²/h) W
+the negative-mass slice gains one conductance quantum. This uses the UV
+limit of the occupation integral, before integrating over the slice label. -/
+theorem relative_hall_of_mass_sign (e hbar m : ℝ) (hhbar : hbar ≠ 0) (hm : m ≠ 0) :
+    intrinsicHallConductivity e hbar m |m| hhbar -
+      intrinsicHallConductivity e hbar |m| |m| hhbar =
+        if m < 0 then e ^ 2 / planckConstantFromReduced hbar else 0 := by
+  have ha := abs_ne_zero.mpr hm
+  rw [intrinsicHallConductivity_eq_massiveDirac e hbar m |m| hhbar ha,
+    intrinsicHallConductivity_eq_massiveDirac e hbar |m| |m| hhbar ha, div_self ha]
+  split
+  next hn =>
+      rw [abs_of_neg hn, div_neg, div_self hm]
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring
+  next hn =>
+      rw [abs_of_nonneg (le_of_not_gt hn), div_self hm, sub_self]
+
+open MassiveDirac in
+/-- Relative Hall response of the quadratic mass family in positively oriented
+transverse coordinates. The two zeros impose no condition on the integral.
+The reference removes the common background without fixing a lattice Chern number. -/
+theorem quadratic_mass_relative_hall {a b : ℝ} (hab : a < b)
+    (e hbar : ℝ) (hhbar : hbar ≠ 0) :
+    let M := fun z : ℝ => (z - a) * (z - b)
+    let σ := fun z => intrinsicHallConductivity e hbar (M z) |M z| hhbar -
+      intrinsicHallConductivity e hbar |M z| |M z| hhbar
+    (∫ z, σ z) / (2 * Real.pi) =
+      (e ^ 2 / planckConstantFromReduced hbar) * (b - a) / (2 * Real.pi) := by
+  intro M σ
+  refine hall_of_slice_plateau (G := e ^ 2 / planckConstantFromReduced hbar) hab σ ?_
+  intro z za zb
+  have hm : M z ≠ 0 := mul_ne_zero (sub_ne_zero.mpr za) (sub_ne_zero.mpr zb)
+  have hneg : M z < 0 ↔ a < z ∧ z < b := by
+    rw [show M z = (z - a) * (z - b) from rfl, mul_neg_iff]
+    simp only [sub_pos, sub_neg]
+    exact or_iff_left (fun h => (not_lt_of_ge hab.le) (h.2.trans h.1))
+  unfold σ
+  rw [relative_hall_of_mass_sign e hbar (M z) hhbar hm, hneg]
 
 /-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where
