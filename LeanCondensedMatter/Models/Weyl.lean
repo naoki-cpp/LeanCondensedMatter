@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.Model.Basic
 import LeanCondensedMatter.Models.Weyl.Node
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
@@ -25,6 +26,51 @@ namespace QuantumTheory.Models.Weyl
 open InternalSpace Transport MeasureTheory ContinuousLinearMap
 
 noncomputable section
+
+namespace Node
+
+variable (n : Node) (v sx sy : ℝ)
+
+/-- Fixed-z Dirac slice in rescaled coordinates pᵢ = sᵢ (kᵢ − k₀ᵢ).
+For equal transverse slopes take sx = sy = ℏ to recover physical momentum.
+For unequal slopes the coordinates absorb anisotropy and may reverse orientation.
+The mass is the signed longitudinal Pauli coefficient. -/
+theorem hamiltonian_eq_diracSlice (k : PauliAxis → ℝ)
+    (hx : n.slope .x = v * sx) (hy : n.slope .y = v * sy) :
+    n.hamiltonian k = MassiveDirac.hamiltonian v (n.coefficients k .z)
+      (sx * (k .x - n.position .x)) (sy * (k .y - n.position .y)) := by
+  unfold hamiltonian MassiveDirac.hamiltonian
+  apply congrArg pauliCombination
+  funext i
+  cases i <;> simp [coefficients, MassiveDirac.diracPauliCoefficients,
+    pauliAxisComponent, hx, hy, mul_assoc]
+
+/-- The slice dispersion agrees even at the crossing. -/
+theorem energy_eq_diracSlice (k : PauliAxis → ℝ)
+    (hx : n.slope .x = v * sx) (hy : n.slope .y = v * sy) :
+    n.energy k = MassiveDirac.energy v (n.coefficients k .z)
+      (sx * (k .x - n.position .x)) (sy * (k .y - n.position .y)) := by
+  unfold energy MassiveDirac.energy MassiveDirac.energySq coefficients
+  rw [hx, hy]
+  congr 1
+  ring
+
+/-- Pull back the Dirac Berry two-form to the transverse wave-vector plane.
+The signed Jacobian is sx * sy, including ℏ² in physical momentum coordinates. -/
+theorem berryCurvature_z_eq_diracSlice (k : {k // k ≠ n.position}) (b : TwoBand)
+    (hx : n.slope .x = v * sx) (hy : n.slope .y = v * sy) :
+    have _hE := n.energy_ne_zero k
+    n.berryCurvature k b .z = sx * sy * MassiveDirac.berryCurvature b v
+      (n.coefficients k.val .z) (sx * (k.val .x - n.position .x))
+      (sy * (k.val .y - n.position .y)) := by
+  intro hE
+  have h := n.berryCurvature_eq k b .z
+  dsimp only at h
+  rw [h, MassiveDirac.berryCurvature, ← n.energy_eq_diracSlice v sx sy k.val hx hy,
+    if_neg hE, chirality, sign_mul_abs, coefficients, hx, hy]
+  ring
+
+end Node
 
 /-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where
