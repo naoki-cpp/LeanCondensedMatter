@@ -1,6 +1,5 @@
 import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
-import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.QuantumTheory.Disorder.Resolvent
@@ -43,93 +42,6 @@ variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable [Fintype Ω]
 
-namespace Transport
-
-/-- Side-indexed SCBA shift `zˢ I - H₀ - Σˢ`. -/
-noncomputable def scbaShift
-    (H₀ : Observable H)
-    (side : SpectralSide) (energy broadening : ℝ) (selfEnergy : H →L[ℂ] H) : H →L[ℂ] H :=
-  algebraMap ℂ (H →L[ℂ] H) (spectralParameter side energy broadening) -
-    H₀.1 - selfEnergy
-
-private theorem green_dissipative_of_scbaShift_mul_eq_one
-    (H₀ : Observable H)
-    {side : SpectralSide} {energy broadening : ℝ} {selfEnergy G : H →L[ℂ] H}
-    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
-    (hG : scbaShift H₀ side energy broadening selfEnergy * G = 1) :
-    ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (G ψ)).im ≤ 0 := by
-  simpa only [spectralParameter_im] using
-    (QuantumTheory.signed_im_inner_rightInverse_nonpos
-      H₀.1 selfEnergy G H₀.2
-      (spectralParameter side energy broadening)
-      (by simpa only [spectralParameter_im] using hdiss) hG)
-
-private theorem norm_green_le_of_scbaShift_mul_eq_one
-    (H₀ : Observable H)
-    {side : SpectralSide} {energy broadening : ℝ} (hγ : side.regulator broadening ≠ 0)
-    {selfEnergy G : H →L[ℂ] H}
-    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
-    (hG : scbaShift H₀ side energy broadening selfEnergy * G = 1) :
-    ‖G‖ ≤ |side.regulator broadening|⁻¹ := by
-  have _habs : |(spectralParameter side energy broadening).im| ≠ 0 :=
-    abs_ne_zero.mpr (by simpa only [spectralParameter_im] using hγ)
-  simpa only [spectralParameter_im] using
-    (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
-      H₀.1 selfEnergy G H₀.2
-      (spectralParameter side energy broadening)
-      (by simpa only [spectralParameter_im] using hγ)
-      (by simpa only [spectralParameter_im] using hdiss) hG)
-
-private theorem scbaShift_isUnit_of_dissipative
-    (H₀ : Observable H)
-    {side : SpectralSide} {energy broadening : ℝ} (hγ : side.regulator broadening ≠ 0)
-    {selfEnergy : H →L[ℂ] H}
-    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
-    IsUnit (scbaShift H₀ side energy broadening selfEnergy) :=
-  QuantumTheory.dissipativeSpectralShift_isUnit
-    H₀.1 selfEnergy H₀.2
-    (spectralParameter side energy broadening)
-    (by simpa only [spectralParameter_im] using hγ)
-    (by simpa only [spectralParameter_im] using hdiss)
-
-/-- The SCBA update has Lipschitz bound `‖C₂‖ |γ|⁻²` on dissipative inputs with
-right inverses of their shifts. Nonzero broadening and dissipativity make the shifts units,
-so no independent left-inverse hypothesis is needed. -/
-theorem norm_scbaStep_sub_le
-    (H₀ : Observable H) (C₂ : (H →L[ℂ] H) →L[ℂ] (H →L[ℂ] H))
-    (side : SpectralSide) (energy broadening : ℝ) (hbroadening : broadening ≠ 0)
-    (selfEnergy₁ selfEnergy₂ G₁ G₂ : H →L[ℂ] H)
-    (hdiss₁ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy₁ ψ)).im ≤ 0)
-    (hdiss₂ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy₂ ψ)).im ≤ 0)
-    (h₁ : scbaShift H₀ side energy broadening selfEnergy₁ * G₁ = 1)
-    (h₂ : scbaShift H₀ side energy broadening selfEnergy₂ * G₂ = 1) :
-    ‖C₂ G₁ - C₂ G₂‖ ≤
-      ‖C₂‖ * |side.regulator broadening|⁻¹ ^ 2 *
-        ‖selfEnergy₁ - selfEnergy₂‖ := by
-  have hγ := side.regulator_ne_zero hbroadening
-  have hG₁ := norm_green_le_of_scbaShift_mul_eq_one H₀ hγ hdiss₁ h₁
-  have hG₂ := norm_green_le_of_scbaShift_mul_eq_one H₀ hγ hdiss₂ h₂
-  have hu₁ := scbaShift_isUnit_of_dissipative H₀ (energy := energy) hγ hdiss₁
-  have hleft : G₁ * scbaShift H₀ side energy broadening selfEnergy₁ = 1 :=
-    hu₁.mul_left_cancel (by rw [← mul_assoc, h₁, one_mul, mul_one])
-  have hdiff : G₁ - G₂ = G₁ * (selfEnergy₁ - selfEnergy₂) * G₂ := by
-    simpa only [one_mul, mul_one, scbaShift, sub_sub_sub_cancel_left] using
-      (resolvent_intertwining_defect_eq (1 : H →L[ℂ] H) hleft h₂).symm
-  rw [← C₂.map_sub, hdiff]
-  exact (C₂.le_opNorm_of_le
-    (norm_mul_le_of_le (norm_mul_le_of_le hG₁ (le_refl ‖selfEnergy₁ - selfEnergy₂‖)) hG₂)).trans_eq
-    (by ring)
-
-private theorem star_scbaShift_retarded
-    (H₀ : Observable H)
-    (energy broadening : ℝ) (selfEnergy : H →L[ℂ] H) :
-    star (scbaShift H₀ .retarded energy broadening selfEnergy) =
-      scbaShift H₀ .advanced energy broadening (star selfEnergy) := by
-  simp only [scbaShift, Algebra.algebraMap_eq_smul_one, star_sub, star_smul, star_one,
-    H₀.2.star_eq, star_spectralParameter, SpectralSide.opposite]
-
-end Transport
-
 namespace FiniteDisorderEnsemble
 
 /-- An algebraic SCBA Green operator at positive broadening. We require both inverse
@@ -142,12 +54,12 @@ structure FiniteSCBASolution
   retardedGreen : H →L[ℂ] H
   /-- The retarded shift is a left inverse of the supplied retarded Green operator. -/
   retardedShift_mul_green :
-    scbaShift ensemble.baseHamiltonian .retarded energy broadening (ensemble.secondMoment retardedGreen) *
+    inverseGreen ensemble.baseHamiltonian .retarded energy broadening (ensemble.secondMoment retardedGreen) *
       retardedGreen = 1
   /-- The retarded shift is a right inverse of the supplied retarded Green operator. -/
   green_mul_retardedShift :
     retardedGreen *
-      scbaShift ensemble.baseHamiltonian .retarded energy broadening (ensemble.secondMoment retardedGreen) = 1
+      inverseGreen ensemble.baseHamiltonian .retarded energy broadening (ensemble.secondMoment retardedGreen) = 1
 
 namespace FiniteSCBASolution
 
@@ -169,13 +81,13 @@ noncomputable def selfEnergy (side : SpectralSide) : H →L[ℂ] H :=
 /-- The side-indexed SCBA shift and Green operator are two-sided inverses.
 Passing to the adjoint side exchanges the two orientations. -/
 theorem shift_inverse_pair (side : SpectralSide) :
-    let shift := scbaShift ensemble.baseHamiltonian side energy broadening (solution.selfEnergy side)
+    let shift := inverseGreen ensemble.baseHamiltonian side energy broadening (solution.selfEnergy side)
     shift * solution.green side = 1 ∧ solution.green side * shift = 1 := by
   cases side with
   | retarded => exact ⟨solution.retardedShift_mul_green, solution.green_mul_retardedShift⟩
   | advanced =>
     simpa only [selfEnergy, green, ensemble.secondMoment_star, star_mul, star_one,
-      star_scbaShift_retarded ensemble.baseHamiltonian] using
+      star_inverseGreen_retarded ensemble.baseHamiltonian] using
       And.intro (congrArg star solution.green_mul_retardedShift)
         (congrArg star solution.retardedShift_mul_green)
 
@@ -189,8 +101,11 @@ theorem green_dissipative_iff_selfEnergy_dissipative (side : SpectralSide) :
   constructor
   · intro h ψ
     exact ensemble.secondMoment_dissipative _ _ h ψ
-  · exact fun h => green_dissipative_of_scbaShift_mul_eq_one ensemble.baseHamiltonian h
-      (solution.shift_inverse_pair side).1
+  · intro h
+    simpa only [spectralParameter_im] using
+      signed_im_inner_rightInverse_nonpos _ (solution.selfEnergy side) (solution.green side)
+        ensemble.baseHamiltonian.2 (spectralParameter side energy broadening)
+        (by simpa only [spectralParameter_im] using h) (solution.shift_inverse_pair side).1
 
 /-- The SCBA self-energy satisfies both abstract Dyson orientations on either spectral side. -/
 theorem isSelfEnergy (side : SpectralSide) :
@@ -217,7 +132,7 @@ theorem selfEnergy_sub_eq_secondMoment_green_sub
 theorem green_isUnit (side : SpectralSide) :
     IsUnit (solution.green side) := by
   refine ⟨⟨solution.green side,
-    scbaShift ensemble.baseHamiltonian side energy broadening (solution.selfEnergy side),
+    inverseGreen ensemble.baseHamiltonian side energy broadening (solution.selfEnergy side),
     (solution.shift_inverse_pair side).2,
     (solution.shift_inverse_pair side).1⟩, rfl⟩
 
@@ -238,6 +153,8 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
   let γ := side.regulator broadening
   have hγ : γ ≠ 0 := side.regulator_ne_zero (ne_of_gt solution.broadening_pos)
   have _hwidth : |side.regulator broadening| ≠ 0 := abs_ne_zero.mpr hγ
+  have _habs : |(spectralParameter side energy broadening).im| ≠ 0 := by
+    simpa only [spectralParameter_im] using _hwidth
   let B : ℝ := |γ|⁻¹
   let G₀ := ensemble.freeGreenOfRegulator energy γ
   let G := solution.green side
@@ -245,24 +162,28 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
   let P := G₀ + G₀ * C G₀ * G₀
   have hfree : ‖G₀‖ ≤ B :=
     ensemble.norm_freeGreenOfRegulator_le energy γ hγ
-  have hG : ‖G‖ ≤ B :=
-    norm_green_le_of_scbaShift_mul_eq_one ensemble.baseHamiltonian hγ
-      ((solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
-      ((solution.shift_inverse_pair side).1)
+  have hG : ‖G‖ ≤ B := by
+    simpa only [spectralParameter_im] using
+      norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one _ (solution.selfEnergy side) G
+        ensemble.baseHamiltonian.2 (spectralParameter side energy broadening)
+        (by simpa only [spectralParameter_im] using hγ)
+        (by simpa only [spectralParameter_im] using
+          (solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
+        (solution.shift_inverse_pair side).1
   have hdiff : G - G₀ = G₀ * C G * G := (solution.isSelfEnergy side).leftDyson_sub
   have hinsert {X Y : H →L[ℂ] H} {x y : ℝ} (hx : ‖X‖ ≤ x) (hy : ‖Y‖ ≤ y) :
       ‖G₀ * C X * Y‖ ≤ B * (‖C‖ * x) * y :=
     norm_mul_le_of_le (norm_mul_le_of_le hfree (C.le_opNorm_of_le hx)) hy
   have hdiffNorm : ‖G - G₀‖ ≤ B ^ 3 * ‖C‖ := by
-    rw [hdiff]
-    exact (hinsert hG hG).trans_eq (by ring)
+    exact ((solution.isSelfEnergy side).norm_sub_le hfree hG
+      (C.le_opNorm_of_le hG)).trans_eq (by ring)
   have hrem : G - P =
       G₀ * C (G - G₀) * G + G₀ * C G₀ * (G - G₀) := by
     dsimp only [P]
     rw [sub_add_eq_sub_sub, map_sub, mul_sub, sub_mul, mul_sub, sub_add_sub_cancel, hdiff]
   have hborn : ‖ensemble.averagedGreenOfRegulator energy γ - P‖ ≤
       B ^ 4 * ensemble.impurityThirdNormMoment :=
-    ensemble.norm_averagedGreen_sub_bornSecondOrder_le energy γ hγ hcentered
+    ensemble.norm_averagedGreen_sub_secondOrder_le energy γ hγ hcentered
   have hscba : ‖G - P‖ ≤ 2 * B ^ 5 * ‖C‖ ^ 2 := by
     rw [hrem]
     exact ((norm_add_le _ _).trans
@@ -294,17 +215,21 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
     simp only [D, Set.ofPred_forall]
     exact isClosed_iInter fun ψ => isClosed_le (by fun_prop) continuous_const
   let _ : CompleteSpace D := hclosed.isComplete.completeSpace_coe
-  have hu (sigma : D) : IsUnit (scbaShift ensemble.baseHamiltonian .retarded energy broadening sigma.1) :=
-    scbaShift_isUnit_of_dissipative ensemble.baseHamiltonian
-      (SpectralSide.retarded.regulator_ne_zero hη.ne') sigma.2
+  let z := spectralParameter .retarded energy broadening
+  have him : z.im = γ := spectralParameter_im .retarded energy broadening
+  have hz : z.im ≠ 0 := by rw [him]; exact SpectralSide.retarded.regulator_ne_zero hη.ne'
+  have hs (σ : D) : ∀ v, z.im * (inner ℂ v (σ.1 v)).im ≤ 0 := by rw [him]; exact σ.2
+  have hu (σ : D) := dissipativeSpectralShift_isUnit _ σ.1 ensemble.baseHamiltonian.2 z hz (hs σ)
   let G (sigma : D) : H →L[ℂ] H := ↑((hu sigma).unit⁻¹)
-  have hleft (sigma : D) : scbaShift ensemble.baseHamiltonian .retarded energy broadening sigma.1 * G sigma = 1 :=
+  have hleft (sigma : D) : inverseGreen ensemble.baseHamiltonian .retarded energy broadening sigma.1 * G sigma = 1 :=
     (hu sigma).mul_val_inv
-  have hright (sigma : D) : G sigma * scbaShift ensemble.baseHamiltonian .retarded energy broadening sigma.1 = 1 :=
+  have hright (sigma : D) : G sigma * inverseGreen ensemble.baseHamiltonian .retarded energy broadening sigma.1 = 1 :=
     (hu sigma).val_inv_mul
   let step (sigma : D) : D := ⟨ensemble.secondMoment (G sigma),
     ensemble.secondMoment_dissipative γ (G sigma)
-      (green_dissipative_of_scbaShift_mul_eq_one ensemble.baseHamiltonian sigma.2 (hleft sigma))⟩
+      (by
+        simpa only [him] using signed_im_inner_rightInverse_nonpos _ sigma.1 (G sigma)
+          ensemble.baseHamiltonian.2 z (hs sigma) (hleft sigma))⟩
   let q : NNReal := ⟨‖ensemble.secondMoment‖ * |γ|⁻¹ ^ 2, by positivity⟩
   have hc : ContractingWith q step := by
     constructor
@@ -314,9 +239,12 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
       change dist (ensemble.secondMoment (G sigma)) (ensemble.secondMoment (G tau)) ≤
         (q : ℝ) * dist sigma.1 tau.1
       simp only [dist_eq_norm]
-      exact norm_scbaStep_sub_le ensemble.baseHamiltonian ensemble.secondMoment .retarded energy broadening
-        (ne_of_gt hη) sigma.1 tau.1 (G sigma) (G tau) sigma.2 tau.2
-        (hleft sigma) (hleft tau)
+      rw [← ensemble.secondMoment.map_sub]
+      have h := norm_sub_le_of_dissipativeSpectralShift_mul_eq_one
+        (S₁ := sigma.1) (S₂ := tau.1) (G₁ := G sigma) (G₂ := G tau)
+        ensemble.baseHamiltonian.2 z hz (hs sigma) (hs tau) (hleft sigma) (hleft tau)
+      rw [him] at h
+      exact (ensemble.secondMoment.le_opNorm_of_le h).trans_eq (mul_assoc _ _ _).symm
   let sigma := ContractingWith.fixedPoint step hc
   have heq : sigma.1 = ensemble.secondMoment (G sigma) :=
     (congrArg Subtype.val hc.fixedPoint_isFixedPt.eq).symm
@@ -348,8 +276,8 @@ theorem resummedLadderVertex_ward_with_commutator
     {eR ηR eA ηA : ℝ}
     (H₀ : Observable H) (C₂ : (H →L[ℂ] H) →L[ℂ] (H →L[ℂ] H))
     (Gret Gadv : H →L[ℂ] H)
-    (hret : Gret * scbaShift H₀ .retarded eR ηR (C₂ Gret) = 1)
-    (hadv : scbaShift H₀ .advanced eA ηA (C₂ Gadv) * Gadv = 1)
+    (hret : Gret * inverseGreen H₀ .retarded eR ηR (C₂ Gret) = 1)
+    (hadv : inverseGreen H₀ .advanced eA ηA (C₂ Gadv) * Gadv = 1)
     (Q : H →L[ℂ] H)
     (hR : ∀ X, C₂ X * Q = C₂ (X * Q))
     (hL : ∀ X, Q * C₂ X = C₂ (Q * X))
@@ -361,8 +289,8 @@ theorem resummedLadderVertex_ward_with_commutator
       Gadv = Gret * Q - Q * Gadv := by
   let ladder := retardedAdvancedLadderCLM C₂ Gret Gadv
   let scale := spectralParameter .advanced eA ηA - spectralParameter .retarded eR ηR
-  let dressed := Q * scbaShift H₀ .advanced eA ηA (C₂ Gadv) -
-    scbaShift H₀ .retarded eR ηR (C₂ Gret) * Q
+  let dressed := Q * inverseGreen H₀ .advanced eA ηA (C₂ Gadv) -
+    inverseGreen H₀ .retarded eR ηR (C₂ Gret) * Q
   have hinsertion : Gret * dressed * Gadv =
       Gret * Q - Q * Gadv :=
     resolvent_intertwining_defect_eq Q hret hadv
@@ -370,7 +298,7 @@ theorem resummedLadderVertex_ward_with_commutator
     dsimp only [ladder, scale]
     rw [retardedAdvancedLadderCLM_apply, hinsertion, map_sub,
       ← hR, ← hL]
-    simp only [dressed, scbaShift, mul_sub, sub_mul,
+    simp only [dressed, inverseGreen, mul_sub, sub_mul,
       Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, one_mul, mul_one, sub_smul]
     abel
   rw [(ContinuousLinearMap.eq_inverse_one_sub_apply_iff ladder hinvertible _ _).mpr hfixed] at hinsertion

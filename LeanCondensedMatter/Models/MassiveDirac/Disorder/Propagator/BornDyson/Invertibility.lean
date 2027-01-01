@@ -50,18 +50,10 @@ theorem finiteCutoffContinuumBornSelfEnergyOfRegulator_dissipative
         v m p 0 probeEnergy regulator hregulator ψ)).im ≤ 0 := by
     rw [← resolvent_spectralParameterOfRegulator_eq_pauliGreenOperatorOfRegulator
       v m p 0 probeEnergy regulator hregulator]
-    have h := QuantumTheory.signed_im_inner_rightInverse_nonpos
-      (hamiltonianOperator v m p 0) 0
-      (resolvent (hamiltonianOperator v m p 0)
-        (spectralParameterOfRegulator probeEnergy regulator))
-      (hamiltonianOperator_isSelfAdjoint v m p 0)
-      (spectralParameterOfRegulator probeEnergy regulator) (by simp)
-      (by
-        rw [sub_zero]
-        exact spectralShift_mul_resolvent_spectralParameterOfRegulator
-          (hamiltonianOperator v m p 0) (hamiltonianOperator_isSelfAdjoint v m p 0)
-          probeEnergy regulator hregulator) ψ
-    simpa only [spectralParameterOfRegulator_im] using h
+    rw [QuantumTheory.im_inner_self_resolvent_apply _ (hamiltonianOperator_isSelfAdjoint v m p 0) _
+      (by simpa only [spectralParameterOfRegulator_im] using hregulator),
+      spectralParameterOfRegulator_im, ← mul_assoc, mul_neg, neg_mul]
+    exact neg_nonpos.mpr (mul_nonneg (mul_self_nonneg _) (sq_nonneg _))
   unfold finiteCutoffContinuumBornSelfEnergyOfRegulator
   apply QuantumTheory.signed_im_inner_smul_nonpos
   · exact mul_nonneg hdisorder (by

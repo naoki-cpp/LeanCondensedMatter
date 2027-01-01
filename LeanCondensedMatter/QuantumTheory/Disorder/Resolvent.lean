@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Normed.Operator.Mul
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
@@ -126,19 +127,166 @@ theorem norm_configurationGreen_sub_free_le
     ‖ensemble.configurationGreenOfRegulator energy regulator ω -
         ensemble.freeGreenOfRegulator energy regulator‖ ≤
       (|regulator|⁻¹) ^ 2 * potentialBound := by
+  exact (ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω).norm_sub_le
+    (ensemble.norm_freeGreenOfRegulator_le energy regulator hregulator)
+    (norm_resolvent_spectralParameterOfRegulator_le
+      (ensemble.configurationHamiltonian ω).1
+      (ensemble.configurationHamiltonian ω).2 energy regulator hregulator) hpotential
+
+/-- Exact finite-ensemble third-order remainder of the centered resolvent expansion.
+
+For any nonzero signed regulator, the averaged resolvent equals the clean Green operator
+plus the quadratic contribution `G₀ C₂(G₀) G₀` and a *specified* remainder
+containing three impurity potentials and one exact configuration Green operator.
+
+This is an identity, not an asymptotic expansion or an error estimate. A norm bound
+requires additional quantitative control of the impurity potentials and resolvents. -/
+theorem averagedGreenOfRegulator_eq_secondOrder_add_remainder_of_centered
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0)
+    (hcentered : ensemble.IsCentered) :
+    ensemble.averagedGreenOfRegulator energy regulator =
+      ensemble.freeGreenOfRegulator energy regulator +
+        ensemble.freeGreenOfRegulator energy regulator *
+          ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator) *
+            ensemble.freeGreenOfRegulator energy regulator +
+        ensemble.average (fun ω =>
+          ensemble.freeGreenOfRegulator energy regulator *
+            (ensemble.impurityPotential ω).1 *
+            ensemble.freeGreenOfRegulator energy regulator *
+            (ensemble.impurityPotential ω).1 *
+            ensemble.configurationGreenOfRegulator energy regulator ω *
+            (ensemble.impurityPotential ω).1 *
+            ensemble.freeGreenOfRegulator energy regulator) := by
   let G₀ := ensemble.freeGreenOfRegulator energy regulator
-  let Gω := ensemble.configurationGreenOfRegulator energy regulator ω
-  let V := (ensemble.impurityPotential ω).1
+  let V : Ω → H →L[ℂ] H := fun ω => (ensemble.impurityPotential ω).1
+  let G : Ω → H →L[ℂ] H :=
+    fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
+  let remainder : Ω → H →L[ℂ] H :=
+    fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
+  let sandwich := ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap
+  have hpoint : G = (fun _ => G₀) + (fun ω => sandwich (V ω)) +
+      (fun ω => sandwich (V ω * G₀ * V ω)) + remainder := by
+    funext ω
+    have h := ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω
+    simpa only [Pi.add_apply, G, G₀, V, remainder, sandwich, ContinuousLinearMap.coe_coe,
+      ContinuousLinearMap.mulLeftRight_apply, mul_add, mul_assoc, add_assoc] using
+        h.leftDyson_secondOrder.trans
+          (congrArg (fun x => G₀ + G₀ * V ω * G₀ + G₀ * V ω * G₀ * V ω * x) h.rightDyson)
+  have hmean : ensemble.average V = 0 := hcentered
+  change ensemble.average G = G₀ +
+    sandwich (ensemble.secondMoment G₀) + ensemble.average remainder
+  rw [hpoint, map_add, map_add, map_add, ensemble.average_const, ← ensemble.map_average sandwich V,
+    ← ensemble.map_average sandwich (fun ω => V ω * G₀ * V ω), hmean, map_zero, add_zero,
+    ensemble.secondMoment_eq_average]
+
+/-- The linear Dyson insertion uses the clean propagator on both sides. -/
+noncomputable def firstDysonInsertionOfRegulator (energy regulator : ℝ) (ω : Ω) : H →L[ℂ] H :=
+  let G₀ := ensemble.freeGreenOfRegulator energy regulator
+  G₀ * (ensemble.impurityPotential ω).1 * G₀
+
+/-- Only the mean of the linear term vanishes under centering. -/
+theorem average_firstDysonInsertion_eq_zero (energy regulator : ℝ) (hcentered : ensemble.IsCentered) :
+    ensemble.average (ensemble.firstDysonInsertionOfRegulator energy regulator) = 0 := by
+  let G₀ := ensemble.freeGreenOfRegulator energy regulator
+  let sandwich := ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap
+  change ensemble.average (fun ω => sandwich (ensemble.impurityPotential ω).1) = 0
+  rw [← ensemble.map_average, hcentered, map_zero]
+
+/-- Configuration-wise Dyson remainder about the clean propagator, before centering. -/
+theorem norm_configurationGreen_sub_firstDyson_sub_free_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω) (potentialBound : ℝ)
+    (hpotential : ‖(ensemble.impurityPotential ω).1‖ ≤ potentialBound) :
+    ‖ensemble.configurationGreenOfRegulator energy regulator ω -
+      ensemble.firstDysonInsertionOfRegulator energy regulator ω -
+      ensemble.freeGreenOfRegulator energy regulator‖ ≤ |regulator|⁻¹ ^ 3 * potentialBound ^ 2 := by
+  have hfree := ensemble.norm_freeGreenOfRegulator_le energy regulator hregulator
+  have hdyson := sub_eq_iff_eq_add'.mpr
+    (ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω).leftDyson
+  have hdiff := ensemble.norm_configurationGreen_sub_free_le
+    energy regulator hregulator ω potentialBound hpotential
+  rw [sub_right_comm, hdyson, firstDysonInsertionOfRegulator, ← mul_sub]
+  exact (norm_mul_le_of_le (norm_mul_le_of_le hfree hpotential) hdiff).trans_eq (by ring)
+
+/-- The exact centered configuration-wise resolvent fluctuation differs from the
+first Dyson insertion `G₀ Vω G₀` by at most `2 |γ|⁻³ M²`. In particular,
+this controls a centered random operator, not an averaged Born–Dyson closure. -/
+theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0)
+    (hcentered : ensemble.IsCentered) (ω : Ω)
+    (potentialBound : ℝ)
+    (hpotential : ∀ ξ, ‖(ensemble.impurityPotential ξ).1‖ ≤ potentialBound) :
+    ‖(ensemble.configurationGreenOfRegulator energy regulator ω -
+        ensemble.averagedGreenOfRegulator energy regulator) -
+      ensemble.firstDysonInsertionOfRegulator energy regulator ω‖ ≤
+      2 * (|regulator|⁻¹) ^ 3 * potentialBound ^ 2 := by
+  let G := ensemble.configurationGreenOfRegulator energy regulator
+  let A := ensemble.firstDysonInsertionOfRegulator energy regulator
+  have h := ensemble.law.norm_sub_finiteWeightedAverage_le_of_forall (G - A)
+    (ensemble.freeGreenOfRegulator energy regulator) _ (fun ξ =>
+      ensemble.norm_configurationGreen_sub_firstDyson_sub_free_le energy regulator
+        hregulator ξ potentialBound (hpotential ξ)) ω
+  change ‖G ω - A ω - ensemble.average (G - A)‖ ≤ _ at h
+  rw [map_sub, ensemble.average_firstDysonInsertion_eq_zero energy regulator hcentered,
+    sub_zero, sub_right_comm] at h
+  rw [mul_assoc (2 : ℝ)]
+  exact h
+
+/-- Fixed-regulator norm bound on the exact finite-ensemble cubic remainder appearing
+in the centered resolvent expansion, independent of a separate centering hypothesis. -/
+theorem norm_thirdOrderRemainder_le_thirdNormMoment
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    ‖ensemble.average (fun ω =>
+      ensemble.freeGreenOfRegulator energy regulator *
+        (ensemble.impurityPotential ω).1 *
+        ensemble.freeGreenOfRegulator energy regulator *
+        (ensemble.impurityPotential ω).1 *
+        ensemble.configurationGreenOfRegulator energy regulator ω *
+        (ensemble.impurityPotential ω).1 *
+        ensemble.freeGreenOfRegulator energy regulator)‖ ≤
+      |regulator|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment := by
   let B : ℝ := |regulator|⁻¹
+  let G₀ := ensemble.freeGreenOfRegulator energy regulator
+  let V : Ω → H →L[ℂ] H := fun ω => (ensemble.impurityPotential ω).1
+  let G : Ω → H →L[ℂ] H :=
+    fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
+  let remainder : Ω → H →L[ℂ] H :=
+    fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
   have hfree : ‖G₀‖ ≤ B :=
     ensemble.norm_freeGreenOfRegulator_le energy regulator hregulator
-  have hconfig : ‖Gω‖ ≤ B :=
-    norm_resolvent_spectralParameterOfRegulator_le
-      (ensemble.configurationHamiltonian ω).1
-      (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
-  change ‖Gω - G₀‖ ≤ B ^ 2 * potentialBound
-  rw [(ensemble.configurationGreenOfRegulator_isSelfEnergy energy regulator hregulator ω).leftDyson_sub]
-  exact (norm_mul_le_of_le (norm_mul_le_of_le hfree hpotential) hconfig).trans_eq (by ring)
+  have hpoint (ω : Ω) : ‖remainder ω‖ ≤ B ^ 4 * ‖V ω‖ ^ 3 := by
+    have hconfig : ‖G ω‖ ≤ B :=
+      norm_resolvent_spectralParameterOfRegulator_le
+        (ensemble.configurationHamiltonian ω).1
+        (ensemble.configurationHamiltonian ω).2 energy regulator hregulator
+    have hleft : ‖G₀ * V ω‖ ≤ B * ‖V ω‖ := norm_mul_le_of_le hfree le_rfl
+    have hright : ‖V ω * G₀‖ ≤ ‖V ω‖ * B := norm_mul_le_of_le le_rfl hfree
+    calc
+      ‖remainder ω‖ = ‖(G₀ * V ω) * (G₀ * V ω) * G ω * (V ω * G₀)‖ := by
+        simp only [remainder, mul_assoc]
+      _ ≤ (B * ‖V ω‖) * (B * ‖V ω‖) * B * (‖V ω‖ * B) :=
+        norm_mul_le_of_le (norm_mul_le_of_le (norm_mul_le_of_le hleft hleft) hconfig) hright
+      _ = B ^ 4 * ‖V ω‖ ^ 3 := by ring
+  refine (LinearMap.norm_finiteWeightedAverage_le_sum_of_forall ensemble.law.weights
+    ensemble.law.nonneg remainder _ hpoint).trans_eq ?_
+  unfold impurityThirdNormMoment
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun ω _ => mul_left_comm _ _ _
+
+/-- The exact quenched Green operator is within the third norm moment of its centered
+second-order polynomial at every nonzero signed regulator. -/
+theorem norm_averagedGreen_sub_secondOrder_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0)
+    (hcentered : ensemble.IsCentered) :
+    ‖ensemble.averagedGreenOfRegulator energy regulator -
+      (ensemble.freeGreenOfRegulator energy regulator +
+        ensemble.freeGreenOfRegulator energy regulator *
+          ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator) *
+            ensemble.freeGreenOfRegulator energy regulator)‖ ≤
+      |regulator|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment := by
+  rw [ensemble.averagedGreenOfRegulator_eq_secondOrder_add_remainder_of_centered
+    energy regulator hregulator hcentered]
+  simpa only [add_sub_cancel_left] using
+    ensemble.norm_thirdOrderRemainder_le_thirdNormMoment energy regulator hregulator
 
 /-- The imaginary part of the averaged resolvent quadratic form is the weighted sum of the
 configuration identities in the convention `G(z) = (z - H)⁻¹`. -/

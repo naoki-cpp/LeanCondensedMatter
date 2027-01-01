@@ -221,6 +221,27 @@ theorem norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
   change ‖G v‖ ≤ |z.im|⁻¹ * ‖v‖ at h
   exact h
 
+/-- Right inverses of dissipative shifts are Lipschitz in the perturbation
+at each fixed nonreal spectral parameter. -/
+theorem norm_sub_le_of_dissipativeSpectralShift_mul_eq_one
+    {A S₁ S₂ G₁ G₂ : H →L[ℂ] H} (hA : IsSelfAdjoint A) (z : ℂ) (hz : z.im ≠ 0)
+    (hdiss₁ : ∀ ψ : H, z.im * (inner ℂ ψ (S₁ ψ)).im ≤ 0)
+    (hdiss₂ : ∀ ψ : H, z.im * (inner ℂ ψ (S₂ ψ)).im ≤ 0)
+    (h₁ : (algebraMap ℂ (H →L[ℂ] H) z - A - S₁) * G₁ = 1)
+    (h₂ : (algebraMap ℂ (H →L[ℂ] H) z - A - S₂) * G₂ = 1) :
+    ‖G₁ - G₂‖ ≤ |z.im|⁻¹ ^ 2 * ‖S₁ - S₂‖ := by
+  have hG₁ := norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one A S₁ G₁ hA z hz hdiss₁ h₁
+  have hG₂ := norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one A S₂ G₂ hA z hz hdiss₂ h₂
+  have hu₁ := dissipativeSpectralShift_isUnit A S₁ hA z hz hdiss₁
+  have hleft : G₁ * (algebraMap ℂ (H →L[ℂ] H) z - A - S₁) = 1 :=
+    hu₁.mul_left_cancel (by rw [← mul_assoc, h₁, one_mul, mul_one])
+  have hdiff : G₁ - G₂ = G₁ * (S₁ - S₂) * G₂ := by
+    simpa only [one_mul, mul_one, sub_sub_sub_cancel_left] using
+      (resolvent_intertwining_defect_eq (1 : H →L[ℂ] H) hleft h₂).symm
+  rw [hdiff]
+  exact (norm_mul_le_of_le (norm_mul_le_of_le hG₁ (le_refl ‖S₁ - S₂‖))
+    hG₂).trans_eq (by ring)
+
 /-- Signed imaginary quadratic-form nonpositivity is preserved by integration over
 a positively oriented interval. -/
 theorem signed_im_inner_intervalIntegral_nonpos
