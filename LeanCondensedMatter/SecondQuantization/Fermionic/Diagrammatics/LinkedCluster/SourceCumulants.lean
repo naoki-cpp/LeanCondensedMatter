@@ -114,27 +114,22 @@ theorem externalSubsetSeries_eq_zero_of_odd
   have hne : S ≠ ∅ := fun h => hodd (by simpa [h])
   simp [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries, hne, hodd]
 
-open Classical in
-/-- For every nonempty even external source subset, the physical
-vacuum-free Dyson moment equals the Koszul-signed partition transform
-of fully connected diagram series. -/
-private theorem externalSubsetMomentSeries_eq_signedConnected_nonempty_even
+/-- Reindex the vacuum-free expansion along an increasing enumeration of any even support,
+including the empty support. -/
+private theorem vacuumFreeSourceDysonSeries_eq_signedConnected {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : Fin (2 * E) → Common.LadderLabel Mode)
     (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (hS : S ≠ ∅) (heven : Even S.card) :
-    externalSubsetMomentSeries ε β g labels times S =
+    (S : Finset (Fin (2 * E))) (e : Fin (2 * K) ≃o ↥S) :
+    vacuumFreeSourceDysonSeries (E := K) ε β g
+        (fun i => labels (e i).1) (fun i => times (e i).1) =
       Finpartition.weightedPartitionSum
         (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
         (externalSubsetConnectedDiagramSeries ε β g labels times) S := by
   classical
-  simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
-  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
-    ε β hβ g (Finset.restrictEvenOrder labels S heven)
-      (Finset.restrictEvenOrder times S heven)]
+  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries (K := K) ε β hβ g]
   unfold Finpartition.weightedPartitionSum
-  let e := Finset.evenOrderIso S heven
   rw [← Equiv.sum_comp (Finpartition.reindexUnivEquiv S e.toEquiv)]
   refine Finset.sum_congr rfl fun π _ => ?_
   let σ := Finpartition.reindexUnivEquiv S e.toEquiv π
@@ -212,8 +207,9 @@ theorem externalSubsetMomentSeries_eq_signedConnected
     simp [Finpartition.koszulSign_top]
   by_cases heven : Even S.card
   · by_cases hlarge : 4 ≤ S.card
-    · exact externalSubsetMomentSeries_eq_signedConnected_nonempty_even
-        ε β (hβ ⟨hlarge, heven⟩) g labels times S hS heven
+    · simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
+      exact vacuumFreeSourceDysonSeries_eq_signedConnected
+        ε β (hβ ⟨hlarge, heven⟩) g labels times S (Finset.evenOrderIso S heven)
     have hcard : S.card = 2 := by
       have hpos := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
       obtain ⟨k, hk⟩ := heven
@@ -342,28 +338,18 @@ theorem normalizedWeightedSourceDysonSeries_eq_vacuumFree {ι : Type*} [Fintype 
   simp only [Finset.sum_mul, sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := E) ε β μ hβ g, ← mul_assoc, ← map_mul]
 
-private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
+/-- The subset moment agrees with the vacuum-free series in any increasing enumeration. -/
+private theorem externalSubsetMomentSeries_eq_vacuumFree {K : ℕ}
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * m) → LadderLabel Mode) (times : Fin (2 * m) → ℝ) :
-    vacuumFreeSourceDysonSeries ε β g labels times = 1 := by
-  classical
-  subst m
-  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries ε β hβ]
-  let : IsEmpty (Fin (2 * 0)) := inferInstanceAs (IsEmpty (Fin 0))
-  let S : Finset (Fin (2 * 0)) := Finset.univ
-  have hs : S = ∅ := Finset.univ_eq_empty
-  let : Unique (Finpartition S) :=
-    hs ▸ inferInstanceAs (Unique (Finpartition (⊥ : Finset (Fin (2 * 0)))))
-  change (∑ π : Finpartition S, _) = _
-  rw [Fintype.sum_unique]
-  have hparts : (default : Finpartition S).parts = ∅ := Finpartition.parts_eq_empty_iff.mpr hs
-  let : IsEmpty ↥(default : Finpartition S).parts := ⟨fun b => by simpa [hparts] using b.2⟩
-  have heven : ∀ B : (default : Finpartition S).parts, Even B.val.card :=
-    fun B => isEmptyElim B
-  rw [dite_eq_left heven, Fintype.prod_empty, mul_one]
-  simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
-    Finpartition.koszulSign_top ℂ S]
+    (labels : Fin (2 * E) → Common.LadderLabel Mode)
+    (times : Fin (2 * E) → ℝ)
+    (S : Finset (Fin (2 * E))) (e : Fin (2 * K) ≃o ↥S) :
+    externalSubsetMomentSeries ε β g labels times S =
+      vacuumFreeSourceDysonSeries (E := K) ε β g
+        (fun i => labels (e i).1) (fun i => times (e i).1) :=
+  (externalSubsetMomentSeries_eq_signedConnected ε β g labels times S (fun _ => hβ)).trans
+    (vacuumFreeSourceDysonSeries_eq_signedConnected ε β hβ g labels times S e).symm
 
 /-- Weighted physical normalization agrees with the full-subset grand-canonical moments
 for every even external sector, including the empty sector. -/
@@ -378,16 +364,13 @@ theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*
   rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := E) ε β μ hβ g labels times w]
   apply Finset.sum_congr rfl
   intro p _
-  by_cases hE : 0 < E
-  · rw [(grandCanonicalExternalSubsetSeries_univ hE ε β μ g (labels p) times).1,
-      map_mul, mul_assoc]
-  have hzero : E = 0 := by omega
-  subst E
-  let : IsEmpty (Fin (2 * 0)) := inferInstanceAs (IsEmpty (Fin 0))
-  rw [vacuumFreeSourceDysonSeries_no_slots (m := 0) rfl (fun k => ε k - μ) β hβ g (labels p) times]
-  rw [grandCanonicalExternalSubsetMomentSeries, Common.insertionChemicalPotentialFactor,
-    Finset.univ_eq_empty, externalSubsetMomentSeries_empty (E := 0)]
-  simp
+  let e : Fin (2 * E) ≃o ↥(Finset.univ : Finset (Fin (2 * E))) :=
+    ⟨(Equiv.subtypeUnivEquiv (fun i : Fin (2 * E) => Finset.mem_univ i)).symm, Iff.rfl⟩
+  have hm : externalSubsetMomentSeries (fun k => ε k - μ) β g (labels p) times Finset.univ =
+      vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times :=
+    externalSubsetMomentSeries_eq_vacuumFree (fun k => ε k - μ) β hβ g (labels p) times Finset.univ e
+  rw [grandCanonicalExternalSubsetMomentSeries, hm, ← map_prod,
+    ← Common.insertionChemicalPotentialFactor, map_mul, mul_assoc]
 
 /-- For every even subset, including the empty subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
@@ -406,17 +389,9 @@ theorem grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vert
         (Finset.restrictEvenOrder labels S heven)
         (Finset.restrictEvenOrder times S heven) := by
   classical
-  have hm : externalSubsetMomentSeries (fun k => ε k - μ) β g labels times S =
-      vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g
-        (Finset.restrictEvenOrder labels S heven) (Finset.restrictEvenOrder times S heven) := by
-    rcases eq_or_ne S ∅ with rfl | hS
-    · rw [externalSubsetMomentSeries_empty]
-      exact (vacuumFreeSourceDysonSeries_no_slots
-        (m := (∅ : Finset (Fin (2 * E))).halfCard heven)
-        (by rw [Finset.halfCard, Nat.divExact_eq_div, Finset.card_empty, Nat.zero_div])
-        (fun k => ε k - μ) β hβ g _ _).symm
-    · simp only [externalSubsetMomentSeries, dite_eq_right hS, dite_eq_left heven]
-  rw [grandCanonicalExternalSubsetMomentSeries, hm]
+  rw [grandCanonicalExternalSubsetMomentSeries,
+    externalSubsetMomentSeries_eq_vacuumFree (fun k => ε k - μ) β hβ g labels times S
+      (Finset.evenOrderIso S heven)]
   rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
     (E := S.halfCard heven) ε β μ hβ g (Finset.restrictEvenOrder labels S heven)
     (Finset.restrictEvenOrder times S heven)]
