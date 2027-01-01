@@ -125,11 +125,13 @@ or a single energy pole requires a different benchmark.
   gives a local cone. The mass \((k_z-a)(k_z-b)\), \(a<b\), gives two opposite
   chiralities. Following [Burkov and Balents](https://arxiv.org/abs/1105.5138),
   `hall_of_slice_plateau` integrates a supplied plateau to \(G(b-a)/(2\pi)\).
-  In right-handed axes take \(\sigma_{xy}=j_x/E_y\) and \(G=e^2/h\) for
-  \(C=+1\) between the nodes and zero background outside. This assumes occupied
-  gapped slices at the chosen chemical potential away from the nodes. The two
-  gapless slices are null sets. Fixing the occupied-band Chern numbers requires
-  lattice or ultraviolet input beyond the local cones and their finite-width kernel.
+  For the quadratic mass, `quadratic_mass_relative_hall` derives the plateau
+  from the MassiveDirac band-edge limit at \(\varepsilon_F=|M|\) on each slice.
+  With positive transverse orientation and \(\sigma_{xy}=-(e^2/h)W\), subtracting
+  the positive mass \(|M|\) at the same gap gives \(\Delta W=-1\) between nodes
+  and zero outside. The gapless slices have measure zero. This compares slice
+  limits before integration. A common chemical potential and the absolute
+  lattice background require separate justification.
 - **Rashba–exchange.** At fixed nondegenerate momentum and positive broadening,
   [interval-integrable occupation](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean)
   suffices to combine the two ordered energy integrals; diagonal band pairs cancel
