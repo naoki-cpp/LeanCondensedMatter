@@ -187,19 +187,9 @@ theorem norm_cleanLoopSelfEnergy_sub_mean_sub_born_le
           (n * u ^ 2) hbar pMax (side.regulator_ne_zero hη)‖ ≤
         2 * |n| * ‖G‖ ^ 2 * |u| ^ 3 := by
   intro G hsmall
-  have hs : ‖(u : ℂ)‖ * ‖G‖ ≤ 1 / 2 := by simpa only [Complex.norm_real, Real.norm_eq_abs] using hsmall
-  have h : IsUnit (1 - (u : ℂ) • G) := by
-    apply isUnit_one_sub_of_norm_lt_one
-    rw [norm_smul]
-    exact hs.trans_lt (by norm_num)
-  refine ⟨h, ?_⟩
-  have he := cleanLoopSelfEnergy_eq_mean_add_born_add_rescattering n u side v m E η hbar pMax hη h
-  rw [he, add_assoc, add_sub_cancel_left, add_sub_cancel_left, norm_smul]
-  have ht := norm_scalarImpurityTMatrix_le_two_mul (u : ℂ) G h hs
-  have hg : ‖G ^ 2‖ ≤ ‖G‖ ^ 2 := by rw [pow_two, pow_two]; exact norm_mul_le _ _
-  refine (mul_le_mul_of_nonneg_left (norm_mul_le_of_le hg ht) (norm_nonneg _)).trans_eq ?_
-  rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_pow, Complex.norm_real, Real.norm_eq_abs]
-  ring
+  rw [← quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator
+    n u side v m E η hbar pMax hη]
+  exact norm_scalarImpuritySelfEnergy_sub_mean_sub_quadratic_le n u G hsmall
 
 
 end

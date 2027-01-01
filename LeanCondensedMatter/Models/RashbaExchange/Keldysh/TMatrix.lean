@@ -9,6 +9,7 @@ import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -136,6 +137,22 @@ theorem equilibrium {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
     ∃ h : IsUnit (1 - (D.strength : ℂ) • G),
       D.selfEnergy s E = scalarImpuritySelfEnergy D.density D.strength G h :=
   ⟨D.loopRegular sol s, (D.loop_equation sol s).choose_spec⟩
+
+open scoped Matrix.Norms.L2Operator in
+/-- On either spectral side, the equilibrium self-energy differs from its mean
+and quadratic terms by a cubic bound at the solution's own loop. This gives
+no uniform bound on that loop as the strength varies. -/
+theorem norm_equilibrium_sub_mean_sub_quadratic_le {E : ℝ} (sol : D.SolvesAt E) (s : SpectralSide) :
+    let G := D.loop s E (D.loopRegular sol s)
+    |D.strength| * ‖G‖ ≤ 1 / 2 →
+    ‖D.selfEnergy s E - ((D.density * D.strength : ℝ) : ℂ) • (1 : PauliMatrix) -
+      ((D.density * D.strength ^ 2 : ℝ) : ℂ) • G‖ ≤
+      2 * |D.density| * ‖G‖ ^ 2 * |D.strength| ^ 3 := by
+  intro G hsmall
+  obtain ⟨_, he⟩ := (D.equilibrium sol s).2
+  obtain ⟨_, hb⟩ := norm_scalarImpuritySelfEnergy_sub_mean_sub_quadratic_le D.density D.strength G hsmall
+  rw [he]
+  exact hb
 
 /-- Single-impurity amplitude on either side with its inverse supplied by
 the retarded solution and adjoint transport. -/

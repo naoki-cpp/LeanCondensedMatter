@@ -1,4 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -33,5 +34,28 @@ theorem scalarImpuritySelfEnergy_eq_meanPotential_add_quadratic_add_rescattering
   conv_lhs => rw [h, h]
   simp only [mul_add, mul_smul_comm, mul_one, smul_add, smul_smul, pow_two, mul_assoc,
     Complex.ofReal_mul, add_assoc]
+
+/-- For any supplied loop in the weak-scattering regime the shift is invertible
+and the density-linear self-energy has a cubic remainder. The quadratic term
+uses that same loop, which may itself depend on the impurity parameters. -/
+theorem norm_scalarImpuritySelfEnergy_sub_mean_sub_quadratic_le
+    {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A] [HasSummableGeomSeries A]
+    (n u : ℝ) (G : A) (hsmall : |u| * ‖G‖ ≤ 1 / 2) :
+    ∃ h : IsUnit (1 - (u : ℂ) • G),
+      ‖scalarImpuritySelfEnergy n u G h - ((n * u : ℝ) : ℂ) • (1 : A) -
+        ((n * u ^ 2 : ℝ) : ℂ) • G‖ ≤ 2 * |n| * ‖G‖ ^ 2 * |u| ^ 3 := by
+  have hs : ‖(u : ℂ)‖ * ‖G‖ ≤ 1 / 2 := by simpa only [Complex.norm_real, Real.norm_eq_abs] using hsmall
+  have h : IsUnit (1 - (u : ℂ) • G) := by
+    apply isUnit_one_sub_of_norm_lt_one
+    rw [norm_smul]
+    exact hs.trans_lt (by norm_num)
+  refine ⟨h, ?_⟩
+  have he := scalarImpuritySelfEnergy_eq_meanPotential_add_quadratic_add_rescattering n u G h
+  rw [he, add_assoc, add_sub_cancel_left, add_sub_cancel_left, norm_smul]
+  have ht := norm_scalarImpurityTMatrix_le_two_mul (u : ℂ) G h hs
+  have hg : ‖G ^ 2‖ ≤ ‖G‖ ^ 2 := by rw [pow_two, pow_two]; exact norm_mul_le _ _
+  refine (mul_le_mul_of_nonneg_left (norm_mul_le_of_le hg ht) (norm_nonneg _)).trans_eq ?_
+  rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_pow, Complex.norm_real, Real.norm_eq_abs]
+  ring
 
 end QuantumTheory.Transport
