@@ -90,7 +90,10 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
   refine PairingOn.evaluation_eq_prod_of_closed_blocks
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
     pairing localPairing mixedShuffle.slotEquiv
-    (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
+    (by
+      unfold pairing localPairing mixedShuffle
+      intro B p
+      exact d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ B p)
     mixedShuffle.strictMono blockOrder blockOrder.injective
     (mixedShuffle.orderedBlockInversionCount blockOrder) pairValue localPairValue ?_ ?_
   · congr 1
@@ -99,7 +102,7 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
     intro BC hBC
     rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
   · intro B pr
-    simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle,
+    simp only [mixedShuffle, VertexDiagram.EvenBlocks.componentMixedPositionShuffle,
       VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply]
     let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
       fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1

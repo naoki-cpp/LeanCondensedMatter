@@ -241,14 +241,14 @@ theorem evaluation_mixedSupportLegEquiv_eq_mul
   have h := PairingOn.evaluation_eq_prod_of_closed_blocks ζ hζ p Q (split.trans e)
     (by
       intro b i
-      cases b
-      · exact PairingOn.ofSplit_partner_inl e left right i
-      · exact PairingOn.ofSplit_partner_inr e left right i)
+      cases b <;> simp only [p, split, Equiv.trans_apply, Q,
+        PairingOn.ofSplit_partner_inl, PairingOn.ofSplit_partner_inr])
     (by intro b; cases b; exact hl; exact hr) id Function.injective_id 0 kernel K
     (by
       rw [show (Finset.univ : Finset Bool).offDiag = {(false, true), (true, false)} by decide,
         Finset.sum_insert (by decide), Finset.sum_singleton,
-        if_pos (by decide), if_neg (by decide), add_zero]
+        ite_eq_left (show id (false, true).1 < id (false, true).2 by decide),
+        ite_eq_right (show ¬ id (true, false).1 < id (true, false).2 by decide), add_zero]
       exact mixedSupportLegEquiv_inversions_mod_two (r := r) T externalTime σ)
     (by intro b; cases b; exact hleft; exact hright)
   rw [pow_zero, one_mul, show (Finset.univ : Finset Bool) = {false, true} by decide,
