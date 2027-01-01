@@ -249,7 +249,13 @@ private theorem orderedVacuum_dysonAmplitude_eq_orderedContribution
   rw [WickDiagram.dysonFixedTimeAmplitude_eq_sign_mul, WickDiagram.fixedTimeAmplitude,
     sourceOrderSign_zero, one_mul, orderedVacuum_vertexWeight, ← mul_assoc]
   apply congrArg ((-1 : ℂ) ^ k * (∏ q : Fin k, g (x.1 q)) * ·)
+  let d := WickDiagram.ofOrderedVacuum x
   let e := orderedVacuumMixedPositionEquiv (r := r) σ
+  let P := d.pairingInMixedOrder (Fin.elim0 : Fin 0 → ℝ) σ
+  let K := timeOrderedPairValue ε β d.externalLabel
+    (Fin.elim0 : Fin 0 → ℝ) d.vertexLabelSequence σ
+  have hp : P = x.2.transport e.symm :=
+    orderedVacuum_pairingInMixedOrder x σ
   have hmono : StrictMono e := by
     let flat := FiniteIndex.evenBlockLexOrderIso r k
     intro a b hab
@@ -257,15 +263,14 @@ private theorem orderedVacuum_dysonAmplitude_eq_orderedContribution
     obtain ⟨b, rfl⟩ := flat.surjective b
     exact timeOrderedLegPosition_zero_strictMono_of_strictAnti (r := r)
       σ hσ (flat.lt_iff_lt.mp hab)
-  unfold WickDiagram.mixedPairingValue orderedVacuumPairingEvaluation
-    Combinatorics.VertexDiagram.orderedDataPairingEvaluation
-  dsimp only
+  unfold orderedVacuumPairingEvaluation Combinatorics.VertexDiagram.orderedDataPairingEvaluation
+  change P.evaluation (P.weight .fermion) K = _
   unfold PairingOn.weight
-  rw [orderedVacuum_pairingInMixedOrder,
-    PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso _ x.2 ⟨e, hmono.le_iff_le⟩ _]
+  rw [hp, PairingOn.evaluation_pow_crossingCount_transport_eq_of_orderIso _ x.2 ⟨e, hmono.le_iff_le⟩ K]
   apply congrArg (x.2.evaluation ((Common.Statistics.fermion.zetaInt : ℂ) ^ x.2.crossingCount))
   funext a b
-  simp only [e, orderedVacuumMixedPositionEquiv, Equiv.trans_apply, timeOrderedPairValue,
+  change K (e a) (e b) = _
+  simp only [K, e, orderedVacuumMixedPositionEquiv, Equiv.trans_apply, timeOrderedPairValue,
     timeOrderedInsertions, Equiv.apply_symm_apply]
   rfl
 
