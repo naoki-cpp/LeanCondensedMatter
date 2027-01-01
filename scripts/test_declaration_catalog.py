@@ -41,6 +41,22 @@ def fixture():
 
 
 class CatalogTests(unittest.TestCase):
+    def test_generated_cycle_stops_at_source_boundary(self):
+        rows = fixture()
+        a, b, c, d = rows
+        b["generated"] = d["generated"] = True
+        a["valueDependencies"] = ["b"]
+        c["valueDependencies"] = ["a"]
+        d["valueDependencies"] = ["a", "b", "c"]
+        for row in rows:
+            row["dependencies"] = sorted(set(row["typeDependencies"] + row["valueDependencies"]))
+        for row in rows:
+            row["dependents"] = [r["name"] for r in rows if row["name"] in r["dependencies"]]
+        validate(rows, [dict(name="a", dependencies=["c"])])
+        with self.assertRaisesRegex(AssertionError, "source dependencies"):
+            validate(rows, [dict(name="a", dependencies=[])])
+
+
     def test_explorer_imports_every_source_module(self):
         root = Path(__file__).resolve().parents[1]
         source = (root / "scripts/TheoremCatalog.lean").read_text(encoding="utf-8")
@@ -287,6 +303,13 @@ class CatalogTests(unittest.TestCase):
                 "theorem A.only : True := trivial\ntheorem A.exact : True := trivial\n"
                 "theorem A.exactSuffix : True := trivial\n"
                 "theorem rootResult : True := trivial\ntheorem A.rootResult : True := trivial\n"
+                "theorem A.baseCase : True := trivial\n"
+                "theorem A.recursive : ∀ m n : Nat, True\n"
+                "  | 0, _ => A.baseCase\n"
+                "  | _ + 1, 0 => A.baseCase\n"
+                "  | m + 1, n + 1 => And.left (And.intro (A.recursive m (n + 1)) "
+                "(A.recursive (m + 1) n))\n"
+                "theorem A.caller : True := A.recursive 1 1\n"
                 "def A.value : Nat := 1\n", encoding="utf-8")
             env = {**os.environ, "LEAN_PATH": str(root), "LCM_CATALOG_MODE": ""}
             def run(*args):
@@ -317,7 +340,13 @@ class CatalogTests(unittest.TestCase):
                 if row["completedMention"] or row["retainedMention"]:
                     self.assertNotIn("terminal", row["reviewQueues"])
             self.assertEqual({row["name"] for row in rows}, expected | {
-                "A.exact", "A.rootResult", "A.shared", "B.shared"})
+                "A.exact", "A.rootResult", "A.shared", "B.shared",
+                "A.baseCase", "A.recursive", "A.caller"})
+            audit = {row["name"]: row for row in rows}
+            self.assertEqual(audit["A.recursive"]["dependencies"], ["A.baseCase"])
+            self.assertEqual(audit["A.baseCase"]["compiledConsumers"], ["A.recursive"])
+            self.assertNotIn("priorityTerminal", audit["A.baseCase"]["reviewQueues"])
+            self.assertEqual(audit["A.caller"]["dependencies"], ["A.recursive"])
             report = (directory / "theorems.md").read_text()
             self.assertEqual(report.count("- `shared` — ambiguous; candidates: `A.shared`, `B.shared`"), 2)
             self.assertIn("- `Old.only` — missing; candidates: `A.only`", report)
