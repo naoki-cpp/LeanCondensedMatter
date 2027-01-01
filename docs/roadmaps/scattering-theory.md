@@ -22,7 +22,7 @@ For static `V`, `norm_staticTransitionFirstVariation_sq` gives
 For a centered [finite impurity ensemble](../../LeanCondensedMatter/QuantumTheory/Disorder/Dynamics.lean)
 with `‖Vω‖ ≤ M`, let `X(t)` be the mean of the von Neumann evolutions
 under `H₀ + Vω` from a common initial operator `X₀`. For `ℏ > 0` and
-`t ≥ 0`, integrate the [Born kernel](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean) only up to `t` (compare
+`t ≥ 0`, integrate the [Born kernel](../../LeanCondensedMatter/Transport/Disorder/CollisionIntegral/Approximation.lean) only up to `t` (compare
 [Culcer et al., Eqs. (23)–(24)](https://arxiv.org/pdf/1612.06865#page=5)):
 `Jₜ(A) = ℏ⁻² ∫₀ᵗ E([Vω, [Vω(−s), A]]) ds`, where
 `Vω(−s) = exp(−iH₀s/ℏ) Vω exp(iH₀s/ℏ)`.
@@ -63,7 +63,7 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   sends the initial state to a non-square-summable sequence, so it is not an instance of
   the repository’s bounded Dyson hypothesis.
 - **Exponential switching.** For `η, ℏ > 0`, insert `exp(−ηs)` in `Jₜ`.
-  For fixed input the [switched integral](../../LeanCondensedMatter/Transport/Disorder/BornCollision/Kernel.lean)
+  For fixed input the [switched integral](../../LeanCondensedMatter/Transport/Disorder/CollisionIntegral/Kernel.lean)
   converges in operator norm as `t → ∞` at fixed `η`. The finite-time kernel is expressed
   directly through the raw second moment `C₂(X) = E[V X V]`: for `P = U₀(s)`, `Q = U₀(−s)`,
   it is `exp(−ηs) [C₂(P) Q A − C₂(A P) Q − P C₂(Q A) + A P C₂(Q)]`.
@@ -80,7 +80,7 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   The real diagonal and zero-diagonal subspaces
   are both invariant under the switched Born collision integral **iff**
   `c(n) = 0` for `n ∉ {m,l}` and `c(m) = c(l)` for every such pair
-  ([`regularizedBornCollisionIntegral_decouples_iff`](../../LeanCondensedMatter/Transport/Disorder/BornCollision.lean)).
+  ([`regularizedBornCollisionIntegral_decouples_iff`](../../LeanCondensedMatter/Transport/Disorder/CollisionIntegral.lean)).
   This test is independent of the positive switching rate, even at degeneracy.
   Mathlib’s rank-one projections and orthonormal basis expansion suffice to test
   individual occupations and reconstruct the output. The criterion concerns the
@@ -89,7 +89,7 @@ of replacing the history by clean backward evolution. With `M = λ M₀` and
   and equiprobable `V = ±[[1,1],[1,−1]]`, the endpoint moments are `1` and
   `−1`, and the upper-right output is `−1 − i`.
 - **Momentum blocks from statistical translation symmetry.**
-  [`inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation`](../../LeanCondensedMatter/Transport/Disorder/BornCollision.lean)
+  [`inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation`](../../LeanCondensedMatter/Transport/Disorder/CollisionIntegral.lean)
   uses an actual probability-preserving reindexing of the configurations for
   each finite lattice translation and the normalized on-site Fourier matrix
   elements. If the input has no entries between distinct momentum characters,
@@ -120,7 +120,7 @@ transport inserts `1 − cos θ` under the average ([Ado et al., Eqs. (18)–(20
 **Finite spectral measure.** Fix a finite orthonormal energy basis, `ℏ, η > 0`,
 `Wₘₙ = regularizedBornTransitionRate m n` and `A|m⟩ = fₘ|m⟩`. Evaluate the
 clean resolvents `G₀ᴿ,ᴬ` at `Eₙ ± iℏη`. The [same raw second moment](../../LeanCondensedMatter/QuantumTheory/Disorder/Finite.lean)
-`C₂(X) = E[V X V]` enters both [identities](../../LeanCondensedMatter/Transport/Disorder/BornCollision/Eigenbasis.lean):
+`C₂(X) = E[V X V]` enters both [identities](../../LeanCondensedMatter/Transport/Disorder/CollisionIntegral/Eigenbasis.lean):
 
 ```text
 ∑ₘ Wₘₙ    = −(2/ℏ) Im ⟨n|C₂(G₀ᴿ)|n⟩,
