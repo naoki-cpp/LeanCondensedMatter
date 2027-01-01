@@ -296,6 +296,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   refine ⟨_, ?_, hδ, ?_⟩
   · filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
       eventually_tendsto_bornDysonCurrentRung_boundary v m E hbar ⟨pMax, hP⟩ hmetal hcut] with W hW hd hrung
+    change Tendsto (fun η => R η W) l (nhds (Rb W)) at hrung
     have hWp : 0 < W := hW
     have hWc : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hWp.ne'
     have hf := tendsto_longitudinalLadderFactor (tendsto_pi_nhds.mp hrung 0) hd
