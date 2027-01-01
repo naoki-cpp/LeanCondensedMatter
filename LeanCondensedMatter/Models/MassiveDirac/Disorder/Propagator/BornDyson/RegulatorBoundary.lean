@@ -298,7 +298,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       -2 * (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) * J.im *
         (probeEnergy ^ 2 + m ^ 2 - lambda * (probeEnergy ^ 2 - m ^ 2)) ≠ 0
     exact mul_ne_zero
-      (mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hg)) hJim)
+      (mul_ne_zero (mul_ne_zero (by norm_num) hg) hJim)
       (ne_of_gt hbracket)
   intro hzero
   apply himNe

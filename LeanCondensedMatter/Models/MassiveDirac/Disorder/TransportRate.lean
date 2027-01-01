@@ -199,7 +199,7 @@ theorem continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLife
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate] at hprod
   have _hfactor := left_ne_zero_of_mul hprod
   have _hsingle := right_ne_zero_of_mul hprod
-  unfold continuumBornUpperBandTransportLifetime
+  dsimp only [continuumBornUpperBandTransportLifetime]
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate _ _ _ _ _ hF,
     mul_inv, inv_div]
   rfl
