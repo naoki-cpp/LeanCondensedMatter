@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
 
 set_option linter.style.header false
@@ -224,7 +224,7 @@ noncomputable def externalSupportFiberEquiv
 /-- Standardize both halves of a shuffle fiber: vacuum-free external insertions and
 ordered even-valence vacuum data. -/
 noncomputable def standardizedSupportFiberDataEquiv
-    {m k : ℕ} (shuffle : SlotShuffle m k) :
+    {m k : ℕ} (shuffle : BinaryShuffle m k) :
     ({ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k)
           shuffle.leftSlots // Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
       Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r))
@@ -259,7 +259,7 @@ theorem sum_leftSlotSet_standardizedSupportFiber
     (∑ T : Set.powersetCard (Fin (m + k)) m,
       ∑ d : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k) Finset.univ //
         d.vertexGraph.reachableSupport Sum.inl Sum.inr = T.1}, F d.1) =
-      ∑ shuffle : SlotShuffle m k,
+      ∑ shuffle : BinaryShuffle m k,
         ∑ q : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E m
               (Finset.univ : Finset (Fin m)) //
               Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
@@ -269,7 +269,7 @@ theorem sum_leftSlotSet_standardizedSupportFiber
               ((standardizedSupportFiberDataEquiv
                 (E := E) shuffle).symm q)).1 := by
   classical
-  rw [← Equiv.sum_comp (SlotShuffle.equivPowersetCard m k)]
+  rw [← Equiv.sum_comp (BinaryShuffle.equivPowersetCard m k)]
   refine Finset.sum_congr rfl fun shuffle _ => ?_
   exact (Equiv.sum_comp
     ((standardizedSupportFiberDataEquiv (E := E) shuffle).symm.trans

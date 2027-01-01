@@ -295,7 +295,7 @@ with an odd block vanishes by proof: no vacuum-free diagram has that partition.
 The fixed flattened order is external-first, then increasing ambient interaction slots and
 local indices. Its pairing is transported from the intrinsic one. `VertexDiagram.EvenBlocks` owns
 slot relabeling and increasing standardization, using the finite-slot equivalences in
-`Math.Combinatorics.Shuffle.SlotShuffle`.
+`Math.Combinatorics.Shuffle.Binary`.
 
 - [StableEvents](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean)
   sorts `Fin m ⊕ Fin n` by descending timestamp in any linearly ordered type, using
@@ -305,7 +305,7 @@ slot relabeling and increasing standardization, using the finite-slot equivalenc
   expands that order into singleton source legs and even-width interaction blocks for any
   linearly ordered timestamp type. Fixed and time-sorted positions use the same
   lexicographic block enumeration with different event orders.
-  `FamilySlotShuffleTo.ofBlockOrder` and `FiniteIndex.singletonBlockSigmaEquiv` retain
+  `ShuffleTo.ofBlockOrder` and `FiniteIndex.singletonBlockSigmaEquiv` retain
   local leg indices, discarding only the singleton index. By `legOrderPerm_sign` only
   source inversions contribute to `Fermionic.sourceOrderSign`: interaction blocks have even
   width.

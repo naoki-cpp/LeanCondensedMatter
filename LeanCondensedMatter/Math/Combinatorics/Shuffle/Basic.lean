@@ -14,15 +14,15 @@ import Mathlib.Order.Sigma
 set_option linter.style.header false
 
 /-!
-# Order-preserving shuffles of a finite family of slot blocks
+# Order-preserving shuffles of a finite family
 
-`FamilySlotShuffleTo size total` interleaves one ordered block `Fin (size i)` for every index `i`
-into `Fin total`, preserving the order inside each block.  The canonical `FamilySlotShuffle size`
+`ShuffleTo size total` interleaves one ordered block `Fin (size i)` for every index `i`
+into `Fin total`, preserving the order inside each block.  The canonical `Shuffle size`
 specializes the ambient cardinality to `∑ i, size i` when the index type is finite.
 
 This module owns the shuffle structure, finite instances, index reindexing, and cardinality transport.
-Inter-block inversion counts live in `FamilySlotShuffleInversions`; permutation signs live in
-`FamilySlotShuffleSign`. Shuffled integrands and continuity live in
+Inter-block inversion counts live in `Shuffle.Inversions`; permutation signs live in
+`Shuffle.Sign`. Shuffled integrands and continuity live in
 `Analysis/OrderedSimplex/FamilyShuffle.lean`.
 -/
 
@@ -33,10 +33,10 @@ namespace Combinatorics
 variable {ι : Type*}
 
 /-- An order-preserving interleaving of a family of local slot blocks into `Fin total`. -/
-@[ext] structure FamilySlotShuffleTo (size : ι → ℕ) (total : ℕ) where
+@[ext] structure ShuffleTo (size : ι → ℕ) (total : ℕ) where
   /-- Equivalence between tagged local slots and ambient slots. -/
-  slotEquiv : (Σ i : ι, Fin (size i)) ≃ Fin total
-  strictMono : ∀ i, StrictMono (fun j => slotEquiv ⟨i, j⟩)
+  toEquiv : (Σ i : ι, Fin (size i)) ≃ Fin total
+  strictMono : ∀ i, StrictMono (fun j => toEquiv ⟨i, j⟩)
 
 /-- Identify Boolean-tagged blocks with a disjoint sum, left block first. -/
 def binaryBlockTagEquiv (m n : ℕ) :
@@ -50,8 +50,8 @@ def binaryBlockShuffle {m n total : ℕ}
     (e : Fin m ⊕ Fin n ≃ Fin total)
     (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
     (hright : StrictMono (fun j : Fin n => e (Sum.inr j))) :
-    FamilySlotShuffleTo (fun b : Bool => if b then n else m) total where
-  slotEquiv := (binaryBlockTagEquiv m n).trans e
+    ShuffleTo (fun b : Bool => if b then n else m) total where
+  toEquiv := (binaryBlockTagEquiv m n).trans e
   strictMono := by
     intro b
     cases b with
@@ -59,33 +59,33 @@ def binaryBlockShuffle {m n total : ℕ}
     | true => exact hright
 
 /-- The block containing an ambient slot. -/
-def FamilySlotShuffleTo.owner {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (v : Fin total) : ι :=
-  (σ.slotEquiv.symm v).1
+def ShuffleTo.owner {size : ι → ℕ} {total : ℕ}
+    (σ : ShuffleTo size total) (v : Fin total) : ι :=
+  (σ.toEquiv.symm v).1
 
 @[simp]
-theorem FamilySlotShuffleTo.owner_slotEquiv {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (x : Σ i, Fin (size i)) :
-    σ.owner (σ.slotEquiv x) = x.1 := by
-  simp [FamilySlotShuffleTo.owner]
+theorem ShuffleTo.owner_toEquiv {size : ι → ℕ} {total : ℕ}
+    (σ : ShuffleTo size total) (x : Σ i, Fin (size i)) :
+    σ.owner (σ.toEquiv x) = x.1 := by
+  simp [ShuffleTo.owner]
 
 /-- A slot shuffle reindexes arbitrary dependent local leg fibers. -/
-def FamilySlotShuffleTo.legEquiv {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) {K : Fin total → Type*}
+def ShuffleTo.legEquiv {size : ι → ℕ} {total : ℕ}
+    (σ : ShuffleTo size total) {K : Fin total → Type*}
     {L : ∀ B, Fin (size B) → Type*}
-    (e : ∀ B i, L B i ≃ K (σ.slotEquiv ⟨B, i⟩)) :
+    (e : ∀ B i, L B i ≃ K (σ.toEquiv ⟨B, i⟩)) :
     (Σ B, Lex (Σ i : Fin (size B), L B i)) ≃ Lex (Σ i : Fin total, K i) :=
   (Equiv.sigmaCongrRight fun B => (ofLex.trans (Equiv.sigmaCongrRight (e B)))).trans
-    ((Equiv.sigmaAssoc (fun B i => K (σ.slotEquiv ⟨B, i⟩))).symm.trans
-      ((Equiv.sigmaCongrLeft σ.slotEquiv).trans toLex))
+    ((Equiv.sigmaAssoc (fun B i => K (σ.toEquiv ⟨B, i⟩))).symm.trans
+      ((Equiv.sigmaCongrLeft σ.toEquiv).trans toLex))
 
 /-- The induced leg map preserves the lexicographic order inside each block
 when its local fiber equivalences preserve order. -/
-theorem FamilySlotShuffleTo.strictMono_legEquiv {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) {K : Fin total → Type*}
+theorem ShuffleTo.strictMono_legEquiv {size : ι → ℕ} {total : ℕ}
+    (σ : ShuffleTo size total) {K : Fin total → Type*}
     {L : ∀ B, Fin (size B) → Type*}
     [∀ i, LinearOrder (K i)] [∀ B i, LinearOrder (L B i)]
-    (e : ∀ B i, L B i ≃ K (σ.slotEquiv ⟨B, i⟩))
+    (e : ∀ B i, L B i ≃ K (σ.toEquiv ⟨B, i⟩))
     (he : ∀ B i, StrictMono (e B i)) (B : ι) :
     StrictMono (fun p : Lex (Σ i : Fin (size B), L B i) => σ.legEquiv e ⟨B, p⟩) := by
   rintro ⟨i, x⟩ ⟨j, y⟩ h
@@ -95,42 +95,42 @@ theorem FamilySlotShuffleTo.strictMono_legEquiv {size : ι → ℕ} {total : ℕ
   · exact Sigma.Lex.right _ _ (he B i hxy)
 
 /-- Ambient family shuffles form a finite type when the block index type is finite. -/
-noncomputable instance FamilySlotShuffleTo.instFintype [Fintype ι]
-    (size : ι → ℕ) (total : ℕ) : Fintype (FamilySlotShuffleTo size total) := by
+noncomputable instance ShuffleTo.instFintype [Fintype ι]
+    (size : ι → ℕ) (total : ℕ) : Fintype (ShuffleTo size total) := by
   classical
-  exact Fintype.ofInjective (fun shuffle : FamilySlotShuffleTo size total => shuffle.slotEquiv)
-    (fun _ _ h => FamilySlotShuffleTo.ext h)
+  exact Fintype.ofInjective (fun shuffle : ShuffleTo size total => shuffle.toEquiv)
+    (fun _ _ h => ShuffleTo.ext h)
 
 /-- Transport only the ambient finite cardinality of a family shuffle. -/
-noncomputable def FamilySlotShuffleTo.castTotalEquiv {size : ι → ℕ} {m n : ℕ} (h : m = n) :
-    FamilySlotShuffleTo size m ≃ FamilySlotShuffleTo size n where
+noncomputable def ShuffleTo.castTotalEquiv {size : ι → ℕ} {m n : ℕ} (h : m = n) :
+    ShuffleTo size m ≃ ShuffleTo size n where
   toFun shuffle :=
-    { slotEquiv := shuffle.slotEquiv.trans (Fin.castOrderIso h).toEquiv
+    { toEquiv := shuffle.toEquiv.trans (Fin.castOrderIso h).toEquiv
       strictMono := by
         intro i a b hab
         exact (Fin.castOrderIso h).strictMono (shuffle.strictMono i hab) }
   invFun shuffle :=
-    { slotEquiv := shuffle.slotEquiv.trans (Fin.castOrderIso h).symm.toEquiv
+    { toEquiv := shuffle.toEquiv.trans (Fin.castOrderIso h).symm.toEquiv
       strictMono := by
         intro i a b hab
         exact (Fin.castOrderIso h).symm.strictMono (shuffle.strictMono i hab) }
-  left_inv shuffle := FamilySlotShuffleTo.ext (Equiv.ext fun x =>
-    (Fin.castOrderIso h).symm_apply_apply (shuffle.slotEquiv x))
-  right_inv shuffle := FamilySlotShuffleTo.ext (Equiv.ext fun x =>
-    (Fin.castOrderIso h).apply_symm_apply (shuffle.slotEquiv x))
+  left_inv shuffle := ShuffleTo.ext (Equiv.ext fun x =>
+    (Fin.castOrderIso h).symm_apply_apply (shuffle.toEquiv x))
+  right_inv shuffle := ShuffleTo.ext (Equiv.ext fun x =>
+    (Fin.castOrderIso h).apply_symm_apply (shuffle.toEquiv x))
 
 /-- A family shuffle whose ambient cardinality is exactly the sum of its local block sizes. -/
-abbrev FamilySlotShuffle [Fintype ι] (size : ι → ℕ) :=
-  FamilySlotShuffleTo size (∑ i, size i)
+abbrev Shuffle [Fintype ι] (size : ι → ℕ) :=
+  ShuffleTo size (∑ i, size i)
 
 /-- A shuffle of an empty family is unique. -/
-noncomputable instance FamilySlotShuffle.instUnique [Fintype ι] [IsEmpty ι] (size : ι → ℕ) :
-    Unique (FamilySlotShuffle size) where
+noncomputable instance Shuffle.instUnique [Fintype ι] [IsEmpty ι] (size : ι → ℕ) :
+    Unique (Shuffle size) where
   default :=
-    { slotEquiv := Fintype.equivOfCardEq (by simp)
+    { toEquiv := Fintype.equivOfCardEq (by simp)
       strictMono := fun i => isEmptyElim i }
   uniq shuffle := by
-    apply FamilySlotShuffleTo.ext
+    apply ShuffleTo.ext
     apply Equiv.ext
     rintro ⟨i, _⟩
     exact (IsEmpty.false i).elim
@@ -139,65 +139,65 @@ noncomputable instance FamilySlotShuffle.instUnique [Fintype ι] [IsEmpty ι] (s
 /-- Relabel ambient interaction slots from one shuffle of a fixed
 family of local slot sizes to another. The local block identifier and
 local slot index are unchanged; only their ambient positions move. -/
-def FamilySlotShuffleTo.ambientRelabel
+def ShuffleTo.ambientRelabel
     {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total) :
+    (σ τ : ShuffleTo size total) :
     Fin total ≃ Fin total :=
-  σ.slotEquiv.symm.trans τ.slotEquiv
+  σ.toEquiv.symm.trans τ.toEquiv
 
 /-- Relabeling the ambient slots preserves their block labels. -/
 @[simp]
-theorem FamilySlotShuffleTo.owner_ambientRelabel
+theorem ShuffleTo.owner_ambientRelabel
     {size : ι → ℕ} {total : ℕ}
-    (σ τ : FamilySlotShuffleTo size total)
+    (σ τ : ShuffleTo size total)
     (v : Fin total) :
     τ.owner (σ.ambientRelabel τ v) = σ.owner v :=
-  τ.owner_slotEquiv (σ.slotEquiv.symm v)
+  τ.owner_toEquiv (σ.toEquiv.symm v)
 
 
 /-- The ambient slots with a specified owner are equivalent to that owner's local slots. -/
-def FamilySlotShuffleTo.ownerFiberEquiv
+def ShuffleTo.ownerFiberEquiv
     {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (i : ι) :
+    (σ : ShuffleTo size total) (i : ι) :
     {v : Fin total // σ.owner v = i} ≃ Fin (size i) :=
-  (σ.slotEquiv.symm.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
+  (σ.toEquiv.symm.subtypeEquiv (fun _ => Iff.rfl)).trans (Equiv.sigmaSubtype i)
 
 open Classical in
 /-- Every shuffle has exactly the prescribed number of ambient slots
 owned by each block, including empty blocks. -/
-theorem FamilySlotShuffleTo.card_ownerFiber
+theorem ShuffleTo.card_ownerFiber
     {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (i : ι) :
+    (σ : ShuffleTo size total) (i : ι) :
     Fintype.card {v : Fin total // σ.owner v = i} = size i := by
   classical
   simpa using Fintype.card_congr (σ.ownerFiberEquiv i)
 
 /-- The actual ambient positions occupied by one block of a finite-family
 shuffle. This set is independent of how the block's local slots are named. -/
-def FamilySlotShuffleTo.blockSlotSet
+def ShuffleTo.blockSlotSet
     {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) (i : ι) :
+    (shuffle : ShuffleTo size total) (i : ι) :
     Finset (Fin total) :=
   Finset.univ.map ((Function.Embedding.sigmaMk (β := fun j => Fin (size j)) i).trans
-    shuffle.slotEquiv.toEmbedding)
+    shuffle.toEquiv.toEmbedding)
 
 @[simp]
-theorem FamilySlotShuffleTo.card_blockSlotSet {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (i : ι) :
+theorem ShuffleTo.card_blockSlotSet {size : ι → ℕ} {total : ℕ}
+    (σ : ShuffleTo size total) (i : ι) :
     (σ.blockSlotSet i).card = size i := by
-  rw [FamilySlotShuffleTo.blockSlotSet, Finset.card_map, Finset.card_fin]
+  rw [ShuffleTo.blockSlotSet, Finset.card_map, Finset.card_fin]
 
 /-- A slot belongs to the occupied set of its unique shuffle owner. -/
-theorem FamilySlotShuffleTo.mem_blockSlotSet
+theorem ShuffleTo.mem_blockSlotSet
     {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (i : ι) (v : Fin total) :
+    (σ : ShuffleTo size total) (i : ι) (v : Fin total) :
     v ∈ σ.blockSlotSet i ↔ σ.owner v = i := by
-  simp only [FamilySlotShuffleTo.blockSlotSet, Finset.mem_map, Finset.mem_univ, true_and]
-  obtain ⟨⟨j, p⟩, rfl⟩ := σ.slotEquiv.surjective v
-  rw [σ.owner_slotEquiv]
+  simp only [ShuffleTo.blockSlotSet, Finset.mem_map, Finset.mem_univ, true_and]
+  obtain ⟨⟨j, p⟩, rfl⟩ := σ.toEquiv.surjective v
+  rw [σ.owner_toEquiv]
   constructor
   · rintro ⟨q, h⟩
-    exact congrArg Sigma.fst (σ.slotEquiv.injective h).symm
+    exact congrArg Sigma.fst (σ.toEquiv.injective h).symm
   · intro h
     change j = i at h
     subst j
@@ -207,18 +207,18 @@ theorem FamilySlotShuffleTo.mem_blockSlotSet
 shuffle without changing any ambient slot. Unlike reindexing a shuffle
 with an ambient size equal to a finite sum, this works for an arbitrary
 fixed ambient cardinality and introduces no cast on the global slots. -/
-noncomputable def FamilySlotShuffleTo.reindexEquiv
+noncomputable def ShuffleTo.reindexEquiv
     {κ : Type*} (e : ι ≃ κ) (size : κ → ℕ) {total : ℕ} :
-    FamilySlotShuffleTo size total ≃
-      FamilySlotShuffleTo (fun i => size (e i)) total where
+    ShuffleTo size total ≃
+      ShuffleTo (fun i => size (e i)) total where
   toFun σ :=
-    { slotEquiv := (e.sigmaCongrLeft (β := fun j => Fin (size j))).trans σ.slotEquiv
+    { toEquiv := (e.sigmaCongrLeft (β := fun j => Fin (size j))).trans σ.toEquiv
       strictMono := by
         intro i a b hab
         simpa [Equiv.sigmaCongrLeft, Equiv.trans_apply] using σ.strictMono (e i) hab }
   invFun τ :=
-    { slotEquiv :=
-        (e.sigmaCongrLeft (β := fun j => Fin (size j))).symm.trans τ.slotEquiv
+    { toEquiv :=
+        (e.sigmaCongrLeft (β := fun j => Fin (size j))).symm.trans τ.toEquiv
       strictMono := by
         intro j
         obtain ⟨i, rfl⟩ := e.surjective j
@@ -228,8 +228,8 @@ noncomputable def FamilySlotShuffleTo.reindexEquiv
           e.sigmaCongrLeft (β := fun k => Fin (size k))
         have cancel (x : Fin (size (e i))) : localEquiv.symm ⟨e i, x⟩ = ⟨i, x⟩ :=
           localEquiv.symm_apply_apply ⟨i, x⟩
-        change τ.slotEquiv (localEquiv.symm ⟨e i, a⟩) <
-          τ.slotEquiv (localEquiv.symm ⟨e i, b⟩)
+        change τ.toEquiv (localEquiv.symm ⟨e i, a⟩) <
+          τ.toEquiv (localEquiv.symm ⟨e i, b⟩)
         rw [cancel, cancel]
         exact τ.strictMono i hab }
   left_inv σ := by
@@ -241,20 +241,20 @@ noncomputable def FamilySlotShuffleTo.reindexEquiv
 
 /-- Concatenate the blocks in the given order, keeping each block's local order.
 The enumeration of the lexicographic sum fixes the ambient size and allows empty blocks. -/
-noncomputable def FamilySlotShuffleTo.ofBlockOrder {κ : Type*} [Preorder κ] {total : ℕ}
+noncomputable def ShuffleTo.ofBlockOrder {κ : Type*} [Preorder κ] {total : ℕ}
     (size : ι → ℕ) (order : κ ≃ ι)
     (slots : Fin total ≃o Lex (Σ i : κ, Fin (size (order i)))) :
-    FamilySlotShuffleTo size total :=
+    ShuffleTo size total :=
   (reindexEquiv order size).symm
     ⟨toLex.trans slots.symm.toEquiv, fun _ _ _ hpq => slots.symm.strictMono (Sigma.Lex.right _ _ hpq)⟩
 
 /-- Slots from distinct contiguous blocks compare by block order alone. -/
-theorem FamilySlotShuffleTo.ofBlockOrder_lt_iff {κ : Type*} [Preorder κ] {total : ℕ}
+theorem ShuffleTo.ofBlockOrder_lt_iff {κ : Type*} [Preorder κ] {total : ℕ}
     (size : ι → ℕ) (order : κ ≃ ι)
     (slots : Fin total ≃o Lex (Σ i : κ, Fin (size (order i))))
     (a b : ι) (hab : a ≠ b) (p : Fin (size a)) (q : Fin (size b)) :
-    (ofBlockOrder size order slots).slotEquiv ⟨a, p⟩ <
-      (ofBlockOrder size order slots).slotEquiv ⟨b, q⟩ ↔ order.symm a < order.symm b := by
+    (ofBlockOrder size order slots).toEquiv ⟨a, p⟩ <
+      (ofBlockOrder size order slots).toEquiv ⟨b, q⟩ ↔ order.symm a < order.symm b := by
   let e := order.sigmaCongrLeft (β := fun i => Fin (size i))
   change slots.symm (toLex (e.symm ⟨a, p⟩)) < slots.symm (toLex (e.symm ⟨b, q⟩)) ↔ _
   rw [slots.symm.lt_iff_lt, Sigma.Lex.lt_def]

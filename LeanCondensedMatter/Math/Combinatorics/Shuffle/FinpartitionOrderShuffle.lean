@@ -1,8 +1,8 @@
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.Inversions
 import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -33,7 +33,7 @@ abbrev PartOrders (π : Finpartition s) :=
 
 /-- An order-preserving interleaving of all part-local slots into the ambient slots. -/
 abbrev PartShuffle (π : Finpartition s) :=
-  Combinatorics.FamilySlotShuffleTo
+  Combinatorics.ShuffleTo
     (fun B : π.parts => (B : Finset α).card) s.card
 
 /-- Shuffle the ordered fibers of a finite slot family classified by a vertex
@@ -43,8 +43,8 @@ noncomputable def shuffleOfFibers (π : Finpartition s) {total : ℕ}
     (f : Fin total → α) (hf : ∀ p, f p ∈ s) {size : π.parts → ℕ}
     (e : ∀ B : π.parts, Fin (size B) ≃ {p : Fin total // f p ∈ B.1})
     (hmono : ∀ B, StrictMono (fun p => (e B p).1)) :
-    Combinatorics.FamilySlotShuffleTo size total where
-  slotEquiv :=
+    Combinatorics.ShuffleTo size total where
+  toEquiv :=
     (Equiv.sigmaCongrRight fun B => (e B).trans
       (Equiv.subtypeEquivRight fun _ => (π.part_eq_iff_mem B.2).symm.trans
         ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩)).trans
@@ -62,7 +62,7 @@ noncomputable def assembleOrder (π : Finpartition s) (orders : π.PartOrders)
 /-- Assembling the orders sends a shuffled slot to its original vertex. -/
 theorem assembleOrder_apply_slot (π : Finpartition s) (orders : π.PartOrders)
     (shuffle : π.PartShuffle) (B : π.parts) (i : Fin (B : Finset α).card) :
-    π.assembleOrder orders shuffle (shuffle.slotEquiv ⟨B, i⟩) =
+    π.assembleOrder orders shuffle (shuffle.toEquiv ⟨B, i⟩) =
       π.equivSigmaParts.symm ⟨B, orders B i⟩ :=
   Combinatorics.assembleFamilyOrder_apply_slot
     (F := fun C : π.parts => ↥(C : Finset α))
@@ -89,21 +89,21 @@ noncomputable def shuffleOfIncreasingOrder [LinearOrder α]
 theorem mem_shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
     (π : Finpartition s) (B : π.parts) (i : Fin s.card) :
     i ∈ π.shuffleOfIncreasingOrder.blockSlotSet B ↔ (s.orderIsoOfFin rfl i).1 ∈ B.1 := by
-  rw [Combinatorics.FamilySlotShuffleTo.mem_blockSlotSet, Subtype.ext_iff]
+  rw [Combinatorics.ShuffleTo.mem_blockSlotSet, Subtype.ext_iff]
   exact π.part_eq_iff_mem B.2
 
 /-- Reading a shuffled slot in ambient order enumerates its part in increasing order. -/
-theorem orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv [LinearOrder α]
+theorem orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv [LinearOrder α]
     (π : Finpartition s) (B : π.parts) (j : Fin B.1.card) :
-    s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.slotEquiv ⟨B, j⟩) =
+    s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.toEquiv ⟨B, j⟩) =
       B.1.orderEmbOfFin rfl j := by
   apply congrFun (Finset.orderEmbOfFin_unique (s := B.1) rfl
-    (f := fun i => s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.slotEquiv ⟨B, i⟩)) ?_
+    (f := fun i => s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.toEquiv ⟨B, i⟩)) ?_
     ((s.orderEmbOfFin rfl).strictMono.comp (π.shuffleOfIncreasingOrder.strictMono B))) j
   intro i
   exact (π.mem_shuffleOfIncreasingOrder_blockSlotSet B _).mp
     ((π.shuffleOfIncreasingOrder.mem_blockSlotSet B _).mpr
-      (π.shuffleOfIncreasingOrder.owner_slotEquiv ⟨B, i⟩))
+      (π.shuffleOfIncreasingOrder.owner_toEquiv ⟨B, i⟩))
 
 /-- In the canonical increasing shuffle, block inversions are precisely inversions of the ambient labels. -/
 theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
@@ -120,8 +120,8 @@ theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   refine if_congr ?_ rfl rfl
   change _ ↔ D.1.orderEmbOfFin rfl j < C.1.orderEmbOfFin rfl i
-  rw [← σ.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv D j,
-    ← σ.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv C i, (S.orderEmbOfFin rfl).lt_iff_lt]
+  rw [← σ.orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv D j,
+    ← σ.orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv C i, (S.orderEmbOfFin rfl).lt_iff_lt]
 
 /-- Increasing reindexing of a partition preserves its ordered inter-block inversion
 count when the block order is transported along the induced block equivalence. -/
@@ -213,7 +213,7 @@ theorem koszulSign_eq_one_of_le_of_separated
     ρ.disjoint.subset (Finset.coe_subset.mpr (Finset.filter_subset _ _))
   unfold koszulSign
   apply Even.neg_one_pow
-  unfold Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount
+  unfold Combinatorics.ShuffleTo.orderedBlockInversionCount
   apply Finset.even_sum
   rintro ⟨C, D⟩ hCD
   have hne : C ≠ D := (Finset.mem_offDiag.mp hCD).2.2
@@ -248,7 +248,7 @@ theorem koszulSign_top (S : Finset ι) : koszulSign R (⊤ : Finpartition S) = 1
   haveI : Subsingleton (↥(⊤ : Finpartition S).parts) :=
     ⟨fun B C => Subtype.ext (parts_top_subsingleton S B.2 C.2)⟩
   unfold koszulSign
-  rw [Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton, pow_zero]
+  rw [Combinatorics.ShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton, pow_zero]
 
 end Koszul
 

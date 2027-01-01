@@ -52,7 +52,7 @@ noncomputable abbrev externalPairCount : ℕ :=
 /-- The canonical order-preserving shuffle of component-local external insertions into the
 ambient external-insertion order. -/
 noncomputable def componentExternalShuffle :
-    FamilySlotShuffleTo
+    ShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts => 2 * d.externalPairCount B)
       (2 * E) :=
   d.vertexGraph.componentPartition.shuffleOfFibers Sum.inl (fun _ => Finset.mem_univ _)
@@ -66,7 +66,7 @@ private noncomputable def componentBlockLegEquiv :
       {leg : Fin (2 * (r * S.card + E)) //
         (FiniteIndex.singletonBlockVertex (r := r)) leg ∈ B.1} := by
   let e := FiniteIndex.singletonBlockFamilyEquiv (r := r)
-    d.componentExternalShuffle.slotEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
+    d.componentExternalShuffle.toEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
   refine ((e.subtypeEquiv ?_).trans (Equiv.sigmaSubtype B)).symm
   intro p
   cases p using FiniteIndex.singletonBlock_cases (r := r) (S := S) (E := E) <;>
@@ -80,8 +80,8 @@ private theorem componentBlockLegEquiv_singleton (e : Fin (2 * d.externalPairCou
     (d.componentBlockLegEquiv B (FiniteIndex.singletonIndex (r := r) _ _ e)).1 =
       FiniteIndex.singletonIndex (r := r) E S ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 := by
   have h := FiniteIndex.singletonBlockFamilyEquiv_singletonIndex (r := r)
-    d.componentExternalShuffle.slotEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
-    (d.componentExternalShuffle.slotEquiv ⟨B, e⟩)
+    d.componentExternalShuffle.toEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
+    (d.componentExternalShuffle.toEquiv ⟨B, e⟩)
   rw [Equiv.symm_apply_apply] at h
   exact (Equiv.symm_apply_eq _).2 h.symm
 
@@ -90,13 +90,13 @@ private theorem componentBlockLegEquiv_block (v : ↥(rightSubtypeSector B.1)) (
       FiniteIndex.blockIndex (r := r) (E := E) ⟨v.1, rightSubtypeSector_subset B.1 v.2⟩ l := by
   let i := d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
   have h := FiniteIndex.singletonBlockFamilyEquiv_blockIndex (r := r)
-    d.componentExternalShuffle.slotEquiv.symm i (i.symm ⟨B, v⟩) l
+    d.componentExternalShuffle.toEquiv.symm i (i.symm ⟨B, v⟩) l
   rw [Equiv.apply_symm_apply] at h
   exact (Equiv.symm_apply_eq _).2 h.symm
 
 /-- The component-local leg inclusions form a shuffle onto the ambient flattened legs. -/
 noncomputable def componentLegShuffle :
-    FamilySlotShuffleTo
+    ShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts =>
         2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))
       (2 * (r * S.card + E)) :=
@@ -110,7 +110,7 @@ noncomputable def componentLegShuffle :
 @[simp]
 theorem componentLegShuffle_singletonIndex
     (e : Fin (2 * d.externalPairCount B)) :
-    d.componentLegShuffle.slotEquiv ⟨B,
+    d.componentLegShuffle.toEquiv ⟨B,
         FiniteIndex.singletonIndex (r := r) (d.externalPairCount B) (rightSubtypeSector B.1) e⟩ =
       FiniteIndex.singletonIndex (r := r) E S ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 :=
   d.componentBlockLegEquiv_singleton B e
@@ -119,7 +119,7 @@ theorem componentLegShuffle_singletonIndex
 @[simp]
 theorem componentLegShuffle_blockIndex
     (v : ↥(rightSubtypeSector B.1)) (l : Fin (2 * r)) :
-    d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) (E := d.externalPairCount B) v l⟩ =
+    d.componentLegShuffle.toEquiv ⟨B, FiniteIndex.blockIndex (r := r) (E := d.externalPairCount B) v l⟩ =
       FiniteIndex.blockIndex (r := r) (E := E)
         ⟨v.1, rightSubtypeSector_subset B.1 v.2⟩ l :=
   d.componentBlockLegEquiv_block B v l
@@ -140,8 +140,8 @@ coordinates, agrees with the ambient pairing partner. -/
 theorem componentLegShuffle_restrictComponent_partner
     (p : Fin (2 * (r * (rightSubtypeSector
       (B : Finset ((Fin (2 * E) ⊕ ↥S)))).card + d.externalPairCount B))) :
-    d.componentLegShuffle.slotEquiv ⟨B, (d.restrictComponent B).pairing.val p⟩ =
-      d.pairing.val (d.componentLegShuffle.slotEquiv ⟨B, p⟩) := by
+    d.componentLegShuffle.toEquiv ⟨B, (d.restrictComponent B).pairing.val p⟩ =
+      d.pairing.val (d.componentLegShuffle.toEquiv ⟨B, p⟩) := by
   change (d.componentBlockLegEquiv B _).1 = d.pairing.val (d.componentBlockLegEquiv B p).1
   simpa only [VertexDiagram.EvenBlocks.restrictComponent, pairing_equivData_symm, Equiv.symm_symm] using
     d.pairing.restrictAlongEquiv_partner_symm_val _ (d.mem_component_iff_partner B d.vertexGraph_eq_ordered)
@@ -162,7 +162,7 @@ theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
     (Equiv.sumCongr (Equiv.refl (Fin (2 * d.externalPairCount B)))
       (Equiv.sigmaEquivProd (↥(rightSubtypeSector B.1)) (Fin (2 * r)))).trans
       (FiniteIndex.singletonBlockEquiv (r := r) (d.externalPairCount B) (rightSubtypeSector B.1)).symm
-  refine FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
+  refine ShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
     (ι := ↥d.vertexGraph.componentPartition.parts)
     (size := fun B => 2 * (r * (rightSubtypeSector B.1).card + d.externalPairCount B))
     (ext := fun B => 2 * d.externalPairCount B)
@@ -170,22 +170,22 @@ theorem componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external
     (n := 2) d.componentLegShuffle d.componentExternalShuffle blockOrder e
     (fun _ _ => by simpa using even_two_mul r) ?_ ?_
   · intro B C _ p q
-    change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
-      d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.singletonIndex (r := r) _ _ p⟩ ↔ _
+    change d.componentLegShuffle.toEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
+      d.componentLegShuffle.toEquiv ⟨B, FiniteIndex.singletonIndex (r := r) _ _ p⟩ ↔ _
     simp only [d.componentLegShuffle_singletonIndex, Fin.lt_def, FiniteIndex.singletonIndex_val]
     rfl
   · intro B C hBC v p t x
     obtain ⟨q | ⟨w, q⟩, rfl⟩ := (e C).surjective x
-    · change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
-        d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔
-        d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
-        d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v t⟩
+    · change d.componentLegShuffle.toEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
+        d.componentLegShuffle.toEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔
+        d.componentLegShuffle.toEquiv ⟨C, FiniteIndex.singletonIndex (r := r) _ _ q⟩ <
+        d.componentLegShuffle.toEquiv ⟨B, FiniteIndex.blockIndex (r := r) v t⟩
       simp only [d.componentLegShuffle_singletonIndex, d.componentLegShuffle_blockIndex,
         FiniteIndex.singletonIndex_lt_blockIndex]
-    change d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <
-      d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔
-      d.componentLegShuffle.slotEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <
-      d.componentLegShuffle.slotEquiv ⟨B, FiniteIndex.blockIndex (r := r) v t⟩
+    change d.componentLegShuffle.toEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <
+      d.componentLegShuffle.toEquiv ⟨B, FiniteIndex.blockIndex (r := r) v p⟩ ↔
+      d.componentLegShuffle.toEquiv ⟨C, FiniteIndex.blockIndex (r := r) w q⟩ <
+      d.componentLegShuffle.toEquiv ⟨B, FiniteIndex.blockIndex (r := r) v t⟩
     -- Distinct components cannot share an ambient vertex, so the local leg tie-break drops out.
     have hne : w.1 ≠ v.1 := by
       intro h
@@ -220,7 +220,7 @@ noncomputable def ComponentAssembly.sourceEquiv
 the interaction sector exactly, including empty local interaction sectors. -/
 private noncomputable def ComponentAssembly.interactionEquiv
     {ι : Type*} {size : ι → ℕ}
-    (σ : FamilySlotShuffleTo size N) (S : Finset (Fin N)) :
+    (σ : ShuffleTo size N) (S : Finset (Fin N)) :
     ↥S ≃ Σ B : ι, ↥(S ∩ σ.blockSlotSet B) := by
   classical
   exact Combinatorics.equivSigmaSubfinsets S
@@ -233,7 +233,7 @@ section
 
 variable (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : FamilySlotShuffleTo size N)
+    {size : π.parts → ℕ} (σ : ShuffleTo size N)
 
 /-- A **concrete** equivalence between the full flattened legs and the
 disjoint union of each independently specified external block's flattened
@@ -414,12 +414,12 @@ theorem ComponentAssembly.restrictComponent_assembleDiagram
     rw [hsector, VertexDiagram.EvenBlocks.externalPairCount,
       Finset.halfCard_congr (d.externalSector_card_even C) (heven B) hB]
   let k := finCongr (congrArg (fun k : ℕ => 2 * k) hcards)
-  have hm : StrictMono (fun i => d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩) :=
+  have hm : StrictMono (fun i => d.componentLegShuffle.toEquiv ⟨C, k.symm i⟩) :=
     (d.componentLegShuffle.strictMono C).comp (fun _ _ hij => hij)
   have hleg (i : Fin (2 * (r * (S ∩ σ.blockSlotSet B).card + B.1.halfCard (heven B)))) :
-      d.componentLegShuffle.slotEquiv ⟨C, k.symm i⟩ =
+      d.componentLegShuffle.toEquiv ⟨C, k.symm i⟩ =
         (ComponentAssembly.legEquiv (r := r) π heven σ S).symm ⟨B, i⟩ := by
-    apply congrFun (d.componentLegShuffle.slotEquiv_eq_of_strictMono_of_owner C
+    apply congrFun (d.componentLegShuffle.toEquiv_eq_of_strictMono_of_owner C
       (congrArg (fun k : ℕ => 2 * k) hcards) _
       (ComponentAssembly.blockLegEmbedding_strictMono π heven σ S B) ?_) i
     intro j
@@ -549,7 +549,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
           Function.Surjective (d.vertexGraph.connectedComponentMk ∘ Sum.inl)} //
       d.1.vertexGraph.componentPartitionAlong Sum.inl = π} ≃
       Σ size : ↥((Finset.univ : Finset π.parts).piAntidiag N),
-        FamilySlotShuffleTo size.1 N ×
+        ShuffleTo size.1 N ×
           (∀ B : π.parts, {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel
             (B.1.halfCard (heven B)) (size.1 B) Finset.univ // d.vertexGraph.Connected}) := by
   classical
@@ -564,7 +564,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
         rw [show Finpartition.fibers (d.1.1.vertexGraph.connectedComponentMk ∘ Sum.inl) = π from d.2]))
   let zOf (d : P) := e fun i => reindex d
     (d.1.1.vertexGraph.connectedComponentMk (.inr ⟨i, Finset.mem_univ i⟩)).toPart
-  let layout (z : Σ size : π.parts → ℕ, FamilySlotShuffleTo size N)
+  let layout (z : Σ size : π.parts → ℕ, ShuffleTo size N)
       (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :=
     d.vertexGraph.componentPartition = Finpartition.fibers (π.extendPart (fun v : ↥S => z.2.owner v.1))
   have layout_iff (z) (d : P) : zOf d = z ↔ layout z d.1.1 := by
@@ -592,7 +592,7 @@ noncomputable def ComponentAssembly.fixedPartitionPhysicalSizeShuffleEquiv
   exact
     { toFun := fun z =>
         ⟨⟨z.1.1, Finset.mem_piAntidiag.mpr
-          ⟨FamilySlotShuffleTo.nonempty_iff_sum.mp ⟨z.1.2⟩, fun _ _ => Finset.mem_univ _⟩⟩,
+          ⟨ShuffleTo.nonempty_iff_sum.mp ⟨z.1.2⟩, fun _ _ => Finset.mem_univ _⟩⟩,
           z.1.2, z.2⟩
       invFun := fun z => ⟨⟨z.1.1, z.2.1⟩, z.2.2⟩
       left_inv := by rintro ⟨⟨s, τ⟩, F⟩; rfl

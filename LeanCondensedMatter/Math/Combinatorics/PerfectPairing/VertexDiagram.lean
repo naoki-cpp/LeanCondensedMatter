@@ -169,7 +169,7 @@ theorem restrictComponent_vertexLabel_assembleOrder
     (B : d.vertexGraph.componentPartitionOn.parts) (i : Fin (B : Finset α).card) :
     (d.restrictComponent B.2).1 (orders B i) =
       d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle
-        (shuffle.slotEquiv ⟨B, i⟩)) := by
+        (shuffle.toEquiv ⟨B, i⟩)) := by
   rw [Finpartition.assembleOrder_apply_slot]
   rfl
 
@@ -273,9 +273,9 @@ theorem orderedData_crossingCount_mod_two_eq_sum_components
       Leg ((d.restrictComponent C.2).1 (orders C i)))) :
       d.componentOrderedLegEquiv orders shuffle ⟨C, x⟩ <
           d.componentOrderedLegEquiv orders shuffle ⟨B, p⟩ ↔
-        shuffle.slotEquiv ⟨C, (ofLex x).1⟩ < shuffle.slotEquiv ⟨B, (ofLex p).1⟩ := by
+        shuffle.toEquiv ⟨C, (ofLex x).1⟩ < shuffle.toEquiv ⟨B, (ofLex p).1⟩ := by
     rw [Sigma.Lex.lt_def]
-    exact or_iff_left fun ⟨h, _⟩ => hBC (congrArg Sigma.fst (shuffle.slotEquiv.injective h.symm))
+    exact or_iff_left fun ⟨h, _⟩ => hBC (congrArg Sigma.fst (shuffle.toEquiv.injective h.symm))
   rw [hlt q, hlt r, hqr]
 
 end OrderedComponents
@@ -306,8 +306,8 @@ theorem orderedVertexEvaluation_eq_prod_components
       (∏ i, f (d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle i)) (τ i)) =
       ∏ B : d.vertexGraph.componentPartitionOn.parts,
         orderedDataPairingEvaluation ζ field kernel (orderedDataEquiv (orders B) (d.restrictComponent B.2))
-          (fun i => τ (shuffle.slotEquiv ⟨B, i⟩)) *
-        ∏ i, f ((d.restrictComponent B.2).1 (orders B i)) (τ (shuffle.slotEquiv ⟨B, i⟩)) := by
+          (fun i => τ (shuffle.toEquiv ⟨B, i⟩)) *
+        ∏ i, f ((d.restrictComponent B.2).1 (orders B i)) (τ (shuffle.toEquiv ⟨B, i⟩)) := by
   classical
   rw [Finset.prod_mul_distrib]
   refine congrArg₂ (· * ·) ?_ ?_
@@ -323,7 +323,7 @@ theorem orderedVertexEvaluation_eq_prod_components
         field (d.1 (d.vertexGraph.componentPartitionOn.assembleOrder orders shuffle z.1))
             z.2 (τ z.1) =
           field ((d.restrictComponent B.2).1 (orders B p.1)) p.2
-            (τ (shuffle.slotEquiv ⟨B, p.1⟩)) := by
+            (τ (shuffle.toEquiv ⟨B, p.1⟩)) := by
       obtain ⟨i, l⟩ := p
       exact hcast (d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i) l _
     have hw :
@@ -342,13 +342,13 @@ theorem orderedVertexEvaluation_eq_prod_components
         (fun B => ((orderedDataEquiv (orders B)) (d.restrictComponent B.2)).2)
         (d.componentOrderedPairEquiv orders shuffle) _ 1 _
         (fun a b => kernel (field _ a.2 (τ a.1)) (field _ b.2 (τ b.1)))
-        (fun B a b => kernel (field _ a.2 (τ (shuffle.slotEquiv ⟨B, a.1⟩)))
-          (field _ b.2 (τ (shuffle.slotEquiv ⟨B, b.1⟩))))
+        (fun B a b => kernel (field _ a.2 (τ (shuffle.toEquiv ⟨B, a.1⟩)))
+          (field _ b.2 (τ (shuffle.toEquiv ⟨B, b.1⟩))))
         (hw.trans (one_mul _).symm)
         (fun B pr => by
           rw [d.componentOrderedPairEquiv_apply orders shuffle B pr]
           exact congrArg₂ kernel (hfield B pr.1.1) (hfield B pr.1.2))
-  · rw [← Equiv.prod_comp shuffle.slotEquiv, Finset.prod_sigma']
+  · rw [← Equiv.prod_comp shuffle.toEquiv, Finset.prod_sigma']
     apply Fintype.prod_congr
     intro ⟨B, i⟩
     simp only [← d.restrictComponent_vertexLabel_assembleOrder orders shuffle B i]

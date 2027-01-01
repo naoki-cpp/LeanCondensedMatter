@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic
 import LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq
 import LeanCondensedMatter.Math.Combinatorics.FintypeProduct
 import Mathlib.GroupTheory.OrderOfElement
@@ -26,93 +26,93 @@ variable {ι : Type*}
 before a slot of block `i`. The diagonal is zero, so this records only inter-block inversions.
 The orientation is explicit so consumers can choose the block order supplied by their own semantics
 rather than imposing an order on the family index type here. -/
-noncomputable def FamilySlotShuffleTo.blockInversionCount {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) (i j : ι) : ℕ := by
+noncomputable def ShuffleTo.blockInversionCount {size : ι → ℕ} {total : ℕ}
+    (shuffle : ShuffleTo size total) (i j : ι) : ℕ := by
   classical
   exact if i = j then 0
     else
       ∑ p : Fin (size i), ∑ q : Fin (size j),
-        if shuffle.slotEquiv ⟨j, q⟩ < shuffle.slotEquiv ⟨i, p⟩ then 1 else 0
+        if shuffle.toEquiv ⟨j, q⟩ < shuffle.toEquiv ⟨i, p⟩ then 1 else 0
 
 @[simp]
-theorem FamilySlotShuffleTo.blockInversionCount_self {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) (i : ι) :
+theorem ShuffleTo.blockInversionCount_self {size : ι → ℕ} {total : ℕ}
+    (shuffle : ShuffleTo size total) (i : ι) :
     shuffle.blockInversionCount i i = 0 := by
   classical
-  simp [FamilySlotShuffleTo.blockInversionCount]
+  simp [ShuffleTo.blockInversionCount]
 
-theorem FamilySlotShuffleTo.blockInversionCount_of_ne {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total) {i j : ι} (hij : i ≠ j) :
+theorem ShuffleTo.blockInversionCount_of_ne {size : ι → ℕ} {total : ℕ}
+    (shuffle : ShuffleTo size total) {i j : ι} (hij : i ≠ j) :
     shuffle.blockInversionCount i j =
       ∑ p : Fin (size i), ∑ q : Fin (size j),
-        if shuffle.slotEquiv ⟨j, q⟩ < shuffle.slotEquiv ⟨i, p⟩ then 1 else 0 := by
+        if shuffle.toEquiv ⟨j, q⟩ < shuffle.toEquiv ⟨i, p⟩ then 1 else 0 := by
   classical
-  simp [FamilySlotShuffleTo.blockInversionCount, hij]
+  simp [ShuffleTo.blockInversionCount, hij]
 
 /-- An inter-block inversion count depends only on the two sets of ambient
 positions occupied by the blocks, not their local enumerations. -/
-theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
+theorem ShuffleTo.blockInversionCount_eq_sum_blockSlotSet
     {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total)
+    (shuffle : ShuffleTo size total)
     {i j : ι} (hij : i ≠ j) :
     shuffle.blockInversionCount i j =
       ∑ x ∈ shuffle.blockSlotSet i,
         ∑ y ∈ shuffle.blockSlotSet j, if y < x then 1 else 0 := by
   rw [shuffle.blockInversionCount_of_ne hij]
-  simp only [FamilySlotShuffleTo.blockSlotSet, Finset.sum_map, Function.Embedding.trans_apply,
+  simp only [ShuffleTo.blockSlotSet, Finset.sum_map, Function.Embedding.trans_apply,
     Equiv.toEmbedding_apply, Function.Embedding.sigmaMk_apply]
 
 /-- Total inter-block inversion count relative to an explicit ordering of the blocks.
 
 The order selects exactly one orientation of every unordered pair of distinct blocks. Keeping that
 choice explicit avoids imposing an arbitrary order on the family index type. -/
-noncomputable def FamilySlotShuffleTo.orderedBlockInversionCount [Fintype ι]
-    {size : ι → ℕ} {total : ℕ} (shuffle : FamilySlotShuffleTo size total)
+noncomputable def ShuffleTo.orderedBlockInversionCount [Fintype ι]
+    {size : ι → ℕ} {total : ℕ} (shuffle : ShuffleTo size total)
     (blockOrder : ι ≃ Fin (Fintype.card ι)) : ℕ :=
   ∑ ij ∈ (Finset.univ : Finset ι).offDiag,
     if blockOrder ij.1 < blockOrder ij.2
     then shuffle.blockInversionCount ij.1 ij.2 else 0
 
 /-- Concatenating blocks in the reference order creates no inter-block inversions. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder
+theorem ShuffleTo.orderedBlockInversionCount_ofBlockOrder
     [Fintype ι] {total : ℕ} (size : ι → ℕ) (order : ι ≃ Fin (Fintype.card ι))
     (slots : Fin total ≃o Lex (Σ i, Fin (size (order.symm i)))) :
-    (FamilySlotShuffleTo.ofBlockOrder size order.symm slots).orderedBlockInversionCount order =
+    (ShuffleTo.ofBlockOrder size order.symm slots).orderedBlockInversionCount order =
       0 := by
-  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  unfold ShuffleTo.orderedBlockInversionCount
   refine Finset.sum_eq_zero fun ij hij => ?_
   have hne := (Finset.mem_offDiag.mp hij).2.2
   split_ifs with hlt
-  · rw [FamilySlotShuffleTo.blockInversionCount_of_ne _ hne]
+  · rw [ShuffleTo.blockInversionCount_of_ne _ hne]
     refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
     exact ite_eq_right fun h => (asymm hlt)
-      ((FamilySlotShuffleTo.ofBlockOrder_lt_iff size order.symm slots _ _ hne.symm q p).mp h)
+      ((ShuffleTo.ofBlockOrder_lt_iff size order.symm slots _ _ hne.symm q p).mp h)
   · rfl
 
 /-- A family with at most one block has no inter-block inversions. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton
+theorem ShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton
     [Fintype ι] [Subsingleton ι] {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total)
+    (shuffle : ShuffleTo size total)
     (order : ι ≃ Fin (Fintype.card ι)) :
     shuffle.orderedBlockInversionCount order = 0 := by
   classical
-  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  unfold ShuffleTo.orderedBlockInversionCount
   exact Finset.sum_eq_zero fun ij hij =>
     ((Finset.mem_offDiag.mp hij).2.2 (Subsingleton.elim ij.1 ij.2)).elim
 
 /-- Pointwise modular agreement of inter-block inversion counts transports to the total ordered
 inter-block inversion count for the same block order. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq
+theorem ShuffleTo.orderedBlockInversionCount_modEq
     [Fintype ι] {size₁ size₂ : ι → ℕ} {total₁ total₂ n : ℕ}
-    (σ : FamilySlotShuffleTo size₁ total₁)
-    (τ : FamilySlotShuffleTo size₂ total₂)
+    (σ : ShuffleTo size₁ total₁)
+    (τ : ShuffleTo size₂ total₂)
     (blockOrder : ι ≃ Fin (Fintype.card ι))
     (h : ∀ i j, i ≠ j →
       Nat.ModEq n (σ.blockInversionCount i j) (τ.blockInversionCount i j)) :
     Nat.ModEq n
       (σ.orderedBlockInversionCount blockOrder)
       (τ.orderedBlockInversionCount blockOrder) := by
-  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  unfold ShuffleTo.orderedBlockInversionCount
   refine Nat.ModEq.sum fun ij hij => ?_
   split_ifs
   · exact h _ _ (Finset.mem_offDiag.mp hij).2.2
@@ -121,21 +121,21 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq
 /-- Deleting fibers whose sizes are divisible by `n` preserves inversion counts modulo
 `n` if each fiber compares uniformly with each slot of every other block and the
 retained slots keep their cross-block order. The deleted fibers may be interleaved. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
+theorem ShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
     [Fintype ι] {size ext : ι → ℕ} {total totalExt : ℕ}
     {V : ι → Type*} {L : ∀ i, V i → Type*}
     [∀ i, Finite (V i)] [∀ i v, Fintype (L i v)]
     {n : ℕ}
-    (σ : FamilySlotShuffleTo size total) (τ : FamilySlotShuffleTo ext totalExt)
+    (σ : ShuffleTo size total) (τ : ShuffleTo ext totalExt)
     (order : ι ≃ Fin (Fintype.card ι))
     (e : ∀ i, (Fin (ext i) ⊕ (Σ v : V i, L i v)) ≃ Fin (size i))
     (hcard : ∀ i v, n ∣ Fintype.card (L i v))
     (hext : ∀ i j, i ≠ j → ∀ p q,
-      (σ.slotEquiv ⟨j, e j (.inl q)⟩ < σ.slotEquiv ⟨i, e i (.inl p)⟩) ↔
-        τ.slotEquiv ⟨j, q⟩ < τ.slotEquiv ⟨i, p⟩)
+      (σ.toEquiv ⟨j, e j (.inl q)⟩ < σ.toEquiv ⟨i, e i (.inl p)⟩) ↔
+        τ.toEquiv ⟨j, q⟩ < τ.toEquiv ⟨i, p⟩)
     (huniform : ∀ i j, i ≠ j → ∀ (v : V i) (p r : L i v) (q : Fin (size j)),
-      (σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔
-      (σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, e i (.inr ⟨v, r⟩)⟩)) :
+      (σ.toEquiv ⟨j, q⟩ < σ.toEquiv ⟨i, e i (.inr ⟨v, p⟩)⟩) ↔
+      (σ.toEquiv ⟨j, q⟩ < σ.toEquiv ⟨i, e i (.inr ⟨v, r⟩)⟩)) :
     Nat.ModEq n (σ.orderedBlockInversionCount order) (τ.orderedBlockInversionCount order) := by
   classical
   let : ∀ i, Fintype (V i) := fun i => Fintype.ofFinite (V i)
@@ -151,7 +151,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
   intro i j hij
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
   let f (p : Fin (size i)) (q : Fin (size j)) : ℕ :=
-    if σ.slotEquiv ⟨j, q⟩ < σ.slotEquiv ⟨i, p⟩ then 1 else 0
+    if σ.toEquiv ⟨j, q⟩ < σ.toEquiv ⟨i, p⟩ then 1 else 0
   refine (dropFiber i (fun p => ∑ q, f p q) ?_).trans ?_
   · exact fun v p r => Finset.sum_congr rfl fun q _ =>
       if_congr (huniform i j hij v p r q) rfl rfl
@@ -159,8 +159,8 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
   let a := e i (.inl p)
   refine (dropFiber j (f a) ?_).trans ?_
   · intro w q r
-    have hne (b : Fin (size j)) : σ.slotEquiv ⟨j, b⟩ ≠ σ.slotEquiv ⟨i, a⟩ :=
-      σ.slotEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h).symm)
+    have hne (b : Fin (size j)) : σ.toEquiv ⟨j, b⟩ ≠ σ.toEquiv ⟨i, a⟩ :=
+      σ.toEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h).symm)
     have h := not_congr (huniform j i hij.symm w q r a)
     simp only [not_lt, le_iff_lt_or_eq, hne, or_false] at h
     exact if_congr h rfl rfl
@@ -169,11 +169,11 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
 /-- Transport the total ordered inter-block inversion count along a block equivalence
 preserving pairwise inversion counts and the chosen block order. The ambient slot
 counts may differ. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_congr
+theorem ShuffleTo.orderedBlockInversionCount_congr
     {κ : Type*} [Fintype ι] [Fintype κ]
     {size₁ : ι → ℕ} {size₂ : κ → ℕ} {total₁ total₂ : ℕ}
-    (σ : FamilySlotShuffleTo size₁ total₁)
-    (τ : FamilySlotShuffleTo size₂ total₂)
+    (σ : ShuffleTo size₁ total₁)
+    (τ : ShuffleTo size₂ total₂)
     (e : ι ≃ κ)
     (hInv : ∀ i j, i ≠ j → σ.blockInversionCount i j = τ.blockInversionCount (e i) (e j))
     (orderσ : ι ≃ Fin (Fintype.card ι))
@@ -183,7 +183,7 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_congr
     σ.orderedBlockInversionCount orderσ =
       τ.orderedBlockInversionCount orderτ := by
   classical
-  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  unfold ShuffleTo.orderedBlockInversionCount
   refine Finset.sum_equiv (e.prodCongr e) ?_ ?_
   · intro p
     simp [Finset.mem_offDiag]
@@ -192,8 +192,8 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_congr
 
 /-- For distinct blocks, the two opposite inter-block inversion counts add up
 to the total number of pairs of slots between the blocks. -/
-theorem FamilySlotShuffleTo.blockInversionCount_add_swap
-    {size : ι → ℕ} {total : ℕ} (shuffle : FamilySlotShuffleTo size total)
+theorem ShuffleTo.blockInversionCount_add_swap
+    {size : ι → ℕ} {total : ℕ} (shuffle : ShuffleTo size total)
     (i j : ι) (hij : i ≠ j) :
     shuffle.blockInversionCount i j + shuffle.blockInversionCount j i =
       size i * size j := by
@@ -205,20 +205,20 @@ theorem FamilySlotShuffleTo.blockInversionCount_add_swap
   calc
     _ = ∑ _p : Fin (size i), ∑ _q : Fin (size j), (1 : ℕ) := by
       refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
-      have hne : shuffle.slotEquiv ⟨i, p⟩ ≠ shuffle.slotEquiv ⟨j, q⟩ :=
-        shuffle.slotEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h))
+      have hne : shuffle.toEquiv ⟨i, p⟩ ≠ shuffle.toEquiv ⟨j, q⟩ :=
+        shuffle.toEquiv.injective.ne (fun h => hij (congrArg Sigma.fst h))
       rcases lt_or_gt_of_ne hne with hlt | hlt <;> simp [hlt, asymm hlt]
     _ = size i * size j := by simp
 
 /-- Changing the reference order changes inversion parity by the sum of the products
 of the sizes of the reversed pairs. The first order selects each pair exactly once. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_add_modEq
+theorem ShuffleTo.orderedBlockInversionCount_add_modEq
     [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) (r s : ι ≃ Fin (Fintype.card ι)) :
+    (σ : ShuffleTo size total) (r s : ι ≃ Fin (Fintype.card ι)) :
     Nat.ModEq 2 (σ.orderedBlockInversionCount r + σ.orderedBlockInversionCount s)
       (∑ p ∈ (Finset.univ : Finset ι).offDiag,
         if r p.1 < r p.2 then (if s p.2 < s p.1 then size p.1 * size p.2 else 0) else 0) := by
-  unfold FamilySlotShuffleTo.orderedBlockInversionCount
+  unfold ShuffleTo.orderedBlockInversionCount
   rw [← Finset.sum_add_distrib]
   refine finset_sum_offDiag_modEq_of_pair_add_modEq_of_order 2 Finset.univ r r.injective.injOn
     (fun i j => (if r i < r j then σ.blockInversionCount i j else 0) +
@@ -232,9 +232,9 @@ theorem FamilySlotShuffleTo.orderedBlockInversionCount_add_modEq
 
 /-- An involutive exchange weight is unchanged if every reversed pair contains
 an even-sized block. Odd blocks may occur in any number if they keep their relative order. -/
-theorem FamilySlotShuffleTo.pow_orderedBlockInversionCount_eq_of_even_reversals
+theorem ShuffleTo.pow_orderedBlockInversionCount_eq_of_even_reversals
     {R : Type*} [Monoid R] [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (σ : FamilySlotShuffleTo size total) {ζ : R} (hζ : ζ * ζ = 1)
+    (σ : ShuffleTo size total) {ζ : R} (hζ : ζ * ζ = 1)
     (r s : ι ≃ Fin (Fintype.card ι))
     (heven : ∀ i j, r i < r j → s j < s i → Even (size i * size j)) :
     ζ ^ σ.orderedBlockInversionCount r = ζ ^ σ.orderedBlockInversionCount s := by

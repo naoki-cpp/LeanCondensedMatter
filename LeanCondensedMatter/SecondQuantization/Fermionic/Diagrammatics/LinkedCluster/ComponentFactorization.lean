@@ -50,7 +50,7 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
             (d.componentExternalTime externalTime B)
             (d.componentInteractionTime σ B) := by
   let fixedShuffle :=
-    FamilySlotShuffleTo.castTotalEquiv
+    ShuffleTo.castTotalEquiv
       (m := 2 * (r * (Finset.univ : Finset (Fin n)).card + E))
       (n := 2 * (r * n + E)) (by simp) d.componentLegShuffle
   have hfixed :=
@@ -64,7 +64,7 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
           (Common.Statistics.fermion.zetaInt : ℂ) ^
             mixedShuffle.orderedBlockInversionCount blockOrder := by
     change (((Equiv.Perm.sign (fixedShuffle.ambientRelabel mixedShuffle) : ℤ) : ℂ)) = _
-    rw [FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
+    rw [ShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
       fixedShuffle mixedShuffle blockOrder]
     simp only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
       Int.cast_pow, Int.cast_neg, Int.cast_one]
@@ -89,7 +89,7 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
       (d.componentInteractionTime σ B)
   refine PairingOn.evaluation_eq_prod_of_closed_blocks
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
-    pairing localPairing mixedShuffle.slotEquiv
+    pairing localPairing mixedShuffle.toEquiv
     (by
       unfold pairing localPairing mixedShuffle
       intro B p
@@ -97,7 +97,7 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
     mixedShuffle.strictMono blockOrder blockOrder.injective
     (mixedShuffle.orderedBlockInversionCount blockOrder) pairValue localPairValue ?_ ?_
   · congr 1
-    unfold FamilySlotShuffleTo.orderedBlockInversionCount
+    unfold ShuffleTo.orderedBlockInversionCount
     apply Finset.sum_congr rfl
     intro BC hBC
     rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
@@ -197,7 +197,7 @@ theorem WickDiagram.sum_orderedDysonAmplitude_eq_mul_prod_componentIntegrals
     rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
       ε β g externalTime _ blockOrder]
     apply congrArg (componentExternalOrderSign d blockOrder * ·)
-    unfold FamilySlotShuffleTo.ambientIntegrand
+    unfold ShuffleTo.ambientIntegrand
     refine Finset.prod_congr rfl (fun B _ => ?_)
     apply congrArg (WickDiagram.dysonFixedTimeAmplitude
       (d.componentOrderedDiagram B) ε β g (d.componentExternalTime externalTime B))

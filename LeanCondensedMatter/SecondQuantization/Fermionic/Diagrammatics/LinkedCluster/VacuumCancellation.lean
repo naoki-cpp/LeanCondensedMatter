@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle
+import LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle
 import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedInsertions
@@ -174,7 +174,7 @@ This is the bridge from fixed-support integration to the shuffle sum. -/
 private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
     (ε : Mode → ℝ) (β : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    {E m k : ℕ} (shuffle : SlotShuffle m k)
+    {E m k : ℕ} (shuffle : BinaryShuffle m k)
     (q : {ext : VertexDiagram.EvenBlocks r
           (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r) E m
           (Finset.univ : Finset (Fin m)) //
@@ -199,7 +199,7 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
   rw [Equiv.symm_apply_apply, WickDiagram.dysonAmplitude]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
-  simp only [SlotShuffle.integrand, ← shuffle.leftSlots_orderEmbOfFin,
+  simp only [BinaryShuffle.integrand, ← shuffle.leftSlots_orderEmbOfFin,
     ← shuffle.sdiffLeftSlots_orderEmbOfFin]
   exact assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
     ε β g shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
@@ -315,7 +315,7 @@ private theorem fixedSupportFiberSum_eq_cauchyFactor
   let d : WickDiagram Mode r E m := ext.1
   let v := WickDiagram.ofOrderedVacuum x
   calc
-    _ = ∑ shuffle : SlotShuffle m k,
+    _ = ∑ shuffle : BinaryShuffle m k,
           if ext.1.externalLabel = externalLabel then
             intervalIntegral.orderedSimplexIntegral (m + k) β
               (shuffle.integrand (d.dysonFixedTimeAmplitude ε β g externalTime)
@@ -328,7 +328,7 @@ private theorem fixedSupportFiberSum_eq_cauchyFactor
       rw [Finset.sum_ite_irrel, Finset.sum_const_zero, ite_mul, zero_mul,
         ← orderedVacuum_dysonAmplitude_eq_orderedContribution ε β hβ g x]
       refine if_congr Iff.rfl ?_ rfl
-      exact SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
+      exact BinaryShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
         m k β _ _
         (d.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g externalTime)
         (v.measurableLocallyBounded_dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ))

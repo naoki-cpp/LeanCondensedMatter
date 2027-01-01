@@ -261,8 +261,8 @@ records observed dependency use, not an API stability promise or an instruction 
 
 Before acting on a row, inspect its source references as well as its observed graph edges. The priority
 terminal label means no **source-declared compiled** consumer was counted. For example,
-[the slot-shuffle equivalence](../LeanCondensedMatter/Math/Combinatorics/Shuffle/SlotShuffle.lean)
-uses `SlotShuffle.ofLeftSlotSet_leftSlots` through generated proof declarations, and
+[the slot-shuffle equivalence](../LeanCondensedMatter/Math/Combinatorics/Shuffle/Binary.lean)
+uses `BinaryShuffle.ofLeftSlotSet_leftSlots` through generated proof declarations, and
 [the Laplacian proof](../LeanCondensedMatter/QuantumMechanics/SingleParticle/Continuum/Hamiltonian/LaplacianSelfAdjoint1D.lean)
 names `schwartzConj1D_apply` in simplification even though no declaration edge survives. Neither
 case licenses deletion without migrating the actual proof. A completed milestone can still have a

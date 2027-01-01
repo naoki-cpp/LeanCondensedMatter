@@ -37,7 +37,7 @@ variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r E : ℕ}
 private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTimes
     {n : ℕ} (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
-    {size : π.parts → ℕ} (σ : Combinatorics.FamilySlotShuffleTo size n)
+    {size : π.parts → ℕ} (σ : Combinatorics.ShuffleTo size n)
     (F : ∀ B : π.parts,
       VertexDiagram.EvenBlocks r (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r)
         (B.1.halfCard (heven B)) n
@@ -97,7 +97,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (times : Fin (2 * E) → ℝ) :
-    (∑ _τ : Combinatorics.FamilySlotShuffleTo size n,
+    (∑ _τ : Combinatorics.ShuffleTo size n,
       Finpartition.koszulSign ℂ π *
         ∑ F : (∀ B : π.parts,
           {d : WickDiagram Mode r (B.1.halfCard (heven B)) (size B) // d.vertexGraph.Connected}),
@@ -118,7 +118,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
                 (B : Finset (Fin (2 * E))) (heven B))
             else 0) := by
   classical
-  have hcard := Combinatorics.FamilySlotShuffleTo.card_mul_prod_factorial hsum
+  have hcard := Combinatorics.ShuffleTo.card_mul_prod_factorial hsum
   -- The source sign is independent of the owner assignment. After removing
   -- it, each shuffle contributes the same product of local labelled sums.
   rw [← Finset.mul_sum, mul_left_comm, ← hcard, Nat.cast_mul, Nat.cast_prod, mul_assoc,
@@ -297,7 +297,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
   let sizes := (Finset.univ : Finset π.parts).piAntidiag n
   let family (s : π.parts → ℕ) := ∀ B : π.parts,
     {d : WickDiagram Mode r (B.1.halfCard (heven B)) (s B) // d.vertexGraph.Connected}
-  let Y := Σ s : ↥sizes, Combinatorics.FamilySlotShuffleTo s.1 n × family s.1
+  let Y := Σ s : ↥sizes, Combinatorics.ShuffleTo s.1 n × family s.1
   let amplitude : X → ℂ := fun d => ∑ order, d.orderedDysonAmplitude ε β g times order
   let weight (d : P) : ℂ := if d.1.1.externalLabel = labels then amplitude d.1.1 else 0
   let localWeight (s : π.parts → ℕ) (F : family s) : ℂ :=
@@ -330,7 +330,7 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
         fun i => labels ((ComponentAssembly.sourceEquiv π heven).symm ⟨B, i⟩)
       rw [funext_iff, (ComponentAssembly.sourceEquiv π heven).forall_congr_left, Sigma.forall]
       simp only [d, ComponentAssembly.assembleDiagram_externalLabel, funext_iff]
-    _ = ∑ s : ↥sizes, ∑ _τ : Combinatorics.FamilySlotShuffleTo s.1 n,
+    _ = ∑ s : ↥sizes, ∑ _τ : Combinatorics.ShuffleTo s.1 n,
           ∑ F : family s.1, localWeight s.1 F := by
       rw [Fintype.sum_sigma]
       exact Finset.sum_congr rfl fun _ _ => Fintype.sum_prod_type _

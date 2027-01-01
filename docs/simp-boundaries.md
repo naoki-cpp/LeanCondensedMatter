@@ -51,9 +51,9 @@ rules, or empty/zero cases. In particular this covers the current simp API in:
 
 - `FiniteSetDecomposition`
 - `Order/Finite`
-- `Shuffle/SlotShuffle`
-- `Shuffle/FamilySlotShuffle`
-- `Shuffle/FamilySlotShuffleDecomposition`
+- `Shuffle/Binary`
+- `Shuffle/Basic`
+- `Shuffle/Decomposition`
 - `Shuffle/FamilyOrderShuffle`
 - `Shuffle/FinpartitionOrderShuffle`
 - `FiniteIndex/DeletedPositions`
