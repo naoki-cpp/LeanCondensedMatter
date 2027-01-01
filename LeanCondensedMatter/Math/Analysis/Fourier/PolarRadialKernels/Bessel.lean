@@ -56,19 +56,6 @@ theorem fullAngleCosineMoment_add_two (n : ℕ) :
   simpa [fullAngleCosineMoment] using
     (integral_cos_pow (a := (0 : ℝ)) (b := 2 * Real.pi) n)
 
-/-- Closed finite-product formula for every even full-angle cosine moment. -/
-theorem fullAngleCosineMoment_even (n : ℕ) :
-    fullAngleCosineMoment (2 * n) =
-      (2 * Real.pi) *
-        ∏ k ∈ Finset.range n, ((2 * (k : ℝ) + 1) / (2 * (k : ℝ) + 2)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      have hindex : 2 * (n + 1) = 2 * n + 2 := by omega
-      rw [hindex, fullAngleCosineMoment_add_two, ih, Finset.prod_range_succ]
-      push_cast
-      ac_rfl
-
 /-- The even full-angle cosine moment in factorial form, ready for the
 coefficient comparison with Mathlib's regularized hypergeometric Bessel series. -/
 theorem fullAngleCosineMoment_even_factorial (n : ℕ) :

@@ -42,14 +42,6 @@ def zeroTemperatureOccupation (fermiEnergy energy : ℝ) : ℝ :=
     zeroTemperatureOccupation fermiEnergy energy = 0 ↔ fermiEnergy ≤ energy := by
   simp [zeroTemperatureOccupation]
 
-/-- The complex norm of the zero-temperature occupation is at most one. -/
-theorem norm_zeroTemperatureOccupation_complex_le_one
-    (fermiEnergy energy : ℝ) :
-    ‖((zeroTemperatureOccupation fermiEnergy energy : ℝ) : ℂ)‖ ≤ 1 := by
-  by_cases h : energy < fermiEnergy <;>
-    simp [zeroTemperatureOccupation, h]
-
-
 /-! ## Band filling -/
 
 variable {Band K : Type*}

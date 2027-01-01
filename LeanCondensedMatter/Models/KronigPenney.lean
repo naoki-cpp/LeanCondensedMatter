@@ -205,7 +205,8 @@ theorem BlochCondition.phase_form
     (blochPhase_add_inv_eq_two_cos k params.period).symm
 
 /-- An energy in the finite model lies in an allowed band exactly when the normalized
-discriminant has absolute value at most one. -/
+discriminant has absolute value at most one. Within the energy domain, the complementary
+strict inequality characterizes forbidden energies. -/
 def AllowedBandEnergy (params : Parameters) (energy : ℝ) : Prop :=
   inEnergyDomain params energy ∧ |discriminant params energy| ≤ 1
 
@@ -228,20 +229,6 @@ theorem allowedBandEnergy_iff_exists_bloch
   · rintro ⟨k, _, hk⟩
     rw [hk]
     exact Real.abs_cos_le_one _
-
-/-- An energy in the finite model lies in a forbidden gap exactly when the normalized
-discriminant has absolute value greater than one. -/
-def ForbiddenGapEnergy (params : Parameters) (energy : ℝ) : Prop :=
-  inEnergyDomain params energy ∧ 1 < |discriminant params energy|
-
-/-- Every energy in the finite domain is classified by the explicit discriminant normalization as
-allowed or forbidden. -/
-theorem allowedBand_or_forbiddenGap
-    (params : Parameters) {energy : ℝ} (henergy : inEnergyDomain params energy) :
-    AllowedBandEnergy params energy ∨ ForbiddenGapEnergy params energy := by
-  rcases le_or_gt |discriminant params energy| 1 with hallowed | hgap
-  · exact Or.inl ⟨henergy, hallowed⟩
-  · exact Or.inr ⟨henergy, hgap⟩
 
 /-- Local data for a nondegenerate finite-model band edge.
 
