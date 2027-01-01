@@ -180,7 +180,7 @@ theorem tendsto_finiteGridCleanFockHall_re (vol : PositiveVolume) (px py : Grid 
     (hbar : ℝ) (hhbar : 0 < hbar) :
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       (finiteGridCleanFockHall vol px py e v m β μ hE hbar hhbar η.1 η.2).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      Filter.atBot
       (nhds ((∑ k, hbar * ∑ band : TwoBand,
         (Real.exp (β * (bandEnergy band v m (px k) (py k) - μ)) + 1)⁻¹ *
           (-(e ^ 2 * berryCurvature band v m (px k) (py k)))) / vol.volume)) := by
