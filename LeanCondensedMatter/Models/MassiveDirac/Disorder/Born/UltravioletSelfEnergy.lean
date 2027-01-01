@@ -109,25 +109,24 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot
 
 private theorem bornScalarNormalization_ne_zero
     (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
+    (hbroadening : broadening ≠ 0) (hdisorder : disorderStrength ≠ 0) :
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening ≠ 0 := by
-  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
-    (fullAngleMomentumMeasurePrefactor_pos hbar)).ne') ?_
+  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_ne_zero hdisorder
+    (fullAngleMomentumMeasurePrefactor_pos hbar).ne')) ?_
   simpa only [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
     Complex.ofReal_zero, sub_zero] using
     spectralParameterOfRegulator_sub_real_ne_zero probeEnergy (side.regulator broadening) 0
       (side.regulator_ne_zero hbroadening)
 
-/-- In the physical regime of positive disorder strength and Planck
-constant, the scalar Born self-energy has an ultraviolet-divergent
+/-- For nonzero disorder strength and reduced Planck constant, the scalar Born self-energy has an ultraviolet-divergent
 normalized real projection without any additional prefactor hypothesis.
 The nonzero broadening guarantees its scalar spectral numerator is nonzero. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized_re_atBot
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
+    (hbroadening : broadening ≠ 0) (hdisorder : disorderStrength ≠ 0) :
     Tendsto
       (fun pMax : ℝ =>
         ((finiteCutoffContinuumBornSelfEnergyCoefficient .scalar side
@@ -142,11 +141,11 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized
 
 private theorem bornMassNormalization_ne_zero
     (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
-    (hm : m ≠ 0) (hdisorder : 0 < disorderStrength) :
+    (hm : m ≠ 0) (hdisorder : disorderStrength ≠ 0) :
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .z side m probeEnergy broadening ≠ 0 := by
-  exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
-    (fullAngleMomentumMeasurePrefactor_pos hbar)).ne') (Complex.ofReal_ne_zero.mpr hm)
+  exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_ne_zero hdisorder
+    (fullAngleMomentumMeasurePrefactor_pos hbar).ne')) (Complex.ofReal_ne_zero.mpr hm)
 
 /-- The z-Pauli Born coefficient also has a divergent normalized real
 projection when the bare mass is nonzero. -/
@@ -154,7 +153,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_z_normalized_re_a
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hm : m ≠ 0) (henergy : probeEnergy ≠ 0)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
+    (hbroadening : broadening ≠ 0) (hdisorder : disorderStrength ≠ 0) :
     Tendsto
       (fun pMax : ℝ =>
         ((finiteCutoffContinuumBornSelfEnergyCoefficient .z side

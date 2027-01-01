@@ -147,25 +147,29 @@ theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
     continuumBornUpperBandTransportScatteringRate, mul_left_comm,
     div_mul_cancel₀ _ (intervalAverage_diracFactor_pos m fermiEnergy hfermiEnergy).ne']
 
-/-- A nonzero transport rate rules out zero single-particle damping by the rate comparison. -/
-theorem continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero
-    {v m fermiEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
-    {hF : fermiEnergy ≠ 0}
-    (hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF ≠ 0) :
-    continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF ≠ 0 := by
-  rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate] at hrate
-  intro hΓ
-  apply hrate
-  unfold continuumBornUpperBandSingleParticleScatteringRate scatteringRateOfDamping
-  rw [hΓ, mul_zero, zero_div, mul_zero]
+/-- The angular weight is strictly positive, so only zero disorder kills the transport rate. -/
+theorem continuumBornUpperBandTransportScatteringRate_ne_zero_iff
+    (v m fermiEnergy disorderStrength hbar : ℝ)
+    (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0) :
+    continuumBornUpperBandTransportScatteringRate v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0 ↔
+      disorderStrength ≠ 0 := by
+  unfold continuumBornUpperBandTransportScatteringRate continuumBornUpperBandFermiCircleRatePrefactor
+  rw [circleHarmonicRate_one_diracFactor]
+  constructor
+  · intro h hzero
+    apply h
+    rw [hzero, zero_mul, zero_div, zero_mul]
+  · intro h
+    exact mul_ne_zero (div_ne_zero (mul_ne_zero h hF)
+      (mul_ne_zero (pow_ne_zero 3 hhbar) (pow_ne_zero 2 hv))) (by positivity)
 
-/-- Upper-band Born transport lifetime on the nonzero-rate domain. -/
+/-- Upper-band Born transport lifetime for nonzero disorder. -/
 def continuumBornUpperBandTransportLifetime
     (v m fermiEnergy disorderStrength hbar : ℝ)
     (hv : v ≠ 0) (hhbar : hbar ≠ 0) (hF : fermiEnergy ≠ 0)
-    (_hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0) : ℝ :=
+    (hdisorder : disorderStrength ≠ 0) : ℝ :=
+  have _hrate := (continuumBornUpperBandTransportScatteringRate_ne_zero_iff
+    v m fermiEnergy disorderStrength hbar hv hhbar hF).2 hdisorder
   (continuumBornUpperBandTransportScatteringRate
     v m fermiEnergy disorderStrength hbar hv hhbar hF)⁻¹
 
@@ -175,9 +179,7 @@ theorem continuumBornUpperBandTransportLifetime_pos
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
     0 < continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar
-      hvelocity hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne'
-      (continuumBornUpperBandTransportScatteringRate_pos
-        v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF).ne' :=
+      hvelocity hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne' hdisorder.ne' :=
   inv_pos.mpr (continuumBornUpperBandTransportScatteringRate_pos
     v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF)
 
@@ -185,18 +187,19 @@ theorem continuumBornUpperBandTransportLifetime_pos
 theorem continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hF : fermiEnergy ≠ 0)
-    (hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF ≠ 0) :
-    continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF hrate =
+    (hdisorder : disorderStrength ≠ 0) :
+    continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF hdisorder =
       (2 * (fermiEnergy ^ 2 + m ^ 2) / (fermiEnergy ^ 2 + 3 * m ^ 2)) *
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
           v m fermiEnergy disorderStrength hbar hF) (NeZero.ne hbar)
-            (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
-  have hprod := hrate
+            (continuumBornUpperBandDampingEnergy_ne_zero
+              v m fermiEnergy disorderStrength hbar hF hdisorder) := by
+  have hprod := (continuumBornUpperBandTransportScatteringRate_ne_zero_iff
+    v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF).2 hdisorder
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate] at hprod
   have _hfactor := left_ne_zero_of_mul hprod
   have _hsingle := right_ne_zero_of_mul hprod
-  unfold continuumBornUpperBandTransportLifetime
+  dsimp only [continuumBornUpperBandTransportLifetime]
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate _ _ _ _ _ hF,
     mul_inv, inv_div]
   rfl
@@ -210,9 +213,7 @@ def continuumBornUpperBandPositiveTransportLifetime
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) : PositiveTransportLifetime where
   lifetime := continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar
-    hvelocity hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne'
-    (continuumBornUpperBandTransportScatteringRate_pos
-      v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF).ne'
+    hvelocity hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne' hdisorder.ne'
   lifetime_pos := continuumBornUpperBandTransportLifetime_pos
     v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF
 

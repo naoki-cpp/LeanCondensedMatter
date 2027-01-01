@@ -175,19 +175,19 @@ factor already derived algebraically between the Born transport and single-parti
 theorem continuumBornUpperBandTransportLifetime_eq_weakDisorderCurrentRungFactor_mul_singleParticleLifetime
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hfermiEnergy : fermiEnergy ≠ 0)
-    (hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hfermiEnergy ≠ 0) :
+    (hdisorder : disorderStrength ≠ 0) :
     continuumBornUpperBandTransportLifetime
-        v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hfermiEnergy hrate =
+        v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hfermiEnergy hdisorder =
       (1 - continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m fermiEnergy (by positivity))⁻¹ *
         lifetimeOfDamping hbar (continuumBornUpperBandDampingEnergy
           v m fermiEnergy disorderStrength hbar hfermiEnergy) (NeZero.ne hbar)
-            (continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero hrate) := by
+            (continuumBornUpperBandDampingEnergy_ne_zero
+              v m fermiEnergy disorderStrength hbar hfermiEnergy hdisorder) := by
   have _hshift := one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient_ne_zero
     m fermiEnergy (by positivity)
   rw [continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
-    v m fermiEnergy disorderStrength hbar hfermiEnergy hrate]
+    v m fermiEnergy disorderStrength hbar hfermiEnergy hdisorder]
   have hden : fermiEnergy ^ 2 + 3 * m ^ 2 ≠ 0 :=
     ne_of_gt (by positivity)
   rw [inv_one_sub_continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient

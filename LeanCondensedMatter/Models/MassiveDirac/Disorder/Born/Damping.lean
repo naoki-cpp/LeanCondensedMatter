@@ -140,6 +140,14 @@ theorem continuumBornUpperBandDampingEnergy_eq
   unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth
   field_simp [hF]
 
+/-- Nonzero disorder gives nonzero damping at every nonzero Fermi energy. -/
+theorem continuumBornUpperBandDampingEnergy_ne_zero
+    (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
+    (hF : fermiEnergy ≠ 0) (hdisorder : disorderStrength ≠ 0) :
+    continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF ≠ 0 :=
+  div_ne_zero (continuumBornRADenominatorWidth_ne_zero hdisorder (by positivity))
+    (mul_ne_zero two_ne_zero hF)
+
 /-- The upper-band Born damping energy is strictly positive for positive disorder strength in the
 strict metallic regime `|m| < εF`. -/
 theorem continuumBornUpperBandDampingEnergy_pos

@@ -42,24 +42,6 @@ open InternalSpace MeasureTheory
 open QuantumTheory.Transport
 open scoped Interval
 
-/-- Nonzero width prevents radial poles at every real momentum. -/
-theorem continuumBornRADenominatorProduct_ne_zero
-    {v m probeEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
-    (hw : continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0) (p : ℝ) :
-    continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0 :=
-  (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hw)).ne'
-
-/-- A nonzero disorder line broadens every nondegenerate energy–mass pair. -/
-theorem continuumBornRADenominatorWidth_ne_zero
-    {v m probeEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
-    (hdisorder : disorderStrength ≠ 0) (hsum : probeEnergy ^ 2 + m ^ 2 ≠ 0) :
-    continuumBornRADenominatorWidth v m probeEnergy disorderStrength hbar ≠ 0 := by
-  have hgamma : continuumBornDampingScale v disorderStrength hbar ≠ 0 := by
-    unfold continuumBornDampingScale
-    exact div_ne_zero hdisorder (mul_ne_zero
-      (mul_ne_zero (by norm_num) (pow_ne_zero 2 (NeZero.ne hbar))) (pow_ne_zero 2 (NeZero.ne v)))
-  exact mul_ne_zero (mul_ne_zero two_ne_zero hgamma) hsum
-
 private theorem continuumBornPauliGreenDenominator_ne_zero_of_product
     (side : SpectralSide) {v m p probeEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
     (hd : continuumBornRADenominatorProduct v m p probeEnergy disorderStrength hbar ≠ 0) :

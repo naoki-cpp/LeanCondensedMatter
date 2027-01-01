@@ -17,7 +17,7 @@ at fixed disorder strength and fixed cutoff, retaining the finite real self-ener
 explicitly.
 
 The same boundary owns the real Born renormalization and the denominator regularity it controls.
-Under positive disorder, nonzero velocity and `ℏ`, the metallic and on-shell-cutoff conditions,
+Under nonzero disorder and `ℏ`, the metallic and on-shell-cutoff conditions,
 and renormalization below one, every side-indexed zero-broadening denominator is nonzero; the retarded-advanced denominator
 product is therefore nonzero as well.
 
@@ -251,7 +251,7 @@ zero-broadening Born-Dyson denominator away from zero at every radial momentum. 
 theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     (side : SpectralSide)
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
+    (hdisorder : disorderStrength ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hrenorm :
       finiteCutoffContinuumBornBoundaryRealRenormalization
@@ -264,8 +264,8 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
   have hmeasure : 0 < fullAngleMomentumMeasurePrefactor hbar :=
     fullAngleMomentumMeasurePrefactor_pos hbar
   have hg :
-      0 < disorderStrength * fullAngleMomentumMeasurePrefactor hbar :=
-    mul_pos hdisorder hmeasure
+      disorderStrength * fullAngleMomentumMeasurePrefactor hbar ≠ 0 :=
+    mul_ne_zero hdisorder hmeasure.ne'
   let J : ℂ :=
     finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
       side v m probeEnergy pMax
@@ -298,7 +298,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       -2 * (disorderStrength * fullAngleMomentumMeasurePrefactor hbar) * J.im *
         (probeEnergy ^ 2 + m ^ 2 - lambda * (probeEnergy ^ 2 - m ^ 2)) ≠ 0
     exact mul_ne_zero
-      (mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hg)) hJim)
+      (mul_ne_zero (mul_ne_zero (by norm_num) hg) hJim)
       (ne_of_gt hbracket)
   intro hzero
   apply himNe
@@ -308,7 +308,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
 product is nonzero at every radial momentum. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
+    (hdisorder : disorderStrength ≠ 0) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hrenorm :
       finiteCutoffContinuumBornBoundaryRealRenormalization
