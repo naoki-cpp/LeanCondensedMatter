@@ -64,7 +64,7 @@ theorem stationaryBornFermiCircle_current_eq
       (fun θ => by simp only [diracFactor, Real.cos_two_pi_sub])
       _ e field speed τ ?_ φ
     exact mul_inv_cancel₀ (continuumBornUpperBandTransportScatteringRate_pos
-      v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF).ne'
+      v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder ((abs_nonneg m).trans_lt hmF)).ne'
   · change e * upperBandFermiSurfaceDensityOfStates hbar v m fermiEnergy hvelocity hmF *
         (⨍ θ in (0 : ℝ)..(2 * Real.pi), (speed * Real.cos θ) *
           ((e * field * speed * τ.lifetime) * Real.cos θ)) = _
