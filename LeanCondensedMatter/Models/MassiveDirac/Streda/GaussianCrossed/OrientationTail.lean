@@ -564,18 +564,17 @@ local instance : MeasurableMul₂ InternalSpace.PauliMatrix :=
     Continuous (fun p : InternalSpace.PauliMatrix × InternalSpace.PauliMatrix => p.1 * p.2)).measurable⟩
 
 private theorem measurable_bornDysonCleanFourierGreen
-    (s : SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0) (hh : ℏ ≠ 0)
+    (s : SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    Measurable (bornDysonCleanFourierGreen (_hbar_ne := ⟨hh⟩) s v m E ℏ P
+    Measurable (bornDysonCleanFourierGreen s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩) := by
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
-  letI : NeZero ℏ := ⟨hh⟩
   have hrad : Continuous (finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩) := by
     apply continuous_iff_continuousAt.mpr
     intro r
     let R := |r| + 1
-    exact ((bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hh hmetal hcut).2 s)
+    exact ((bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hmetal hcut).2 s)
       |>.continuousAt (Icc_mem_nhds (by dsimp [R]; linarith [neg_abs_le r])
         (by dsimp [R]; linarith [le_abs_self r]))
   have hrot : Continuous InternalSpace.inPlaneSpinRotation := by
@@ -640,7 +639,7 @@ private theorem eventually_norm_realSpaceGreen_disk (v m E ℏ : ℝ) (P : ℝ�
       ∀ s x, x ∈ momentumDisk R → ‖G q s x‖ ≤ B := by
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l G
-  obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R (NeZero.ne ℏ) hmetal hcut).1
+  obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hmetal hcut).1
   refine ⟨max 0 B, le_max_left _ _, ?_⟩
   filter_upwards [hB] with q hq
   intro s x hx
@@ -751,7 +750,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
   let F (q : ℝ × ℝ) := gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q)
   let f := gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K
   have hmC (s : SpectralSide) : Measurable (C s) :=
-    measurable_bornDysonCleanFourierGreen s v m E ℏ P (NeZero.ne ℏ) hmetal hcut
+    measurable_bornDysonCleanFourierGreen s v m E ℏ P hmetal hcut
   have hmK (i : Fin 2) : Measurable (K i) :=
     (continuous_bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal i).measurable
   have ht : Continuous (Matrix.trace : InternalSpace.PauliMatrix → ℂ) := continuous_id.matrix_trace
