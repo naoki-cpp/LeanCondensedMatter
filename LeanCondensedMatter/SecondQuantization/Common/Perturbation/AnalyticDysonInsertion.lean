@@ -336,15 +336,7 @@ private theorem continuous_orderedInteractionProduct (energy : Config → ℝ)
   continuous_list_prod l fun i _ =>
     ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
 
-private def countAbove (c : ℝ) (ts : List ℝ) : ℕ :=
-  ts.foldr (fun t r => (if c < t then 1 else 0) + r) 0
-
-private theorem countAbove_ofFn {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) :
-    countAbove c (List.ofFn σ) = intervalIntegral.orderedSimplexAboveCutCount c σ := by
-  unfold countAbove intervalIntegral.orderedSimplexAboveCutCount
-  induction n with
-  | zero => simp
-  | succ n ih => simp only [List.ofFn_succ, List.foldr_cons, Fin.sum_univ_succ, ih]
+open intervalIntegral (countAbove countAbove_ofFn)
 
 /-- Time-ordered signed interaction product on decreasing vertex times.
 Each pair specifies the interval before an insertion and its operator.

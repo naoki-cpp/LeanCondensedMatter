@@ -4,12 +4,98 @@ import LeanCondensedMatter.Math.Combinatorics.Order.StableEvents
 set_option linter.style.header false
 
 /-!
-# Stable event order at two cuts of an ordered simplex
+# Stable event order at the cuts of an ordered simplex
 -/
 
 namespace intervalIntegral
 
 open Combinatorics
+
+noncomputable def countAbove (c : ℝ) (ts : List ℝ) : ℕ :=
+  ts.foldr (fun t r => (if c < t then 1 else 0) + r) 0
+
+theorem countAbove_ofFn {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) :
+    countAbove c (List.ofFn σ) = intervalIntegral.orderedSimplexAboveCutCount c σ := by
+  unfold countAbove intervalIntegral.orderedSimplexAboveCutCount
+  induction n with
+  | zero => simp
+  | succ n ih => simp only [List.ofFn_succ, List.foldr_cons, Fin.sum_univ_succ, ih]
+
+open Classical in
+/-- Insert the external slots into the already ordered interaction slots. -/
+noncomputable def insertEvents {m n : ℕ} (t : Fin m → ℝ) (σ : Fin n → ℝ)
+    (es : List (Fin m)) (vs : List (Fin n)) : List (Fin m ⊕ Fin n) :=
+  (es.map Sum.inl).foldr (List.orderedInsert (eventPrecedes t σ)) (vs.map Sum.inr)
+
+/-- A leading insertion splits off exactly the strictly later vertices.
+The remaining slots can be processed recursively, even at ties. -/
+theorem insertEvents_cons {m n : ℕ} (t : Fin m → ℝ) (σ : Fin n → ℝ)
+    (ht : Antitone t) (hσ : Antitone σ) (e : Fin m) (es : List (Fin m))
+    (he : ∀ a ∈ es, e ≤ a) (vs : List (Fin n)) (hv : vs.Pairwise (· ≤ ·)) :
+    insertEvents t σ (e :: es) vs =
+      let k := countAbove (t e) (vs.map σ)
+      (vs.take k).map Sum.inr ++ Sum.inl e :: insertEvents t σ es (vs.drop k) := by
+  classical
+  let R := eventPrecedes t σ
+  have hleft (i : Fin n) : R (.inl e) (.inr i) ↔ σ i ≤ t e :=
+    (eventPrecedes_iff_of_rank t σ _ _ (e.isLt.le.trans (Nat.le_add_right _ i.val))).trans not_lt
+  have hhead (l : List (Fin n)) (hl : ∀ i ∈ l, σ i ≤ t e) :
+      List.orderedInsert R (.inl e) (insertEvents t σ es l) =
+        .inl e :: insertEvents t σ es l := by
+    have hall : ∀ y ∈ insertEvents t σ es l, R (.inl e) y := by
+      unfold insertEvents
+      induction es with
+      | nil => simp only [List.map_nil, List.foldr_nil, List.forall_mem_map]; exact fun i hi => (hleft i).2 (hl i hi)
+      | cons a zs0 ih =>
+        intro y hy
+        simp only [List.map_cons, List.foldr_cons, List.mem_orderedInsert] at hy
+        rcases hy with rfl | hy
+        · exact (eventPrecedes_iff_of_rank t σ (.inl e) (.inl a)
+            (he a (by simp))).2 (not_lt.mpr (ht (he a (by simp))))
+        exact ih (fun z hz => he z (by simp [hz])) y hy
+    generalize insertEvents t σ es l = ys at hall ⊢
+    cases ys with
+    | nil => rfl
+    | cons a zs0 => simp [List.orderedInsert, hall a (by simp)]
+  have hskip (a : Fin m) (zs0 : List (Fin m)) (i : Fin n) (l : List (Fin n))
+      (ha : ∀ z ∈ a :: zs0, e ≤ z) (hi : t e < σ i) :
+      insertEvents t σ (a :: zs0) (i :: l) = .inr i :: insertEvents t σ (a :: zs0) l := by
+    suffices ∀ bs : List (Fin m), (∀ z ∈ bs, e ≤ z) →
+        insertEvents t σ bs (i :: l) = .inr i :: insertEvents t σ bs l from this _ ha
+    intro bs
+    induction bs with
+    | nil => intro; rfl
+    | cons z zs ih =>
+      intro hz
+      have hn : ¬ eventPrecedes t σ (.inl z) (.inr i) := by
+        rw [eventPrecedes_iff_of_rank t σ _ _ (z.isLt.le.trans (Nat.le_add_right _ i.val))]
+        exact not_not.mpr (lt_of_le_of_lt (ht (hz z (by simp))) hi)
+      unfold insertEvents at ih ⊢
+      simp only [List.map_cons, List.foldr_cons] at ih ⊢
+      rw [ih (fun w hw => hz w (by simp [hw]))]
+      simp [List.orderedInsert, hn]
+  induction vs with
+  | nil => exact hhead [] (by simp)
+  | cons i is ih =>
+    obtain ⟨hi, his⟩ := List.pairwise_cons.mp hv
+    by_cases h : t e < σ i
+    · rw [hskip e es i is (by simp [he]) h, ih his]
+      simp [countAbove, h, add_comm]
+    · have hl : ∀ j ∈ i :: is, σ j ≤ t e := by
+        simp only [List.forall_mem_cons]
+        exact ⟨le_of_not_gt h, fun j hj => (hσ (hi j hj)).trans (le_of_not_gt h)⟩
+      have hz : ∀ l : List (Fin n), (∀ j ∈ l, σ j ≤ t e) → countAbove (t e) (l.map σ) = 0 := by
+        intro l
+        induction l with
+        | nil => intro; rfl
+        | cons j js ih =>
+          intro hj
+          have hjs := ih (fun z h => hj z (List.mem_cons_of_mem _ h))
+          simp only [countAbove, List.map_cons, List.foldr_cons, not_lt.mpr (hj j (by simp)),
+            ite_false, zero_add] at hjs ⊢
+          exact hjs
+      simp only [hz _ hl, List.take_zero, List.map_nil, List.nil_append, List.drop_zero]
+      exact hhead _ hl
 
 /-- On the strictly decreasing interaction-time chamber, the stable
 two-insertion order consists of the three successive interaction segments
