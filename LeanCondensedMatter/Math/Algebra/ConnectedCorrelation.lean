@@ -16,18 +16,6 @@ def connectedCorrelation {Obs R : Type*} [Mul Obs] [Mul R] [Sub R]
     (f : Obs → R) (A B : Obs) : R :=
   f (A * B) - f A * f B
 
-/-- A normalized function has vanishing connected correlation with the unit on the left. -/
-theorem connectedCorrelation_one_left {Obs R : Type*} [MulOneClass Obs]
-    [MulOneClass R] [AddGroup R] (f : Obs → R) (hf : f 1 = 1) (a : Obs) :
-    connectedCorrelation f 1 a = 0 := by
-  simp [connectedCorrelation, hf]
-
-/-- A normalized function has vanishing connected correlation with the unit on the right. -/
-theorem connectedCorrelation_one_right {Obs R : Type*} [MulOneClass Obs]
-    [MulOneClass R] [AddGroup R] (f : Obs → R) (hf : f 1 = 1) (a : Obs) :
-    connectedCorrelation f a 1 = 0 := by
-  simp [connectedCorrelation, hf]
-
 /-- Ordered law of total covariance. Apply the outer additive average only after
 forming the inner connected product; connecting the averaged functions instead
 adds the outer covariance of the two one-point families. No normalization,

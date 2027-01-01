@@ -49,20 +49,6 @@ private theorem spinorGenerator_apply (n : SpinSpace) :
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-private theorem lie_spinorGenerator (u v : Fin 3 → ℝ) :
-    ⁅spinorGenerator (WithLp.toLp 2 u), spinorGenerator (WithLp.toLp 2 v)⁆ =
-      spinorGenerator (WithLp.toLp 2 (crossProduct u v)) := by
-  let c (w : Fin 3 → ℝ) := fun a => (w (cartesianIndex a) : ℂ)
-  have hc : pauliCross (c u) (c v) = c (crossProduct u v) := by
-    funext a
-    cases a <;> simp [c, pauliCross, pauliAxisComponent,
-      cartesianIndex, cross_apply]
-  simp only [spinorGenerator_apply]
-  rw [smul_lie, lie_smul, LieRing.of_associative_ring_bracket,
-    pauliCombination_commutator, hc, smul_smul, smul_smul]
-  congr 1
-  linear_combination (Complex.I / 2) * Complex.I_sq
-
 /-- The infinitesimal spin representation. Finite rotations still act through SU(2). -/
 noncomputable def spinLieRepresentation :
     LieAlgebra.Orthogonal.so (Fin 3) ℝ →ₗ⁅ℝ⁆ PauliMatrix where
@@ -74,9 +60,19 @@ noncomputable def spinLieRepresentation :
     have h : v ⁅A, B⁆ = crossProduct (v A) (v B) := by
       apply Matrix.infinitesimalRotation.injective
       simp [v, ← Matrix.lie_infinitesimalRotation]
-    change spinorGenerator (WithLp.toLp 2 (v ⁅A, B⁆)) = _
+    let c (w : Fin 3 → ℝ) := fun a => (w (cartesianIndex a) : ℂ)
+    have hc : pauliCross (c (v A)) (c (v B)) = c (crossProduct (v A) (v B)) := by
+      funext a
+      cases a <;> simp [c, pauliCross, pauliAxisComponent, cartesianIndex, cross_apply]
+    change spinorGenerator (WithLp.toLp 2 (v ⁅A, B⁆)) =
+      ⁅spinorGenerator (WithLp.toLp 2 (v A)), spinorGenerator (WithLp.toLp 2 (v B))⁆
     rw [h]
-    exact (lie_spinorGenerator (v A) (v B)).symm
+    symm
+    simp only [spinorGenerator_apply]
+    rw [smul_lie, lie_smul, LieRing.of_associative_ring_bracket,
+      pauliCombination_commutator, hc, smul_smul, smul_smul]
+    congr 1
+    linear_combination (Complex.I / 2) * Complex.I_sq
 
 /-- The infinitesimal representation in the Pauli basis. -/
 theorem spinLieRepresentation_rotation (v : Fin 3 → ℝ) :
