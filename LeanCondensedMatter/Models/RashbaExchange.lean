@@ -14,6 +14,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Dilution
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Metallic
 import LeanCondensedMatter.Models.RashbaExchange.Keldysh.Intrinsic
 import LeanCondensedMatter.Models.RashbaExchange.Operator
+import LeanCondensedMatter.Models.RashbaExchange.CleanSpinHall
 import LeanCondensedMatter.Models.RashbaExchange.Current
 import LeanCondensedMatter.Models.RashbaExchange.SpinCurrent
 import LeanCondensedMatter.Models.RashbaExchange.Response
