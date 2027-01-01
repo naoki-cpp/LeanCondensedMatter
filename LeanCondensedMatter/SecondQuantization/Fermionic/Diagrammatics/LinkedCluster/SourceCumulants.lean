@@ -365,10 +365,12 @@ theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*
   apply Finset.sum_congr rfl
   intro p _
   let e : Fin (2 * E) ≃o ↥(Finset.univ : Finset (Fin (2 * E))) :=
-    ⟨(Equiv.subtypeUnivEquiv (fun i : Fin (2 * E) => Finset.mem_univ i)).symm, fun _ _ => Iff.rfl⟩
-  rw [grandCanonicalExternalSubsetMomentSeries,
-    externalSubsetMomentSeries_eq_vacuumFree (fun k => ε k - μ) β hβ g (labels p) times Finset.univ e,
-    ← map_prod, ← Common.insertionChemicalPotentialFactor, map_mul, mul_assoc] <;> rfl
+    ⟨(Equiv.subtypeUnivEquiv (fun i : Fin (2 * E) => Finset.mem_univ i)).symm, Iff.rfl⟩
+  have hm : externalSubsetMomentSeries (fun k => ε k - μ) β g (labels p) times Finset.univ =
+      vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times :=
+    externalSubsetMomentSeries_eq_vacuumFree (fun k => ε k - μ) β hβ g (labels p) times Finset.univ e
+  rw [grandCanonicalExternalSubsetMomentSeries, hm, ← map_prod,
+    ← Common.insertionChemicalPotentialFactor, map_mul, mul_assoc]
 
 /-- For every even subset, including the empty subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
