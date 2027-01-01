@@ -36,6 +36,20 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumTheory.Models.KronigPenney.BlochCondition.phase_form` — The complex Bloch phase identity fixes the normalization of the transfer discriminant.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_bondTransport` — The projected orbital flux fixes the outgoing sign at site zero.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.chargeBondSource_eq_bondTransport` — The charge source identifies the bond transport operator in the same orientation.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_chargeBondSource` — The charge source is even under orbital parity.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_outgoingBondFlux` — The outgoing orbital flux is odd under orbital parity.
+- `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalChargeForceResponse_eq_zero` — Orbital parity forces the full charge-driven orbital response to vanish for orbital-diagonal hopping.
+- `QuantumTheory.cartesianOrbitalQuadrupole_eq_generator` — The generator identity differentiates the internal exponential as a matrix, giving all components simultaneously.
+- `QuantumTheory.cartesianQuadrupoleDirection_conjTranspose` — Skew-Hermiticity identifies the infinitesimal unitary action.
+- `QuantumTheory.cartesianQuadrupoleDirection_trace` — Vanishing trace excludes the scalar phase direction.
+- `QuantumTheory.trace_mul_cartesianOrbitalQuadrupole` — Real entries of the density matrix determine the quadrupole moments.
+- `QuantumTheory.cartesianOrbitalMultipoles_quadrupole` — The five quadrupole coordinates describe the symmetric traceless sector.
+- `QuantumTheory.cartesianOrbitalMultipoles_casimir` — The rotation Casimir separates the dipole and quadrupole sectors by eigenvalues two and six.
+- `QuantumTheory.cartesianOrbitalMultipoles_sectors_irreducible` — An invariant real subspace contains every multipole sector on which it has a nonzero component.
+
 - `QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff` — Each traceless skew-Hermitian spin matrix comes from a unique infinitesimal rotation.
 - `QuantumTheory.SpinHalf.spinMatrix_commutator` — The spin commutator for arbitrary directions fixes the cross-product orientation and the factor of ℏ.
 - `QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative` — Differentiating the SU(2) action at arbitrary real speed fixes the normalization of the spin generator.

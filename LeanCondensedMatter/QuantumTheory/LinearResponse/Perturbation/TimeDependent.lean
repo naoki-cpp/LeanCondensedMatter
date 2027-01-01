@@ -18,8 +18,10 @@ Dyson recursion leaves physical scalar coupling `λ i / ℏ` and first variation
 `K_V(t) = -(i / ℏ) ∫₀ᵗ V_I(s) ds`. The source form `V(t) = -f(t) B` is a specialization.
 
 The unperturbed dynamics are supplied as a one-parameter unitary group, without assuming a bounded
-generator. The Volterra equation only needs norm continuity of `V_I` on `[0,t]`; quantitative
-remainder estimates take an explicit uniform bound. The first variation requires
+generator. The Volterra equation only needs norm continuity of `V_I` on `[0,t]`.
+The remainder bounds in `Dyson.norm_evolution_sub_partialSum_le_of_bound` and
+`Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound` apply with the interaction-picture
+perturbation and coupling `λ i / ℏ`. The first variation requires
 interval integrability of the interaction on the observation window. Physical applications
 supply positive `hbar` and consistently scaled propagators. The algebraic definitions require
 `NeZero hbar` and allow either sign, so the scalar norm estimates use `|hbar|`.
@@ -58,11 +60,6 @@ noncomputable def timeDependentPropagatorFirstVariation [_hbar_ne : NeZero hbar]
     ∫ s in (0 : ℝ)..t, timeDependentInteractionPerturbation U V s
 
 variable [NeZero hbar]
-
-/-- The norm of the scalar coupling is `|λ| / |ℏ|`, agreeing with `|λ| / ℏ` for positive ℏ. -/
-theorem norm_timeDependentPhysicalDysonCoupling (lam : ℝ) :
-    ‖timeDependentPhysicalDysonCoupling hbar lam‖ = |lam| / |hbar| := by
-  simp [timeDependentPhysicalDysonCoupling, div_eq_mul_inv]
 
 /-- The interaction-picture propagator for the general perturbation `H₀ + λ V(t)`. -/
 noncomputable def timeDependentInteractionPropagatorFrom
@@ -131,47 +128,6 @@ theorem timeDependentInteractionPropagatorFrom_eq_one_sub_integral_of_continuous
   have _hInt := (hVcont.mul hU).intervalIntegrable_of_Icc (μ := MeasureTheory.volume) ht
   exact Dyson.propagator_eq_one_sub_integral ContinuousLinearMap.norm_id_le hVcont ht
     (timeDependentPhysicalDysonCoupling hbar lam)
-
-/-- The physical interaction-picture propagator has the generic Dyson remainder bound
-after retaining degrees less than `p`. -/
-theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_of_bound
-    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
-    (hV : ∀ s ∈ Icc (0 : ℝ) β,
-      ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ) (p : ℕ)
-    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
-    ‖timeDependentInteractionPropagator U hbar V lam t -
-        ∑ n ∈ Finset.range p, timeDependentPhysicalDysonCoupling hbar lam ^ n •
-          Dyson.coeff (timeDependentInteractionPerturbation U V) n t‖ ≤
-      ∑' n : ℕ, (|lam| / |hbar| * M * t) ^ (n + p) / (n + p).factorial := by
-  have _htail := (summable_nat_add_iff p).2
-    (Real.summable_pow_div_factorial (‖timeDependentPhysicalDysonCoupling hbar lam‖ * M * t))
-  have _htailPhysical := (summable_nat_add_iff p).2
-    (Real.summable_pow_div_factorial (|lam| / |hbar| * M * t))
-  simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
-    Dyson.norm_evolution_sub_partialSum_le_of_bound
-      ContinuousLinearMap.norm_id_le hV
-      (timeDependentPhysicalDysonCoupling hbar lam) ht p hInt
-
-/-- On `|λ| / |ℏ| ≤ 1`, the physical remainder beyond degrees less than `p` is of order
-`(|λ| / |ℏ|)^p`, with an explicit coupling-independent tail. -/
-theorem norm_timeDependentInteractionPropagator_sub_partialSum_le_pow_mul_of_bound
-    {V : ℝ → (H →L[ℂ] H)} {β M t : ℝ}
-    (hV : ∀ s ∈ Icc (0 : ℝ) β,
-      ‖timeDependentInteractionPerturbation U V s‖ ≤ M)
-    (ht : t ∈ Icc (0 : ℝ) β) (lam : ℝ)
-    (hlam : |lam| / |hbar| ≤ 1) (p : ℕ)
-    (hInt : IntervalIntegrable (timeDependentInteractionPerturbation U V) MeasureTheory.volume 0 t) :
-    ‖timeDependentInteractionPropagator U hbar V lam t -
-        ∑ n ∈ Finset.range p, timeDependentPhysicalDysonCoupling hbar lam ^ n •
-          Dyson.coeff (timeDependentInteractionPerturbation U V) n t‖ ≤
-      (|lam| / |hbar|) ^ p * ∑' n : ℕ, (M * t) ^ (n + p) / (n + p).factorial := by
-  have _htail := (summable_nat_add_iff p).2 (Real.summable_pow_div_factorial (M * t))
-  simpa only [timeDependentInteractionPropagator, norm_timeDependentPhysicalDysonCoupling] using
-    Dyson.norm_evolution_sub_partialSum_le_pow_mul_of_bound
-      ContinuousLinearMap.norm_id_le hV
-      (timeDependentPhysicalDysonCoupling hbar lam)
-      (by simpa only [norm_timeDependentPhysicalDysonCoupling] using hlam) ht p hInt
 
 /-- For a bounded, interval-integrable interaction, the first variation is the derivative
 of the propagator at zero physical coupling. -/

@@ -96,9 +96,6 @@ theorem shiftedEnergy_sub_oppositeBand (band : TwoBand) (ε E : ℝ) :
   rw [bandSign_oppositeBand]
   ring
 
-theorem bandSign_ne_zero (band : TwoBand) : bandSign band ≠ 0 := by
-  cases band <;> simp
-
 /-- At a degeneracy the two band weights are taken equal, giving half the
 identity on each branch. The projector identities require nonzero splitting. -/
 noncomputable def projectorCoefficient (band : TwoBand) (E : ℝ) : ℝ :=
