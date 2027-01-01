@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
+import LeanCondensedMatter.Math.Analysis.DiskGrid
 import LeanCondensedMatter.Math.Analysis.Fourier.Plancherel
 import LeanCondensedMatter.Transport.Analysis.MomentumGrid
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional

@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
+import LeanCondensedMatter.Math.Analysis.DiskGrid
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
