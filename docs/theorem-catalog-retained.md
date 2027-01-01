@@ -42,7 +42,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_chargeBondSource` — The charge source is even under orbital parity.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalParity_outgoingBondFlux` — The outgoing orbital flux is odd under orbital parity.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalChargeForceResponse_eq_zero` — Orbital parity forces the full charge-driven orbital response to vanish for orbital-diagonal hopping.
-- `QuantumTheory.cartesianOrbitalQuadrupole_eq_generator` — The generator identity differentiates the internal exponential as a matrix, giving all components simultaneously.
+- `QuantumTheory.TwoBand.bandSign_ne_zero` — Both band signs are nonzero, which certifies squared interband gap denominators for nondegenerate spectra.
+- `QuantumTheory.hasDerivAt_cartesianQuadrupole_exp_zero` — The generator identity differentiates the internal exponential as a matrix, giving all components simultaneously.
 - `QuantumTheory.cartesianQuadrupoleDirection_conjTranspose` — Skew-Hermiticity identifies the infinitesimal unitary action.
 - `QuantumTheory.cartesianQuadrupoleDirection_trace` — Vanishing trace excludes the scalar phase direction.
 - `QuantumTheory.trace_mul_cartesianOrbitalQuadrupole` — Real entries of the density matrix determine the quadrupole moments.

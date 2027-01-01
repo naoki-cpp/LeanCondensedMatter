@@ -59,12 +59,13 @@ noncomputable def cartesianOrbitalQuadrupole (i j : Fin 3) :
 open scoped Matrix.Norms.L2Operator in
 /-- The quadrupole is the physical infinitesimal generator of the
 exponential of its internal direction. -/
-theorem cartesianOrbitalQuadrupole_eq_generator (i j : Fin 3) :
-    cartesianOrbitalQuadrupole i j =
-      Complex.I • deriv (fun t : ℝ =>
-        NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j)) 0 := by
-  have hd := hasDerivAt_exp_orbit_zero (cartesianQuadrupoleDirection i j)
-  rw [hd.deriv, cartesianOrbitalQuadrupole, Complex.ofReal_one, mul_one]
+theorem hasDerivAt_cartesianQuadrupole_exp_zero (i j : Fin 3) :
+    HasDerivAt (fun t : ℝ =>
+      NormedSpace.exp ((t : ℂ) • cartesianQuadrupoleDirection i j))
+      (-Complex.I • cartesianOrbitalQuadrupole i j) 0 := by
+  simp only [cartesianOrbitalQuadrupole, Complex.ofReal_one, mul_one, smul_smul,
+    neg_mul, Complex.I_mul_I, neg_neg, one_smul]
+  exact hasDerivAt_exp_orbit_zero _
 
 /-- Five independent OAP directions in the order of the real entries
 `xx, yy, yz, zx, xy`. Tracelessness fixes the remaining diagonal entry. -/
