@@ -235,10 +235,10 @@ private theorem norm_heatOperator_mul_lowerResolvent_sub_le
       rw [show -β * (a + r⁻¹) = -β * a + u by dsimp [u]; ring, Real.exp_add]
       congr 1
       ring
-    _ ≤ _ := (norm_add_le _ _).trans (add_le_add (by
+    _ ≤ _ := norm_add_le_of_le (by
       rw [norm_mul, Real.norm_of_nonneg (Real.exp_nonneg _)]
       simpa only [mul_one] using mul_le_mul_of_nonneg_left he₁
-        (norm_nonneg (Real.exp (-β * a) - 1))) he₂)
+        (norm_nonneg (Real.exp (-β * a) - 1))) he₂
   calc
     ‖f r * r - r‖ = ‖Real.exp (-β * (a + r⁻¹)) - 1‖ * r := by
       rw [show f r = Real.exp (-β * (a + r⁻¹)) from heatResolventFunction_of_pos a hβ hp]

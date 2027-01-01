@@ -148,8 +148,8 @@ theorem exists_besselPair_bound :
     refine (add_le_add (add_le_add
       (mul_le_mul_of_nonneg_left (translated_diff s z C hs hz hz' hv) hs'.le)
       (shifted_diff s z C hs hz hz' hv))
-      (mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add
-        (hv s (s+z) hss (by linarith)) (hv s (s-z) hss (by linarith)))) hz)).trans ?_
+      (mul_le_mul_of_nonneg_left (norm_add_le_of_le
+        (hv s (s+z) hss (by linarith)) (hv s (s-z) hss (by linarith))) hz)).trans ?_
     unfold z
     field_simp
     linarith

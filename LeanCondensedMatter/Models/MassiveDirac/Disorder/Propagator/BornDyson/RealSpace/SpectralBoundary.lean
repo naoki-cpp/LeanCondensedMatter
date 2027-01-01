@@ -871,7 +871,7 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
         exact ⟨h0', h1'⟩
     rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
       s v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property]
-    refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans ?_) ?_)
+    refine norm_add_le_of_le ((norm_add_le _ _).trans ?_) ?_
     · simp only [norm_smul, norm_mul, k]
       gcongr
       · exact (hq s).1

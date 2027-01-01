@@ -282,9 +282,9 @@ private theorem tendsto_boundary :
   rw [dist_zero_right, norm_mul, radialPV_split hf hf' (le_max_left _ _) hd hd',
     max_eq_right hL]
   apply lt_of_le_of_lt _ hs'
-  refine (mul_le_mul h1 ((norm_add_le _ _).trans (add_le_add
-    ((norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add hl hr)) hm))
-    hlog)) (norm_nonneg _) hK.le).trans ?_
+  refine (mul_le_mul h1 (norm_add_le_of_le
+    (norm_add_le_of_le (norm_add_le_of_le hl hr) hm)
+    hlog) (norm_nonneg _) hK.le).trans ?_
   unfold B C
   have hδ : min |δ| (1 / 2) = δ := by rw [abs_of_pos hd, min_eq_left hd']
   rw [Real.log_div hmδ.ne' hpδ.ne', hδ]

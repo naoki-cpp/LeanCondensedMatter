@@ -441,7 +441,7 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
     gaussianCrossedTraceKernel d _ _ (D q) r)‖ < ε
   rw [eU, eD, gaussianCrossedTraceKernel_weighted_sub _ _ _ _ _ _ _ _ _ hW.1.le]
   dsimp only
-  apply lt_of_le_of_lt ((norm_add_le _ _).trans (add_le_add ?_ ?_)) htε
+  apply lt_of_le_of_lt (norm_add_le_of_le ?_ ?_) htε
   · exact norm_crossed_le_of_entries d _ _ _ _ r (a + b) b t hU (hδ 1)
       (fun x j k => hR j k x hW.1.le) (fun x j k => hA j k x hW.1.le)
   · exact norm_crossed_le_of_entries d _ _ _ _ r b a t (hδ 0)

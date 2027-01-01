@@ -574,7 +574,7 @@ private theorem eventually_norm_realSpaceGreen_disk (v m E ℏ : ℝ) (P : ℝ�
       (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation
         s v m E q.2 q.1 ℏ P ‖z‖ z.arg)
   rw [show finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x = _ from hpol]
-  refine (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)).trans ?_)
+  refine norm_mul₃_le.trans ?_
   rw [norm_spin_rotation, norm_spin_rotation, one_mul, mul_one]
   exact (hq s ‖z‖ hr).trans (le_max_right _ _)
 
@@ -611,7 +611,7 @@ private theorem eventually_norm_weightedFullCurrent_onPlane
   change ‖(q.1 : ℂ) * F j k‖ ≤ _
   rw [show (q.1 : ℂ) * F j k = (q.1 : ℂ) * (F - A) j k + (q.1 : ℂ) * A j k by
     rw [Matrix.sub_apply]; ring]
-  refine (norm_add_le _ _).trans (add_le_add ?_ hdiag)
+  refine norm_add_le_of_le ?_ hdiag
   rw [norm_mul, Complex.norm_real]
   exact (mul_le_mul hqW ((hq i x j k).trans (le_max_right _ _)) (norm_nonneg _) (by positivity))
     |>.trans_eq (one_mul _)
