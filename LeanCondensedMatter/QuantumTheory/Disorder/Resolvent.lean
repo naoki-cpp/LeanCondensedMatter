@@ -264,6 +264,21 @@ theorem norm_averagedGreen_sub_secondOrder_le
   simpa only [add_sub_cancel_left] using
     ensemble.norm_thirdOrderRemainder_le_thirdNormMoment energy regulator hregulator
 
+/-- For an arbitrary mean potential, expand around the resolvent of H₀ + E[V].
+The cubic error uses the third norm moment of V − E[V]. The exact Green
+operator on the left still refers to the original ensemble. -/
+theorem norm_averagedGreen_sub_meanShiftedSecondOrder_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
+    let G := ensemble.centered.freeGreenOfRegulator energy regulator
+    let μ := ensemble.meanPotential.1
+    ‖ensemble.averagedGreenOfRegulator energy regulator -
+      (G + G * (ensemble.secondMoment G - μ * G * μ) * G)‖ ≤
+      |regulator|⁻¹ ^ 4 * ensemble.centered.impurityThirdNormMoment := by
+  simpa only [averagedGreenOfRegulator, configurationGreenOfRegulator,
+    centered_configurationHamiltonian, centered_secondMoment] using!
+    ensemble.centered.norm_averagedGreen_sub_secondOrder_le energy regulator hregulator
+      ensemble.centered_isCentered
+
 /-- The imaginary part of the averaged resolvent quadratic form is the weighted sum of the
 configuration identities in the convention `G(z) = (z - H)⁻¹`. -/
 theorem im_inner_self_averagedGreenOfRegulator_apply
@@ -418,32 +433,6 @@ theorem exactSelfEnergyOfRegulator_dissipative
   exact neg_nonpos.mpr (mul_nonneg (sq_nonneg _) (Finset.sum_nonneg fun ω _ =>
     mul_nonneg (ensemble.law.weights_nonneg ω) (sq_nonneg _)))
 
-
-/-- Exact disorder average of a two-operator insertion with a fixed middle vertex. -/
-noncomputable def averagedOperatorInsertion
-    (left right : Ω → H →L[ℂ] H) (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
-  ensemble.average (fun ω => left ω * vertex * right ω)
-
-/-- Connected disorder insertion, centered separately in both operator factors. -/
-noncomputable def connectedOperatorInsertion
-    (left right : Ω → H →L[ℂ] H) (vertex : H →L[ℂ] H) : H →L[ℂ] H :=
-  ensemble.average (fun ω =>
-    (left ω - ensemble.average left) * vertex *
-      (right ω - ensemble.average right))
-
-/-- Exact two-operator decomposition. The correction is the covariance of the two operator
-families, with their noncommutative order and the middle vertex preserved. -/
-theorem averagedOperatorInsertion_eq_mean_add_connected
-    (left right : Ω → H →L[ℂ] H) (vertex : H →L[ℂ] H) :
-    ensemble.averagedOperatorInsertion left right vertex =
-      ensemble.average left * vertex * ensemble.average right +
-        ensemble.connectedOperatorInsertion left right vertex := by
-  let B : (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) :=
-    (LinearMap.mul ℂ (H →L[ℂ] H)).comp
-      ((LinearMap.mul ℂ (H →L[ℂ] H)).flip vertex)
-  exact LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
-    (fun ω => (ensemble.law.weights ω : ℂ))
-    (by exact_mod_cast ensemble.law.total_of_fintype) B left right
 
 /-- Exact connected two-Green insertion (disorder covariance), not a ladder approximation. -/
 noncomputable def connectedTwoGreenInsertionOfRegulators
