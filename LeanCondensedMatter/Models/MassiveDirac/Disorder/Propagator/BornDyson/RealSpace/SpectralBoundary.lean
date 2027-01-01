@@ -234,6 +234,9 @@ private theorem tendsto_retarded_radial_moment
   intro l hreg hfc hint
   let a := E ^ 2 - m ^ 2
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
+  let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
+  have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
+      v m p 0 E q.2 q.1 hbar P = D q p := bornDyson_retarded_radial_shift v m E hbar P q p
   have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 :=
     eventually_retarded_shift_ne_zero v m E hbar P hP
   have _hmi := eventually_radial_mass_regular v P z hne
@@ -685,12 +688,11 @@ private theorem exists_uniform_retarded_radial_moment
   refine _hne.mono ?_
   intro q hq r _
   have _hn (p : ℝ) : finiteCutoffContinuumBornDysonDenominator
-      .retarded v m p 0 E q.2 q.1 hbar P ≠ 0 := by rw [heq]; exact hq p
+      .retarded v m p 0 E q.2 q.1 hbar P ≠ 0 := by rw [bornDyson_retarded_radial_shift]; exact hq p
   apply intervalIntegral.integral_congr
   intro p _
-  change (p : ℂ) * (D q p)⁻¹ * F (r, p) =
-    (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p)
-  rw [heq]
+  dsimp only
+  rw [bornDyson_retarded_radial_shift]
 
 private def zerothRadialTest (hbar : ℝ) (_hh : hbar ≠ 0) (x : ℝ × ℝ) : ℂ :=
   polarFourierAngularKernel 0 (x.2 * x.1 / hbar)
