@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Normed.Ring.Basic
+import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Star.Basic
 
 set_option linter.style.header false
@@ -48,6 +50,14 @@ theorem leftDyson [Add A] [Mul A]
 theorem leftDyson_sub [AddCommGroup A] [Mul A] {F G σ : A} (h : IsSelfEnergy F G σ) :
     G - F = F * σ * G :=
   sub_eq_iff_eq_add'.mpr h.leftDyson
+
+/-- The Dyson increment is bounded by the product of the two propagator bounds
+and a bound on the self-energy, regardless of its origin. -/
+theorem norm_sub_le [NormedRing A] {F G σ : A} (h : IsSelfEnergy F G σ)
+    {B M : ℝ} (hF : ‖F‖ ≤ B) (hG : ‖G‖ ≤ B) (hσ : ‖σ‖ ≤ M) :
+    ‖G - F‖ ≤ B ^ 2 * M := by
+  rw [h.leftDyson_sub]
+  exact (norm_mul_le_of_le (norm_mul_le_of_le hF hσ) hG).trans_eq (by ring)
 
 /-- The right-oriented Dyson equation carried by an abstract self-energy relation. -/
 theorem rightDyson [Add A] [Mul A]

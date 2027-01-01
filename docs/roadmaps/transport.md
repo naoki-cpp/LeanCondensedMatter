@@ -181,7 +181,7 @@ signed weights summing to one.
 second moment `C₂(X) = E[V X V]`. Only for `V = u I` on the **whole** space
 does the scalar specialization `bornSelfEnergyOfRegulator_of_scalar` apply
 directly; `E[u²] G₀` uses a variance only for centered amplitudes.
-For `E[V] = 0`, the [second-order expansion](../../LeanCondensedMatter/Transport/Disorder/Born.lean) satisfies
+For `E[V] = 0`, the [second-order expansion](../../LeanCondensedMatter/QuantumTheory/Disorder/Resolvent.lean) satisfies
 
 ```text
 Ḡ = G₀ + G₀ C₂(G₀) G₀ + R₃,     R₃ = E[G₀ V G₀ V Gω V G₀],
@@ -190,6 +190,11 @@ Ḡ = G₀ + G₀ C₂(G₀) G₀ + R₃,     R₃ = E[G₀ V G₀ V Gω V G₀]
 
 The exact configuration propagator `Gω` inside the remainder prevents
 discarding it on the basis of a vanishing signed third moment.
+
+For dissipative self-energies at a common nonreal spectral parameter, the
+[Green operator stability bound](../../LeanCondensedMatter/QuantumTheory/GreenFunction/Resolvent.lean)
+gives `‖G₁ − G₂‖ ≤ |γ|⁻² ‖Σ₁ − Σ₂‖`. Applying the second moment map
+gives the Lipschitz estimate for the SCBA iteration.
 
 Let `L,R` denote position in a product, not spectral side. Take nonzero
 signed regulators with `B_L = 1/|γ_L|`, `B_R = 1/|γ_R|`
