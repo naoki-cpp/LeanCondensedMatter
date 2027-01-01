@@ -49,7 +49,7 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0) [NeZero �
   filter_upwards [(hr.comp ht).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
       ht.eventually (eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
         v m E ℏ P hv hmetal hcut), hboundary] with W hren hdet hb
-  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, P.property, hh.ne', W.property, hmetal, hcut⟩
+  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hh.ne', W.property, hmetal, hcut⟩
   have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
     (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
   exact hη.eventually_mem hb

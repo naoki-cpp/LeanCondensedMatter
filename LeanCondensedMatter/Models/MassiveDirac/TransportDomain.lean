@@ -1,4 +1,4 @@
-import Mathlib.Basic.Real.Basic
+import Mathlib.Basic.NNReal.Defs
 import Mathlib.Algebra.Order.Ring.Abs
 
 set_option linter.style.header false
@@ -13,6 +13,8 @@ renormalization bound or the ladder determinant hypothesis.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
+
+open scoped NNReal
 
 noncomputable section
 
@@ -29,9 +31,7 @@ structure FixedCutoffMetallicBornRegime where
   /-- Reduced Planck constant used by the transport formulas. -/
   hbar : ℝ
   /-- Ultraviolet radial momentum cutoff. -/
-  pMax : ℝ
-  /-- The radial integration interval is oriented in the physical direction. -/
-  cutoff_nonneg : 0 ≤ pMax
+  pMax : ℝ≥0
   /-- The momentum-measure normalization is nonzero. -/
   hbar_ne_zero : hbar ≠ 0
   /-- The fixed-disorder boundary is taken at positive scalar disorder strength. -/
@@ -39,7 +39,7 @@ structure FixedCutoffMetallicBornRegime where
   /-- The probe energy lies in the metallic shell. -/
   metallic : |m| < probeEnergy
   /-- The cutoff contains the metallic shell. -/
-  cutoff_shell : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2
+  cutoff_shell : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * (pMax : ℝ) ^ 2
 
 /-- A metallic shell strictly inside the radial cutoff forces nonzero velocity. -/
 theorem velocity_ne_zero_of_cutoff {v m E P : ℝ} (hmetal : |m| < E)

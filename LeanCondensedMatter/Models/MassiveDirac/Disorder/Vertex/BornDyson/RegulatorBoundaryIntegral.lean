@@ -339,7 +339,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_
   rw [tendsto_pi_nhds]
   intro output
   have hvelocity := NeZero.ne regime.v
-  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hhbar,
+  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, ⟨pMax, hpMax⟩, hhbar,
     hdisorder, hmetal, hcutoff⟩
   letI : NeZero hbar := ⟨hhbar⟩
   apply
