@@ -47,17 +47,15 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) [NeZero ℏ] (P : ℝ�
   have hboundary := hN.eventually (eventually_mem_nhds_iff.mpr hs)
   have ht : Tendsto (Subtype.val : Ioi (0 : ℝ) → ℝ) atBot l :=
     (tendsto_Ioi_atBot (a := (0 : ℝ))).mp tendsto_id
-  have hr : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization v m E W ℏ P)
-      l (𝓝 0) := by
-    have hw : Tendsto (fun W : ℝ => W) l (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
-    simpa only [finiteCutoffContinuumBornBoundaryRealRenormalization, zero_mul] using ((hw.mul_const (fullAngleMomentumMeasurePrefactor ℏ)).mul_const
-      (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue .retarded v m E P).re)
-  filter_upwards [(hr.comp ht).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
-      ht.eventually (eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
-        v m E ℏ P hmetal hcut), hboundary] with W hren hdet hb
+  have hren := tendsto_finiteCutoffContinuumBornBoundaryRealRenormalization_disorder_zero v m E ℏ P
+  have hdet :=
+    eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
+      v m E ℏ P hmetal hcut
+  filter_upwards [ht.eventually ((hren.eventually (Iio_mem_nhds zero_lt_one)).and hdet),
+    hboundary] with W hreg hb
   let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, (NeZero.ne ℏ), W.property, hmetal, hcut⟩
-  have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
-    (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
+  have entry (i j : Fin 2) := tendsto_surfaceTensor_component i j e r hreg.1 hreg.2
+  have hη := ((entry 0 1).sub (entry 1 0)).div_const 2
   exact hη.eventually_mem hb
 
 
