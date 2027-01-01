@@ -45,25 +45,6 @@ open scoped InnerProductSpace Topology
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The unitary group obtained by exponentiating the bounded resolvent approximation `Aᵣ`. -/
-noncomputable def resolventApproximationEvolution
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (t : ℝ) : H →L[ℂ] H :=
-  boundedEvolution (boundedSelfAdjointApproximation A hA r hr) t
-
-@[simp]
-theorem resolventApproximationEvolution_zero
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) :
-    resolventApproximationEvolution A hA r hr 0 = 1 := by
-  exact boundedEvolution_zero _
-
-/-- The resolvent-approximating evolution satisfies its bounded-generator equation vectorwise. -/
-theorem resolventApproximationEvolution_apply_hasDerivAt
-    (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) (hr : 0 < r) (t : ℝ) (x : H) :
-    HasDerivAt (fun τ : ℝ => resolventApproximationEvolution A hA r hr τ x)
-      ((resolventApproximationEvolution A hA r hr t *
-        ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr)) x) t := by
-  exact boundedEvolution_apply_hasDerivAt _ t x
-
 /-- A total real-indexed version of the bounded resolvent approximation. -/
 private def boundedSelfAdjointApproximationAtScale
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) (r : ℝ) : H →L[ℂ] H :=
@@ -382,12 +363,12 @@ private theorem norm_stoneEvolution_sub_resolventApproximationEvolution_le
     (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
     (r : ℝ) (hr : 0 < r) (t : ℝ) (x : A.domain) :
     ‖stoneEvolution A hA t (x : H) -
-        resolventApproximationEvolution A hA r hr t (x : H)‖ ≤
+        boundedEvolution (boundedSelfAdjointApproximation A hA r hr) t (x : H)‖ ≤
       ‖boundedSelfAdjointApproximation A hA r hr (x : H) - A x‖ * |t| := by
   rw [norm_sub_rev]
   exact le_of_tendsto_of_tendsto'
     ((tendsto_resolventApproximationEvolutionAtScale_apply A hA t (x : H)).const_sub
-      (resolventApproximationEvolution A hA r hr t (x : H))).norm
+      (boundedEvolution (boundedSelfAdjointApproximation A hA r hr) t (x : H))).norm
     (((tendsto_boundedSelfAdjointApproximationAtScale_apply A hA x).const_sub
       (boundedSelfAdjointApproximation A hA r hr (x : H))).norm.mul_const |t|) fun s =>
     norm_boundedEvolution_sub_le_of_commute (boundedSelfAdjointApproximation A hA r hr)
@@ -407,17 +388,12 @@ theorem stoneEvolution_apply_hasDerivAt_zero
   have hε3 : 0 < ε / 3 := by positivity
   obtain ⟨r, hr, hconv⟩ :=
     boundedSelfAdjointApproximation_strong_convergence A hA x (ε / 3) hε3
+  let B := boundedSelfAdjointApproximation A hA r hr
   have hgen :
-      ‖boundedSelfAdjointApproximation A hA r hr (x : H) - A x‖ < ε / 3 :=
+      ‖B (x : H) - A x‖ < ε / 3 :=
     hconv r le_rfl hr
-  have hderiv :
-      HasDerivAt
-        (fun t : ℝ => resolventApproximationEvolution A hA r hr t (x : H))
-        ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr (x : H)) 0 := by
-    have h :=
-      resolventApproximationEvolution_apply_hasDerivAt A hA r hr 0 (x : H)
-    rw [resolventApproximationEvolution_zero, one_mul] at h
-    exact h
+  have hderiv := boundedEvolution_apply_hasDerivAt B 0 (x : H)
+  rw [boundedEvolution_zero, one_mul] at hderiv
   have hslope := hderiv.tendsto_slope
   have happ := (Metric.tendsto_nhds.mp hslope) (ε / 3) hε3
   filter_upwards [happ, self_mem_nhdsWithin] with t htapp htmem
@@ -426,12 +402,12 @@ theorem stoneEvolution_apply_hasDerivAt_zero
   have hfirst' :
       dist
           (t⁻¹ • (stoneEvolution A hA t (x : H) - (x : H)))
-          (t⁻¹ • (resolventApproximationEvolution A hA r hr t (x : H) - (x : H))) <
+          (t⁻¹ • (boundedEvolution B t (x : H) - (x : H))) <
         ε / 3 := by
     rw [dist_eq_norm, ← smul_sub, sub_sub_sub_cancel_right, norm_smul]
     change |t⁻¹| *
       ‖stoneEvolution A hA t (x : H) -
-        resolventApproximationEvolution A hA r hr t (x : H)‖ < ε / 3
+        boundedEvolution B t (x : H)‖ < ε / 3
     rw [abs_inv]
     apply lt_of_le_of_lt ?_ hgen
     apply (inv_mul_le_iff₀ (abs_pos.mpr ht)).2
@@ -439,19 +415,19 @@ theorem stoneEvolution_apply_hasDerivAt_zero
       norm_stoneEvolution_sub_resolventApproximationEvolution_le A hA r hr t x
   have hsecond :
       dist
-          (t⁻¹ • (resolventApproximationEvolution A hA r hr t (x : H) - (x : H)))
-          ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr (x : H)) <
+          (t⁻¹ • (boundedEvolution B t (x : H) - (x : H)))
+          ((-I : ℂ) • B (x : H)) <
         ε / 3 := by
-    simpa [slope_def_module, resolventApproximationEvolution_zero] using htapp
+    simpa [slope_def_module, boundedEvolution_zero] using htapp
   have hthird :
-      dist ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr (x : H))
+      dist ((-I : ℂ) • B (x : H))
           ((-I : ℂ) • A x) < ε / 3 := by
     rw [dist_eq_norm, ← smul_sub, norm_smul]
     simpa using hgen
   have htri := dist_triangle4
     (t⁻¹ • (stoneEvolution A hA t (x : H) - (x : H)))
-    (t⁻¹ • (resolventApproximationEvolution A hA r hr t (x : H) - (x : H)))
-    ((-I : ℂ) • boundedSelfAdjointApproximation A hA r hr (x : H))
+    (t⁻¹ • (boundedEvolution B t (x : H) - (x : H)))
+    ((-I : ℂ) • B (x : H))
     ((-I : ℂ) • A x)
   have hdist := lt_of_le_of_lt htri (show _ < ε by linarith)
   simpa only [slope_def_module, sub_zero, stoneEvolution_zero, one_apply_eq_self] using hdist

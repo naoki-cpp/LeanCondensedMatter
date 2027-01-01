@@ -267,9 +267,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.permutationSum_eq_momentFromCumulant` — semantic connected-decomposition endpoint
   identifying the project-local permutation sum with the moment transform of the single-cycle
   contribution; the module explicitly reserves public declarations for this moment characterization.
-- `LinearPMap.resolventApproximationEvolution_apply_hasDerivAt` — vectorwise bounded-generator
-  differential equation for the named resolvent approximation, forming the strong-evolution bridge
-  used by the Stone construction.
 - `QuantumTheory.zeroTemperatureOccupation_eq_one_of_isFilledBand` — canonical
   physical endpoint that every state of a filled band has unit zero-temperature occupation.
 - `SecondQuantization.Common.interactionPicture_zero` — canonical `[simp]` normalization that the named
@@ -283,8 +280,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.forall_isTraceClass_heatOperator_iff_card_le` — Characterizes the heat trace convergence threshold by spectral counts with multiplicities for a compact lower resolvent.
 - `LinearPMap.nonrealResolvent_commute` — canonical `Commute`-packaged form of pairwise nonreal
   resolvent commutation; downstream proofs use the `Commute` combinator API directly.
-- `LinearPMap.resolventApproximationEvolution_zero` — standard zero-time normalization of the named
-  bounded resolvent-approximation evolution and part of its one-parameter evolution API.
 - `POVM.hasSum_inner_apply` — For countable outcomes with measurable singletons, the diagonal singleton effects sum to the squared norm of the supplied vector. The vector need not be normalized.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —
   canonical closed numerator/denominator form of the arbitrary-regulator Massive Dirac Green
