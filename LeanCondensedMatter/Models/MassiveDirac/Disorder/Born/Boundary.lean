@@ -125,7 +125,7 @@ theorem tendsto_finiteCutoffContinuumBornDenominatorIntegral_im_broadening_zero
     (side : SpectralSide) (v m probeEnergy pMax : ℝ)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornDenominatorIntegral
@@ -195,7 +195,7 @@ theorem finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_re
     (side : SpectralSide) (v m probeEnergy pMax : ℝ)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     have _hp := cutoff_norm_pos side v m probeEnergy pMax hcutoff
     have _h0 := origin_norm_pos side v m probeEnergy hmetal
     (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
@@ -203,8 +203,7 @@ theorem finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_re
       -(((2 : ℝ) * v ^ 2)⁻¹) *
         (Real.log ‖pauliGreenDenominator side v m pMax 0 probeEnergy 0‖ -
           Real.log ‖pauliGreenDenominator side v m 0 0 probeEnergy 0‖) := by
-  intro hvelocity
-  intro hp h0
+  intro hvelocity hp h0
   have _hp := cutoff_norm_pos .retarded v m probeEnergy pMax hcutoff
   have _h0 := origin_norm_pos .retarded v m probeEnergy hmetal
   have he (p : ℝ) : pauliGreenDenominator side v m p 0 probeEnergy 0 =
@@ -218,7 +217,7 @@ theorem finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im
     (side : SpectralSide) (v m probeEnergy pMax : ℝ)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     (finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
       side v m probeEnergy pMax).im =
       -(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi) := by
@@ -245,7 +244,7 @@ orientation-sensitive imaginary jump. -/
 theorem finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced
     (v m probeEnergy pMax : ℝ) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
         .retarded v m probeEnergy pMax -
       finiteCutoffContinuumBornDenominatorIntegralBoundaryValue

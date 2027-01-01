@@ -25,12 +25,11 @@ private theorem shell_moment_jump (v ℏ P p : ℝ) [NeZero ℏ] (hP : 0 ≤ P)
     (hshell : v ^ 2 * p ^ 2 ∈ Set.Ioo (0 : ℝ) (v ^ 2 * P ^ 2))
     (F : ℝ → ℂ) (hreg : Continuous F ∧ DifferentiableAt ℝ F (v ^ 2 * p ^ 2))
     (hF : ∀ x, conj (F x) = F x) :
-    have hv : v ≠ 0 := (ne_zero_of_pos_lt_sq_mul_sq hshell.1 hshell.2).1
+    have _hv : v ≠ 0 := (ne_zero_of_pos_lt_sq_mul_sq hshell.1 hshell.2).1
     let a := v ^ 2 * p ^ 2
     let z := finiteCutoffRetardedRadialShellMoment v ℏ P a hshell F hreg
     conj z - z = Complex.I * Real.pi * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2 * F a := by
-  intro hv
-  intro a z
+  intro hv a z
   have _ha := hshell.1
   have _hb := sub_pos.mpr hshell.2
   have _hint := intervalIntegrable_radialShellDifference v a P F hreg.1 hreg.2

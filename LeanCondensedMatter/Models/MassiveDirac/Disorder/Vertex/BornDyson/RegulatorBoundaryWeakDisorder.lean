@@ -52,7 +52,7 @@ private theorem boundaryRetardedDenominator_im_eq_width
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       .retarded v m 0 probeEnergy disorderStrength hbar pMax).im =
       boundaryRAWidth v m probeEnergy disorderStrength hbar pMax := by
-  intro instV
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcutoff⟩
   unfold finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
     finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary boundaryRAWidth
@@ -75,7 +75,7 @@ private theorem boundaryRAProduct_eq
         v m p probeEnergy disorderStrength hbar pMax =
       (((boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
         boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2 : ℝ) : ℂ) := by
-  intro instV
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcutoff⟩
   let D0 := finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
     .retarded v m 0 probeEnergy disorderStrength hbar pMax
   let D := finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
@@ -118,7 +118,7 @@ private theorem currentRungBoundary_eq_lorentzianIntegral
           (∫ p in (0 : ℝ)..pMax,
             p / ((boundaryRACenter v m probeEnergy disorderStrength hbar pMax - v ^ 2 * p ^ 2) ^ 2 +
               boundaryRAWidth v m probeEnergy disorderStrength hbar pMax ^ 2)) : ℝ) : ℂ) := by
-  intro instV
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcutoff⟩
   have hden : ∀ p ∈ [[(0 : ℝ), pMax]],
       finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
         v m p probeEnergy disorderStrength hbar pMax ≠ 0 := by

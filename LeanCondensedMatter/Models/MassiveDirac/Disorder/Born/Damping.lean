@@ -53,7 +53,7 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zer
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornSelfEnergyCoefficient
@@ -201,7 +201,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dam
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
         v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne')) := by
-  intro instV
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmF hcutoff⟩
   simpa only [continuumBornUpperBandDampingEnergy_eq v m fermiEnergy disorderStrength hbar
       (ne_of_gt ((abs_nonneg m).trans_lt hmF)),
     continuumBornDampingScale_eq_selfEnergyPrefactor v disorderStrength hbar] using

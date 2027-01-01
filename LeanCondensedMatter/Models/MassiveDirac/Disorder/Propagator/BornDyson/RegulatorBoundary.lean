@@ -275,7 +275,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     dsimp [lambda, J]
     unfold finiteCutoffContinuumBornBoundaryRealRenormalization at hrenorm
     unfold finiteCutoffContinuumBornDenominatorIntegralBoundaryValue at hrenorm ⊢
-    rw [dite_eq_left ⟨hvelocity, hmetal, hcutoff⟩] at hrenorm ⊢
+    rw [dite_eq_left ⟨hmetal, hcutoff⟩] at hrenorm ⊢
     exact hrenorm
   have hlambdaGap :
       lambda * (probeEnergy ^ 2 - m ^ 2) < probeEnergy ^ 2 - m ^ 2 := by

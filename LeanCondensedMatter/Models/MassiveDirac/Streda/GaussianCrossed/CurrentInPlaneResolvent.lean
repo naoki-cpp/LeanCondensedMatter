@@ -967,7 +967,7 @@ theorem tendstoUniformlyOn_finiteCutoffContinuumBornDysonGaussianCrossedK2_movin
     (v m probeEnergy hbar pMax radius windowRadius : ℝ) [NeZero hbar]
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     let E0 := probeEnergy ^ 2 - m ^ 2
     let center := fun W : ℝ =>
       (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary

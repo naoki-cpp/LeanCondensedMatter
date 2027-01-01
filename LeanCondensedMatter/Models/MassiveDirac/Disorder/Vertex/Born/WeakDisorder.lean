@@ -59,7 +59,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       (nhds
         (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal))) := by
-  intro instV
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcutoff⟩
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hdelta : 0 < probeEnergy ^ 2 - m ^ 2 := by
     rw [← sq_abs m]
