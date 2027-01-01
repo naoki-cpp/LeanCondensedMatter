@@ -113,7 +113,6 @@ theorem cleanSpinHallResponse (m a q h r θ t : ℝ) [NeZero m] [NeZero a]
   simp only [Fintype.sum_unique, p, f, polarEnergy m a r θ ha hr,
     one_ne_zero, ↓reduceIte, sub_zero, one_mul]
   rw [Complex.ofReal_mul 2 (a * r), Complex.ofReal_ofNat]
-  <;> rfl
 
 /-- On a singly occupied momentum, take z = i t with t > 0. The conversion
 from vector potential to electric field multiplies the response by -ℏ/t. -/
@@ -163,7 +162,7 @@ theorem cleanSpinHallConductivity (m a ε e h : ℝ) [NeZero m] [NeZero a] [NeZe
 private theorem continuous_weight (a t : ℝ) :
     Continuous (fun r : ℝ => interbandWeight (2 * (a * r)) t) := by
   by_cases ht : t = 0
-  · simp [interbandWeight, ht]
+  · simp only [interbandWeight, ht, ↓reduceDIte]
     exact continuous_const
   simp only [interbandWeight, dite_eq_right ht]
   have hc : Continuous (fun r : ℝ => (2 * (a * r)) ^ 2) := by fun_prop
