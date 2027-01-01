@@ -240,7 +240,7 @@ theorem tendsto_twoModeFockHallKuboResponse_re
     (hgap : energy 0 - energy 1 ≠ 0) :
     Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
       (twoModeFockHallKuboResponse energy probability A B hbar hhbar hpos hsum eta.1 eta.2).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      Filter.atBot
       (nhds (twoModeFockHallCleanResponse energy probability A B hbar hgap)) := by
   let F := fun eta : ℝ => hbar * (probability {0} - probability {1}) *
     (A 0 1 * B 1 0 - B 0 1 * A 1 0).im /
@@ -256,8 +256,8 @@ theorem tendsto_twoModeFockHallKuboResponse_re
       (nhds (twoModeFockHallCleanResponse energy probability A B hbar hgap)) := by
     simpa [F, twoModeFockHallCleanResponse] using hcont.tendsto.mono_left nhdsWithin_le_nhds
   have hi : Filter.Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhdsWithin 0 (Set.Ioi 0)) :=
-    Filter.tendsto_comap
+      Filter.atBot (nhdsWithin 0 (Set.Ioi 0)) :=
+    (tendsto_Ioi_atBot (a := (0 : ℝ))).mp Filter.tendsto_id
   refine (hlimit.comp hi).congr' (Filter.Eventually.of_forall fun eta => ?_)
   exact (twoModeFockHallKuboResponse_re energy probability A B hbar hhbar hpos hsum eta.1 eta.2).symm
 

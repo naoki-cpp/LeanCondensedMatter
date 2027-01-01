@@ -105,7 +105,7 @@ theorem tendsto_pointwiseDiagonalFockHallResponse_re
     (hE : energy v m px py ≠ 0) :
     Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
       (pointwiseDiagonalFockHallResponse probability hpos hsum e v m px py hbar hhbar eta.1 eta.2 hE).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      Filter.atBot
       (nhds (hbar * ∑ band : TwoBand,
         (probability {if band = .lower then 0 else 1} + probability {0, 1}) *
           cleanBandFockHallDensity band e v m px py hE)) := by
@@ -187,7 +187,7 @@ theorem tendsto_pointwiseGrandCanonicalFockHallResponse_re
     (beta mu e v m px py hbar : ℝ) (hhbar : 0 < hbar) (hE : energy v m px py ≠ 0) :
     Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
       (pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta.1 eta.2 hE).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      Filter.atBot
       (nhds (hbar * ∑ band : TwoBand,
         (Real.exp (beta * (bandEnergy band v m px py - mu)) + 1)⁻¹ *
           cleanBandFockHallDensity band e v m px py hE)) := by
@@ -212,7 +212,7 @@ theorem tendsto_pointwiseFockHallResponse_re
     (hE : energy v m px py ≠ 0) :
     Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) =>
       (pointwiseFockHallResponse occupied e v m px py hbar hhbar eta.1 eta.2 hE).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      Filter.atBot
       (nhds (hbar * ∑ band ∈ occupied, cleanBandFockHallDensity band e v m px py hE)) := by
   classical
   let modes := Finset.univ.filter (fun i : Fin 2 => modeBand i ∈ occupied)
@@ -292,7 +292,7 @@ theorem tendsto_zeroTemperaturePointwiseFockHallResponse_re
       (pointwiseFockHallResponse
         (Finset.univ.filter (fun band => bandEnergy band v m px py < fermiEnergy))
         e v m px py hbar hhbar eta.1 eta.2 hE).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      Filter.atBot
       (nhds (∑ band : TwoBand, zeroTemperatureOccupation fermiEnergy (bandEnergy band v m px py) *
         cleanInterbandBastinPairLimitDensity band e v m px py)) := by
   classical
@@ -312,7 +312,7 @@ theorem tendsto_grandCanonicalPointwiseFockHallResponse_re
     (hE : energy v m px py ≠ 0) :
     Filter.Tendsto (fun eta : Set.Ioi (0 : ℝ) => (2 * Real.pi / hbar) *
       (pointwiseGrandCanonicalFockHallResponse beta mu e v m px py hbar hhbar eta.1 eta.2 hE).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
+      Filter.atBot
       (nhds (∑ band : TwoBand,
         (Real.exp (beta * (bandEnergy band v m px py - mu)) + 1)⁻¹ *
           cleanInterbandBastinPairLimitDensity band e v m px py)) := by
