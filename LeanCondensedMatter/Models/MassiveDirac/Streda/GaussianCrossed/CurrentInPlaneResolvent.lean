@@ -1863,23 +1863,10 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
     _ ≤ τ * K + ε/2 := add_le_add (mul_le_mul_of_nonneg_left (hB.trans (le_max_left b 1)) hτ.le) le_rfl
     _ = ε := by dsimp only [τ]; rw [div_mul_cancel₀ _ hK.ne']; ring
 
-private def onShellSpinor (v m E : ℝ) [NeZero v] (hmetal : |m| < E) (θ : ℝ) : InternalSpace.PauliMatrix :=
-  let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
-  (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-    (((v * p₀ * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)
-
 private def onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [_hbar_ne : NeZero ℏ]
     (hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
   let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
   Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ)))
-
-private theorem continuous_onShellSpinor (v m E : ℝ) [NeZero v] (hmetal : |m| < E) :
-    Continuous (onShellSpinor v m E hmetal) := by
-  unfold onShellSpinor
-  dsimp only
-  exact continuous_const.add (((Complex.continuous_ofReal.comp
-    (Real.continuous_cos.const_mul _)).smul continuous_const).add
-    ((Complex.continuous_ofReal.comp (Real.continuous_sin.const_mul _)).smul continuous_const))
 
 private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [NeZero ℏ]
     (hmetal : |m| < E) :
@@ -1892,13 +1879,14 @@ private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [NeZ
 /-- On-shell current integrand, jointly continuous in displacement and angle. -/
 private def onShellCurrentEntry (v m E ℏ : ℝ) [NeZero v] [NeZero ℏ]
     (hmetal : |m| < E) (s i j : Fin 2) : ContinuousMap ((Fin 2 → ℝ) × ℝ) ℂ :=
-  let N := onShellSpinor v m E hmetal
+  let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
+  let N := InternalSpace.polarPauliMatrix E (v * p₀ : ℝ) m
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   let V : InternalSpace.PauliMatrix := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
   have hn : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2) :=
-    (continuous_onShellSpinor v m E hmetal).comp continuous_snd
+    by unfold N InternalSpace.polarPauliMatrix; fun_prop
   have hm : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2 * V * N x.2) :=
     (hn.matrix_mul continuous_const).matrix_mul hn
   ⟨fun x => onShellFourierPhase v m E ℏ hmetal x.1 x.2 * (N x.2 * V * N x.2) i j,
@@ -1952,7 +1940,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   intro _inst l G V
   have hv := NeZero.ne v
   let p₀ := metallicFermiRadius v m E hv hmetal.le
-  let S := onShellSpinor v m E hmetal
+  let S := InternalSpace.polarPauliMatrix E (v * p₀ : ℝ) m
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have hE : 0 < E := (abs_nonneg m).trans_lt hmetal
@@ -2064,14 +2052,20 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   let f (z : (InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix) × ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), g z θ
   have hf : Continuous f :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
-  have _hi : IntervalIntegrable (fun θ => phase p₀ θ * (S θ * V₀ * S θ) i j) volume 0 (2 * Real.pi) :=
-    (hg.comp ((continuous_const (y := (u₀,p₀))).prodMk continuous_id)).intervalIntegrable _ _
+  have hS (θ : ℝ) : S θ = S₀ + momentumSpinorPart v p₀ θ := by
+    simp only [S, S₀, InternalSpace.polarPauliMatrix, momentumSpinorPart, Complex.ofReal_mul]
+    module
+  have _hi : IntervalIntegrable (fun θ => phase p₀ θ * (S θ * V₀ * S θ) i j) volume 0 (2 * Real.pi) := by
+    simp_rw [hS]
+    exact _hint (u₀, p₀)
   have hi (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) :
       IntervalIntegrable (fun p => (ρ q p : ℂ) * f (u q,p)) volume 0 P :=
     ((Complex.continuous_ofReal.comp (hcρ q hq.1 hq.2)).mul
       (hf.comp ((continuous_const (y := u q)).prodMk continuous_id))).intervalIntegrable _ _
   have H := intervalIntegral.tendsto_integral_mul_of_concentration (l.curry l) 0 P p₀ P.property ρ _ hρ hm hoff u u₀ hu f hf
-  change Tendsto _ _ (nhds (_ * f (u₀,p₀)))
+  change Tendsto _ _ (nhds (_ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
+    phase p₀ θ * (S θ * V₀ * S θ) i j))
+  simp_rw [hS]
   apply H.congr'
   refine hpos.mono fun q hq => ?_
   symm
