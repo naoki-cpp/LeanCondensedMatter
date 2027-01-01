@@ -36,6 +36,18 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumMechanics.SingleParticle.Continuum.finiteDimensional_schrodinger_continuity` — Coordinate-line derivatives suffice for the pointwise continuity equation in every finite spatial dimension.
+- `QuantumTheory.Transport.ConductivityTensor.component_eq_symmetricComponent_add_hallComponent` — The symmetric and Hall projections reconstruct each ordered conductivity component.
+- `QuantumTheory.Transport.ConductivityTensor.exists_nonzero_planar_hall_iff` — The determinant criterion decides whether the given symmetries admit nonzero planar Hall response.
+- `QuantumTheory.Transport.ConductivityTensor.symmetricComponent_reverse` — The symmetric conductivity tensor is even under Onsager reversal, including off-diagonal components.
+- `QuantumTheory.Transport.ConductivityTensor.symmetricComponent_self` — The diagonal simplification recovers the longitudinal component.
+- `QuantumTheory.ConservationLaw.heisenbergDerivation_mul` — The noncommutative Leibniz rule permits current decompositions while preserving operator order.
+- `QuantumTheory.LinearResponse.hamiltonian_eq_timeGenerator` — The unitary time generator recovers the physical Hamiltonian with its ℏ normalization.
+- `QuantumTheory.LinearResponse.heisenbergObservable_eq_self_of_commute_hamiltonian` — Commutation with the Hamiltonian gives conservation as an equality of observables.
+- `QuantumTheory.LinearResponse.ResponseChannel.fixed_causalResponse_eq` — A fixed observable has no contact contribution to its causal convolution.
+- `QuantumTheory.LinearResponse.ResponseChannel.finiteTimeAdiabaticResponse_fixed` — The finite observation window gives the retarded frequency transform for a fixed observable.
+- `QuantumTheory.LinearResponse.timeDependentPerturbedExpectationFunctional_one` — Self-adjoint perturbations preserve normalization of the expectation functional.
+
 - `QuantumTheory.Models.KronigPenney.BlochCondition.phase_form` — The complex Bloch phase identity fixes the normalization of the transfer discriminant.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_bondTransport` — The projected orbital flux fixes the outgoing sign at site zero.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.chargeBondSource_eq_bondTransport` — The charge source identifies the bond transport operator in the same orientation.

@@ -267,15 +267,6 @@ theorem hallComponent_reverse {M : Type*}
   simpa only [hallComponent, hreciprocal m i j, hreciprocal m j i] using
     hallComponent_swap (conductivity (reverse m)) i j
 
-/-- A diagonal (longitudinal) conductivity is even under Onsager reversal. -/
-theorem longitudinal_reverse {M : Type*}
-    (conductivity : M → ConductivityTensor ι) (reverse : M → M)
-    (hreciprocal : IsOnsagerReciprocal conductivity reverse)
-    (m : M) (i : ι) :
-    (conductivity m).longitudinal i =
-      (conductivity (reverse m)).longitudinal i := by
-  simpa only [longitudinal] using hreciprocal m i i
-
 end ConductivityTensor
 
 end
