@@ -65,7 +65,6 @@ theorem berryCurvature_z_eq_diracSlice (k : {k // k ≠ n.position}) (b : TwoBan
       (sy * (k.val .y - n.position .y)) := by
   intro hE
   have h := n.berryCurvature_eq k b .z
-  dsimp only at h
   rw [h, MassiveDirac.berryCurvature, ← n.energy_eq_diracSlice v sx sy k.val hx hy,
     if_neg hE, chirality, sign_mul_abs, coefficients, hx, hy]
   ring
