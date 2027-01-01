@@ -114,6 +114,33 @@ theorem externalSubsetSeries_eq_zero_of_odd
   have hne : S ≠ ∅ := fun h => hodd (by simpa [h])
   simp [externalSubsetMomentSeries, externalSubsetConnectedDiagramSeries, hne, hodd]
 
+open Classical in
+/-- At fixed external partition, the signed product of connected series counts exactly the
+vacuum-free diagrams inducing that partition. Odd blocks contribute zero on both sides. -/
+theorem coeff_signedPartitionProduct_eq_sum_fixedExternalPartitionDysonFiber {n : ℕ}
+    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : Fin (2 * E) → Common.LadderLabel Mode)
+    (times : Fin (2 * E) → ℝ)
+    (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
+    PowerSeries.coeff n (PowerSeries.C (Finpartition.koszulSign ℂ π) *
+        Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π) =
+      ∑ d : VacuumFreeFixedWickDiagram Mode r E n labels,
+        if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
+          d.1.1.dysonAmplitude ε β g times else 0 := by
+  classical
+  rw [PowerSeries.coeff_C_mul, Finpartition.partitionProduct, ← Finset.prod_coe_sort π.parts]
+  by_cases h : ∀ A : π.parts, Even A.1.card
+  · rw [sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries π h ε β hβ g labels times]
+    congr 2
+    apply Fintype.prod_congr
+    intro A
+    simp [externalSubsetConnectedDiagramSeries, π.ne_empty A.2, h A]
+  · obtain ⟨A, hA⟩ := not_forall.mp h
+    rw [fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock π A hA ε β g labels times,
+      Finset.prod_eq_zero (Finset.mem_univ A)
+        ((externalSubsetSeries_eq_zero_of_odd ε β g labels times A.1 hA).2), map_zero, mul_zero]
+
 /-- Reindex the vacuum-free expansion along an increasing enumeration of any even support,
 including the empty support. -/
 private theorem vacuumFreeSourceDysonSeries_eq_signedConnected {K : ℕ}
@@ -128,33 +155,56 @@ private theorem vacuumFreeSourceDysonSeries_eq_signedConnected {K : ℕ}
         (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
         (externalSubsetConnectedDiagramSeries ε β g labels times) S := by
   classical
-  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries (K := K) ε β hβ g]
+  let L := fun i => labels (e i).1
+  let T := fun i => times (e i).1
   unfold Finpartition.weightedPartitionSum
   rw [← Equiv.sum_comp (Finpartition.reindexUnivEquiv S e.toEquiv)]
-  refine Finset.sum_congr rfl fun π _ => ?_
-  let σ := Finpartition.reindexUnivEquiv S e.toEquiv π
-  let be := Finpartition.reindexUnivPartsEquiv S e.toEquiv π
-  rw [Finpartition.partitionProduct, ← Finset.prod_coe_sort σ.parts]
-  split_ifs with hEven
-  · rw [Finpartition.koszulSign_reindexUniv ℂ S e π hEven]
-    apply congrArg (_ * ·)
-    refine Fintype.prod_equiv be _ _ fun B => ?_
-    -- The two increasing enumerations compose on fields and times alike.
-    -- No invariance of an individual diagram under permutations is needed.
-    let b := Finset.evenOrderIso B.1 (hEven B)
-    have hc := Nat.two_mul_div_two_of_even (hEven B)
-    have hp := Finset.card_pos.mpr (π.nonempty_of_mem_parts B.2)
-    exact (externalSubsetSeries_eq_of_enumeration ε β g labels times
-      ((Finpartition.reindexUnivPartsEquiv_card S e.toEquiv π B).trans hc.symm)
-      (by omega) (fun i => (e (b i).1).1)
-      (fun _ _ h => e.strictMono (b.strictMono h))
-      (fun i => Finset.mem_map.mpr ⟨(b i).1, (b i).2, rfl⟩)).2.symm
-  · obtain ⟨B, hOdd⟩ := not_forall.mp hEven
-    have h : ¬ Even (be B).1.card := by
-      rw [Finpartition.reindexUnivPartsEquiv_card]
-      exact hOdd
-    exact (mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ (be B))
-      (externalSubsetSeries_eq_zero_of_odd ε β g labels times _ h).2)).symm
+  apply PowerSeries.ext
+  intro n
+  rw [map_sum]
+  calc
+    _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
+        ∑ d : VacuumFreeFixedWickDiagram Mode r K n L,
+          if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
+            d.1.1.dysonAmplitude ε β g T else 0 := by
+      rw [vacuumFreeSourceDysonSeries, PowerSeries.coeff_mk, vacuumFreeSourceDysonCoefficient,
+        Finset.sum_comm]
+      simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      exact Finset.sum_congr (by ext d; simp) (fun _ _ => rfl)
+    _ = _ := by
+      refine Finset.sum_congr rfl fun π _ => ?_
+      rw [← coeff_signedPartitionProduct_eq_sum_fixedExternalPartitionDysonFiber
+        (E := K) ε β hβ g L T π]
+      apply congrArg (PowerSeries.coeff n)
+      let σ := Finpartition.reindexUnivEquiv S e.toEquiv π
+      let be := Finpartition.reindexUnivPartsEquiv S e.toEquiv π
+      unfold Finpartition.partitionProduct
+      rw [← Finset.prod_coe_sort π.parts, ← Finset.prod_coe_sort σ.parts]
+      by_cases hEven : ∀ B : π.parts, Even B.1.card
+      · rw [Finpartition.koszulSign_reindexUniv ℂ S e π hEven]
+        apply congrArg (_ * ·)
+        refine Fintype.prod_equiv be _ _ fun B => ?_
+        -- The two increasing enumerations compose on fields and times alike.
+        -- No invariance of an individual diagram under permutations is needed.
+        let b := Finset.evenOrderIso B.1 (hEven B)
+        have hc := Nat.two_mul_div_two_of_even (hEven B)
+        have hp := Finset.card_pos.mpr (π.nonempty_of_mem_parts B.2)
+        conv_lhs =>
+          simp only [externalSubsetConnectedDiagramSeries, dite_eq_right (π.ne_empty B.2),
+            dite_eq_left (hEven B)]
+        exact (externalSubsetSeries_eq_of_enumeration ε β g labels times
+          ((Finpartition.reindexUnivPartsEquiv_card S e.toEquiv π B).trans hc.symm)
+          (by omega) (fun i => (e (b i).1).1)
+          (fun _ _ h => e.strictMono (b.strictMono h))
+          (fun i => Finset.mem_map.mpr ⟨(b i).1, (b i).2, rfl⟩)).2.symm
+      · obtain ⟨B, hOdd⟩ := not_forall.mp hEven
+        have h : ¬ Even (be B).1.card := by
+          rw [Finpartition.reindexUnivPartsEquiv_card]
+          exact hOdd
+        rw [Finset.prod_eq_zero (Finset.mem_univ B)
+            ((externalSubsetSeries_eq_zero_of_odd ε β g L T B.1 hOdd).2),
+          Finset.prod_eq_zero (Finset.mem_univ (be B))
+            ((externalSubsetSeries_eq_zero_of_odd ε β g labels times _ h).2), mul_zero, mul_zero]
 
 @[simp]
 theorem externalSubsetMomentSeries_empty

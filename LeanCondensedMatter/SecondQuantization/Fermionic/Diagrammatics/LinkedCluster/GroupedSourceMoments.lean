@@ -162,25 +162,9 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
   classical
   let : Nonempty (Fin (2 * E)) := ⟨⟨0, by omega⟩⟩
   let ρ := Finpartition.fibers group
-  let κ := externalSubsetConnectedDiagramSeries ε β g labels times
   let X := VacuumFreeFixedWickDiagram Mode r E n labels
   let πd (d : X) := d.1.1.vertexGraph.componentPartitionAlong Sum.inl
   let w (d : X) := d.1.1.dysonAmplitude ε β g times
-  have hf (π : Finpartition (Finset.univ : Finset (Fin (2 * E)))) :
-      PowerSeries.coeff n (PowerSeries.C (Finpartition.koszulSign ℂ π) *
-          Finpartition.partitionProduct κ π) =
-        ∑ d : X, if πd d = π then w d else 0 := by
-    rw [PowerSeries.coeff_C_mul, Finpartition.partitionProduct, ← Finset.prod_coe_sort π.parts]
-    by_cases h : ∀ A : π.parts, Even A.1.card
-    · rw [sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries π h ε β hβ g labels times]
-      congr 2
-      apply Fintype.prod_congr
-      intro A
-      simp [κ, externalSubsetConnectedDiagramSeries, π.ne_empty A.2, h A]
-    · obtain ⟨A, hA⟩ := not_forall.mp h
-      rw [fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock π A hA ε β g labels times,
-        Finset.prod_eq_zero (Finset.mem_univ A)
-          ((externalSubsetSeries_eq_zero_of_odd ε β g labels times A.1 hA).2), map_zero, mul_zero]
   rw [groupedSourceCumulant_eq_sum_connectedOver ε β g labels times ρ
     Finset.univ_nonempty.ne_empty heven hsep (fun _ => hβ), map_sum]
   calc
@@ -189,7 +173,9 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
       apply Finset.sum_congr rfl
       intro π _
       split_ifs with h
-      · simpa only [ite_eq_left h] using hf π
+      · simpa only [ite_eq_left h] using
+          (coeff_signedPartitionProduct_eq_sum_fixedExternalPartitionDysonFiber
+            (n := n) ε β hβ g labels times π)
       · simp
     _ = _ := by
       rw [Finset.sum_comm]
