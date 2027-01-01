@@ -241,8 +241,13 @@ theorem evaluation_mixedSupportLegEquiv_eq_mul
   have h := PairingOn.evaluation_eq_prod_of_closed_blocks ζ hζ p Q (split.trans e)
     (by
       intro b i
-      cases b <;> simp only [p, split, Equiv.trans_apply, Q,
-        PairingOn.ofSplit_partner_inl, PairingOn.ofSplit_partner_inr])
+      cases b
+      · have hlpos (j : δ false) : (split.trans e) ⟨false, j⟩ = e (.inl j) := rfl
+        rw [hlpos, hlpos, show p = PairingOn.ofSplit e left right from rfl,
+          PairingOn.ofSplit_partner_inl] <;> rfl
+      · have hrpos (j : δ true) : (split.trans e) ⟨true, j⟩ = e (.inr j) := rfl
+        rw [hrpos, hrpos, show p = PairingOn.ofSplit e left right from rfl,
+          PairingOn.ofSplit_partner_inr] <;> rfl)
     (by intro b; cases b; exact hl; exact hr) id Function.injective_id 0 kernel K
     (by
       rw [show (Finset.univ : Finset Bool).offDiag = {(false, true), (true, false)} by decide,
