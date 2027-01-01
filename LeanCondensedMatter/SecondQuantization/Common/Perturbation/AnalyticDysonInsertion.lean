@@ -336,7 +336,7 @@ private theorem continuous_orderedInteractionProduct (energy : Config → ℝ)
   continuous_list_prod l fun i _ =>
     ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
 
-open intervalIntegral (countAbove countAbove_ofFn)
+open intervalIntegral (countAbove countAbove_ofFn countAbove_drop)
 
 /-- Time-ordered signed interaction product on decreasing vertex times.
 Each pair specifies the interval before an insertion and its operator.
@@ -529,25 +529,6 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
       (continuousDiagonalEvolution_zero energy)
       (continuousDiagonalEvolution_add energy) (continuousInteractionPicture_add energy V)]
 
-private theorem countAbove_drop {n : ℕ} (c : ℝ) (σ : Fin n → ℝ) (ha : StrictAnti σ)
-    (k : ℕ) (hk : k ≤ intervalIntegral.orderedSimplexAboveCutCount c σ) :
-    countAbove c ((List.ofFn σ).drop k) = intervalIntegral.orderedSimplexAboveCutCount c σ - k := by
-  induction k generalizing n with
-  | zero => simp [countAbove_ofFn]
-  | succ k ih =>
-    cases n with
-    | zero => simp [intervalIntegral.orderedSimplexAboveCutCount] at hk
-    | succ n =>
-      have ht := (intervalIntegral.lt_orderedSimplexAboveCutCount_iff c σ ha 0).mp
-        (show 0 < intervalIntegral.orderedSimplexAboveCutCount c σ from lt_of_lt_of_le (Nat.succ_pos k) hk)
-      have he : intervalIntegral.orderedSimplexAboveCutCount c σ =
-          intervalIntegral.orderedSimplexAboveCutCount c (fun i : Fin n => σ i.succ) + 1 := by
-        unfold intervalIntegral.orderedSimplexAboveCutCount
-        rw [Fin.sum_univ_succ, ite_eq_left ht, add_comm]
-      rw [he] at hk ⊢
-      rw [Nat.succ_sub_succ_eq_sub, List.ofFn_succ]
-      exact ih _ (fun _ _ hij => ha (Fin.succ_lt_succ_iff.mpr hij)) (Nat.le_of_succ_le_succ hk)
-
 private theorem integral_of_orderedProduct (energy : Config → ℝ)
     (V : Module.End ℂ (AlgebraicFock Config)) (xs : List (ℝ × FiniteContinuousOperator Config))
     {b β : ℝ} (hb : 0 ≤ b) (hx : ∀ x ∈ xs, 0 ≤ x.1) (he : (xs.map Prod.fst).sum + b = β)
@@ -691,7 +672,6 @@ theorem orderedGibbsIntegral_eq_dysonInsertionTraceCoeff [Nonempty Config] {m n 
   rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ f hf]
   refine integral_of_orderedProduct energy V _ data.1 data.2.1 data.2.2.1 n _ (s := ∅) (by simp) ?_
   intro σ hσ _
-  change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) * f σ = _
   rw [h σ hσ, eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
   have hp := data.2.2.2 σ hσ.antitone
     (List.ofFn id) (List.pairwise_ofFn.mpr fun _ _ hij => hij.le)
@@ -717,23 +697,22 @@ theorem orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff [Nonempty Config]
       dysonInsertionTraceCoeff energy V
         [(β - t 0, finiteContinuousOperatorAlgEquiv A),
           (t 0 - t 1, finiteContinuousOperatorAlgEquiv B)] (t 1) n := by
-  rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ f hf]
-  apply orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 ht hβ
-  intro σ hσ _
-  let ext : Fin 2 → Module.End ℂ (AlgebraicFock Config) := fun e =>
-    if e = 0 then interactionPicture energy A (t 0) else interactionPicture energy B (t 1)
-  let vertex := fun i => -interactionPicture energy V (σ i)
-  change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) * f σ = _
-  rw [h σ hσ, eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
-  have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut t ht σ hσ ext vertex
-  change ContinuousLinearMap.finiteDimensionalOperatorTrace
-    (continuousDiagonalEvolution energy (-β) * finiteContinuousOperatorAlgEquiv
-      (((Combinatorics.stableEventOrder t σ).map (Sum.elim ext vertex)).prod)) = _
-  rw [hcut]
-  simp only [Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone ht σ),
-    map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
-    Function.comp_def, vertex, map_neg, continuousInteractionPicture, ext,
-    ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
+  let O := fun e : Fin 2 => if e = 0 then A else B
+  have ha : Antitone t := Fin.antitone_iff_succ_le.mpr fun i => by
+    rw [Subsingleton.elim i 0]
+    exact ht
+  have hb (e : Fin 2) : t e ∈ Set.Icc 0 β :=
+    ⟨h0.trans (ha (show e ≤ 1 by omega)), (ha (Fin.zero_le e)).trans hβ⟩
+  have he : (fun e => interactionPicture energy (O e) (t e)) =
+      fun e : Fin 2 => if e = 0 then interactionPicture energy A (t 0)
+        else interactionPicture energy B (t 1) := by
+    funext e
+    rcases (show e = 0 ∨ e = 1 by omega) with rfl | rfl <;> simp [O]
+  refine orderedGibbsIntegral_eq_dysonInsertionTraceCoeff energy V t O
+    (h0.trans (ht.trans hβ)) ha hb f hf ?_
+  intro σ hσ
+  rw [he]
+  exact h σ hσ
 
 end
 end SecondQuantization.Common

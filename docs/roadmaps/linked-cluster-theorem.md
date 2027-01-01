@@ -68,6 +68,12 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
 - **Stable order.** [`Combinatorics.stableEventOrder`](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean)
   sorts events from arbitrary finite families indexed by `Fin m` and `Fin n` in decreasing time,
   using the flattened left-first slot rank at a tie.
+  `orderedGibbsIntegral_eq_dysonInsertionTraceCoeff` connects this order to the
+  thermal coefficient for any weakly decreasing external list in `[0, β]`.
+  The integrand must agree with the free Gibbs expectation of the signed
+  interaction product on the strict chamber. Multiplying by the free partition
+  function restores the unnormalized coefficient. No exchange signs for
+  permuting charged external fields are inferred.
   For two insertions, [`intervalIntegral.stableEventOrder_two_eq_cut`](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/EventCut.lean)
   splits strictly decreasing interaction times at `d ≥ c`. Insertions precede
   tied interactions and keep their slot order at `d = c`.
