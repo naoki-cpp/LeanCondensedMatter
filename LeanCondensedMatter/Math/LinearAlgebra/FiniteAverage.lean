@@ -74,6 +74,24 @@ theorem finiteWeightedSum_bilinear_eq_mean_add_centered {E F G : Type*}
   simp only [dx, map_sub, finiteWeightedSum_const w hweight, x, y, sub_self, map_zero,
     sub_zero, add_sub_cancel]
 
+/-- Selection rule for a weighted sum. If a weight-preserving permutation intertwines
+two distinct scalars on the entries, cancellation forces the sum to vanish. -/
+theorem finiteWeightedSum_eq_zero_of_equiv [IsCancelMulZero R]
+    (σ : Ω ≃ Ω) (hw : ∀ ω, w (σ ω) = w ω) (x : Ω → R)
+    {a b : R} (hab : a ≠ b) (hx : ∀ ω, a * x (σ ω) = b * x ω) :
+    finiteWeightedSum w x = 0 := by
+  rw [finiteWeightedSum_apply]
+  by_contra h
+  apply hab
+  apply mul_right_cancel₀ h
+  calc
+    _ = a * ∑ ω, w (σ ω) • x (σ ω) := by
+      exact congrArg (a * ·) (Equiv.sum_comp σ (fun ω => w ω • x ω)).symm
+    _ = _ := by
+      simp only [Finset.mul_sum, hw, smul_eq_mul]
+      exact Finset.sum_congr rfl fun ω _ => by
+        rw [mul_left_comm a, hx, mul_left_comm b]
+
 end ScalarWeights
 
 /-- Evaluate an ordered fourth moment with diagonal pair moments. Of the three
