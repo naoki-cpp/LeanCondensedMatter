@@ -386,7 +386,7 @@ theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*
   let : IsEmpty (Fin (2 * 0)) := inferInstanceAs (IsEmpty (Fin 0))
   rw [vacuumFreeSourceDysonSeries_no_slots (m := 0) rfl (fun k => ε k - μ) β hβ g (labels p) times]
   simp [grandCanonicalExternalSubsetMomentSeries, Common.insertionChemicalPotentialFactor,
-    Finset.univ_eq_empty]
+    Finset.univ_eq_empty, externalSubsetMomentSeries_empty]
 
 /-- For every even subset, including the empty subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
