@@ -51,7 +51,7 @@ private theorem weight_limit (g : ℝ) (hg : g ≠ 0) :
     Tendsto (interbandWeight g) (𝓝[>] 0) (𝓝 1) := by
   have hd (t : ℝ) : g ^ 2 + t ^ 2 ≠ 0 := by positivity
   have hc : Continuous (fun t : ℝ => g ^ 2 / (g ^ 2 + t ^ 2)) :=
-    continuous_const.div (by fun_prop) hd
+    continuous_const.div (show Continuous (fun t : ℝ => g ^ 2 + t ^ 2) by fun_prop) hd
   have hl := hc.continuousWithinAt (s := Set.Ioi (0 : ℝ)) (x := 0)
   simp only [ContinuousWithinAt, zero_pow (by decide : 2 ≠ 0), add_zero, div_self (pow_ne_zero 2 hg)] at hl
   apply hl.congr'
@@ -72,8 +72,9 @@ private theorem pairedResponse (r h g t : ℝ) (c : ℂ) (hg : g ≠ 0) (ht : 0 
   have he : (-↑g + Complex.I * t) * (↑g + Complex.I * t) =
       -((g : ℂ) ^ 2 + (t : ℂ) ^ 2) := by
     ring_nf
-    simp [Complex.I_sq] <;> ring
-  simp only [interbandWeight, dif_neg ht.ne']
+    simp [Complex.I_sq]
+    ring
+  simp only [interbandWeight, dite_eq_right ht.ne']
   push_cast
   rw [div_add_div _ _ hm hp, he]
   field_simp
@@ -111,7 +112,7 @@ theorem cleanSpinHallResponse (m a q h r θ t : ℝ) [NeZero m] [NeZero a]
   rw [spectralResponse _ _ _ _ _ _ _ _ (fun _ _ => hn _)]
   simp only [Fintype.sum_unique, p, f, polarEnergy m a r θ ha hr,
     one_ne_zero, ↓reduceIte, sub_zero, one_mul]
-  push_cast
+  rw [Complex.ofReal_mul 2 (a * r), Complex.ofReal_ofNat]
   <;> rfl
 
 /-- On a singly occupied momentum, take z = i t with t > 0. The conversion
@@ -163,8 +164,11 @@ private theorem continuous_weight (a t : ℝ) :
     Continuous (fun r : ℝ => interbandWeight (2 * (a * r)) t) := by
   by_cases ht : t = 0
   · simp [interbandWeight, ht]
-  simp only [interbandWeight, dif_neg ht]
-  exact Continuous.div (by fun_prop) (by fun_prop) (fun _ => by positivity)
+    exact continuous_const
+  simp only [interbandWeight, dite_eq_right ht]
+  have hc : Continuous (fun r : ℝ => (2 * (a * r)) ^ 2) := by fun_prop
+  have hd (r : ℝ) : (2 * (a * r)) ^ 2 + t ^ 2 ≠ 0 := by positivity
+  exact hc.div (hc.add continuous_const) hd
 
 /-- Taking the clean dc limit after the physical momentum integral gives the
 same universal value. The radial weight in cleanSpinHallResponse is independent
@@ -196,7 +200,7 @@ theorem tendsto_cleanSpinHallConductivity (m a ε e h : ℝ) [NeZero m] [NeZero 
     apply MeasureTheory.ae_of_all
     intro r _
     have hw : ‖interbandWeight (2 * (a * r)) t‖ ≤ 1 := by
-      simp only [interbandWeight, dif_neg ht'.ne', Real.norm_eq_abs]
+      simp only [interbandWeight, dite_eq_right ht'.ne', Real.norm_eq_abs]
       rw [abs_of_nonneg (by positivity)]
       exact div_le_one_of_le₀ (le_add_of_nonneg_right (sq_nonneg t)) (by positivity)
     rw [norm_mul]
