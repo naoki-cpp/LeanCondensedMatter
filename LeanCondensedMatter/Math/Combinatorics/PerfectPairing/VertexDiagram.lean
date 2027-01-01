@@ -101,16 +101,11 @@ theorem Data.even_card_toLeft {X Y Labels : Type*} {L : Labels → X ⊕ Y → T
     Even B.toLeft.card := by
   classical
   letI : Fintype (↥(↑B : Set (X ⊕ Y))) := inferInstanceAs (Fintype ↥B)
-  have h := d.even_sum_card (↑B) closed
-  let e := Equiv.subtypeSum (p := fun v : X ⊕ Y => v ∈ B)
-  change Even (∑ v : ↥B, Fintype.card (L d.1 v.1)) at h
-  rw [← Equiv.sum_comp e.symm, Fintype.sum_sum_type] at h
-  change Even ((∑ x : {x : X // Sum.inl x ∈ B}, Fintype.card (L d.1 (.inl x.1))) +
-    ∑ y : {y : Y // Sum.inr y ∈ B}, Fintype.card (L d.1 (.inr y.1))) at h
-  have hl := (Nat.even_add.mp h).mpr (Finset.even_sum fun y _ => right y.1)
-  let f : {x : X // Sum.inl x ∈ B} ≃ ↥B.toLeft :=
-    (Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft.symm
-  simpa [left, Fintype.card_congr f] using hl
+  have h : Even (∑ v ∈ B, Fintype.card (L d.1 v)) := by
+    rw [← Finset.sum_attach]
+    exact d.even_sum_card (↑B) closed
+  rw [Finset.sum_sum_eq_sum_toLeft_add_sum_toRight, Nat.even_add] at h
+  simpa [left] using h.mpr (Finset.even_sum fun y _ => right y)
 
 /-- Connected labelled diagrams form a finite type for any finite local leg family. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
