@@ -156,4 +156,21 @@ theorem mu_pi_apply {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
       exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
   exact (congrArg (fun g : IncidenceAlgebra R (∀ i, β i) => g x y) hf).symm
 
+/-- Möbius inversion of lower sums along a right adjoint recovers the weight
+of each fiber of the left adjoint. Only the source needs to be finite. -/
+theorem moebius_inversion_of_galoisConnection {R α β : Type*} [Ring R]
+    [Preorder α] [Fintype α] [LocallyFiniteOrderBot α]
+    [PartialOrder β] [OrderBot β] [LocallyFiniteOrder β] [DecidableEq β]
+    {l : α → β} {u : β → α} (adj : GaloisConnection l u)
+    (w : α → R) (g : β → R) (h : ∀ y, (∑ x ∈ Iic (u y), w x) = g y) (b : β) :
+    (∑ x ∈ univ.filter (fun x => l x = b), w x) =
+      ∑ y ∈ Iic b, mu R y b * g y := by
+  classical
+  refine moebius_inversion_bot (fun y => ∑ x ∈ univ.filter (fun x => l x = y), w x) g ?_ b
+  intro y
+  rw [← h y, sum_fiberwise_eq_sum_filter]
+  congr 1
+  ext x
+  simp [adj x y]
+
 end IncidenceAlgebra

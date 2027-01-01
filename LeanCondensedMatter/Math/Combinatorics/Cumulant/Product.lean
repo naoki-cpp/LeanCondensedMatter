@@ -35,20 +35,12 @@ theorem cumulantFromMoment_eq_sum_connectedOver
   classical
   let iso := ρ.coarseningsOrderIsoBlockPartitions
   let push (π : Finpartition S) := iso ⟨π ⊔ ρ, le_sup_right⟩
-  let f (q : Finpartition ρ.parts) := ∑ π ∈ Finset.univ.filter (fun π => push π = q), w π
-  have hpush (π : Finpartition S) (q : Finpartition ρ.parts) :
-      push π ≤ q ↔ π ≤ (iso.symm q).val := by
+  have adj : GaloisConnection push (fun q => (iso.symm q).val) := by
+    intro π q
+    change iso ⟨π ⊔ ρ, le_sup_right⟩ ≤ q ↔ _
     rw [← iso.le_symm_apply]
     change π ⊔ ρ ≤ (iso.symm q).val ↔ _
     exact ⟨le_sup_left.trans, fun h => sup_le h (iso.symm q).property⟩
-  have hg (q : Finpartition ρ.parts) :
-      partitionProduct m q = ∑ r ∈ Finset.Iic q, f r := by
-    rw [← hfactor q]
-    change _ = ∑ r ∈ Finset.Iic q, ∑ π ∈ Finset.univ.filter (fun π => push π = r), w π
-    rw [Finset.sum_fiberwise_eq_sum_filter]
-    congr 1
-    ext π
-    simp [hpush, iso]
   have htop (π : Finpartition S) : push π = ⊤ ↔ π ⊔ ρ = ⊤ := by
     have ht : iso ⟨⊤, le_top⟩ = ⊤ := by
       apply top_le_iff.mp
@@ -58,10 +50,9 @@ theorem cumulantFromMoment_eq_sum_connectedOver
     rw [← ht, show push π = iso ⟨π ⊔ ρ, le_sup_right⟩ from rfl,
       iso.injective.eq_iff, Subtype.ext_iff]
   have hρ : ρ.parts ≠ ∅ := fun h => hS (ρ.parts_eq_empty_iff.mp h)
-  have hinv := moebius_inversion_bot f (partitionProduct m) hg (⊤ : Finpartition ρ.parts)
+  have hinv := moebius_inversion_of_galoisConnection adj w (partitionProduct m) hfactor ⊤
   rw [Finset.Iic_top] at hinv
   rw [cumulantFromMoment, ite_eq_right hρ, weightedPartitionSum, ← hinv]
-  change (∑ π ∈ Finset.univ.filter (fun π => push π = ⊤), w π) = _
   rw [Finset.sum_filter]
   exact Finset.sum_congr rfl fun π _ => by simp only [htop]
 
