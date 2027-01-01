@@ -1291,7 +1291,10 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
     (by
       have hc := (continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E q.2 q.1 hbar P
         hq.2.ne' hq.1.le P.property).matrix_elem i j
-      exact hc.comp (continuous_polarPoint2D continuous_fst continuous_snd))
+      change Continuous (fun z : ℝ × ℝ => finiteCutoffContinuumBornDysonGreenMatrix s v m
+        (z.1 * Real.cos z.2) (z.1 * Real.sin z.2) E q.2 q.1 hbar P i j)
+      simpa only [Function.comp_def, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one] using
+        hc.comp (continuous_polarPoint2D continuous_fst continuous_snd))
     hint henv
   apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left hf (Real.sqrt_nonneg _))
   apply lt_of_eq_of_lt _ heps
