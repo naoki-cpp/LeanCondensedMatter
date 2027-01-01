@@ -105,7 +105,7 @@ theorem Data.even_card_toLeft {X Y Labels : Type*} {L : Labels → X ⊕ Y → T
     rw [← Finset.sum_attach]
     exact d.even_sum_card (↑B) closed
   rw [Finset.sum_sum_eq_sum_toLeft_add_sum_toRight, Nat.even_add] at h
-  simpa [left] using h.mpr (Finset.even_sum fun y _ => right y)
+  simpa [left] using h.mpr (Finset.even_sum _ fun y _ => right y)
 
 /-- Connected labelled diagrams form a finite type for any finite local leg family. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :

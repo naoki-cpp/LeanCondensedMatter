@@ -29,7 +29,7 @@ theorem externalSector_card_even :
     Even B.1.toLeft.card :=
   d.even_card_toLeft B.1 (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
     (fun _ => Fintype.card_fin 1)
-    (fun _ => by change Even (Fintype.card (Fin (2 * r))); simp)
+    (fun _ => by simp only [Fintype.card_fin]; exact even_two_mul r)
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
