@@ -204,6 +204,18 @@ private theorem crossed_weighted_green_pair_mass (d : GaussianCrossedDiagram)
   exact crossed_pair_mass_bound d (G q) hR hA hB
     ((le_max_left BR BA).trans (le_max_right 0 _)) ((le_max_right BR BA).trans (le_max_right 0 _))
 
+private theorem tendsto_disk_of_polar {Q : Type*} {l : Filter Q}
+    {f : Q → (Fin 2 → ℝ) → ℂ} {R : ℝ} (hR : 0 ≤ R)
+    (hf : ∀ᶠ q in l, Continuous (f q))
+    (h : Tendsto (fun q => ∫ ρ in (0 : ℝ)..R, ∫ θ in (0 : ℝ)..2 * Real.pi,
+      (ρ : ℂ) * f q (polarPoint2D ρ θ)) l (nhds 0)) :
+    Tendsto (fun q => ∫ x in momentumDisk R, f q x) l (nhds 0) := by
+  refine h.congr' (hf.mono ?_)
+  intro q hc
+  have _hr := intervalIntegrable_polar_radius hc R
+  have _ha := intervalIntegrable_polar_angle hc
+  exact (integral_momentumDisk_eq_polar R hR (f q) hc).symm
+
 /-- At fixed metallic momentum cutoff, replacing the mixed source orientation by the same AR
 orientation in either diagonal-dressed crossed trace gives a vanishing all-space difference
 in the ordered limit.
@@ -292,20 +304,16 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
       crossed_eventually_pos.mono fun q hq =>
         (hK q hq.2 hq.1.le).continuousOn.integrableOn_compact (hD n)
     refine ⟨hi, ?_⟩
-    apply (tendsto_integral_weightedCrossedOrientationError d v m E ℏ P n
-      (Nat.cast_nonneg _) hmetal hcut).congr'
-    refine crossed_eventually_pos.mono ?_
-    intro q hq
-    have hc := hK q hq.2 hq.1.le
-    have _hf := continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property
-    have _hi := intervalIntegrable_polar_radius _hf (n : ℝ)
-    have eq : weightedCrossedOrientationError d v m E q.2 q.1 ℏ P = K q :=
-      funext (eqK q hq.1.le)
-    change (∫ ρ in (0 : ℝ)..(n : ℝ), ∫ θ in (0 : ℝ)..2 * Real.pi,
-      (ρ : ℂ) * weightedCrossedOrientationError d v m E q.2 q.1 ℏ P (polarPoint2D ρ θ)) =
-        ∫ x in D n, K q x
+    let F (q : ℝ × ℝ) := weightedCrossedOrientationError d v m E q.2 q.1 ℏ P
+    have hc : ∀ᶠ q in l.curry l, Continuous (F q) :=
+      crossed_eventually_pos.mono fun q hq =>
+        continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property
+    refine (tendsto_disk_of_polar (Nat.cast_nonneg n) hc
+      (tendsto_integral_weightedCrossedOrientationError d v m E ℏ P n
+        (Nat.cast_nonneg _) hmetal hcut)).congr' ?_
+    filter_upwards [crossed_eventually_pos] with q hq
+    have eq : F q = K q := funext (eqK q hq.1.le)
     rw [eq]
-    exact (integral_momentumDisk_eq_polar n (Nat.cast_nonneg _) (K q) hc).symm
   · intro δ hδ
     obtain ⟨R, hR⟩ := eventually_small_exterior_weightedFourier_current_ordered v m E ℏ P 0
       hh hmetal hcut (δ / 2) (half_pos hδ)
@@ -390,12 +398,10 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
       crossed_eventually_pos.mono fun q hq =>
         (hK q hq.2 hq.1.le).continuousOn.integrableOn_compact (hD n)
     refine ⟨hi, ?_⟩
-    apply (tendsto_integral_weightedCrossedDressingError d side v m E ℏ P n (Nat.cast_nonneg _) hmetal hcut).congr'
-    refine crossed_eventually_pos.mono ?_
-    intro q hq
-    have hc := hK q hq.2 hq.1.le
-    have _hi := intervalIntegrable_polar_radius hc (n : ℝ)
-    exact (integral_momentumDisk_eq_polar n (Nat.cast_nonneg _) (K q) hc).symm
+    exact tendsto_disk_of_polar (f := K) (Nat.cast_nonneg n)
+      (crossed_eventually_pos.mono fun q hq => hK q hq.2 hq.1.le)
+      (tendsto_integral_weightedCrossedDressingError d side v m E ℏ P n
+        (Nat.cast_nonneg _) hmetal hcut)
   · intro ε hε
     let c := ε / (16 * (M + 1))
     have hc : 0 < c := by dsimp [c]; positivity
