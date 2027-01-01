@@ -40,7 +40,6 @@ homomorphic normalization rules:
 - `orderedSimplexIntegral_zero`
 - `orderedSimplexIntegral_zero_fun`
 - `boundedEvolution_zero`
-- `resolventApproximationEvolution_zero`
 - `stoneEvolution_zero`
 - `Fredholm.diagonalDet_fintype`
 
