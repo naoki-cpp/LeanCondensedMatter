@@ -137,7 +137,6 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
       (𝓝 (((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * ∫ r in (0 : ℝ)..R,
         radialTrace d r (G .retarded r) (G .advanced r) (J r 0) (J r 1))) := by
   intro hv
-  have hh := NeZero.ne ℏ
   letI : NeZero v := ⟨hv⟩
   intro p G J
   let l := 𝓝[>] (0 : ℝ)
@@ -153,7 +152,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     apply continuous_iff_continuousAt.mpr
     intro r
     exact ((bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P (|r| + 1)
-      hh hmetal hcut).2 s).continuousAt
+      hmetal hcut).2 s).continuousAt
       (Icc_mem_nhds (by linarith [neg_abs_le r]) (by linarith [le_abs_self r]))
   have hJ (i : Fin 2) : Continuous fun r => J r i := by
     simpa only [J, div_mul_eq_mul_div] using continuous_shell_current m E (v * p) (p / ℏ) ((abs_nonneg m).trans_lt hmetal) i
@@ -184,7 +183,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
       exact (h.comp hx).const_smul (q.1 : ℂ)
     exact continuous_id.prodMk ((hg _).prodMk ((hg _).prodMk ((hj 0).prodMk (hj 1))))
   have hc : ∀ᶠ q in l.curry l, Continuous (U q) := hpos.mono hcont
-  obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hh hmetal hcut).1
+  obtain ⟨B, hB⟩ := (bounded_finiteCutoffBornDysonRadialGreen_ordered v m E ℏ P R hmetal hcut).1
   have hcurrent (i : Fin 2) : ∃ C : ℝ, ∀ᶠ q in l.curry l, ∀ r, ‖j q i r‖ ≤ C := by
     obtain ⟨C, hC⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
       v m E ℏ P i hmetal hcut
@@ -225,8 +224,8 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
         (hy r).trans ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))⟩
     · refine Eventually.of_forall fun r => ?_
       have hg (s : SpectralSide) := tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
-        s v m E ℏ P r hh hmetal hcut
-      have hj (i : Fin 2) := tendsto_weightedRadialCurrent_ordered v m E ℏ P r i hh hmetal hcut
+        s v m E ℏ P r hmetal hcut
+      have hj (i : Fin 2) := tendsto_weightedRadialCurrent_ordered v m E ℏ P r i hmetal hcut
       exact (hT.tendsto (V r)).comp (tendsto_const_nhds.prodMk_nhds
         ((hg .retarded).prodMk_nhds ((hg .advanced).prodMk_nhds ((hj 0).prodMk_nhds (hj 1)))))
   have hreg (i : Ioi (0 : ℝ) × Ioi (0 : ℝ)) :

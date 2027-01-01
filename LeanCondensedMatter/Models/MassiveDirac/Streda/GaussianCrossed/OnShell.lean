@@ -72,18 +72,17 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
 /-- Both Cartesian source currents at fixed signed radius, including their first and
 second angular harmonics. The two limits are ordered at fixed metallic cutoff. -/
 theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r : ℝ) (i : Fin 2)
-    (hh : ℏ ≠ 0) (hmetal : |m| < E)
+    [NeZero ℏ] (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let p := metallicFermiRadius v m E hv hmetal.le
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock (_hbar_ne := ⟨hh⟩)
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock
         i v m E q.2 q.1 ℏ P r) (l.curry l)
       (𝓝 (onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal) i)) := by
   intro hv
   letI : NeZero v := ⟨hv⟩
-  letI : NeZero ℏ := ⟨hh⟩
   intro p l
   let b := v * p
   let s := p * r / ℏ

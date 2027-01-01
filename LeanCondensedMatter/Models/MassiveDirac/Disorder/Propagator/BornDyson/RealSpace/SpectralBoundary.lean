@@ -392,15 +392,14 @@ def finiteCutoffBornDysonRadialGreenCleanBoundary
 causal sides, with external broadening removed before disorder. Neither cutoff removal
 nor an exchange of the radial derivative with a limit is assumed. -/
 theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
-    (side : SpectralSide) (v m E hbar : ℝ) (P : ℝ≥0) (r : ℝ) (hh : hbar ≠ 0)
+    (side : SpectralSide) (v m E hbar : ℝ) (P : ℝ≥0) (r : ℝ) [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩)
+    Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
       side v m E q.2 q.1 hbar P r) (l.curry l)
-      (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) side v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩ r)) := by
+      (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩ r)) := by
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
-  letI : NeZero hbar := ⟨hh⟩
   intro l
   let moment := finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2) ⟨radialShell_metallic hmetal, hcut⟩
   let M₀ := moment _ (radialShellZeroth_regular v hbar r hv (radialShell_metallic hmetal))
@@ -460,7 +459,7 @@ theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l
   have h := tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
-    side v m E hbar P r (NeZero.ne hbar) hmetal hcut
+    side v m E hbar P r hmetal hcut
   apply ((h.const_mul (InternalSpace.inPlaneSpinRotation θ)).mul_const
     (InternalSpace.inPlaneSpinRotation (-θ))).congr
   intro q
@@ -741,19 +740,18 @@ private theorem continuous_radial_test_data (hbar : ℝ) (hh : hbar ≠ 0) :
     exact h
 
 private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar : ℝ) (P : ℝ≥0) (R : ℝ)
-    (hh : hbar ≠ 0)
+    [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    let G (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator (_hbar_ne := ⟨hh⟩)
+    let G (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
       .retarded v m E q.2 q.1 hbar P
-    have _hd := eventually_differentiable_radial_generator (_hbar_ne := ⟨hh⟩) v m E hbar P P.property
+    have _hd := eventually_differentiable_radial_generator v m E hbar P P.property
     ∃ L₀ L₁ : ℝ → ℂ, Continuous L₀ ∧ Continuous L₁ ∧
       TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧
       TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R) := by
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
-  letI : NeZero hbar := ⟨hh⟩
   intro l G hreg
-  obtain ⟨d₀, d₁, hF₀, hF₁, hd₀, hd₁, h₀, h₁⟩ := continuous_radial_test_data hbar hh
+  obtain ⟨d₀, d₁, hF₀, hF₁, hd₀, hd₁, h₀, h₁⟩ := continuous_radial_test_data hbar (NeZero.ne hbar)
   have _hreg := eventually_retarded_denominator_ne_zero v m E hbar P P.property
   have _hi₀ := eventually_integrable_retarded_family v m E hbar P P.property _ hF₀
   have _hi₁ := eventually_integrable_retarded_family v m E hbar P P.property _ hF₁
@@ -801,18 +799,17 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar : ℝ) (
 matrices stay bounded in the ordered clean limit. Their clean boundary is
 continuous on this interval. Neither assertion is an all-space estimate. -/
 theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
-    (v m E hbar : ℝ) (P : ℝ≥0) (R : ℝ) (hh : hbar ≠ 0)
+    (v m E hbar : ℝ) (P : ℝ≥0) (R : ℝ) [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, r ∈ Set.Icc (-R) R →
-      ‖finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩) s v m E q.2 q.1 hbar P r‖ ≤ C) ∧
-    ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) s v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩) (Set.Icc (-R) R) := by
+      ‖finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix s v m E q.2 q.1 hbar P r‖ ≤ C) ∧
+    ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary s v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩) (Set.Icc (-R) R) := by
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
-  letI : NeZero hbar := ⟨hh⟩
   intro l
   have _hd := eventually_differentiable_radial_generator v m E hbar P P.property
   obtain ⟨L₀, L₁, hL₀, hL₁, hU₀, hU₁⟩ := exists_uniform_retarded_generator_and_deriv
-    v m E hbar P R hh hmetal hcut
+    v m E hbar P R hmetal hcut
   let G (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
     s v m E q.2 q.1 hbar P
   have hdreg : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, DifferentiableAt ℝ (G s q) r :=
