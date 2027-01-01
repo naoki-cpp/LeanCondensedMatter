@@ -305,6 +305,14 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Math.Analysis.DiskGrid",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/DiskGrid.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.PolarPoint"
+      ],
+      "externalImportCount": 9
+    },
+    {
       "name": "LeanCondensedMatter.Math.Analysis.Dyson.EvolutionProperties",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Dyson/EvolutionProperties.lean",
       "imports": [
@@ -374,9 +382,9 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/DiskGrid.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core"
+        "LeanCondensedMatter.Math.Analysis.DiskGrid"
       ],
-      "externalImportCount": 7
+      "externalImportCount": 1
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
@@ -423,7 +431,8 @@
       "name": "LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/Fourier/PolarRadialKernels/Core.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics"
+        "LeanCondensedMatter.Math.Analysis.Fourier.AngularHarmonics",
+        "LeanCondensedMatter.Math.Analysis.PolarPoint"
       ],
       "externalImportCount": 5
     },
@@ -739,13 +748,13 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
-      "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinarySlotShuffle.lean",
+      "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinaryShuffle.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary"
       ],
       "externalImportCount": 2
     },
@@ -770,11 +779,11 @@
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
+        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Decomposition",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle"
       ],
       "externalImportCount": 1
     },
@@ -788,7 +797,7 @@
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex",
       "sourceFile": "LeanCondensedMatter/Math/Analysis/OrderedSimplex.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
+        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle",
@@ -801,6 +810,12 @@
       "sourceFile": "LeanCondensedMatter/Math/Analysis/PolarDisk.lean",
       "imports": [],
       "externalImportCount": 5
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Analysis.PolarPoint",
+      "sourceFile": "LeanCondensedMatter/Math/Analysis/PolarPoint.lean",
+      "imports": [],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticLog",
@@ -936,6 +951,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus",
         "LeanCondensedMatter.Math.Analysis.ConservationLaw",
+        "LeanCondensedMatter.Math.Analysis.DiskGrid",
         "LeanCondensedMatter.Math.Analysis.Dyson",
         "LeanCondensedMatter.Math.Analysis.Fourier",
         "LeanCondensedMatter.Math.Analysis.Inequalities",
@@ -944,6 +960,7 @@
         "LeanCondensedMatter.Math.Analysis.ODE",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex",
         "LeanCondensedMatter.Math.Analysis.PolarDisk",
+        "LeanCondensedMatter.Math.Analysis.PolarPoint",
         "LeanCondensedMatter.Math.Analysis.PowerSeries",
         "LeanCondensedMatter.Math.Analysis.SpecialFunctions"
       ],
@@ -1090,8 +1107,8 @@
         "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.Order.StableEvents",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Sign"
       ],
       "externalImportCount": 1
     },
@@ -1233,7 +1250,7 @@
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary"
       ],
       "externalImportCount": 0
     },
@@ -1433,49 +1450,38 @@
       "externalImportCount": 0
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilyOrderShuffle.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle"
-      ],
-      "externalImportCount": 5
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffle.lean",
+      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/Basic.lean",
       "imports": [],
       "externalImportCount": 12
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffleDecomposition.lean",
+      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/Binary.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic"
+      ],
+      "externalImportCount": 8
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Decomposition",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/Decomposition.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary"
       ],
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffleInversions.lean",
+      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilyOrderShuffle.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq",
-        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic"
       ],
-      "externalImportCount": 4
-    },
-    {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffleSign.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq",
-        "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions"
-      ],
-      "externalImportCount": 3
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
@@ -1483,32 +1489,43 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Order.Finite",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Inversions"
       ],
       "externalImportCount": 6
     },
     {
-      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle",
-      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/SlotShuffle.lean",
+      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Inversions",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/Inversions.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq",
+        "LeanCondensedMatter.Math.Combinatorics.FintypeProduct",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic"
       ],
-      "externalImportCount": 8
+      "externalImportCount": 4
+    },
+    {
+      "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Sign",
+      "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/Sign.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSumModEq",
+        "LeanCondensedMatter.Math.Combinatorics.Order.PermutationSign",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Inversions"
+      ],
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Decomposition",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleInversions",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
         "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Inversions",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Sign"
       ],
       "externalImportCount": 0
     },
@@ -1644,8 +1661,8 @@
       "sourceFile": "LeanCondensedMatter/Math/LinearAlgebra/ExteriorAlgebra/SourceMonomials.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle",
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Sign"
       ],
       "externalImportCount": 1
     },
@@ -2675,7 +2692,7 @@
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Conductivity/Hall/GaussianWhiteNoise.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.CurriedDominatedConvergence",
-        "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
+        "LeanCondensedMatter.Math.Analysis.DiskGrid",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedBenchmark",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.GaussianCrossedLimit",
         "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.NonCrossing",
@@ -3630,7 +3647,7 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.DisplacementGrid",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Streda/GaussianCrossed/DisplacementGrid.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
+        "LeanCondensedMatter.Math.Analysis.DiskGrid",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpaceIntegral",
         "LeanCondensedMatter.Transport.Analysis.MomentumGrid",
@@ -7383,7 +7400,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/VacuumCancellation.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle",
+        "LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle",
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral",
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.MixedTimePairing.Vacuum",
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.OrderedInsertions",
@@ -7911,7 +7928,7 @@
       "name": "LeanCondensedMatter.Transport.Analysis.CutoffPlancherel",
       "sourceFile": "LeanCondensedMatter/Transport/Analysis/CutoffPlancherel.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid",
+        "LeanCondensedMatter.Math.Analysis.DiskGrid",
         "LeanCondensedMatter.Math.Analysis.Fourier.Plancherel",
         "LeanCondensedMatter.Transport.Analysis.MomentumGrid"
       ],
