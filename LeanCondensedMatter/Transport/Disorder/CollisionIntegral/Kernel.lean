@@ -168,9 +168,13 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
   congr 1
   simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
-  rw [integral_finsetSum Finset.univ (fun ω _ =>
-    (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A).smul
-      (ensemble.law.weights ω : ℂ))]
+  have hw : ∀ ω ∈ (Finset.univ : Finset Ω),
+      Integrable (fun τ => (ensemble.law.weights ω : ℂ) •
+        ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)
+        (volume.restrict (Set.Ioi 0)) :=
+    fun ω _ => (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A).smul
+      (ensemble.law.weights ω : ℂ)
+  rw [integral_finsetSum Finset.univ hw]
   refine Finset.sum_congr rfl fun ω _ => ?_
   rw [integral_smul]
   congr 1
