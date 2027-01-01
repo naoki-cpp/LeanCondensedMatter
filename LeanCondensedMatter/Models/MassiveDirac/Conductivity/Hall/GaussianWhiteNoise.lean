@@ -103,7 +103,7 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] 
       have hE := (abs_nonneg m).trans_lt hmetal
       exact congrArg Complex.ofReal
         (nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e ℏ m E hh.ne' (by positivity))] at h
-  simpa only [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi]
+  simpa only [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal, sum_gaussianCrossedDiagram]
     using h
 
 
@@ -253,7 +253,7 @@ theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero �
   apply h.congr
   intro q
   dsimp only [T, J, G]
-  rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi]
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal, sum_gaussianCrossedDiagram]
   ring
 
 end
