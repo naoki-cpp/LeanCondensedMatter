@@ -219,9 +219,10 @@ theorem spinHallResponse_eq_inPlaneSpinResponse
       have he : D V * D A = D A * D V := by
         simpa only [D, Finsupp.blockDiagonalLinear_mul] using congrArg D hVA
       rw [he, sub_self, smul_zero]
-    have hh := congrArg (boundedOneBodyOperator (Site := SpinfulMode Grid)) h
-    rw [LieHom.map_lie, map_zero] at hh
-    exact hh
+    have h₁ : ⁅(charge : ℂ) • finiteRashbaMomentumVelocity params momentum source,
+        spinOneBodyLinear system.hbar (cartesianBasisVector (inPlanePauliAxis direction))⁆ = 0 := h
+    dsimp only [C, S, finiteRashbaMomentumSpinChargeChannel]
+    rw [← LieHom.map_lie, h₁, map_zero]
   have hv : heisenbergDerivation system.hbar (-C.source) S = 0 := by
     rw [heisenbergDerivation_apply, neg_lie, hcomm, neg_zero, smul_zero]
   let L := ResponseChannel.infiniteTimeAdiabaticResponseMeasuredLinearMap
