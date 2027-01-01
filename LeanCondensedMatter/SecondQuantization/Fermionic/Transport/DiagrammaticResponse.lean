@@ -301,26 +301,21 @@ theorem coeff_taylorSeries_peierlsThermalResponse_eq_sum_preconnected
           if (D.1.1.vertexGraph.map (Sum.map Common.pairedExternalOwner id)).Preconnected then
             D.1.1.dysonAmplitude (fun i => ε i - μ) β g (Common.pairedExternalTimes t 0)
           else 0
-    have _hpre : IntervalIntegrable (fun t => w t * preconnected t) MeasureTheory.volume 0 β := by
-      refine hc.congr ?_
-      intro t _
-      exact congrArg (fun z : ℂ => w t * z)
-        (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
-          (fun i => ε i - μ) β t 0 hβ.le g a c n)
+    have hpoint (t : ℝ) := congrArg (fun z : ℂ => w t * z)
+      (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
+        (fun i => ε i - μ) β t 0 hβ.le g a c n)
+    have _hpre : IntervalIntegrable (fun t => w t * preconnected t) MeasureTheory.volume 0 β :=
+      hc.congr (fun t _ => hpoint t)
     PowerSeries.coeff n (PowerSeries.taylorSeries
       (peierlsThermalResponse b geometry measured source K ε β μ q hbar hβ.ne' m g)) =
       (∫ t in (0 : ℝ)..β, w t * preconnected t) +
       PowerSeries.coeff n (normalizedWeightedSourceDysonSeries (E := 1) ε β μ g
         creationAnnihilationSourceLabels (fun _ => 0) (fun p => d p.1 p.2)) := by
-  intro J C a c d w hw hc preconnected hpre
+  intro J C a c d w hw hc preconnected hpoint hpre
   rw [(analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
       b geometry measured source K ε β μ q hbar hβ m g n).2]
   congr 1
-  apply intervalIntegral.integral_congr
-  intro t _
-  exact congrArg (fun z : ℂ => w t * z)
-    (coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
-      (fun i => ε i - μ) β t 0 hβ.le g a c n)
+  exact intervalIntegral.integral_congr (fun t _ => hpoint t)
 
 /-- The zero-coupling one-particle evaluation table for the same Peierls
 vertices, including the Fermi-occupation contact expectation. -/
@@ -361,22 +356,25 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   let w := fun t : ℝ => Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ))
   have hw : Continuous w := by dsimp [w]; fun_prop
   have hc := intervalIntegrable_weightedGroupedSourceCumulantSeries_pair ε β μ hβ.le g a c w hw 0
-  have hconst : IntervalIntegrable (fun t => w t *
+  let moment := fun t : ℝ => w t *
       PowerSeries.constantCoeff (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
           pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
-          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) MeasureTheory.volume 0 β := by
-    simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using hc
-  have hcorr : IntervalIntegrable (fun t => w t * connectedCorrelation
+          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))
+  let corr := fun t : ℝ => w t * connectedCorrelation
       (Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β)
-      (imaginaryTimeEvolve ε t (occupationDgamma a)) (imaginaryTimeEvolve ε 0 (occupationDgamma c)))
-      MeasureTheory.volume 0 β := by
+      (imaginaryTimeEvolve ε t (occupationDgamma a)) (imaginaryTimeEvolve ε 0 (occupationDgamma c))
+  have hpoint (t : ℝ) (ht : 0 ≤ t) : moment t = corr t := by
+    unfold moment corr
+    rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs ε β μ t 0 hβ.le g a c,
+      ite_eq_right (not_lt_of_ge ht)]
+    rfl
+  have hconst : IntervalIntegrable moment MeasureTheory.volume 0 β := by
+    simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using hc
+  have hcorr : IntervalIntegrable corr MeasureTheory.volume 0 β := by
     refine hconst.congr ?_
     intro t ht
     rw [Set.uIoc_of_le hβ.le] at ht
-    dsimp only
-    rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs ε β μ t 0 hβ.le g a c,
-      ite_eq_right (not_lt_of_ge ht.1.le)]
-    rfl
+    exact hpoint t ht.1.le
   have h := (analyticAt_and_coeff_taylorSeries_peierlsThermalResponse
     b geometry measured source K ε β μ q hbar hβ m g 0).2
   simp only [PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_taylorSeries] at h
@@ -384,27 +382,16 @@ theorem peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode
   rw [h]
   rw [constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ 0 g d,
     imaginaryTimeEvolve_zero, finiteGibbsExpectation_occupationDgamma]
-  have hb : (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
-      PowerSeries.constantCoeff (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
-          pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
-          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) =
-      (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
-        connectedCorrelation
-          (Common.finiteGibbsExpectation (fermionEnergy (fun k => ε k - μ)) β)
-          (imaginaryTimeEvolve ε t (occupationDgamma a)) (imaginaryTimeEvolve ε 0 (occupationDgamma c))) := by
+  have hb : (∫ t in (0 : ℝ)..β, moment t) = ∫ t in (0 : ℝ)..β, corr t := by
     apply intervalIntegral.integral_congr
     intro t ht
     rw [Set.uIcc_of_le hβ.le] at ht
-    dsimp only
-    rw [constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs ε β μ t 0 hβ.le g a c,
-      ite_eq_right (not_lt_of_ge ht.1)]
-    rfl
-  change (∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
-      PowerSeries.constantCoeff (weightedGroupedSourceCumulantSeries (E := 2) (fun m => ε m - μ) β g
-          pairedObservableExternalLabels (Common.pairedExternalTimes t 0) observablePairPartition
-          (fun p => a p.1.1 p.1.2 * c p.2.1 p.2.2))) +
+    exact hpoint t ht.1
+  change (∫ t in (0 : ℝ)..β, moment t) +
         (∑ i, d i i * (Common.thermalOccupation .fermion (fun j => ε j - μ) β i : ℂ)) = _
-  rw [hb, integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode
+  rw [hb]
+  unfold corr w
+  rw [integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode
     ε β μ ν (exp_bosonicMatsubaraEnergy_mul_beta β hβ.ne' m) a c]
   have hn : ν = 0 ↔ m = 0 := by simp [ν, div_eq_zero_iff, Real.pi_ne_zero, hβ.ne']
   rw [show (if ν = 0 then (β : ℂ) else 0) = (if m = 0 then (β : ℂ) else 0) by simp [hn]]
