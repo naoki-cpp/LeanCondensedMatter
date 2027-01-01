@@ -191,6 +191,11 @@ theorem PairingOn.vertexGraph_reachable_partner {Leg Vertex : Type*}
   · exact SimpleGraph.Adj.reachable
       ⟨h, pairing.val leg, rfl, by rw [pairing.property.1]⟩
 
+/-- Pairing a leg preserves the component of its incident vertex in any leg coordinates. -/
+theorem PairingOn.componentPart_partner {L V : Type*} [Fintype V] [DecidableEq V]
+    (P : PairingOn L) (f : L → V) {G : SimpleGraph V} (h : G = P.vertexGraph f) (p : L) :
+    G.componentPartition.part (f (P.val p)) = G.componentPartition.part (f p) :=
+  (G.componentPartition_part_eq_iff_reachable _ _).2 (h.symm ▸ P.vertexGraph_reachable_partner f p)
 
 /-- A split that separates a union of vertex components from its complement
 is respected by the pairs. No valence or finiteness condition is needed. -/

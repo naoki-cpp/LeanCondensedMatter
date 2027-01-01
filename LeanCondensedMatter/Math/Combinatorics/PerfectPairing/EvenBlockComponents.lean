@@ -30,10 +30,7 @@ variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)
 private theorem mem_component_iff_partner {L : Type*} {P : PairingOn L}
     {f : L → Fin (2 * E) ⊕ ↥S} (h : d.vertexGraph = P.vertexGraph f) (p : L) :
     f p ∈ B.1 ↔ f (P.val p) ∈ B.1 := by
-  have hp := P.vertexGraph_reachable_partner f p
-  rw [← h] at hp
-  simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2,
-    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2 hp.symm]
+  simp only [← d.vertexGraph.componentPartition.part_eq_iff_mem B.2, P.componentPart_partner f h p]
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
@@ -503,16 +500,14 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
         (a₁ := fun C => (F C).1.pairing) (a₂ := fun C => (G C).1.pairing) (Subtype.ext hp)) B
   · rintro ⟨d, hlayout⟩
     let e := ComponentAssembly.legEquiv (r := r) π heven σ S
-    have hreach : ∀ a b, d.vertexGraph.Reachable a b ↔
-        (ComponentAssembly.vertexEquiv π heven σ S a).1 =
-          (ComponentAssembly.vertexEquiv π heven σ S b).1 := by
-      simpa only [ComponentAssembly.vertexEquiv_fst, SimpleGraph.componentPartition,
-        Finpartition.fibers_eq_iff, SimpleGraph.ConnectedComponent.eq] using hlayout
     have hP (p) : (e (d.pairing.val p)).1 = (e p).1 := by
-      have hp := d.pairing.vertexGraph_reachable_partner (FiniteIndex.singletonBlockVertex (r := r)) p
-      rw [← d.vertexGraph_eq_ordered] at hp
-      simpa only [ComponentAssembly.vertexEquiv, e, ComponentAssembly.legEquiv,
-        FiniteIndex.singletonBlockFamilyVertexEquiv_vertex] using (hreach _ _).1 hp
+      let v := FiniteIndex.singletonBlockVertex (r := r) (S := S) (E := E)
+      have hp := d.vertexGraph.componentPartition.mem_part (Finset.mem_univ (v p))
+      rw [← d.pairing.componentPart_partner v d.vertexGraph_eq_ordered p, hlayout,
+        Finpartition.mem_fibers_part, ← ComponentAssembly.vertexEquiv_fst π heven σ,
+        ← ComponentAssembly.vertexEquiv_fst π heven σ] at hp
+      simpa only [v, ComponentAssembly.vertexEquiv, e, ComponentAssembly.legEquiv,
+        FiniteIndex.singletonBlockFamilyVertexEquiv_vertex] using hp
     let P := (PairingOn.sigmaFiberEquiv e).symm ⟨d.pairing, hP⟩
     let F (B : π.parts) :
         VertexDiagram.EvenBlocks r ExternalLabel InternalLabel (B.1.halfCard (heven B)) N

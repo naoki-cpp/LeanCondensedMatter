@@ -123,12 +123,9 @@ private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥S, Leg (d.1 v)) :
     p.1.1 ∈ B ↔ (d.2.val p).1.1 ∈ B := by
-  rw [← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB,
-    ← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB]
-  rw [d.vertexGraph.componentPartitionOn_part p.1,
-    d.vertexGraph.componentPartitionOn_part (d.2.val p).1,
-    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2
-      (d.2.vertexGraph_reachable_partner Sigma.fst p).symm]
+  simp only [← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB,
+    d.vertexGraph.componentPartitionOn_part, d.2.componentPart_partner Sigma.fst
+      (G := d.vertexGraph) rfl p]
 
 /-- Restrict a diagram to a component of its vertex graph, using the invariant
 subtype of intrinsic legs above the component vertices. -/
