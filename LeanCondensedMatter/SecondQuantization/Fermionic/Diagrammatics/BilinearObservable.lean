@@ -349,9 +349,16 @@ private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
             creationAnnihilationSourceLabels (fun _ => τ') (fun p => rightKernel p.1 p.2) := by
   classical
   symm
-  simp only [normalizedWeightedSourceDysonSeries_eq_vacuumFree ε β μ hβ,
-    insertionChemicalPotentialFactor_pairedObservable,
-    insertionChemicalPotentialFactor_creationAnnihilation, mul_one]
+  simp only [normalizedWeightedSourceDysonSeries_eq_vacuumFree ε β μ hβ]
+  conv_lhs =>
+    enter [1, 2, p]
+    rw [insertionChemicalPotentialFactor_pairedObservable μ τ τ' p, mul_one]
+  conv_lhs =>
+    enter [2, 1, 2, p]
+    rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ p, mul_one]
+  conv_lhs =>
+    enter [2, 2, 2, p]
+    rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ' p, mul_one]
   unfold weightedGroupedSourceCumulantSeries
   simp only [Fintype.sum_prod_type, vacuumFreeSourceDysonSeries_eq_connected_two]
   simp_rw [groupedPairedObservableMoment_eq_covariance (fun m => ε m - μ) β g τ τ']
