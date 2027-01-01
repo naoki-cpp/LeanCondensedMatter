@@ -36,6 +36,13 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumTheory.ConservationLaw.sum_map_localized_dipoleDerivative_origin_invariant_iff` — Vanishing measured total torque characterizes origin independence of the summed response even when individual layers depend on the origin.
+- `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal` — The diagonal ensemble formula rewrites expectations directly as weighted matrix elements in any Hilbert basis diagonalizing the state.
+- `QuantumTheory.DensityOperator.normalizePositive_op` — Simplification recovers real trace normalization from the complex scalar used to construct the state.
+- `QuantumTheory.DensityOperator.ofFiniteDimensional_op` — This simp rule removes the finite-dimensional state constructor when an operator expression needs the original map.
+- `QuantumTheory.DensityOperator.vonNeumannEntropy_toReal_eq_tsum` — Finite dimension supplies summability for the real spectral entropy formula without a separate convergence hypothesis.
+- `QuantumTheory.IsPureDensity.unitaryConjugate` — Unitary evolution preserves purity without requiring callers to choose a representing vector.
+
 - `QuantumMechanics.SingleParticle.Continuum.finiteDimensional_schrodinger_continuity` — Coordinate-line derivatives suffice for the pointwise continuity equation in every finite spatial dimension.
 - `QuantumTheory.Transport.ConductivityTensor.component_eq_symmetricComponent_add_hallComponent` — The symmetric and Hall projections reconstruct each ordered conductivity component.
 - `QuantumTheory.Transport.ConductivityTensor.exists_nonzero_planar_hall_iff` — The determinant criterion decides whether the given symmetries admit nonzero planar Hall response.

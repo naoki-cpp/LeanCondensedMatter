@@ -113,8 +113,7 @@ theorem continuumRealPotentialSchrodingerHamiltonian1D_isSelfAdjoint
     (A := continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential)
     (continuumSobolevDomain1D_dense 2)
     (continuumRealPotentialSchrodingerHamiltonian1D_isFormalAdjoint κ potential hpotential)).mpr
-  simpa only [continuumRealPotentialSchrodingerHamiltonian1D_domain] using
-    continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le κ potential hpotential hκ
+  exact continuumRealPotentialSchrodingerHamiltonian1D_adjoint_domain_le κ potential hpotential hκ
 
 end
 end Continuum
