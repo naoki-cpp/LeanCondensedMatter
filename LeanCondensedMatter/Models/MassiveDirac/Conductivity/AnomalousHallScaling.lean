@@ -43,7 +43,7 @@ theorem tendsto_zeroBroadening
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       ConductivityTensor.dimensionlessPair e p.hbar he
         (FiniteCutoffBornDyson.surfaceTensor e p.v p.m p.probeEnergy η.1 p.disorderStrength
-          p.hbar p.pMax (show 0 < η.1 from η.2).ne' p.disorder_pos.le p.cutoff_nonneg))
+          p.hbar p.pMax (show 0 < η.1 from η.2).ne' p.disorder_pos.le p.pMax.property))
       atBot (nhds (ConductivityTensor.dimensionlessPair e p.hbar he
         (FiniteCutoffBornDyson.surfaceBoundary e p.v p.m p.probeEnergy p.disorderStrength
           p.hbar p.pMax p.disorder_pos.ne'))) := by

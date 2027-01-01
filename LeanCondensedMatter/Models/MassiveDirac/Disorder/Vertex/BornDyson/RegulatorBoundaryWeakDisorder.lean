@@ -482,7 +482,7 @@ theorem finiteCutoffBornDyson_ordered_fourierData
     apply tendsto_ordered_of_boundaries (l := l) (b := Rb)
       (f := fun W η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0)
     · filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hrenW
-      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, P.property, (NeZero.ne hbar), hW, hmetal, hcut⟩
+      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, (NeZero.ne hbar), hW, hmetal, hcut⟩
       exact tendsto_pi_nhds.mp
         (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
           regime hrenW) 0

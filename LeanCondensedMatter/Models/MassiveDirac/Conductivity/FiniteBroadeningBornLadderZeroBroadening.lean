@@ -48,7 +48,7 @@ theorem tendsto_surfaceTensor_component (i j : Fin 2) (e : ℝ) (r : FixedCutoff
       r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax ≠ 0) :
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       (surfaceTensor e r.v r.m r.probeEnergy η.1 r.disorderStrength r.hbar r.pMax
-        (show 0 < η.1 from η.2).ne' r.disorder_pos.le r.cutoff_nonneg).component i j)
+        (show 0 < η.1 from η.2).ne' r.disorder_pos.le r.pMax.property).component i j)
       atBot
       (nhds ((surfaceBoundary e r.v r.m r.probeEnergy r.disorderStrength r.hbar r.pMax r.disorder_pos.ne').component
         i j)) := by
@@ -58,7 +58,7 @@ theorem tendsto_surfaceTensor_component (i j : Fin 2) (e : ℝ) (r : FixedCutoff
   have hxy := row.snd_nhds.const_mul c
   have iso (η : Set.Ioi (0 : ℝ)) := surfaceTensor_isPlanarIsotropic
     e r.v r.m r.probeEnergy η.1 r.disorderStrength r.hbar r.pMax
-    (show 0 < η.1 from η.2).ne' r.disorder_pos.le r.cutoff_nonneg
+    (show 0 < η.1 from η.2).ne' r.disorder_pos.le r.pMax.property
   fin_cases i <;> fin_cases j
   · exact hxx
   · exact hxy

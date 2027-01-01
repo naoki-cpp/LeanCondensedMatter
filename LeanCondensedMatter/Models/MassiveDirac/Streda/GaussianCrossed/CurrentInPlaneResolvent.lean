@@ -304,7 +304,7 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
       hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hd hr
     have hWp : 0 < W := hW
     have hWc : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hWp.ne'
-    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, pMax, hP, (NeZero.ne hbar), hWp, hmetal, hcut⟩
+    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, ⟨pMax, hP⟩, (NeZero.ne hbar), hWp, hmetal, hcut⟩
     have hrung : Tendsto (fun η => R η W) l (nhds (Rb W)) :=
       tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
         regime hr
