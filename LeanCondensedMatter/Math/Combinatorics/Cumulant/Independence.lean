@@ -55,14 +55,12 @@ theorem cumulantFromMoment_eq_zero_of_straddles {m : Finset α → R} {A B : Fin
     (hTB : ¬T ≤ B) : cumulantFromMoment m T = 0 := by
   classical
   have hu : T ⊓ A ⊔ T ⊓ B = T := by rw [← inf_sup_left, inf_eq_left.2 hT]
-  have hd : Disjoint (T ⊓ A) (T ⊓ B) := hind.1.mono inf_le_right inf_le_right
   have ha : T ⊓ A ≠ ⊥ := fun h => hTB (inf_eq_left.mp (by simpa [h] using hu))
   have hb : T ⊓ B ≠ ⊥ := fun h => hTA (inf_eq_left.mp (by simpa [h] using hu))
-  let σ := (indiscrete ha).extend hb hd hu
+  let σ := (indiscrete ha).extend hb (hind.1.mono inf_le_right inf_le_right) hu
   have hA : T ⊓ A ∈ σ.parts := Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
   have hB : T ⊓ B ∈ σ.parts := Finset.mem_insert_self _ _
-  have hT0 : T ≠ ∅ := fun h => hTA (h ▸ bot_le)
-  rw [← partitionProduct_top hT0 (cumulantFromMoment m)]
+  rw [← partitionProduct_top (S := T) (fun h => hTA (h ▸ bot_le)) (cumulantFromMoment m)]
   apply (partitionProduct_inf_eq_iff_cumulant_support σ).mp _ ⊤
   · intro h
     rw [top_le_iff.mp h] at hB
