@@ -255,16 +255,12 @@ theorem continuous_finiteCutoffContinuumBornDysonGreenMatrix
   have hi : Continuous (fun p => diracGreenReciprocal (D p)) := by
     simp only [diracGreenReciprocal_of_ne_zero (hn _)]
     exact hd.inv₀ hn
-  have hx : Continuous (fun p : Fin 2 → ℝ => ((v * p 0 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 0))
-  have hy : Continuous (fun p : Fin 2 → ℝ => ((v * p 1 : ℝ) : ℂ)) :=
-    Complex.continuous_ofReal.comp (continuous_const.mul (continuous_apply 1))
   apply continuous_matrix
   intro i j
-  simp only [finiteCutoffContinuumBornDysonGreenMatrix, massiveDiracGreenMatrix,
-    Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  exact hi.mul (((continuous_const.add (hx.mul continuous_const)).add
-    (hy.mul continuous_const)).add continuous_const)
+  simp only [finiteCutoffContinuumBornDysonGreenMatrix, massiveDiracGreenMatrix_eq_split,
+    hamiltonian_massless_eq_components, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  apply hi.mul
+  fun_prop
 
 end
 

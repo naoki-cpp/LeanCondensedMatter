@@ -1066,29 +1066,20 @@ def finiteCutoffBornDysonZeroMomentumNumerator (s : SpectralSide) (v m E η W hb
   finiteCutoffContinuumBornEffectiveEnergy s v m E η W hbar P • (1 : InternalSpace.PauliMatrix) +
     finiteCutoffContinuumBornEffectiveMass s v m E η W hbar P • InternalSpace.pauliZ
 
-/-- The momentum-dependent numerator is the massless Dirac Hamiltonian. -/
-private theorem massless_components (v x y : ℝ) :
-    hamiltonian v 0 x y =
-      ((v * x : ℝ) : ℂ) • InternalSpace.pauliX + ((v * y : ℝ) : ℂ) • InternalSpace.pauliY := by
-  simp [hamiltonian, InternalSpace.pauliCombination_eq_components, diracPauliCoefficients,
-    InternalSpace.pauliAxisComponent]
-
 private theorem greenMatrix_eq_split_numerator (s : SpectralSide) (v m E η W hbar P p θ : ℝ) [NeZero hbar]
     (_hd : finiteCutoffContinuumBornDysonDenominator s v m p 0 E η W hbar P ≠ 0) :
     finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ) (p * Real.sin θ) E η W hbar P =
       (finiteCutoffContinuumBornDysonDenominator s v m p 0 E η W hbar P)⁻¹ •
         (finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P +
           hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)) := by
-  rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
-  simp only [InternalSpace.polarPauliMatrix, finiteCutoffBornDysonZeroMomentumNumerator, massless_components,
-    bornDysonRadialCoefficients, diracGreenPauliCoefficients,
-    diracGreenReciprocal_of_ne_zero _hd, InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
-  module
+  unfold finiteCutoffContinuumBornDysonDenominator at _hd ⊢
+  simp only [finiteCutoffContinuumBornDysonGreenMatrix, massiveDiracGreenMatrix_eq_split,
+    massiveDiracDenominator_polar, diracGreenReciprocal_of_ne_zero _hd, finiteCutoffBornDysonZeroMomentumNumerator]
 
 /-- A Cartesian bound on any momentum set with bounded coordinates. -/
 theorem norm_massless_hamiltonian_le (v x y P : ℝ) (hx : |x| ≤ P) (hy : |y| ≤ P) :
     ‖hamiltonian v 0 x y‖ ≤ |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖) := by
-  rw [massless_components]
+  rw [hamiltonian_massless_eq_components]
   apply (norm_add_le _ _).trans
   simp only [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_mul, mul_add]
   gcongr
@@ -2035,7 +2026,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     phase z.2 θ * ((z.1.1 + hamiltonian v 0 (z.2 * Real.cos θ) (z.2 * Real.sin θ)) *
       z.1.2.1 * (z.1.2.2 + hamiltonian v 0 (z.2 * Real.cos θ) (z.2 * Real.sin θ))) i j
   have hg : Continuous (Function.uncurry g) := by
-    simp only [g, phase, massless_components, dotProduct, Fin.sum_univ_two,
+    simp only [g, phase, hamiltonian_massless_eq_components, dotProduct, Fin.sum_univ_two,
       polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
     fun_prop
   have _hint (z : (InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix) × ℝ) :
@@ -2045,7 +2036,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hf : Continuous f :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
   have hS (θ : ℝ) : S θ = S₀ + hamiltonian v 0 (p₀ * Real.cos θ) (p₀ * Real.sin θ) := by
-    simp only [S, S₀, InternalSpace.polarPauliMatrix, massless_components, Complex.ofReal_mul]
+    simp only [S, S₀, InternalSpace.polarPauliMatrix, hamiltonian_massless_eq_components, Complex.ofReal_mul]
     module
   have hi₀ : IntervalIntegrable (fun θ => phase p₀ θ *
       ((S₀ + hamiltonian v 0 (p₀ * Real.cos θ) (p₀ * Real.sin θ)) * V₀ *

@@ -53,6 +53,24 @@ def massiveDiracGreenMatrix (v px py : ℝ) (z M : ℂ) : PauliMatrix :=
     (z • (1 : PauliMatrix) + ((v * px : ℝ) : ℂ) • pauliX +
       ((v * py : ℝ) : ℂ) • pauliY + M • pauliZ)
 
+/-- The momentum-dependent numerator is the massless Dirac Hamiltonian. -/
+theorem hamiltonian_massless_eq_components (v x y : ℝ) :
+    hamiltonian v 0 x y =
+      ((v * x : ℝ) : ℂ) • InternalSpace.pauliX + ((v * y : ℝ) : ℂ) • InternalSpace.pauliY := by
+  simp [hamiltonian, InternalSpace.pauliCombination_eq_components, diracPauliCoefficients,
+    InternalSpace.pauliAxisComponent]
+
+open InternalSpace in
+/-- Split the Green numerator into a constant part and the massless Hamiltonian.
+The identity includes poles under the zero-extension convention. -/
+theorem massiveDiracGreenMatrix_eq_split (v x y : ℝ) (z M : ℂ) :
+    massiveDiracGreenMatrix v x y z M =
+      diracGreenReciprocal (massiveDiracDenominator v x y z M) •
+        (z • (1 : PauliMatrix) + M • pauliZ + hamiltonian v 0 x y) := by
+  rw [massiveDiracGreenMatrix, hamiltonian_massless_eq_components]
+  congr 1
+  ac_rfl
+
 theorem massiveDiracGreenMatrix_of_denominator_eq_zero (v px py : ℝ) (z M : ℂ)
     (hd : massiveDiracDenominator v px py z M = 0) :
     massiveDiracGreenMatrix v px py z M = 0 := by
@@ -71,9 +89,7 @@ theorem massiveDiracShift_mul_greenMatrix (v px py : ℝ) (z M : ℂ)
     push_cast
     ring
   have hn := ne_of_eq_of_ne heq hd
-  have hshift (a b c d : PauliMatrix) : a - b - c - d = a - (b + c + d) := by
-    simp only [sub_eq_add_neg, neg_add, add_assoc]
-  rw [hshift, massiveDiracGreenMatrix, diracGreenReciprocal_of_ne_zero hd, ← heq]
+  rw [← sub_add_eq_sub_sub, ← sub_add_eq_sub_sub, massiveDiracGreenMatrix, diracGreenReciprocal_of_ne_zero hd, ← heq]
   simpa only [add_assoc] using
     (pauliShiftMatrix_mul_closedInverse z ((v * px : ℝ) : ℂ) ((v * py : ℝ) : ℂ) M hn)
 
@@ -88,6 +104,11 @@ def diracGreenPauliCoefficients (v px py : ℝ) (z M factor : ℂ) :
     (diracGreenPauliCoefficients v px py z 0 factor).2 .z = 0 := by
   simp [diracGreenPauliCoefficients, InternalSpace.pauliAxisComponent]
 
+theorem massiveDiracDenominator_polar (v p θ : ℝ) (z M : ℂ) :
+    massiveDiracDenominator v (p * Real.cos θ) (p * Real.sin θ) z M =
+      massiveDiracDenominator v p 0 z M := by
+  simp [massiveDiracDenominator, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq]
+
 open InternalSpace in
 /-- Polar coefficients for arbitrary complex energy and mass, including the zero extension. -/
 theorem massiveDiracGreenMatrix_polar_operator (v p θ : ℝ) (z M : ℂ) :
@@ -95,14 +116,8 @@ theorem massiveDiracGreenMatrix_polar_operator (v p θ : ℝ) (z M : ℂ) :
       (massiveDiracGreenMatrix v (p * Real.cos θ) (p * Real.sin θ) z M) =
     let c := diracGreenPauliCoefficients v p 0 z M (diracGreenReciprocal (massiveDiracDenominator v p 0 z M))
     polarPauliOperator c.1 (c.2 .x) (c.2 .z) θ := by
-  have hradial :
-      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 = p ^ 2 + 0 ^ 2 := by
-    calc
-      (p * Real.cos θ) ^ 2 + (p * Real.sin θ) ^ 2 =
-          p ^ 2 * (Real.sin θ ^ 2 + Real.cos θ ^ 2) := by ring
-      _ = p ^ 2 + 0 ^ 2 := by rw [Real.sin_sq_add_cos_sq]; ring
   simpa only [diracGreenPauliCoefficients, pauliAxisComponent, massiveDiracGreenMatrix,
-    massiveDiracDenominator, hradial, smul_add, smul_smul] using
+    massiveDiracDenominator_polar, smul_add, smul_smul] using
     (toEuclideanCLM_eq_polarPauliOperator
       (diracGreenReciprocal (massiveDiracDenominator v p 0 z M)) z M v p θ)
 
