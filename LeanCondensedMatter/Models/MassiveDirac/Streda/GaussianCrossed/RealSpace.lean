@@ -948,7 +948,8 @@ private theorem crossedTrace_right_defect {R : Type*} [Neg R] (d : GaussianCross
 
 /-- Exact finite-cutoff comparison of the mixed ordered bubble with the published X/Ψ
 kernel. Both vertices here are scaled by the *same diagonal factor* to isolate orientation
-from dressing: `FourierVertex_smul` recovers the corresponding factors on bare blocks.
+from dressing. The theorem `finiteCutoffContinuumBornDysonFourierVertex_smul` recovers
+the corresponding factors on bare blocks.
 Only the second leg changes. Its defect is a **signed reflected transpose minus the
 original current**, inside the trace and, for Ψ, also inside its conjugate. Ado et al.,
 [Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4), use the same AR current and

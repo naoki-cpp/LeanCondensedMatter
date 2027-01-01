@@ -2,7 +2,17 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 set_option linter.style.header false
 
-/-! # Order of scalar response limits -/
+/-!
+# Order of scalar response limits
+
+For `F ω η`, the static limit takes `ω → 0` in the ordinary two-sided neighborhood
+including zero. Adiabatic removal takes `η → 0⁺` through strictly positive values.
+Each local iterated limit requires the inner limit only for outer parameters sufficiently
+close to zero in the corresponding neighborhood. The two orders may give different values.
+
+The long-time variants first require convergence as `T → +∞` for every real frequency
+and every positive regulator, then impose one of the two local orders.
+-/
 
 namespace QuantumTheory
 namespace LinearResponse
