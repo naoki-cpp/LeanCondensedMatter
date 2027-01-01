@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation
 
@@ -68,24 +69,15 @@ theorem integral_weightedAveragedRetardedAdvanced
     (advancedResolvent (D.configurationHamiltonian s).1 E Γ)
   have hra (s : Ω) : IntervalIntegrable (ra s) volume a b :=
     D.intervalIntegrable_weightedSampleRetardedAdvanced s Γ a b hΓ g hg X Y
-  let weighted (s : Ω) (E : ℝ) := (D.law.weights s : ℂ) * ra s E
-  have hw : ∀ s ∈ (Finset.univ : Finset Ω), IntervalIntegrable (weighted s) volume a b :=
-    fun s _ => (hra s).const_mul _
-  have hsum : (fun E => g E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) =
-      fun E => ∑ s, weighted s E := by
+  have heq : (fun E => g E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) =
+      fun E => D.average (fun s => ra s E) := by
     funext E
     rw [D.averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced E Γ X Y]
-    simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
-      smul_eq_mul, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun s _ => by simp only [weighted, ra, mul_left_comm]
-  rw [hsum]
-  have heq : (∑ s, weighted s) = fun E => ∑ s, weighted s E := by
-    funext E
-    simp only [Finset.sum_apply]
-  refine ⟨heq ▸ IntervalIntegrable.sum Finset.univ hw, ?_⟩
-  rw [intervalIntegral.integral_finsetSum hw]
-  simp only [weighted, intervalIntegral.integral_const_mul, average,
-    LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply, smul_eq_mul, ra]
+    exact (map_smul D.average (g E) (fun s => twoGreenVertexTraceKernel X
+      (retardedResolvent (D.configurationHamiltonian s).1 E Γ) Y
+      (advancedResolvent (D.configurationHamiltonian s).1 E Γ))).symm
+  rw [heq]
+  exact LinearMap.intervalIntegral_finiteWeightedAverage D.law.weights ra hra
 
 /-- In a finite normalized ensemble the canonical static trace has an exact
 RA term plus the averaged cutoff, same-side and Fermi-sea terms. This retains
