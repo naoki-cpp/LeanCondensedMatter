@@ -134,7 +134,8 @@ The dimensionless coordinate `q` runs over the integer mesh in the disk of radiu
 `rMax/(2πℏ)`, so the physical displacement is `(2πℏ) q`. Integer offsets are lifted to this window and
 evaluated periodically; this is not a sum over all distinct torus displacements. -/
 def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix)
-    (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ] (_hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
+    (v m μ η g ℏ P rMax : ℝ) (hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
+  letI : NeZero ℏ := ⟨hℏ.ne'⟩
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
   let G (s : SpectralSide) (p : Fin 2 → ℝ) :=
@@ -146,14 +147,16 @@ def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : 
       (displacementIndex (M+1) q)
 
 private theorem inner_finiteSiteMixedCrossedDisplacementSum
-    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
+    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ)
     (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P)
     (M : ℕ) (hM : 2 * P < ((M + 1 : ℕ) : ℝ)) :
+    letI : NeZero ℏ := ⟨hℏ.ne'⟩
     let c : ℝ := 2 * Real.pi * ℏ
     let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
     Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ M) atTop
       (𝓝 (((g ^ 2 : ℝ) : ℂ) * (a : ℂ)^2 * ∑' q : cutoffMomentumGrid (rMax/c) (M+1),
         mixedBornDysonTrace d Vx Vy v m μ η g ℏ P (c • q.val))) := by
+  letI : NeZero ℏ := ⟨hℏ.ne'⟩
   classical
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
@@ -198,8 +201,9 @@ is A X R, the source R Y A; the second limit refines displacement *after* the fi
 limit. Inner convergence holds for sufficiently fine outer grids.
 Neither an unbounded-displacement nor a weak-disorder/DC limit is asserted. -/
 theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
-    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
+    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ)
     (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P) (hr : 0 ≤ rMax) :
+    letI : NeZero ℏ := ⟨hℏ.ne'⟩
     let G s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m μ η g ℏ P
     let T := gaussianCrossedTraceKernel d (G .retarded) (G .advanced)
       (fun axis => finiteCutoffContinuumBornDysonFourierVertex
@@ -209,6 +213,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
         atTop (𝓝 (S M))) ∧
       Tendsto S atTop (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (ρ : ℂ) * T (polarPoint2D ρ θ))) := by
+  letI : NeZero ℏ := ⟨hℏ.ne'⟩
   intro G T
   let c : ℝ := 2 * Real.pi * ℏ
   have hc : 0 < c := by dsimp [c]; positivity

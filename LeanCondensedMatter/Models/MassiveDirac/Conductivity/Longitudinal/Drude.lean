@@ -38,9 +38,10 @@ stationary first-harmonic solution, and its current is the existing Born-RTA
 conductivity times the electric field. The shell reduction and linearized
 driving equation are the kinetic model; no exact Kubo limit is claimed. -/
 theorem stationaryBornFermiCircle_current_eq
-    (e field hbar v m fermiEnergy disorderStrength : ℝ) [NeZero hbar]
+    (e field hbar v m fermiEnergy disorderStrength : ℝ)
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
+    letI : NeZero hbar := ⟨hhbar.ne'⟩
     let τ := continuumBornUpperBandPositiveTransportLifetime
       v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF
     let speed := radialEnergyDerivative v m (metallicFermiRadius v m fermiEnergy hvelocity hmF.le)
@@ -53,6 +54,7 @@ theorem stationaryBornFermiCircle_current_eq
         (⨍ θ in (0 : ℝ)..(2 * Real.pi), (speed * Real.cos θ) * response θ) =
       field * zeroTemperatureRelaxationTimeLongitudinalConductivity
         e hbar v m fermiEnergy hvelocity hmF τ := by
+  letI : NeZero hbar := ⟨hhbar.ne'⟩
   intro τ speed response
   have _hF := ((abs_nonneg m).trans_lt hmF).ne'
   constructor
@@ -85,9 +87,10 @@ lifetime has the explicit `1/W` form
 The positivity assumptions are exactly those used to package the microscopic lifetime as a
 `PositiveTransportLifetime`; no finite clean-disorder limit is asserted. -/
 theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
-    (e hbar v m fermiEnergy disorderStrength : ℝ) [NeZero hbar]
+    (e hbar v m fermiEnergy disorderStrength : ℝ)
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
+    letI : NeZero hbar := ⟨hhbar.ne'⟩
     zeroTemperatureRelaxationTimeLongitudinalConductivity
         e hbar v m fermiEnergy hvelocity hmF
         (continuumBornUpperBandPositiveTransportLifetime
@@ -95,6 +98,7 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifet
           hvelocity hhbar hdisorder hmF) =
       bornRtaLongitudinalConductivityClosedForm e hbar v m fermiEnergy disorderStrength
         (by have := (abs_nonneg m).trans_lt hmF; positivity) hdisorder.ne' := by
+  letI : NeZero hbar := ⟨hhbar.ne'⟩
   have hF : 0 < fermiEnergy := (abs_nonneg m).trans_lt hmF
   rw [zeroTemperatureRelaxationTimeLongitudinalConductivity_eq _ _ _ _ _ _ hvelocity hmF]
   simp only [continuumBornUpperBandPositiveTransportLifetime, continuumBornUpperBandTransportLifetime,
@@ -109,9 +113,10 @@ theorem zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifet
 the Drude `1/W` scaling and exposes the finite coefficient that a controlled weak-disorder Středa
 calculation should reproduce. -/
 theorem disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
-    (e hbar v m fermiEnergy disorderStrength : ℝ) [NeZero hbar]
+    (e hbar v m fermiEnergy disorderStrength : ℝ)
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
     (hmF : |m| < fermiEnergy) :
+    letI : NeZero hbar := ⟨hhbar.ne'⟩
     disorderStrength *
         zeroTemperatureRelaxationTimeLongitudinalConductivity
           e hbar v m fermiEnergy hvelocity hmF
@@ -120,6 +125,7 @@ theorem disorderStrength_mul_zeroTemperatureRelaxationTimeLongitudinalConductivi
             hvelocity hhbar hdisorder hmF) =
       e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
         (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)) := by
+  letI : NeZero hbar := ⟨hhbar.ne'⟩
   rw [zeroTemperatureRelaxationTimeLongitudinalConductivity_bornTransportLifetime_eq
     e hbar v m fermiEnergy disorderStrength hvelocity hhbar hdisorder hmF]
   exact mul_div_cancel₀ _ hdisorder.ne'
