@@ -462,48 +462,5 @@ theorem vacuumFreeSourceDysonSeries_eq_connected_two
     simp only [d.1.1.vertexGraph.subsingleton_range_componentMk_finTwo_of_even_left_components
       d.1.1.externalSector_card_even, ↓reduceIte]
 
-open Classical in
-/-- The physical vacuum-free Dyson series is the finite Koszul-signed
-external-partition sum of products of connected Dyson series in
-`PowerSeries ℂ`. The equality preserves canonical source order and
-the physical Dyson coefficients. -/
-theorem vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries
-    {K : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * K) → Common.LadderLabel Mode)
-    (times : Fin (2 * K) → ℝ) :
-    vacuumFreeSourceDysonSeries ε β g labels times =
-      ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
-        if heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * K))).card then
-          PowerSeries.C (Finpartition.koszulSign ℂ π) *
-            ∏ B : π.parts,
-              connectedSourceDysonSeries ε β g
-                (Finset.restrictEvenOrder labels (B : Finset (Fin (2 * K))) (heven B))
-                (Finset.restrictEvenOrder times (B : Finset (Fin (2 * K))) (heven B))
-        else 0 := by
-  classical
-  apply PowerSeries.ext
-  intro n
-  rw [map_sum]
-  calc
-    _ = ∑ π : Finpartition (Finset.univ : Finset (Fin (2 * K))),
-        ∑ d : VacuumFreeFixedWickDiagram Mode r K n labels,
-          if d.1.1.vertexGraph.componentPartitionAlong Sum.inl = π then
-            d.1.1.dysonAmplitude ε β g times else 0 := by
-      rw [vacuumFreeSourceDysonSeries, PowerSeries.coeff_mk, vacuumFreeSourceDysonCoefficient,
-        Finset.sum_comm]
-      simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-      exact Finset.sum_congr (by ext d; simp) (fun _ _ => rfl)
-    _ = _ := by
-      refine Finset.sum_congr rfl fun π _ => ?_
-      split_ifs with heven
-      · rw [PowerSeries.coeff_C_mul,
-          sum_fixedExternalPartitionDysonFiber_eq_signedCoeffConnectedSeries
-            π heven ε β hβ g labels times]
-      · obtain ⟨B, hodd⟩ := not_forall.mp heven
-        rw [map_zero, fixedExternalPartitionDysonFiber_eq_zero_of_oddBlock
-          π B hodd ε β g labels times]
-
 end Fermionic
 end SecondQuantization
