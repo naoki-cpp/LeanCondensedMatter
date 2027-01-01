@@ -107,6 +107,34 @@ theorem dynamicLindhard_eq_sum (σ : Equiv.Perm M) (z : ℂ)
     simp [FiniteLehmannTable.transitionNumerator, hi]
   · simp
 
+open Filter Topology Bornology in
+/-- The high-energy density response recovers the finite band f-sum.
+The uniform leading weight cancels by permutation of the occupied modes. -/
+theorem tendsto_sq_mul_dynamicLindhard (σ : Equiv.Perm M) :
+    let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+    Tendsto (fun z : ℂ => z ^ 2 * dynamicLindhard ε β μ σ z) (cobounded ℂ)
+      (𝓝 ((∑ j, f j * (ε (σ j) + ε (σ.symm j) - 2 * ε j) : ℝ) : ℂ)) := by
+  intro f
+  let t : FiniteLehmannTable M :=
+    { energy := ε
+      probability := f
+      matrixA := fun i j => if i = σ j then 1 else 0
+      matrixB := fun i j => if i = σ.symm j then 1 else 0 }
+  have hzero : (∑ mn : M × M, t.transitionNumerator mn.1 mn.2) = 0 := by
+    rw [Fintype.sum_prod_type, Finset.sum_comm]
+    trans ∑ j, ((f j - f (σ j) : ℝ) : ℂ)
+    · refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.sum_eq_single (σ j)]
+      · simp [FiniteLehmannTable.transitionNumerator, t]
+      · intro i _ hi
+        simp [FiniteLehmannTable.transitionNumerator, t, hi]
+      · simp
+    · rw [← Complex.ofReal_sum, Finset.sum_sub_distrib, Equiv.sum_comp σ f, sub_self,
+        Complex.ofReal_zero]
+  have h := tendsto_finiteLehmannTable_firstMoment t
+  rw [hzero, t.firstMoment_densityShift σ (fun _ _ => rfl) (by intro j; simp [t])] at h
+  simpa only [zero_sub, mul_neg, sq, mul_assoc, dynamicLindhard, t, f] using h
+
 /-- Conservation of total number kills the uniform response at nonzero energy.
 The equilibrium zero mode instead measures the derivative of the mean number. -/
 theorem dynamicLindhard_refl (z : ℂ) (hz : z ≠ 0) :
