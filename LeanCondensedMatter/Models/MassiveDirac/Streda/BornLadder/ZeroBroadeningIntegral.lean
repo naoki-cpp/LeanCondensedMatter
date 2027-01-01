@@ -215,7 +215,7 @@ theorem tendsto_momentumIntegral
   have hSolved :=
     tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm hdet
-  have hvelocity := regime.velocity_ne_zero
+  have hvelocity := NeZero.ne regime.v
   rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hhbar,
     hdisorder, hmetal, hcutoff⟩
   letI : NeZero hbar := ⟨hhbar⟩
