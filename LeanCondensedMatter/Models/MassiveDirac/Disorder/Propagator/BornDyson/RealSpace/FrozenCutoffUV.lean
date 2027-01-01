@@ -173,22 +173,19 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_a
   obtain ⟨value, hlimit⟩ :=
     finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop
       side v m probeEnergy broadening hbar radius hv hradius hbroadening
-  refine ⟨value, ?_, ?_⟩
-  · apply (hlimit.const_mul (spectralParameter side probeEnergy broadening)).congr'
-    filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with pMax hpMax
-    have _hd := differentiableAt_bornDysonRadialGenerator
-      side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax
-    rw [(bornDysonRadialGreenCoefficients_eq_generator
-      side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax).1]
-    simp [finiteCutoffContinuumBornEffectiveEnergy]
-  · apply (hlimit.const_mul (m : ℂ)).congr'
-    filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with pMax hpMax
-    have _hd := differentiableAt_bornDysonRadialGenerator
-      side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax
-    rw [(bornDysonRadialGreenCoefficients_eq_generator
-      side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax).2.1]
-    simp [finiteCutoffContinuumBornEffectiveMass]
-
+  let z := spectralParameter side probeEnergy broadening
+  let G (P : ℝ) :=
+    (finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient side v m probeEnergy broadening 0 hbar P radius,
+     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .z side v m probeEnergy broadening 0 hbar P radius)
+  suffices h : Filter.Tendsto G Filter.atTop (nhds (z * value, (m : ℂ) * value)) from
+    ⟨value, h.fst_nhds, h.snd_nhds⟩
+  apply ((hlimit.const_mul z).prodMk_nhds (hlimit.const_mul (m : ℂ))).congr'
+  filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with P hP
+  have _hd := differentiableAt_bornDysonRadialGenerator
+    side v m probeEnergy broadening 0 hbar P radius hbroadening le_rfl hP
+  have hc := bornDysonRadialGreenCoefficients_eq_generator
+    side v m probeEnergy broadening 0 hbar P radius hbroadening le_rfl hP
+  simp [G, hc.1, hc.2.1, finiteCutoffContinuumBornEffectiveEnergy, finiteCutoffContinuumBornEffectiveMass, z]
 
 /-- The same frozen-cutoff limit in the order-zero Fourier–Bessel basis. -/
 theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
