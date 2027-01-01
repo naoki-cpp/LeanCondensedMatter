@@ -103,22 +103,6 @@ theorem tendsto_fourierIntegral_splitIntegral
     intervalIntegral.integral_add_adjacent_intervals
       (hf.intervalIntegrable 0 a) (hf.intervalIntegrable a b)
 
-/-- The auxiliary splitting scale does not affect the UV split integral:
-both expressions are limits of the same cutoff Fourier integral. -/
-theorem splitIntegral_eq_of_cutoffs
-    (v c a b : ℝ) (center : ℂ)
-    (hv : v ≠ 0) (hc : c ≠ 0)
-    (hden : ∀ p : ℝ, center - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0)
-    (ha : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ a)
-    (hb : max (1 : ℝ) (2 * ‖center‖ / v ^ 2) ≤ b) :
-    splitIntegral v c a center hv hc hden =
-      splitIntegral v c b center hv hc hden := by
-  exact tendsto_nhds_unique
-    (tendsto_fourierIntegral_splitIntegral
-      v c a center hv hc hden ha)
-    (tendsto_fourierIntegral_splitIntegral
-      v c b center hv hc hden hb)
-
 /-- A canonical split-integral choice of scale, at the proved
 quadratic-dominance threshold. The resulting value does not depend
 on any other valid splitting scale. -/

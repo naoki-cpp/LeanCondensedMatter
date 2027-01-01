@@ -35,10 +35,6 @@ theorem scatteringRateOfDamping_pos_iff {hbar damping : ℝ} (hhbar : 0 < hbar) 
     0 < scatteringRateOfDamping hbar damping hhbar.ne' ↔ 0 < damping :=
   (div_pos_iff_of_pos_right hhbar).trans (mul_pos_iff_of_pos_left zero_lt_two)
 
-theorem lifetimeOfDamping_pos_iff {hbar damping : ℝ} (hhbar : 0 < hbar) (hdamping : damping ≠ 0) :
-    0 < lifetimeOfDamping hbar damping hhbar.ne' hdamping ↔ 0 < damping :=
-  inv_pos.trans (scatteringRateOfDamping_pos_iff hhbar)
-
 /-- The pole half-width is half of ℏ times the corresponding probability-decay rate. -/
 theorem damping_eq_half_hbar_mul_rate (hbar damping : ℝ) (hhbar : hbar ≠ 0) :
     damping = (hbar / 2) * scatteringRateOfDamping hbar damping hhbar := by

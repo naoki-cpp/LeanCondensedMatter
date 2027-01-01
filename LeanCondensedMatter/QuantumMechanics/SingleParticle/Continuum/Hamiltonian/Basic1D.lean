@@ -305,12 +305,6 @@ noncomputable def continuumSchrodingerHamiltonian1D
     (l2MultiplicationOperator1D potential).toLinearMap.comp continuumH2Domain1D.subtype
 
 @[simp]
-theorem continuumSchrodingerHamiltonian1D_domain
-    (κ : ℝ) (potential : ContinuumLInfMultiplier1D) :
-    (continuumSchrodingerHamiltonian1D κ potential).domain = continuumH2Domain1D :=
-  rfl
-
-@[simp]
 theorem continuumSchrodingerHamiltonian1D_apply
     (κ : ℝ) (potential : ContinuumLInfMultiplier1D)
     (ψ : continuumH2Domain1D) :
@@ -326,14 +320,6 @@ noncomputable def continuumRealPotentialSchrodingerHamiltonian1D
     (hpotential : MemLp (fun x => (potential x : ℂ)) ∞ (volume : Measure ℝ)) :
     ContinuumL2Wavefunction1D →ₗ.[ℂ] ContinuumL2Wavefunction1D :=
   continuumSchrodingerHamiltonian1D κ (realLInfMultiplier1D potential hpotential)
-
-@[simp]
-theorem continuumRealPotentialSchrodingerHamiltonian1D_domain
-    (κ : ℝ) (potential : ℝ → ℝ)
-    (hpotential : MemLp (fun x => (potential x : ℂ)) ∞ (volume : Measure ℝ)) :
-    (continuumRealPotentialSchrodingerHamiltonian1D κ potential hpotential).domain =
-      continuumH2Domain1D :=
-  rfl
 
 end
 end Continuum

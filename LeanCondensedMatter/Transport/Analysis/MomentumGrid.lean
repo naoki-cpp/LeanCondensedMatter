@@ -232,15 +232,6 @@ theorem kernel_cutoffSample {ι : Type*}
       simp only [Matrix.zero_apply, mul_zero]]
   rw [wc', div_mul_eq_mul_div, ← mul_div_assoc]
 
-/-- Zero-padding commutes with the ordered pointwise product. This permits
-`A X R` and `R Y A` to be formed either before or after sampling, but does
-not commute their matrix factors. -/
-theorem cutoffSample_mul {ι : Type*} [Fintype ι] (R : ℝ) (n : ℕ) (hn : 0 < n) {N : ℕ}
-    (B C : (Fin 2 → ℝ) → Matrix ι ι ℂ) :
-    cutoffSample (N := N) R n hn (B * C) = cutoffSample R n hn B * cutoffSample R n hn C := by
-  funext k
-  exact congrFun (Set.indicator_mul (momentumDisk R) B C) (centeredMomentum n hn k)
-
 section FixedDisplacement
 
 open Filter PolarRadialKernels
