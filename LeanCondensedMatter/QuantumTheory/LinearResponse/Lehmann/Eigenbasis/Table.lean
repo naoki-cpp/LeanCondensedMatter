@@ -78,6 +78,23 @@ theorem sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator
   simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
     ← neg_mul, ← Complex.ofReal_neg, neg_sub]
 
+/-- Finite spectral f-sum rule for the source convention `−F B`.
+Summing both transition directions with the signed energy gap gives
+the expectation of [B, [H, A]]. Degenerate transitions carry zero weight. -/
+theorem sum_energyGap_mul_transitionNumerator_eq_double_commutator
+    [Fintype ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    (∑ mn : ι × ι, ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) *
+      (finiteLehmannTableOfEigenbasis system data A B).transitionNumerator mn.1 mn.2) =
+      (eigenbasisDensityOperator system data).expectation
+        (B * (system.hamiltonian.1 * A - A * system.hamiltonian.1) -
+          (system.hamiltonian.1 * A - A * system.hamiltonian.1) * B) := by
+  rw [← sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator]
+  refine Finset.sum_congr rfl fun mn _ => ?_
+  simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
+    EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data A]
+  ac_rfl
+
 /-- The contact term preserves holomorphy in the open upper half-plane. -/
 theorem ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse
     [Fintype ι] (channel : ResponseChannel H)

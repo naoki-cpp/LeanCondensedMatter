@@ -177,6 +177,12 @@ derives cancellation of the actual static hopping contact, including degenerate
 energies, and `tendsto_freePeierlsConductivity_re_zero` gives zero real DC
 conductivity with commuting site positions at fixed finite volume.
 
+The [finite spectral f-sum rule](../../LeanCondensedMatter/QuantumTheory/LinearResponse/Lehmann/Eigenbasis/Table.lean)
+weights each transition numerator by `E_m − E_n` for a source `−F B`.
+Applying the commutator identity to `[H, A]` gives the full signed first
+moment `⟨[B, [H, A]]⟩` by finite sum congruence. This does not assume a
+continuum dispersion or convert the sum to a positive-frequency integral.
+
 The [finite Lindhard sum](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/Lindhard.lean)
 specializes the connected free bubble to a momentum permutation and its inverse.
 Mathlib's finite sum reindexing and differentiation rules reduce the two vertices
