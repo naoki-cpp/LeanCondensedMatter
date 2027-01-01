@@ -75,6 +75,10 @@ theorem hasDerivAt_sum_occupation_eq_neg_staticLindhard :
   field_simp
   ring
 
+section
+
+variable [DecidableEq M]
+
 /-- Extensive dynamic density response at complex energy. At a transition pole
 the Lehmann table returns the finite part, not a retarded boundary value. -/
 def dynamicLindhard (σ : Equiv.Perm M) (z : ℂ) : ℂ :=
@@ -108,6 +112,8 @@ theorem dynamicLindhard_refl (z : ℂ) (hz : z ≠ 0) :
     dynamicLindhard ε β μ (Equiv.refl M) z = 0 := by
   rw [dynamicLindhard_eq_sum ε β μ _ z (by intro j; simpa using hz)]
   simp
+
+end
 
 variable [LinearOrder M]
 
