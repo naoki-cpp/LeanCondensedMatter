@@ -121,13 +121,15 @@ private theorem finiteTimeRegularizedBornCollisionIntegral_eq_average
     ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos η t A =
       ((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average (fun ω =>
         ∫ τ in (0 : ℝ)..t, ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ) := by
-  obtain ⟨_havg, heq⟩ := LinearMap.intervalIntegral_finiteWeightedAverage ensemble.law.weights
+  have h := LinearMap.intervalIntegral_finiteWeightedAverage ensemble.law.weights
     (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
     (fun ω => (ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A).intervalIntegrable
       (μ := volume) 0 t)
+  have _havg : IntervalIntegrable (fun τ => ensemble.average (fun ω =>
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) volume 0 t := h.1
   unfold finiteTimeRegularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
-  exact congrArg (((1 / hbar ^ 2 : ℝ) : ℂ) • ·) heq
+  exact congrArg (((1 / hbar ^ 2 : ℝ) : ℂ) • ·) h.2
 
 /-- Exponentially regularized half-line collision integral. This is not
 a claim of existence of the unregularized Markov limit. -/
@@ -158,9 +160,8 @@ theorem tendsto_finiteTimeRegularizedBornCollisionIntegral
       (nhds (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A)) := by
   unfold finiteTimeRegularizedBornCollisionIntegral regularizedBornCollisionIntegral
   exact tendsto_const_nhds.smul
-    (MeasureTheory.intervalIntegral_tendsto_integral_Ioi
+    (MeasureTheory.intervalIntegral_tendsto_integral_Ioi (b := fun t : ℝ => t) 0
       (μ := volume) (f := ensemble.regularizedBornCollisionKernel hbar hbar_pos η A)
-      (b := fun t : ℝ => t) 0
       (ensemble.integrable_regularizedBornCollisionKernel hbar hbar_pos η hη A)
       Filter.tendsto_id)
 
@@ -175,13 +176,15 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
           (⁅backwardHeisenbergLaplaceTransform system η hη
             (ensemble.impurityPotential ω).1, A⁆)⁆) := by
   intro system
-  obtain ⟨_havg, heq⟩ := LinearMap.integral_finiteWeightedAverage ensemble.law.weights
+  have h := LinearMap.integral_finiteWeightedAverage ensemble.law.weights
     (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
     (fun ω => ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A)
+  have _havg : Integrable (fun τ => ensemble.average (fun ω =>
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) (volume.restrict (Set.Ioi 0)) := h.1
   unfold regularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
   congr 1
-  refine heq.trans (congrArg ensemble.average (funext fun ω => ?_))
+  refine h.2.trans (congrArg ensemble.average (funext fun ω => ?_))
   exact (ensemble.bornCollisionLinearMap ω A).integral_comp_comm
     (integrableOn_backwardHeisenbergLaplaceIntegrand system η hη _)
 

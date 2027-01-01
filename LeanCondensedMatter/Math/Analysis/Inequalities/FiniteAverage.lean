@@ -69,10 +69,11 @@ theorem intervalIntegral_finiteWeightedAverage {E : Type*}
     IntervalIntegrable (fun t => finiteWeightedAverage w (fun ω => f ω t)) volume a b ∧
       (∫ t in a..b, finiteWeightedAverage w (fun ω => f ω t)) =
         finiteWeightedAverage w (fun ω => ∫ t in a..b, f ω t) := by
-  have hab := integral_finiteWeightedAverage w (μ := volume.restrict (Set.Ioc a b)) f (fun ω => (hf ω).1)
-  have hba := integral_finiteWeightedAverage w (μ := volume.restrict (Set.Ioc b a)) f (fun ω => (hf ω).2)
-  refine ⟨⟨hab.1, hba.1⟩, ?_⟩
-  refine (congrArg₂ (· - ·) hab.2 hba.2).trans ?_
+  have hf₁ (ω) : Integrable (f ω) (volume.restrict (Set.Ioc a b)) := (hf ω).1
+  have hf₂ (ω) : Integrable (f ω) (volume.restrict (Set.Ioc b a)) := (hf ω).2
+  have hab := integral_finiteWeightedAverage w f hf₁
+  have hba := integral_finiteWeightedAverage w f hf₂
+  refine ⟨⟨hab.1, hba.1⟩, (congrArg₂ (· - ·) hab.2 hba.2).trans ?_⟩
   exact (map_sub (finiteWeightedAverage w) (fun ω => ∫ t in Set.Ioc a b, f ω t)
     (fun ω => ∫ t in Set.Ioc b a, f ω t)).symm
 
