@@ -155,9 +155,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
   have hiTrace : IntervalIntegrable (fun r => radialTrace d r (G .retarded r) (G .advanced r)
       (J r 0) (J r 1)) volume 0 R := (hT.comp hV).intervalIntegrable _ _
   refine ⟨hiTrace, ?_⟩
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have hp : ∀ᶠ x : ℝ in l, 0 < x := self_mem_nhdsWithin
-    exact (hp.prod_mk hp).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   have hcont (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) : Continuous (U q) := by
     have hx : Continuous (fun r => polarPoint2D r 0) := by
       apply continuous_pi

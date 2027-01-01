@@ -1223,9 +1223,7 @@ theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
   refine ⟨K, ?_⟩
   change ∀ᶠ q : ℝ × ℝ in l.curry l,
     q.1 * (∫ r, ‖finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 hbar P r i j‖ ^ 2) ≤ K
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   exact ((eventually_map.mp hK).and hpos).mono fun q hq =>
     have _hireg := _hiG q hq.2.1 hq.2.2
     (disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass s v m E q.2 q.1 hbar P i j
@@ -1260,44 +1258,15 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   intro l G
-  let z := fun q : ℝ × ℝ => (finiteCutoffContinuumBornEffectiveEnergy .retarded v m E q.2 q.1 hbar P) ^ 2 -
-    (finiteCutoffContinuumBornEffectiveMass .retarded v m E q.2 q.1 hbar P) ^ 2
+  let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by
-        simp [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator, D, z]
+      v m p 0 E q.2 q.1 hbar P = D q p := bornDyson_retarded_radial_shift v m E hbar P q p
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := Filter.tendsto_fst.mono_left Filter.curry_le_prod
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
-  have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 := by
-    filter_upwards [hpos] with q hq p
-    rw [← heq]
-    exact finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
+  have hpos := eventually_positive_born_regulators
+  have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 := eventually_retarded_shift_ne_zero v m E hbar P hP
   let μ := fullAngleMomentumMeasurePrefactor hbar
-  have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar
-  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hP hmetal hcut
-  have hmass (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (hd : ∀ p, D q p ≠ 0) :
-      (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
-      q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
-    have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
-    have hc : Continuous (D q) := by unfold D; fun_prop
-    have _hi : IntervalIntegrable (fun p => p / Complex.normSq (D q p)) volume 0 P :=
-      (continuous_id.div (Complex.continuous_normSq.comp hc) _hn).intervalIntegrable 0 P
-    have _hiD : IntervalIntegrable (fun p => p / Complex.normSq
-        (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)) volume 0 P := by
-      simp_rw [heq]
-      exact _hi
-    have _hd (p : ℝ) : Complex.normSq (finiteCutoffContinuumBornDysonDenominator
-        .retarded v m p 0 E q.2 q.1 hbar P) ≠ 0 := by rw [heq]; exact _hn p
-    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left hP]
-    unfold weightedMomentumMeasurePrefactor
-    simp_rw [heq]
-    apply (div_eq_iff hμ.ne').mpr
-    dsimp [μ, fullAngleMomentumMeasurePrefactor]
-    ring
-  have hM := ((hm.div_const μ).congr' ((hpos.and hne).mono fun q hq =>
-    hmass q hq.1 hq.2)).isBoundedUnder_le
+  have hM := isBoundedUnder_bornDyson_radial_shell v m E hbar P hP hmetal hcut
   have _hiSingle (q : ℝ × ℝ) (hd : ∀ p : ℝ, D q p ≠ 0) :
       IntervalIntegrable (fun p => p / ‖z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)‖) volume 0 P := by
     have hc : Continuous (D q) := by unfold D; fun_prop
@@ -1529,9 +1498,7 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
   have hb : Tendsto B (l.curry l) (nhds _) := ((hx .retarded).norm.add_const c).mul ((hx .advanced).norm.add_const c)
   obtain ⟨b, hb⟩ := hb.isBoundedUnder_le
   have hsep : v^2 * a^2 + δ < E^2 - m^2 := by dsimp [δ]; linarith
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   refine ⟨fullAngleMomentumMeasurePrefactor hbar * (∫ p in (0 : ℝ)..a, p) * (b / δ^2), ?_⟩
   filter_upwards [hb, hz.eventually (Ioi_mem_nhds hsep), hpos] with q hB hq hpq
   intro s V r i j
@@ -1610,9 +1577,7 @@ theorem eventually_norm_disorder_mul_fourierVertex_le
   obtain ⟨C, hC⟩ := (((((hn .retarded).norm.add_const c).mul
     ((hn .advanced).norm.add_const c)).mul hm).isBoundedUnder_le)
   change ∀ᶠ q : ℝ × ℝ in l.curry l, B q ≤ C at hC
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   refine ⟨max 0 C, ?_⟩
   filter_upwards [hC, hpos] with q hq hqpos
   intro s V r i j
@@ -1675,9 +1640,7 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   let M := fun q : ℝ × ℝ => finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P
   let B := fun q : ℝ × ℝ => ((‖ex .retarded q‖ + c) * ‖V q‖ * (‖ex .advanced q‖ + c)) * M q
   have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hP hmetal hcut
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   have hne : ∀ᶠ q : ℝ × ℝ in l.curry l, (q.1 : ℂ) ≠ 0 :=
     hpos.mono fun _ hq => Complex.ofReal_ne_zero.mpr hq.1.ne'
   have hjump : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)⁻¹ • (ex .retarded q - ex .advanced q))
@@ -1885,9 +1848,7 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right (show l ≤ nhds 0 from inf_le_left)
   have hsmall : ∀ᶠ q : ℝ × ℝ in l.curry l, q.1 * (C * ‖V q‖) < ε/2 :=
     (hw.mul (hV.norm.const_mul C)).eventually (Iio_mem_nhds (by simpa using (half_pos hε)))
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   refine ⟨R₀, ?_⟩
   filter_upwards [hb, hlow, hsmall, hpos] with q hB hlo hs hp
   intro R hr θ t i j
@@ -1966,9 +1927,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hdensity (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (p : ℝ) : Complex.normSq (D q p) ≠ 0 :=
     (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
       .retarded v m p 0 E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP)).ne'
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   have hcρ (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) : Continuous (ρ q) := by
     have hreg (p : ℝ) := hdensity q ⟨hW, hη⟩ p
     simp only [ρ, hreg, ite_false]
