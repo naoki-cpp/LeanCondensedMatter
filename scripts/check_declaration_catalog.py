@@ -284,14 +284,16 @@ def main():
     validate_completed_catalog(completed, declarations, theorems)
     retained = Path("docs/theorem-catalog-retained.md").read_text(encoding="utf-8")
     validate_retained_catalog(retained, declarations, theorems)
-    # Check the canonical mixed-time shuffle and normalized-pair equivalence.
-    owner = "Combinatorics.VertexDiagram.EvenBlocks"
-    expected = {f"{owner}.componentMixedPairEquiv", f"{owner}.componentMixedPositionShuffle"}
-    rows = [row for row in declarations if not row["generated"] and row["name"] in expected]
-    assert len(rows) == len(expected), "missing general mixed-component definitions"
-    assert {row["name"] for row in rows} == expected
-    assert all(row["kind"] == "def" for row in rows)
-    assert all(row["dependencies"] for row in rows), "definitions must retain dependency edges"
+    # The same normalized-pair equivalence now serves all partner-closed blocks.
+    expected = {
+        "Combinatorics.VertexDiagram.EvenBlocks.componentMixedPositionShuffle": "def",
+        "Combinatorics.PairingOn.normalizedPairSigmaEquiv": "def",
+        "Combinatorics.PairingOn.evaluation_eq_prod_of_closed_blocks": "theorem",
+    }
+    rows = {row["name"]: row for row in declarations if not row["generated"] and row["name"] in expected}
+    for name, kind in expected.items():
+        assert name in rows and rows[name]["kind"] == kind, name
+        assert rows[name]["dependencies"], name
     # Componentwise multiplication uses the generic FiniteComponents API; the
     # scalar Schwartz product rules remain in SchwartzKinetic1D.
     rows = {row["name"]: row for row in declarations
