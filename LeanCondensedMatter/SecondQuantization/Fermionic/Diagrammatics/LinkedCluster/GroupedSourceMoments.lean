@@ -120,24 +120,6 @@ noncomputable def weightedGroupedSourceCumulantSeries {ι : Type*} [Fintype ι]
   ∑ p, PowerSeries.C (w p) * Finpartition.cumulantFromMoment
     (fun C => externalSubsetMomentSeries ε β g (labels p) times (C.sup id)) ρ.parts
 
-open Classical in
-theorem weightedGroupedSourceCumulantSeries_eq_sum_connectedOver {ι : Type*} [Fintype ι]
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : ι → Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
-    {S : Finset (Fin (2 * E))} (ρ : Finpartition S) (w : ι → ℂ) (hS : S ≠ ∅)
-    (heven : ∀ A : ρ.parts, Even A.1.card)
-    (hsep : ∀ A B : ρ.parts, A ≠ B →
-      (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨ (∀ x ∈ A.1, ∀ y ∈ B.1, y < x))
-    (hβ : 4 ≤ S.card → 0 ≤ β) :
-    weightedGroupedSourceCumulantSeries ε β g labels times ρ w =
-      ∑ p, PowerSeries.C (w p) * (∑ π : Finpartition S, if π ⊔ ρ = ⊤ then
-        PowerSeries.C (Finpartition.koszulSign ℂ π) *
-          Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g (labels p) times) π
-        else 0) := by
-  unfold weightedGroupedSourceCumulantSeries
-  exact Finset.sum_congr rfl fun p _ => congrArg (PowerSeries.C (w p) * ·)
-    (groupedSourceCumulant_eq_sum_connectedOver ε β g (labels p) times ρ hS heven hsep hβ)
-
 open Combinatorics
 
 open Classical in
@@ -186,31 +168,6 @@ theorem coeff_groupedSourceCumulant_eq_sum_preconnected
       by_cases h : πd d ⊔ ρ = ⊤
       · rw [ite_eq_left h, ite_eq_left (hc.mpr h)]
       · rw [ite_eq_right h, ite_eq_right (mt hc.mp h)]
-
-open Classical in
-/-- The ordinary cumulant of the physical, vacuum-normalized source moments
-at arbitrary chemical potential. The external insertion factor multiplies the
-signed connected sum; even source words need not be particle-number neutral.
-For time-local words take the slot times constant on each source fiber. -/
-theorem coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected
-    {B : Type*} (group : Fin (2 * E) → B) (hs : Function.Surjective group)
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → LadderLabel Mode) (times : Fin (2 * E) → ℝ)
-    (hE : 0 < E) (n : ℕ)
-    (heven : ∀ A : (Finpartition.fibers group).parts, Even A.1.card)
-    (hsep : ∀ A B : (Finpartition.fibers group).parts, A ≠ B →
-      (∀ x ∈ A.1, ∀ y ∈ B.1, x < y) ∨ (∀ x ∈ A.1, ∀ y ∈ B.1, y < x)) :
-    PowerSeries.coeff n (Finpartition.cumulantFromMoment
-      (fun C => grandCanonicalExternalSubsetMomentSeries ε β μ g labels times (C.sup id))
-      (Finpartition.fibers group).parts) =
-      Common.insertionChemicalPotentialFactor μ labels times *
-        ∑ d : VacuumFreeFixedWickDiagram Mode r E n labels,
-          if (d.1.1.vertexGraph.map (Sum.map group id)).Preconnected then
-            d.1.1.dysonAmplitude (fun k => ε k - μ) β g times else 0 := by
-  unfold grandCanonicalExternalSubsetMomentSeries Common.insertionChemicalPotentialFactor
-  rw [Finpartition.cumulantFromMoment_grouped_mul_elementWeights, ← map_prod, PowerSeries.coeff_C_mul,
-    coeff_groupedSourceCumulant_eq_sum_preconnected group hs _ β hβ g labels times hE n heven hsep]
-
 /-- Enumerating selected slots and then extracting one word gives exactly its
 original ordered list of slots, or the empty word at an unselected source. -/
 private theorem map_selectedFiber {m k d : ℕ} (owner : Fin m → Fin k)

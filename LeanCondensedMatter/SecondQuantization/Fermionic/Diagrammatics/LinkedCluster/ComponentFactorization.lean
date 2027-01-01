@@ -210,32 +210,6 @@ theorem WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_pr
   simp only [Finset.prod_mul_distrib]
   ac_rfl
 
-/-- If all external vertices belong to a single component, the full Dyson
-amplitude is its standalone amplitude times the standalone amplitudes of
-the vacuum components. This holds at arbitrary time assignments, including
-coincident times; no ordered chamber or injectivity assumption is needed. -/
-theorem WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum
-    {r E n : ℕ} (d : WickDiagram Mode r E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (anchor : Fin (2 * E))
-    (hconnected : (Set.range (d.vertexGraph.connectedComponentMk ∘ Sum.inl)).Subsingleton) :
-    let A := (d.vertexGraph.connectedComponentMk (Sum.inl anchor)).toPart
-    let f := fun B : d.vertexGraph.componentPartition.parts =>
-      WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B)
-        ε β g (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B)
-    d.dysonFixedTimeAmplitude ε β g externalTime σ =
-      f A * (Finset.univ.erase A).prod f := by
-  classical
-  intro A f
-  dsimp only [A, f]
-  let order := Fintype.equivFin d.vertexGraph.componentPartition.parts
-  rw [d.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-      ε β g externalTime σ order,
-    componentExternalOrderSign_eq_one_of_allExternalVerticesConnected
-      d anchor hconnected order, one_mul]
-  exact (Finset.mul_prod_erase _ f (Finset.mem_univ A)).symm
-
 end FixedTime
 
 section Integrated

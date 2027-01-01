@@ -49,16 +49,6 @@ theorem FamilySlotShuffleTo.blockInversionCount_of_ne {size : ι → ℕ} {total
   classical
   simp [FamilySlotShuffleTo.blockInversionCount, hij]
 
-/-- An empty block contributes no inter-block inversions in either argument. -/
-theorem FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero
-    {size : ι → ℕ} {total : ℕ} (shuffle : FamilySlotShuffleTo size total)
-    (i j : ι) (h : size i = 0 ∨ size j = 0) :
-    shuffle.blockInversionCount i j = 0 := by
-  classical
-  rcases h with hi | hj
-  · simp [FamilySlotShuffleTo.blockInversionCount, hi]
-  · simp [FamilySlotShuffleTo.blockInversionCount, hj]
-
 /-- An inter-block inversion count depends only on the two sets of ambient
 positions occupied by the blocks, not their local enumerations. -/
 theorem FamilySlotShuffleTo.blockInversionCount_eq_sum_blockSlotSet
@@ -82,30 +72,6 @@ noncomputable def FamilySlotShuffleTo.orderedBlockInversionCount [Fintype ι]
   ∑ ij ∈ (Finset.univ : Finset ι).offDiag,
     if blockOrder ij.1 < blockOrder ij.2
     then shuffle.blockInversionCount ij.1 ij.2 else 0
-
-/-- Blocks with zero size can be omitted from the ordered inversion sum. -/
-theorem FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag
-    [Fintype ι] {size : ι → ℕ} {total : ℕ}
-    (shuffle : FamilySlotShuffleTo size total)
-    (order : ι ≃ Fin (Fintype.card ι)) (support : Finset ι)
-    (hzero : ∀ i ∉ support, size i = 0) :
-    shuffle.orderedBlockInversionCount order =
-      ∑ ij ∈ support.offDiag,
-        if order ij.1 < order ij.2 then shuffle.blockInversionCount ij.1 ij.2 else 0 := by
-  classical
-  unfold FamilySlotShuffleTo.orderedBlockInversionCount
-  symm
-  apply Finset.sum_subset
-  · intro ij hij
-    exact Finset.mem_offDiag.mpr
-      ⟨Finset.mem_univ _, Finset.mem_univ _, (Finset.mem_offDiag.mp hij).2.2⟩
-  · intro ij hij hn
-    have hz : size ij.1 = 0 ∨ size ij.2 = 0 := by
-      by_cases hi : ij.1 ∈ support
-      · exact Or.inr (hzero _ (fun hj => hn (Finset.mem_offDiag.mpr
-          ⟨hi, hj, (Finset.mem_offDiag.mp hij).2.2⟩)))
-      · exact Or.inl (hzero _ hi)
-    simp [shuffle.blockInversionCount_eq_zero_of_size_zero _ _ hz]
 
 /-- Concatenating blocks in the reference order creates no inter-block inversions. -/
 theorem FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder

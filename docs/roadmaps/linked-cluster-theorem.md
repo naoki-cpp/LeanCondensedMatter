@@ -96,7 +96,7 @@ factors for `β ≥ 0`. [Formal division](../../LeanCondensedMatter/SecondQuanti
 needs only a nonempty finite configuration space and removes pure-vacuum
 components. The connected cumulant also subtracts the product of normalized
 one-observable moments, retaining precisely the elementary partitions connected over
-`{0,1} | {2,3}` (`weightedGroupedSourceCumulantSeries_eq_sum_connectedOver`).
+`{0,1} | {2,3}` (`groupedSourceCumulant_eq_sum_connectedOver`).
 The disconnected contribution follows from the general signed refinement factorization.
 Its constant term is the free Gibbs cumulant
 (`constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs`).
@@ -357,13 +357,12 @@ component must meet a source, and interaction vertices are not identified.
 [`coeff_groupedSourceCumulant_eq_sum_preconnected`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean)
 then expresses each coefficient of the grouped cumulant as a sum of the
 original signed, integrated vacuum-free Wick amplitudes, selected by the full
-grouped graph. Its [grand-canonical version](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/GroupedSourceMoments.lean),
-`coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected`, applies the
-same graph test directly to the physical subset moments above. At arbitrary
-`μ` the product of the operator insertion factors multiplies the signed sum at
-dispersion `ε − μ`; it need not be one for an even word. This uses a nonempty
-source set, separated even groups and `0 ≤ β`. Grouping changes neither the
-order nor the signs.
+grouped graph. For physical subset moments, apply
+[`Finpartition.cumulantFromMoment_grouped_mul_elementWeights`](../../LeanCondensedMatter/Math/Combinatorics/Cumulant/Product.lean)
+to the insertion factors and evaluate the diagram sum at dispersion `ε − μ`.
+Each slot occurs once, so the full product multiplies the coefficient and can
+differ from one even for an even word. The graph test requires a nonempty
+source set, separated even groups and `0 ≤ β`.
 
 A selected subset may be empty: its normalized moment is one. This differs
 from adding an extra labeled identity as a vertex. The graph theorem indexes
@@ -408,14 +407,14 @@ Both external propagators remain.
 
 [`vacuumFreeSourceDysonSeries_eq_connected_two`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
 holds for any real `β`. At `E = 1`, [`grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/SourceCumulants.lean)
-and `grandCanonicalExternalSubsetSeries_univ` identify the full two-field cumulant with the connected
-series including the factor `exp(μ(τ' − τ))` for annihilation at `τ` and creation at `τ'`.
+identifies the full two-field cumulant with the connected subset series.
+Use `externalSubsetSeries_eq_of_enumeration` with the identity enumeration and
+`insertionChemicalPotentialFactor_twoPoint` to obtain the factor `exp(μ(τ' − τ))`
+for annihilation at `τ` and creation at `τ'`.
 For `0 ≤ β`, specialize `sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries`
 to the same fields. Applying `PowerSeries.coeff_mul` gives the fixed-order convolution with the normalized vacuum series.
 For actual partition normalization, `normalizedWeightedSourceDysonSeries_eq_vacuumFree`
 absorbs the insertion factors into the weights of any finite family.
-`normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments` identifies this normalization
-with the full-subset grand-canonical moments, including the empty external sector.
 
 The [Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
 has the exchange sign, not the overall minus sign of the
