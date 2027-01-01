@@ -117,7 +117,7 @@ tracks casts and lexicographic order with `blockEquiv_lt_iff`.
 `blockMap_strictMono` assumes a strictly increasing block map.
 For variable widths, `dependentBlockOrderIso` permits empty blocks and
 `prod_ofFn_dependentBlockOrderIso` preserves product order in any monoid.
-[`FamilySlotShuffleTo.ofBlockOrder`](../../LeanCondensedMatter/Math/Combinatorics/Shuffle/FamilySlotShuffle.lean)
+[`ShuffleTo.ofBlockOrder`](../../LeanCondensedMatter/Math/Combinatorics/Shuffle/Basic.lean)
 turns a lexicographic enumeration into a shuffle of contiguous blocks. Slots in
 distinct blocks compare by block order alone; a general interleaving need not satisfy this.
 
@@ -130,7 +130,7 @@ Mathlib's `Nat.stirlingSecond` recurrence ([NIST DLMF §26.8(i)](https://dlmf.ni
 ## Ordered-simplex shuffle identities
 
 Multiply scalar integrals by summing over all interleavings that preserve
-the order within each factor. Both the [binary](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinarySlotShuffle.lean)
+the order within each factor. Both the [binary](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/BinaryShuffle.lean)
 and [finite-family](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/FamilyShuffle.lean)
 identities hold for real `β`.
 
@@ -138,7 +138,7 @@ For `β < 0`,
 [`orderedSimplexIntegral`](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/Integral.lean)
 uses oriented intervals: integrating one over one slot gives `β`, not zero.
 
-`FamilySlotShuffleTo.sum_integral_eq_mul_prod` assumes **pointwise** factorization:
+`ShuffleTo.sum_integral_eq_mul_prod` assumes **pointwise** factorization:
 each order-preserving shuffle gives the same scalar times the product of measurable,
 locally bounded complex factors on their assigned slots. Summing the integrals
 gives that scalar times the product of local integrals. The slot counts must

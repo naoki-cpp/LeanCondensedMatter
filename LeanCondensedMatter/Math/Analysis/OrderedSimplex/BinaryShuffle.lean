@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.Analysis.Calculus.AbsolutelyContinuous
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.SlotShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary
 import Mathlib.Analysis.Complex.Basic
 
 set_option linter.style.header false
@@ -69,19 +69,19 @@ namespace Combinatorics
 
 /-- Product of two local integrands after their coordinates are embedded by an ambient slot
 shuffle. -/
-noncomputable def SlotShuffle.integrand {m n : ℕ} (shuffle : SlotShuffle m n)
+noncomputable def BinaryShuffle.integrand {m n : ℕ} (shuffle : BinaryShuffle m n)
     (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ)
     (τ : Fin (m + n) → ℝ) : ℂ :=
   f (fun i => τ (shuffle.sumEquiv (Sum.inl i))) *
     g (fun j => τ (shuffle.sumEquiv (Sum.inr j)))
 
-namespace SlotShuffle
+namespace BinaryShuffle
 
 open intervalIntegral MeasureTheory
 
 /-- Measurable local boundedness is preserved by an ambient binary slot shuffle. -/
-private theorem measurableLocallyBounded_slotShuffleIntegrand {m n : ℕ}
-    (shuffle : SlotShuffle m n)
+private theorem measurableLocallyBounded_binaryShuffleIntegrand {m n : ℕ}
+    (shuffle : BinaryShuffle m n)
     (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ)
     (hf : MeasurableLocallyBounded f) (hg : MeasurableLocallyBounded g) :
     MeasurableLocallyBounded (shuffle.integrand f g) :=
@@ -91,7 +91,7 @@ private theorem measurableLocallyBounded_slotShuffleIntegrand {m n : ℕ}
 /-- The inner integrand exposed by a left outer shuffle step is the ordered-simplex boundary of the
 fixed ambient shuffled product. -/
 private theorem orderedSimplexIntegral_consLeft_boundary {m n : ℕ}
-    (σ : SlotShuffle m n) (t : ℝ)
+    (σ : BinaryShuffle m n) (t : ℝ)
     (f : (Fin (m + 1) → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) :
     orderedSimplexIntegral (m + n) t
           (σ.integrand (fun rest => f (Fin.cons t rest)) g) =
@@ -102,7 +102,7 @@ private theorem orderedSimplexIntegral_consLeft_boundary {m n : ℕ}
               (Fin.cast (show m + 1 + n = (m + n) + 1 by lia) i))) := by
   apply orderedSimplexIntegral_congr
   intro rest
-  unfold SlotShuffle.integrand
+  unfold BinaryShuffle.integrand
   apply congrArg₂ (· * ·)
   · apply congrArg f
     funext i
@@ -114,7 +114,7 @@ private theorem orderedSimplexIntegral_consLeft_boundary {m n : ℕ}
 /-- The inner integrand exposed by a right outer shuffle step is the ordered-simplex boundary of the
 fixed ambient shuffled product. -/
 private theorem orderedSimplexIntegral_consRight_boundary {m n : ℕ}
-    (σ : SlotShuffle m n) (t : ℝ)
+    (σ : BinaryShuffle m n) (t : ℝ)
     (f : (Fin m → ℝ) → ℂ) (g : (Fin (n + 1) → ℝ) → ℂ) :
     orderedSimplexIntegral (m + n) t
           (σ.integrand f (fun rest => g (Fin.cons t rest))) =
@@ -125,7 +125,7 @@ private theorem orderedSimplexIntegral_consRight_boundary {m n : ℕ}
               (Fin.cast (show m + (n + 1) = (m + n) + 1 by lia) i))) := by
   apply orderedSimplexIntegral_congr
   intro rest
-  unfold SlotShuffle.integrand
+  unfold BinaryShuffle.integrand
   apply congrArg₂ (· * ·)
   · apply congrArg f
     funext i
@@ -148,7 +148,7 @@ private theorem integral_of_boundary {N k : ℕ} (h : N = k + 1)
     (fun τ => F (fun i => τ (Fin.cast h i))) _hboundary]
   exact intervalIntegral.integral_congr fun t _ => (hv t).symm
 
-private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n)
+private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : BinaryShuffle 0 n)
     (β : ℝ) (f : (Fin 0 → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ) (hg : MeasurableLocallyBounded g) :
     orderedSimplexIntegral (0 + n) β (σ.integrand f g) =
       f Fin.elim0 * orderedSimplexIntegral n β g := by
@@ -157,7 +157,7 @@ private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n
     _ = orderedSimplexIntegral n β (fun τ => f Fin.elim0 * g τ) := by
       apply orderedSimplexIntegral_congr
       intro τ
-      unfold SlotShuffle.integrand
+      unfold BinaryShuffle.integrand
       apply congrArg₂ (· * ·)
       · apply congrArg f
         exact Subsingleton.elim _ _
@@ -166,7 +166,7 @@ private theorem orderedSimplexIntegral_zero_left {n : ℕ} (σ : SlotShuffle 0 n
         exact congrArg τ (σ.strictMonoRight.fin_cast_apply (Nat.zero_add n) j)
     _ = _ := orderedSimplexIntegral_smul n β _ g hg
 
-private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 0)
+private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : BinaryShuffle m 0)
     (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin 0 → ℝ) → ℂ) (hf : MeasurableLocallyBounded f) :
     orderedSimplexIntegral (m + 0) β (σ.integrand f g) =
       orderedSimplexIntegral m β f * g Fin.elim0 := by
@@ -176,7 +176,7 @@ private theorem orderedSimplexIntegral_zero_right {m : ℕ} (σ : SlotShuffle m 
       apply orderedSimplexIntegral_congr
       intro τ
       rw [mul_comm (g Fin.elim0)]
-      unfold SlotShuffle.integrand
+      unfold BinaryShuffle.integrand
       apply congrArg₂ (· * ·)
       · apply congrArg f
         funext i
@@ -190,7 +190,7 @@ ordered-simplex integrals under measurable local boundedness. -/
 theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded :
     ∀ (m n : ℕ) (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ),
       MeasurableLocallyBounded f → MeasurableLocallyBounded g →
-      (∑ σ : SlotShuffle m n, orderedSimplexIntegral (m + n) β (σ.integrand f g)) =
+      (∑ σ : BinaryShuffle m n, orderedSimplexIntegral (m + n) β (σ.integrand f g)) =
         orderedSimplexIntegral m β f * orderedSimplexIntegral n β g
   | 0, n, β, f, g, _hf, hg => by
       simp [fun σ => orderedSimplexIntegral_zero_left σ β f g hg, card_eq_choose]
@@ -204,23 +204,23 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
       have hright := fun t : ℝ =>
         sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
           (m + 1) n t f (fun rest => g (Fin.cons t rest)) hf (hg.finCons t)
-      have hIntLeft : ∀ σ : SlotShuffle m (n + 1), IntervalIntegrable (fun t : ℝ =>
+      have hIntLeft : ∀ σ : BinaryShuffle m (n + 1), IntervalIntegrable (fun t : ℝ =>
           orderedSimplexIntegral (m + (n + 1)) t
           (σ.integrand (fun rest => f (Fin.cons t rest)) g)) volume 0 β := by
         intro σ
         simp_rw [orderedSimplexIntegral_consLeft_boundary]
-        exact ((measurableLocallyBounded_slotShuffleIntegrand (consLeft σ) f g hf hg).comp_finCoordinateSelection
+        exact ((measurableLocallyBounded_binaryShuffleIntegrand (consLeft σ) f g hf hg).comp_finCoordinateSelection
           (Fin.cast (by lia))).intervalIntegrable_orderedSimplexIntegral_boundary β
-      have hIntRight : ∀ σ : SlotShuffle (m + 1) n, IntervalIntegrable (fun t : ℝ =>
+      have hIntRight : ∀ σ : BinaryShuffle (m + 1) n, IntervalIntegrable (fun t : ℝ =>
           orderedSimplexIntegral (m + 1 + n) t
           (σ.integrand f (fun rest => g (Fin.cons t rest)))) volume 0 β := by
         intro σ
         simp_rw [orderedSimplexIntegral_consRight_boundary]
-        exact ((measurableLocallyBounded_slotShuffleIntegrand (consRight σ) f g hf hg).comp_finCoordinateSelection
+        exact ((measurableLocallyBounded_binaryShuffleIntegrand (consRight σ) f g hf hg).comp_finCoordinateSelection
           (Fin.cast (by lia))).intervalIntegrable_orderedSimplexIntegral_boundary β
-      have left (σ : SlotShuffle m (n + 1)) := integral_of_boundary (by lia) β
+      have left (σ : BinaryShuffle m (n + 1)) := integral_of_boundary (by lia) β
         (fun t => orderedSimplexIntegral_consLeft_boundary σ t f g) (hIntLeft σ)
-      have right (σ : SlotShuffle (m + 1) n) := integral_of_boundary (by lia) β
+      have right (σ : BinaryShuffle (m + 1) n) := integral_of_boundary (by lia) β
         (fun t => orderedSimplexIntegral_consRight_boundary σ t f g) (hIntRight σ)
       simp_rw [left, right]
       rw [orderedSimplexIntegral_succ_mul_succ_of_intervalIntegrable m n β f g
@@ -236,5 +236,5 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
       · simpa only [Finset.sum_fn] using
           (IntervalIntegrable.sum Finset.univ (fun σ _ => hIntRight σ))
 
-end SlotShuffle
+end BinaryShuffle
 end Combinatorics

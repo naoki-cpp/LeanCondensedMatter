@@ -5,8 +5,8 @@ fiber orders and an order-preserving family shuffle. `familyOrderDecompositionEq
 `FamilyOrders F size` with an explicit block size and a proof of each fiber cardinality.
 For canonical sizes pass `fun i => Fintype.card (F i)` and `fun _ => rfl`.
 
-`FamilySlotShuffleTo.owner` reads the block label at an ambient slot. The equivalence
-`FamilySlotShuffleTo.equivOwner` identifies shuffles with assignments having the prescribed
+`ShuffleTo.owner` reads the block label at an ambient slot. The equivalence
+`ShuffleTo.equivOwner` identifies shuffles with assignments having the prescribed
 fiber cardinalities, including zero for empty blocks. Its inverse enumerates each owner
 fiber in the order inherited from the ambient slots using `Fintype.orderIsoFinOfCardEq`.
 
@@ -21,7 +21,7 @@ diagrammatic APIs do not acquire cardinality casts. The adapter uses the sized f
 `F B := ↥(B : Finset α)` and `Fintype.card ↥B = B.card`.
 The first projection of `π.orderDecompositionEquiv order` gives the part-local orders.
 The second gives their shuffle. The inverse reconstructs the global order.
-For increasing orders, `orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv` identifies
+For increasing orders, `orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv` identifies
 each shuffled slot with the corresponding element in the increasing enumeration of its part.
 
 The generic family index may contain empty fibers; those fibers remain zero-size blocks in the
@@ -31,19 +31,19 @@ the partition-facing order and shuffle types while sharing the family extraction
 
 ## Family-shuffle structure, inversion counts, and signs
 
-`FamilySlotShuffleTo.ofBlockOrder` reindexes a lexicographic sum using the given block order.
+`ShuffleTo.ofBlockOrder` reindexes a lexicographic sum using the given block order.
 `FiniteIndex.Block` supplies the singleton and uniform block coordinates. The diagram-specific
 `orderedLegEquiv` belongs to `PerfectPairing.VertexDiagram`.
 
-`FamilySlotShuffle` owns the order-preserving slot equivalence, finite instances, total-size
+`Shuffle.Basic` owns the order-preserving slot equivalence, finite instances, total-size
 transport, empty-family construction, and the relative ambient permutation `ambientRelabel`.
 It also owns `ownerFiberEquiv`, `card_ownerFiber` and the finite set `blockSlotSet`.
 The block embedding maps the local slots injectively into the ambient slots. Thus
 `mem_blockSlotSet` tests ownership and `card_blockSlotSet` recovers the prescribed size,
 including zero for an empty block. Matching occupied sets imply equal sizes after reindexing.
 
-`Shuffle.FamilySlotShuffleInversions` owns the inter-block inversion counts, their total relative to an
-explicit block order, and modular transport. `Shuffle.FamilySlotShuffleSign` derives relative permutation
+`Shuffle.Inversions` owns the inter-block inversion counts, their total relative to an
+explicit block order, and modular transport. `Shuffle.Sign` derives relative permutation
 signs from those counts, including the binary splitting specialization. Pairing component crossings and external-sector parity use the counts
 directly without importing the permutation-sign theorem.
 
@@ -84,9 +84,9 @@ graded Koszul sign with arbitrary degrees.
 
 ## Binary ambient slots and outer-slot decomposition
 
-`Combinatorics.Shuffle.SlotShuffle` owns order-preserving interleavings of two slot families, their left
+`Combinatorics.Shuffle.Binary` owns order-preserving interleavings of two slot families, their left
 and right position sets, complement enumeration, and uniqueness from the left position set.
-`SlotShuffle.equivPowersetCard` constructs its inverse by increasing enumeration of the left set
+`BinaryShuffle.equivPowersetCard` constructs its inverse by increasing enumeration of the left set
 and its complement.
 The left-slot subsets use Mathlib's `Set.powersetCard`; the ambient binomial-cardinality theorem
 follows from this direct equivalence and `Set.powersetCard.card`.
@@ -99,9 +99,9 @@ the partition lattice or on shuffles; consumers import the module directly.
 `Combinatorics.Order.Finite` owns the increasing enumeration and canonical finite-slot
 standardization laws used by the shuffle and diagrammatic layers. No dependent recursion that removes the first slot is needed.
 
-`SlotShuffle.consLeft` and `SlotShuffle.consRight` adjoin the outermost slot directly to the
+`BinaryShuffle.consLeft` and `BinaryShuffle.consRight` adjoin the outermost slot directly to the
 ambient equivalence. Their injectivity and disjoint images, together with the binomial cardinality,
-give `SlotShuffle.outerEquiv` and the corresponding finite-sum decomposition. Ordered-simplex
+give `BinaryShuffle.outerEquiv` and the corresponding finite-sum decomposition. Ordered-simplex
 products use this decomposition directly, with no second shuffle type or recursive integral definition.
 
 ## Component crossing parity and family shuffles

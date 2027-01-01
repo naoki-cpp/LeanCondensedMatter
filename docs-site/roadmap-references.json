@@ -721,8 +721,8 @@
   ],
   "docs/roadmaps/combinatorics.md#ordered-simplex-shuffle-identities": [
     "orderedSimplexIntegral",
-    "FamilySlotShuffleTo.sum_integral_eq_mul_prod",
-    "Math.Analysis.OrderedSimplex.BinarySlotShuffle",
+    "ShuffleTo.sum_integral_eq_mul_prod",
+    "Math.Analysis.OrderedSimplex.BinaryShuffle",
     "Math.Analysis.OrderedSimplex.FamilyShuffle",
     "Math.Analysis.OrderedSimplex.Integral"
   ],

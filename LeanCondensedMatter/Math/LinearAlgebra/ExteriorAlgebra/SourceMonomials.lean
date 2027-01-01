@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilySlotShuffleSign
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.Sign
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
@@ -196,7 +196,7 @@ theorem exteriorBasis_orderedProd
     rw [Equiv.sum_comp]
     exact (Finset.sum_subtype π.parts (fun _ => Iff.rfl) Finset.card).symm.trans π.sum_card_parts
   let slots := FiniteIndex.dependentBlockOrderIso (size ∘ order.symm) hsize
-  let grouped := FamilySlotShuffleTo.ofBlockOrder size order.symm slots
+  let grouped := ShuffleTo.ofBlockOrder size order.symm slots
   let ord := S.orderIsoOfFin (show S.card = S.card from rfl)
   let sh := π.shuffleOfIncreasingOrder
   have hb (T : Finset I) : b.ExteriorAlgebra T =
@@ -205,11 +205,11 @@ theorem exteriorBasis_orderedProd
     rfl
   let perm := grouped.ambientRelabel sh
   have hperm (k : Fin S.card) :
-      perm k = sh.slotEquiv ⟨order.symm (ofLex (slots k)).1, (ofLex (slots k)).2⟩ := rfl
+      perm k = sh.toEquiv ⟨order.symm (ofLex (slots k)).1, (ofLex (slots k)).2⟩ := rfl
   have hsign : Equiv.Perm.sign perm =
       (-1 : ℤˣ) ^ sh.orderedBlockInversionCount order := by
-    rw [FamilySlotShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add grouped sh order,
-      FamilySlotShuffleTo.orderedBlockInversionCount_ofBlockOrder size order slots, zero_add]
+    rw [ShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add grouped sh order,
+      ShuffleTo.orderedBlockInversionCount_ofBlockOrder size order slots, zero_add]
   calc
     _ = (List.ofFn (fun i => (List.ofFn fun j : Fin (size (order.symm i)) =>
           ExteriorAlgebra.ι R (b ((order.symm i).val.orderIsoOfFin rfl j : I))).prod)).prod := by
@@ -223,7 +223,7 @@ theorem exteriorBasis_orderedProd
       funext k
       rw [hperm]
       exact congrArg (fun i => ExteriorAlgebra.ι R (b i))
-        (π.orderEmbOfFin_shuffleOfIncreasingOrder_slotEquiv
+        (π.orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv
           (order.symm (ofLex (slots k)).1) (ofLex (slots k)).2).symm
     _ = _ := by
       change ExteriorAlgebra.ιMulti R S.card ((fun k => b (ord k : I)) ∘ perm) = _
