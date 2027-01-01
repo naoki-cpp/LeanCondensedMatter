@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Ring
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
@@ -77,6 +78,59 @@ theorem sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator
     ← Finset.sum_neg_distrib]
   simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
     ← neg_mul, ← Complex.ofReal_neg, neg_sub]
+
+/-- Finite spectral f-sum rule for the source convention `−F B`.
+Summing both transition directions with the signed energy gap gives
+the expectation of [B, [H, A]]. Degenerate transitions carry zero weight. -/
+theorem sum_energyGap_mul_transitionNumerator_eq_double_commutator
+    [Fintype ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (A B : H →L[ℂ] H) :
+    (∑ mn : ι × ι, ((data.energy mn.1 - data.energy mn.2 : ℝ) : ℂ) *
+      (finiteLehmannTableOfEigenbasis system data A B).transitionNumerator mn.1 mn.2) =
+      (eigenbasisDensityOperator system data).expectation
+        (B * (system.hamiltonian.1 * A - A * system.hamiltonian.1) -
+          (system.hamiltonian.1 * A - A * system.hamiltonian.1) * B) := by
+  rw [← sum_transitionNumerator_eq_eigenbasisExpectation_reverse_commutator]
+  refine Finset.sum_congr rfl fun mn _ => ?_
+  simp only [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
+    EnergyEigenbasisLehmannData.hamiltonianCommutator_matrixEntry system data A]
+  ac_rfl
+
+/-- Density f-sum on a finite momentum grid. The two Fourier density vertices
+shift the one-particle basis by opposite momenta. The exact result retains
+the band second difference, including transitions across the grid boundary. -/
+theorem densityMode_double_commutator_eq_sum_secondDifference
+    [Fintype ι] (system : BoundedFreeSystem H)
+    (data : EnergyEigenbasisLehmannData system ι) (σ : Equiv.Perm ι)
+    (A B : H →L[ℂ] H) (hA : ∀ j, A (data.basis j) = data.basis (σ j))
+    (hB : ∀ j, B (data.basis j) = data.basis (σ.symm j)) :
+    (eigenbasisDensityOperator system data).expectation
+        (B * (system.hamiltonian.1 * A - A * system.hamiltonian.1) -
+          (system.hamiltonian.1 * A - A * system.hamiltonian.1) * B) =
+      ((∑ j, data.probability j *
+        (data.energy (σ j) + data.energy (σ.symm j) - 2 * data.energy j) : ℝ) : ℂ) := by
+  classical
+  rw [← sum_energyGap_mul_transitionNumerator_eq_double_commutator,
+    Fintype.sum_prod_type, Finset.sum_comm]
+  let E := data.energy
+  let p := data.probability
+  trans ((∑ j, (E (σ j) - E j) * (p j - p (σ j)) : ℝ) : ℂ)
+  · rw [Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_eq_single (σ j)]
+    · simp [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
+        hA, hB, orthonormal_iff_ite.mp data.basis.orthonormal, E, p]
+    · intro i _ hi
+      simp [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
+        hA, orthonormal_iff_ite.mp data.basis.orthonormal, hi]
+    · simp
+  apply congrArg Complex.ofReal
+  simp only [mul_sub, Finset.sum_sub_distrib]
+  rw [← Equiv.sum_comp σ.symm (fun j => (E (σ j) - E j) * p (σ j))]
+  simp only [Equiv.apply_symm_apply, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  dsimp [E, p]
+  ring
 
 /-- The contact term preserves holomorphy in the open upper half-plane. -/
 theorem ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse
