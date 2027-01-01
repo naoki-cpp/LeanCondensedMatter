@@ -75,6 +75,16 @@ theorem average_const {E : Type*} [AddCommMonoid E] [Module ℂ E] (value : E) :
     ensemble.average (fun _ => value) = value :=
   LinearMap.finiteWeightedAverage_const ensemble.law.weights ensemble.law.total_of_fintype value
 
+attribute [local instance 100] LieRing.ofAssociativeRing in
+/-- Uniform bound on the averaged impurity commutator. -/
+theorem norm_average_impurity_lie_le
+    (Y : Ω → H →L[ℂ] H) (M D : ℝ)
+    (hV : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
+    (hY : ∀ ω, ‖Y ω‖ ≤ D) :
+    ‖ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, Y ω⁆)‖ ≤ 2 * M * D :=
+  ensemble.law.norm_finiteWeightedAverage_le_of_forall _ _
+    (fun ω => norm_lie_le_of_le _ _ (hV ω) (hY ω))
+
 /-- Normalized finite second-moment map `X ↦ E[Vω X Vω]`, represented canonically as a
 bounded complex-linear map on bounded operators. This is exact finite-ensemble data and carries no
 Born or self-consistency approximation. -/
