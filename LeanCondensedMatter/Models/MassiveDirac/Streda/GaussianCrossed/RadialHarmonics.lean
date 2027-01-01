@@ -736,7 +736,7 @@ theorem radialCurrentFourierMoments_eq
     fin_cases i <;> fin_cases j
     · change J .x 0 = moments.1 0 0
       simp only [moments, J, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
-        Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        Matrix.of_apply, Matrix.cons_val_zero]
       linear_combination (1 / 2 : ℂ) * h.1 + (1 / 2 : ℂ) * h.2
     · change J .x 1 = -moments.1 1 0
       rw [← ht, hxy, neg_neg]
