@@ -72,14 +72,6 @@ private theorem crossed_isCompact_disk (R : ℝ) : IsCompact (momentumDisk R) :=
   (isCompact_closedBall (0 : ℂ) R).image
     Complex.basisOneI.equivFun.toContinuousLinearEquiv.continuous
 
-/-- The positive regulators are eventually in their defining physical ranges. -/
-private theorem crossed_eventually_pos :
-    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-  intro l
-  have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-  exact (h.prod_mk h).filter_mono curry_le_prod
-
 private theorem crossed_aestronglyMeasurable_of_continuous
     {f : (Fin 2 → ℝ) → InternalSpace.PauliMatrix} (hf : Continuous f) :
     AEStronglyMeasurable f volume := by
@@ -125,12 +117,12 @@ private theorem crossed_weighted_green_mass (v m E ℏ P : ℝ) [NeZero ℏ] (s 
   have hb : ∀ᶠ q in l.curry l, ∀ i j, 0 < q.1 → 0 < q.2 →
       q.1 * ∫ x, ‖U q x i j‖ ^ 2 ≤ C i j := by
     refine eventually_all.mpr fun i => eventually_all.mpr fun j => ?_
-    refine (hC i j).mp (crossed_eventually_pos.mono ?_)
+    refine (hC i j).mp (eventually_positive_born_regulators.mono ?_)
     intro q hq
     have _hi := hU q hq.1 hq.2 i j
     exact fun h _ _ => h
   refine ⟨2 * ∑ i : Fin 2, ∑ j : Fin 2, C i j, ?_⟩
-  filter_upwards [crossed_eventually_pos, hb] with q hq hqB
+  filter_upwards [eventually_positive_born_regulators, hb] with q hq hqB
   have hUq := hU q hq.1 hq.2
   have hG : Continuous (G q) := by
     change Continuous (fun x => ((√(max 0 q.1) : ℝ) : ℂ) • U q x)
@@ -267,7 +259,7 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
       Tendsto (fun q => ∫ x, K q x) (l.curry l) (nhds 0) by
     have hEq : ∀ᶠ q in l.curry l,
         K q = weightedCrossedOrientationError d v m E q.2 q.1 ℏ P := by
-      filter_upwards [crossed_eventually_pos] with q hq
+      filter_upwards [eventually_positive_born_regulators] with q hq
       exact funext fun x => (eqK q hq.1.le x).symm
     have hiK := h.1
     have hi : ∀ᶠ q in l.curry l, Integrable (weightedCrossedOrientationError d v m E q.2 q.1 ℏ P) := by
@@ -284,18 +276,18 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     (fun q => G q .retarded) (fun q => G q .advanced) H D
     (fun n => (hD n).measurableSet) M B hM hB
   · have hmeas : ∀ᶠ q in l.curry l, AEStronglyMeasurable (K q) volume :=
-      crossed_eventually_pos.mono fun q hq => (hK q hq.2 hq.1.le).aestronglyMeasurable
+      eventually_positive_born_regulators.mono fun q hq => (hK q hq.2 hq.1.le).aestronglyMeasurable
     have h := hmeas.and hMass
     exact h
   · intro n
     have hi : ∀ᶠ q in l.curry l, IntegrableOn
         (gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (H q)) (D n) :=
-      crossed_eventually_pos.mono fun q hq =>
+      eventually_positive_born_regulators.mono fun q hq =>
         (hK q hq.2 hq.1.le).continuousOn.integrableOn_compact (hD n)
     refine ⟨hi, ?_⟩
     apply (tendsto_integral_weightedCrossedOrientationError d v m E ℏ P n hP
       (Nat.cast_nonneg _) hmetal hcut).congr'
-    refine crossed_eventually_pos.mono ?_
+    refine eventually_positive_born_regulators.mono ?_
     intro q hq
     have hc := hK q hq.2 hq.1.le
     have _hf := continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP
@@ -382,17 +374,17 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
   apply MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm volume (l.curry l) K R S
     window (fun n => (hD n).measurableSet) B hB
   · have hmeas : ∀ᶠ q in l.curry l, AEStronglyMeasurable (K q) volume :=
-      crossed_eventually_pos.mono fun q hq => (hK q hq.2 hq.1.le).aestronglyMeasurable
+      eventually_positive_born_regulators.mono fun q hq => (hK q hq.2 hq.1.le).aestronglyMeasurable
     have h := hmeas.and hMass
     exact h
   · intro n
     have hi : ∀ᶠ q in l.curry l, IntegrableOn (K q) (window n) :=
-      crossed_eventually_pos.mono fun q hq =>
+      eventually_positive_born_regulators.mono fun q hq =>
         (hK q hq.2 hq.1.le).continuousOn.integrableOn_compact (hD n)
     refine ⟨hi, ?_⟩
     apply (tendsto_integral_weightedCrossedDressingError d side v m E ℏ P n
       hP (Nat.cast_nonneg _) hmetal hcut).congr'
-    refine crossed_eventually_pos.mono ?_
+    refine eventually_positive_born_regulators.mono ?_
     intro q hq
     have hc := hK q hq.2 hq.1.le
     exact (integral_momentumDisk_eq_polar n (Nat.cast_nonneg _) (K q) hc).symm
@@ -423,7 +415,7 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
         exact mul_le_mul (by norm_num) (le_add_of_nonneg_right zero_le_one) hM (by norm_num)
       _ = ε := div_mul_cancel₀ _ (by positivity)
     refine ⟨n, ?_⟩
-    filter_upwards [hR0, hR1, hΔ, hwM, crossed_eventually_pos] with q h0 h1 hd hwq hq
+    filter_upwards [hR0, hR1, hΔ, hwM, eventually_positive_born_regulators] with q h0 h1 hd hwq hq
     have small (i : Fin 2) (x : Fin 2 → ℝ) (hx : x ∉ window n) : ‖DD q i x‖ ≤ c := by
       obtain ⟨r, θ, hr, rfl⟩ := crossed_polar_of_notMem_disk x hx
       refine (Matrix.linfty_opNorm_le_card_mul_of_entry_le (A := DD q i (polarPoint2D r θ))
@@ -795,7 +787,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
       exact h.add (Complex.continuous_conj.measurable.comp h)
   have hF : ∀ᶠ q in l.curry l, Measurable (F q) ∧
       ∀ᵐ x ∂μ, ‖F q x‖ ≤ 4 * (L * L) * (B * B) := by
-    filter_upwards [hbG, hbJ, crossed_eventually_pos] with q hqG hqJ hq
+    filter_upwards [hbG, hbJ, eventually_positive_born_regulators] with q hqG hqJ hq
     have hGc (s : SpectralSide) := continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP
     have hJc (i : Fin 2) : Continuous (J q i) := by
       dsimp only [J, bornDysonFullDressedFourierCurrent]
@@ -827,7 +819,7 @@ private theorem eventually_integrableOn_scaledCrossed_disk
     ∀ᶠ q in l.curry l, IntegrableOn (gaussianCrossedTraceKernel d
       (G q .retarded) (G q .advanced) (fun i x => w q.1 • J q i x)) (momentumDisk R) := by
   intro l G J
-  filter_upwards [crossed_eventually_pos] with q hq
+  filter_upwards [eventually_positive_born_regulators] with q hq
   have hGc (s : SpectralSide) : Continuous (G q s) :=
     continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP
   have hJc (i : Fin 2) : Continuous (J q i) :=

@@ -247,9 +247,7 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
     intervalIntegrable_polar_radius (hc q hW hη) R
   have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hP hmetal hcut
   refine tendsto_integral_polar_of_tendstoUniformly_zero hR hu ?_
-  have hpos : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-  filter_upwards [(hpos.prod_mk hpos).filter_mono curry_le_prod] with q hq
-  exact hc q hq.1 hq.2
+  exact eventually_positive_born_regulators.mono fun q hq => hc q hq.1 hq.2
 
 private def inPlaneLadderPauliSource (S : Fin 2 → ℂ) (i : Fin 2) : InternalSpace.PauliMatrix :=
   ((Matrix.planarRotationBlock S).transpose i 0) • InternalSpace.inPlanePauli 0 +
@@ -353,9 +351,7 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     Filter.tendsto_fst.mono_left Filter.curry_le_prod
   have hw0 : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)) (l.curry l) (nhds 0) :=
     Complex.continuous_ofReal.continuousAt.tendsto.comp (hw.mono_right inf_le_left)
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   have _ha := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   obtain ⟨hx, hy⟩ := tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered v m E ℏ P hP hmetal hcut
   have hx0 := hx.mul hw0
@@ -418,9 +414,7 @@ theorem tendstoUniformly_weightedCrossedDressingError (d : GaussianCrossedDiagra
   let U (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l :=
     Filter.tendsto_fst.mono_left Filter.curry_le_prod
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
+  have hpos := eventually_positive_born_regulators
   obtain ⟨b, hb⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hP hmetal hcut
   have hD (i : Fin 2) : ∃ a : ℝ, ∀ᶠ q in l.curry l, ∀ r j k, ‖(q.1 : ℂ) * D q i r j k‖ ≤ a := by
     obtain ⟨a, ha⟩ := eventually_uniformly_bounded_fourier_current_and_orientation
@@ -497,9 +491,7 @@ theorem tendsto_integral_weightedCrossedDressingError (d : GaussianCrossedDiagra
     intervalIntegrable_polar_radius (hc q hW hη) R
   refine tendsto_integral_polar_of_tendstoUniformly_zero hR
     (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hP hmetal hcut) ?_
-  have hpos : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-  filter_upwards [(hpos.prod_mk hpos).filter_mono curry_le_prod] with q hq
-  exact hc q hq.1 hq.2
+  exact eventually_positive_born_regulators.mono fun q hq => hc q hq.1 hq.2
 
 end
 end QuantumTheory.Models.MassiveDirac

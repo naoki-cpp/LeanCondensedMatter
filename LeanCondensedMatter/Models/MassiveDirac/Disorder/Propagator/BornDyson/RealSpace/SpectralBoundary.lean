@@ -144,11 +144,7 @@ def finiteCutoffRetardedRadialShellMoment (v hbar P a : ℝ) [NeZero hbar]
 private theorem eventually_ordered_regulators_pos :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.2 ∧ 0 ≤ q.1 := by
-  intro l
-  rw [eventually_curry_iff]
-  filter_upwards [self_mem_nhdsWithin] with W (hW : 0 < W)
-  filter_upwards [self_mem_nhdsWithin] with η hη
-  exact ⟨hη, hW.le⟩
+  exact eventually_positive_born_regulators.mono fun _ h => ⟨h.2, h.1.le⟩
 
 private theorem eventually_retarded_denominator_ne_zero (v m E hbar P : ℝ) [NeZero hbar] (hP : 0 ≤ P) :
     ∀ᶠ q : ℝ × ℝ in (nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin (0 : ℝ) (Set.Ioi 0)),
@@ -173,31 +169,6 @@ private theorem eventually_integrable_retarded_moment (v m E hbar P : ℝ) [NeZe
     v m E q.2 q.1 hbar P hη hW hP
   exact ((Complex.continuous_ofReal.mul hi).mul hF).intervalIntegrable _ _
 
-private theorem eventually_retarded_shift_ne_zero (v m E hbar P : ℝ) [NeZero hbar] (hP : 0 ≤ P) :
-    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ,
-      finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P -
-        ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 := by
-  intro l
-  have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-  filter_upwards [(h.prod_mk h).filter_mono curry_le_prod] with q hq p
-  simpa [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator] using
-    finiteCutoffContinuumBornDysonDenominator_ne_zero .retarded v m p 0 E q.2 q.1 hbar P hq.2.ne' hq.1.le hP
-
-private theorem radial_mass_regular (v P : ℝ) (z : ℂ)
-    (hne : ∀ p : ℝ, z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
-    IntervalIntegrable (fun p : ℝ => p / Complex.normSq (z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)))
-      volume 0 P := by
-  have hc : Continuous (fun p : ℝ => z - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) := by fun_prop
-  exact (continuous_id.div (Complex.continuous_normSq.comp hc)
-    (fun p => (Complex.normSq_pos.mpr (hne p)).ne')).intervalIntegrable _ _
-
-private theorem eventually_radial_mass_regular {Q : Type*} {l : Filter Q}
-    (v P : ℝ) (z : Q → ℂ) (hne : ∀ᶠ q in l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0) :
-    ∀ᶠ q in l, IntervalIntegrable
-      (fun p : ℝ => p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) volume 0 P :=
-  hne.mono fun q hq => radial_mass_regular v P (z q) hq
-
 private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero hbar]
     (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -208,16 +179,12 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
     have _hi := eventually_radial_mass_regular v P z _hne
     0 < a ∧ Tendsto z (l.curry l) (nhds (a : ℂ)) ∧
       (∀ᶠ q in l.curry l, 0 < (z q).im) ∧ Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l ∧
-      (∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √|q.1|) ∧
+      (∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1) ∧
       (l.curry l).IsBoundedUnder (· ≤ ·) (fun q => q.1 *
         ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   intro l a z hneShift hiShift
-  let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
-  have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by
-        simp [D, z, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
   have ha : 0 < a := radialShell_metallic hmetal
   obtain ⟨_, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hP hmetal hcut
   have hz : Tendsto z (l.curry l) (nhds (a : ℂ)) := by
@@ -231,33 +198,14 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
     have h := tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
       .retarded v m 0 E W hbar P hv hmetal hcut
     exact (Complex.continuous_im.continuousAt.tendsto.comp h).eventually (Ioi_mem_nhds hW)
-  let μ := fullAngleMomentumMeasurePrefactor hbar
-  have hμ : 0 < μ := fullAngleMomentumMeasurePrefactor_pos hbar
-  have hm := tendsto_finiteCutoffBornDysonWeightedShellMass_ordered v m E hbar P hP hmetal hcut
-  have hmass (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) (hd : ∀ p, D q p ≠ 0)
-      (_hi : IntervalIntegrable (fun p => p / Complex.normSq (D q p)) volume 0 P) :
-      (finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P) / μ =
-      q.1 * ∫ p in (0 : ℝ)..P, p / Complex.normSq (D q p) := by
-    have _hn (p : ℝ) := (Complex.normSq_pos.mpr (hd p)).ne'
-    have _hd (p : ℝ) : Complex.normSq (finiteCutoffContinuumBornDysonDenominator
-        .retarded v m p 0 E q.2 q.1 hbar P) ≠ 0 := by rw [heq]; exact _hn p
-    have _hi' : IntervalIntegrable (fun p : ℝ => p / Complex.normSq
-        (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)) volume 0 P := by
-      simpa only [heq] using _hi
-    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left hP]
-    unfold weightedMomentumMeasurePrefactor
-    simp_rw [heq]
-    apply (div_eq_iff hμ.ne').mpr
-    dsimp [μ, fullAngleMomentumMeasurePrefactor]
-    ring
-  have hpos : ∀ᶠ q : ℝ × ℝ in l.curry l, 0 < q.1 ∧ 0 < q.2 := by
-    have h : ∀ᶠ t : ℝ in l, 0 < t := self_mem_nhdsWithin
-    exact (h.prod_mk h).filter_mono curry_le_prod
-  have hM := ((hm.div_const μ).congr' ((hpos.and hneShift).mono fun q hq =>
-    hmass q hq.1 hq.2 (radial_mass_regular v P (z q) hq.2))).isBoundedUnder_le
+  have hM := isBoundedUnder_bornDyson_radial_shell v m E hbar P hP hmetal hcut
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
-  have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √|q.1| := by
-    simpa only [one_mul] using eventually_pole_drift_le_sqrt v m E hbar P hmetal hcut
+  have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
+    have hbound := eventually_pole_drift_le_sqrt v m E hbar P hmetal hcut
+    refine (hbound.and (tendsto_nhdsWithin_iff.mp hw).2).mono ?_
+    intro q hq
+    have hpos : 0 < q.1 := hq.2
+    simpa only [one_mul, abs_of_pos hpos] using hq.1
   exact ⟨ha, hz, hs, hw, hc, hM⟩
 
 private theorem intervalIntegrable_radial_subtracted (v P a : ℝ) (z c : ℂ) (H : ℝ → ℂ)
@@ -290,18 +238,12 @@ private theorem tendsto_retarded_radial_moment
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by
-        simp [D, z, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
+      v m p 0 E q.2 q.1 hbar P = D q p := bornDyson_retarded_radial_shift v m E hbar P q p
   have hne : ∀ᶠ q in l.curry l, ∀ p, D q p ≠ 0 :=
     eventually_retarded_shift_ne_zero v m E hbar P hP
   have _hmi := eventually_radial_mass_regular v P z hne
-  obtain ⟨ha, hz, hs, hw, hbound, hM⟩ :=
+  obtain ⟨ha, hz, hs, hw, hc, hM⟩ :=
     retarded_radial_uniform_shell_data v m E hbar P hP hmetal hcut
-  have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
-    refine (hbound.and (tendsto_nhdsWithin_iff.mp hw).2).mono ?_
-    intro q hq
-    have hpos : 0 < q.1 := hq.2
-    simpa only [abs_of_pos hpos] using hq.1
   have hdsl : Continuous (dslope F a) := continuousOn_univ.mp
     ((continuousOn_dslope Filter.univ_mem).mpr ⟨hF.continuousOn, hdF⟩)
   let H (p : ℝ) := dslope F a (v ^ 2 * p ^ 2)
@@ -663,13 +605,12 @@ private theorem exists_uniform_radial_moment_of_derivative
     (hv : v ≠ 0) (hP : 0 ≤ P) (ha : 0 < a) (hcut : a < v ^ 2 * P ^ 2)
     (hz : Tendsto z l (nhds (a : ℂ))) (hs : ∀ᶠ q in l, 0 < (z q).im)
     (hw : Tendsto w l (nhdsWithin 0 (Set.Ioi 0))) (C : ℝ)
-    (hc : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √|w q|)
+    (hc : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √(w q))
     (hne : ∀ᶠ q in l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0)
-    (_hn : ∀ᶠ q in l, ∀ p : ℝ, Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)) ≠ 0)
-    (_hmi : ∀ᶠ q in l, IntervalIntegrable
-      (fun p : ℝ => p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) volume 0 P)
-    (hM : l.IsBoundedUnder (· ≤ ·) (fun q => w q *
-      ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))))
+    (hM : have _hn := hne.mono fun _ hq p => (Complex.normSq_pos.mpr (hq p)).ne'
+          have _hi := eventually_radial_mass_regular v P z hne
+          l.IsBoundedUnder (· ≤ ·) (fun q => w q *
+            ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))))
     (F dF : ℝ × ℝ → ℂ) (hF : Continuous F) (hdF : Continuous dF)
     (hdF' : ∀ r p, HasDerivAt (fun t => F (r, t)) (dF (r, p)) p) :
     have _hi := eventually_shifted_radial_integrable v P z hne F hF
@@ -690,18 +631,13 @@ private theorem exists_uniform_radial_moment_of_derivative
   have hf₀ : Continuous f₀ := hF.comp hpair
   obtain ⟨L, K, hL, hK⟩ := compact_subtractedRadialMoment_data P R f₀ H hf₀ hH
   have hHr := continuous_radial_family_slice H hH
-  have hc' : ∀ᶠ q in l, ‖z q - a‖ ≤ C * √(w q) := by
-    refine (hc.and (tendsto_nhdsWithin_iff.mp hw).2).mono ?_
-    intro q hq
-    have hpos : 0 < w q := hq.2
-    simpa only [abs_of_pos hpos] using hq.1
   have _hsub := hne.mono fun q hq r =>
     intervalIntegrable_radial_subtracted v P a (z q) (f₀ r) (H r) hq (hHr r)
   have h : TendstoUniformlyOn (fun q r => ∫ p in (0 : ℝ)..P, (p : ℂ) *
       (f₀ r + (((v ^ 2 * p ^ 2 : ℝ) : ℂ) - a) * H r p) * (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))⁻¹)
       (subtractedRadialBoundary v P a hv ha hcut f₀ H hH) l (Set.Icc (-R) R) :=
     RadialResolvent.tendstoUniformlyOn_integral_radial_subtracted (Set.Icc (-R) R)
-      v P a z w hv hP ha hcut hz true hs hw C hc' hM f₀ H (fun r _ => hHr r) L K hL hK
+      v P a z w hv hP ha hcut hz true hs hw C hc hM f₀ H (fun r _ => hHr r) L K hL hK
   refine ⟨subtractedRadialBoundary v P a hv ha hcut f₀ H hH,
     continuous_subtractedRadialBoundary v P a hv ha hcut f₀ H hf₀ hH, h.congr ?_⟩
   refine hne.mono ?_
@@ -743,29 +679,22 @@ private theorem exists_uniform_retarded_radial_moment
   intro l hreg hint
   let a := E ^ 2 - m ^ 2
   let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
-  let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
-  have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
-      v m p 0 E q.2 q.1 hbar P = D q p := by
-        simp [D, z, finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator]
   have _hne : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
       eventually_retarded_shift_ne_zero v m E hbar P hP
-  have hn := _hne.mono fun _ hq p => (Complex.normSq_pos.mpr (hq p)).ne'
-  have hmi := eventually_radial_mass_regular v P z _hne
   obtain ⟨ha, hz, hs, hw, hc, hM⟩ :=
     retarded_radial_uniform_shell_data v m E hbar P hP hmetal hcut
   have _hi := eventually_shifted_radial_integrable v P z _hne F hF
   obtain ⟨L, hL, hlim⟩ := exists_uniform_radial_moment_of_derivative (l.curry l) v P a R z
-    (fun q => q.1) hv hP ha hcut hz hs hw 1 hc _hne hn hmi hM F dF hF hdF hdF'
+    (fun q => q.1) hv hP ha hcut hz hs hw 1 hc _hne hM F dF hF hdF hdF'
   refine ⟨L, hL, hlim.congr ?_⟩
   refine _hne.mono ?_
   intro q hq r _
   have _hn (p : ℝ) : finiteCutoffContinuumBornDysonDenominator
-      .retarded v m p 0 E q.2 q.1 hbar P ≠ 0 := by rw [heq]; exact hq p
+      .retarded v m p 0 E q.2 q.1 hbar P ≠ 0 := by rw [bornDyson_retarded_radial_shift]; exact hq p
   apply intervalIntegral.integral_congr
   intro p _
-  change (p : ℂ) * (D q p)⁻¹ * F (r, p) =
-    (p : ℂ) * (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)⁻¹ * F (r, p)
-  rw [heq]
+  dsimp only
+  rw [bornDyson_retarded_radial_shift]
 
 private def zerothRadialTest (hbar : ℝ) (_hh : hbar ≠ 0) (x : ℝ × ℝ) : ℂ :=
   polarFourierAngularKernel 0 (x.2 * x.1 / hbar)
