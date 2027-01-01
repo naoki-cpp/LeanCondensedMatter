@@ -201,9 +201,11 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar P : ℝ) [NeZero 
   have hM := isBoundedUnder_bornDyson_radial_shell v m E hbar P hP hmetal hcut
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) l := tendsto_fst.mono_left curry_le_prod
   have hc : ∀ᶠ q in l.curry l, ‖z q - a‖ ≤ 1 * √q.1 := by
-    filter_upwards [eventually_pole_drift_le_sqrt v m E hbar P hmetal hcut,
-      eventually_positive_born_regulators] with q hq hp
-    simpa only [one_mul, abs_of_pos hp.1] using hq
+    have hbound := eventually_pole_drift_le_sqrt v m E hbar P hmetal hcut
+    refine (hbound.and (tendsto_nhdsWithin_iff.mp hw).2).mono ?_
+    intro q hq
+    have hpos : 0 < q.1 := hq.2
+    simpa only [one_mul, abs_of_pos hpos] using hq.1
   exact ⟨ha, hz, hs, hw, hc, hM⟩
 
 private theorem intervalIntegrable_radial_subtracted (v P a : ℝ) (z c : ℂ) (H : ℝ → ℂ)

@@ -597,11 +597,13 @@ theorem isBoundedUnder_bornDyson_radial_shell (v m E hbar P : ℝ) [NeZero hbar]
     (hP : 0 ≤ P) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let z (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonDenominator .retarded v m 0 0 E q.2 q.1 hbar P
-    have hne := eventually_retarded_shift_ne_zero v m E hbar P hP
+    have hne : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ p : ℝ, z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ) ≠ 0 :=
+      eventually_retarded_shift_ne_zero v m E hbar P hP
+    have _hn := hne.mono fun _ hq p => (Complex.normSq_pos.mpr (hq p)).ne'
     have _hi := eventually_radial_mass_regular v P z hne
     (l.curry l).IsBoundedUnder (· ≤ ·) (fun q => q.1 *
       ∫ p in (0 : ℝ)..P, p / Complex.normSq (z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ))) := by
-  intro l z hneShift hiShift
+  intro l z hneShift hnShift hiShift
   let D (q : ℝ × ℝ) (p : ℝ) := z q - ((v ^ 2 * p ^ 2 : ℝ) : ℂ)
   have heq (q : ℝ × ℝ) (p : ℝ) : finiteCutoffContinuumBornDysonDenominator .retarded
       v m p 0 E q.2 q.1 hbar P = D q p := bornDyson_retarded_radial_shift v m E hbar P q p
