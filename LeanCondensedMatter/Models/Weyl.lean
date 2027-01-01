@@ -122,6 +122,21 @@ theorem quadratic_mass_node_pair {a b ax ay : ℝ} (hab : a < b)
   refine ⟨by simp [M, sub_eq_zero], l, r, pl, pr, sl, sr, ?_⟩
   rw [cl, cr, ← neg_sub b a, mul_neg, Left.sign_neg]
 
+private theorem slice_plateau_ae {a b G : ℝ} (σ : ℝ → ℝ)
+    (hs : ∀ z, z ≠ a → z ≠ b → σ z = if a < z ∧ z < b then G else 0) :
+    (σ =ᵐ[volume] (Set.Ioo a b).indicator (fun _ => G)) ∧ Integrable σ := by
+  have he : σ =ᵐ[volume] (Set.Ioo a b).indicator (fun _ => G) := by
+    have hz (c : ℝ) : ∀ᵐ z ∂(volume : Measure ℝ), z ≠ c := by simp [ae_iff]
+    filter_upwards [hz a, hz b] with z za zb
+    rw [hs z za zb]
+    simp only [Set.indicator, Set.mem_Ioo]
+  refine ⟨he, ?_⟩
+  have hc : IntegrableOn (fun _ : ℝ => G) (Set.Icc a b) :=
+    continuousOn_const.integrableOn_compact isCompact_Icc
+  have hi : IntegrableOn (fun _ : ℝ => G) (Set.Ioo a b) :=
+    hc.mono_set Set.Ioo_subset_Icc_self
+  exact (hi.integrable_indicator measurableSet_Ioo).congr he.symm
+
 /-- Conditional two-node Hall response, following the slice integral of
 [Burkov and Balents](https://arxiv.org/abs/1105.5138). Extend the slice conductance
 by zero outside the Brillouin interval. In right-handed axes with σxy = jx/Ey,
@@ -131,20 +146,10 @@ The plateau and zero background are global inputs. Neither gapless slice
 requires a prescribed value. -/
 theorem hall_of_slice_plateau {a b G : ℝ} (hab : a < b) (σ : ℝ → ℝ)
     (hs : ∀ z, z ≠ a → z ≠ b → σ z = if a < z ∧ z < b then G else 0) :
-    have he : σ =ᵐ[volume] (Set.Ioo a b).indicator (fun _ => G) := by
-      have hz (c : ℝ) : ∀ᵐ z ∂(volume : Measure ℝ), z ≠ c := by simp [ae_iff]
-      filter_upwards [hz a, hz b] with z za zb
-      rw [hs z za zb]
-      simp only [Set.indicator, Set.mem_Ioo]
-    have _hint : Integrable σ := by
-      have hc : IntegrableOn (fun _ : ℝ => G) (Set.Icc a b) :=
-        continuousOn_const.integrableOn_compact isCompact_Icc
-      have hi : IntegrableOn (fun _ : ℝ => G) (Set.Ioo a b) :=
-        hc.mono_set Set.Ioo_subset_Icc_self
-      exact (hi.integrable_indicator measurableSet_Ioo).congr he.symm
+    have _hint : Integrable σ := (slice_plateau_ae σ hs).2
     (∫ z, σ z) / (2 * Real.pi) = G * (b - a) / (2 * Real.pi) := by
-  intro he _hint
-  rw [integral_congr_ae he, integral_indicator measurableSet_Ioo, setIntegral_const,
+  intro _hint
+  rw [integral_congr_ae (slice_plateau_ae σ hs).1, integral_indicator measurableSet_Ioo, setIntegral_const,
     Real.volume_real_Ioo_of_le hab.le, smul_eq_mul, mul_comm (b - a)]
 
 open MassiveDirac in
@@ -176,18 +181,21 @@ theorem quadratic_mass_relative_hall {a b : ℝ} (hab : a < b)
     let M := fun z : ℝ => (z - a) * (z - b)
     let σ := fun z => intrinsicHallConductivity e hbar (M z) |M z| hhbar -
       intrinsicHallConductivity e hbar |M z| |M z| hhbar
+    have hs : ∀ z, z ≠ a → z ≠ b →
+        σ z = if a < z ∧ z < b then e ^ 2 / planckConstantFromReduced hbar else 0 := by
+      intro z za zb
+      have hm : M z ≠ 0 := mul_ne_zero (sub_ne_zero.mpr za) (sub_ne_zero.mpr zb)
+      have hneg : M z < 0 ↔ a < z ∧ z < b := by
+        rw [show M z = (z - a) * (z - b) from rfl, mul_neg_iff]
+        simp only [sub_pos, sub_neg]
+        exact or_iff_left (fun h => (not_lt_of_ge hab.le) (h.2.trans h.1))
+      unfold σ
+      simp only [relative_hall_of_mass_sign e hbar (M z) hhbar hm, hneg]
+    have _hint : Integrable σ := (slice_plateau_ae σ hs).2
     (∫ z, σ z) / (2 * Real.pi) =
       (e ^ 2 / planckConstantFromReduced hbar) * (b - a) / (2 * Real.pi) := by
-  intro M σ
-  refine hall_of_slice_plateau (G := e ^ 2 / planckConstantFromReduced hbar) hab σ ?_
-  intro z za zb
-  have hm : M z ≠ 0 := mul_ne_zero (sub_ne_zero.mpr za) (sub_ne_zero.mpr zb)
-  have hneg : M z < 0 ↔ a < z ∧ z < b := by
-    rw [show M z = (z - a) * (z - b) from rfl, mul_neg_iff]
-    simp only [sub_pos, sub_neg]
-    exact or_iff_left (fun h => (not_lt_of_ge hab.le) (h.2.trans h.1))
-  unfold σ
-  simp only [relative_hall_of_mass_sign e hbar (M z) hhbar hm, hneg]
+  intro M σ hs _hint
+  exact hall_of_slice_plateau hab σ hs
 
 /-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where
