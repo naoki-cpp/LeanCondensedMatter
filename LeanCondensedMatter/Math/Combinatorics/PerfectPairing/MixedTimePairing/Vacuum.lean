@@ -232,30 +232,50 @@ theorem evaluation_mixedSupportLegEquiv_eq_mul
   let δ := fun b : Bool => Fin (if b then 2 * (r * ((Finset.univ : Finset (Fin n)) \ T).card)
     else 2 * (r * T.card + E))
   let split : (Σ b, δ b) ≃ L ⊕ R :=
-    { toFun := by rintro ⟨b, i⟩; cases b; exact .inl i; exact .inr i
+    { toFun := by
+        rintro ⟨b, i⟩
+        cases b
+        · exact .inl i
+        · exact .inr i
       invFun := Sum.elim (fun i => ⟨false, i⟩) (fun i => ⟨true, i⟩)
       left_inv := by rintro ⟨b, i⟩; cases b <;> rfl
       right_inv := by intro x; cases x <;> rfl }
-  let Q : ∀ b, PairingOn (δ b) := by intro b; cases b; exact left; exact right
-  let K : ∀ b, δ b → δ b → M := by intro b; cases b; exact leftKernel; exact rightKernel
+  let Q : ∀ b, PairingOn (δ b) := by
+    intro b
+    cases b
+    · exact left
+    · exact right
+  let K : ∀ b, δ b → δ b → M := by
+    intro b
+    cases b
+    · exact leftKernel
+    · exact rightKernel
   have h := PairingOn.evaluation_eq_prod_of_closed_blocks ζ hζ p Q (split.trans e)
     (by
       intro b i
       cases b
       · have hlpos (j : δ false) : (split.trans e) ⟨false, j⟩ = e (.inl j) := rfl
         rw [hlpos, hlpos, show p = PairingOn.ofSplit e left right from rfl,
-          PairingOn.ofSplit_partner_inl] <;> rfl
+          PairingOn.ofSplit_partner_inl]
       · have hrpos (j : δ true) : (split.trans e) ⟨true, j⟩ = e (.inr j) := rfl
         rw [hrpos, hrpos, show p = PairingOn.ofSplit e left right from rfl,
-          PairingOn.ofSplit_partner_inr] <;> rfl)
-    (by intro b; cases b; exact hl; exact hr) id Function.injective_id 0 kernel K
+          PairingOn.ofSplit_partner_inr])
+    (by
+      intro b
+      cases b
+      · exact hl
+      · exact hr) id Function.injective_id 0 kernel K
     (by
       rw [show (Finset.univ : Finset Bool).offDiag = {(false, true), (true, false)} by decide,
         Finset.sum_insert (by decide), Finset.sum_singleton,
         ite_eq_left (show id (false, true).1 < id (false, true).2 by decide),
         ite_eq_right (show ¬ id (true, false).1 < id (true, false).2 by decide), add_zero]
       exact mixedSupportLegEquiv_inversions_mod_two (r := r) T externalTime σ)
-    (by intro b; cases b; exact hleft; exact hright)
+    (by
+      intro b
+      cases b
+      · exact hleft
+      · exact hright)
   rw [pow_zero, one_mul, show (Finset.univ : Finset Bool) = {false, true} by decide,
     Finset.prod_insert (by decide), Finset.prod_singleton] at h
   exact h
