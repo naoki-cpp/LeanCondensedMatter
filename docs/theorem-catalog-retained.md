@@ -86,8 +86,23 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed` — Pointwise sign reversal at opposite momenta for an antiunitary partner, without a symmetry assumption on the original system.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed` — Opposite projector Chern integrals on any reciprocal fundamental domain; momentum inversion may change the domain, and no integrality is claimed.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne` — Local rank-one projector/eigenvector Berry-curvature identification under explicit projector and derivative equalities, without assuming a global eigenvector gauge.
+- `QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor` — The full-angle overlap average (1 + m²/ε_F²)/2 supplies the loss weight used to normalize transport rates and the weak-disorder vertex.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator_polar_eq` — The polar identity exposes the radial Born–Dyson coefficients directly in Cartesian propagator products used in current vertices and ladder integrals.
+
 - `QuantumTheory.Models.MassiveDirac.berryCurvature_neg_mass` — Reversal of the massive-Dirac algebraic Berry curvature under reversal of the time-reversal-breaking mass; this is a model symmetry, not curvature geometry at a degeneracy.
 - `QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature` — Nondegenerate-band identification of the physical x-y eigenbasis Berry curvature with the closed massive-Dirac formula; retain the geometric model endpoint.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.density_posSemidef` — The rank-one sector density is positive semidefinite, as required for a physical mixed-state component.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.density_trace` — The factor of one half normalizes each of the two sector densities to unit trace.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.hamiltonian_isHermitian` — The strip Hamiltonian is Hermitian at every Bloch momentum, including the reversed transverse bond.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.hamiltonian_mul_density` — The two opposite-momentum densities are supported at the same energy in their respective sectors.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.localSpin_weighted` — The spin on each edge is proportional to the sector occupation imbalance and vanishes for equal weights.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX_amplitude_eq` — The signed horizontal displacement fixes the charge source matrix entries from the hopping amplitudes.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.spinDisplacementY_amplitude_eq` — The site-spin entries fix the transverse origin and spin normalization used in the benchmark.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.twice_hopping_amplitude_eq` — The reference hopping matrix includes both bond orientations with an explicit factor of two.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied_energy_min` — The selected occupied level minimizes the energy without requiring uniqueness.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_conventional_add_torqueDipole` — The benchmark resolves the proper response into conventional spin current and torque dipole contributions.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_occupied_resolvent_sum` — The occupied resolvent formula gives an alternative evaluation of the finite Lehmann response.
+
 - `QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature` — Nondegenerate Rashba-exchange interband force-matrix curvature equals the closed model Berry curvature, with nonzero spin-orbit splitting explicitly required.
 - `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero` — Scalar current exchange eliminates the Hall projection at finite cutoff, independently of angular cancellation.
 - `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator` — Scalar Kubo trace normalization for nonzero width: the pole lifetime times η/π gives ℏ/(2π). It does not identify a regulator with physical damping or determine a transport time.
@@ -104,6 +119,14 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral` — Exact reduction of the one-band operator trace to the radial kernel with polar Jacobian, rather than a general claim about isotropy in multiband models.
 - `QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature` — At nonzero splitting, twice the imaginary part of the ordered x–y opposite-band current block, divided by the squared gap, equals charge squared times this band's Berry curvature. The swapped-order difference is a separate identity.
 - `QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature` — Antisymmetric interband current-block difference reproduces minus charge-squared Rashba–exchange Berry curvature away from the two-band degeneracy; a finite-model Bastin/Berry bridge.
+- `AngularKernel.sum_mul_finiteCollision_le_of_lower_bound` — A uniform lower bound on a symmetric kernel bounds the collision quadratic form on mean-zero functions with an explicit cardinality factor.
+- `AngularKernel.AngularKernelMoments.collision_coordinate` — The first angular moment fixes the eigenvalue of each coordinate mode on a finite grid.
+- `AngularKernel.AngularKernelMoments.sum_collision_quadrupole` — Symmetry transfers the quadrupole eigenvalue to the moment of an arbitrary distribution.
+- `AngularKernel.AngularKernelMoments.momentumRate_pos_and_angularRateRatio_mem_Ioo` — Positive quadrupole loss implies positive momentum loss and a strict ratio bound between zero and three.
+- `QuantumTheory.Models.OrbitalRelaxation.continuousCollision_coordinate` — Coordinate functions are eigenmodes of the continuous zonal collision operator in any rotated frame.
+- `QuantumTheory.Models.OrbitalRelaxation.continuousCollision_quadrupole` — Traceless quadratic modes relax at the second Legendre loss rate in any rotated frame.
+- `QuantumTheory.Models.OrbitalRelaxation.angularRateRatio_zonal_scale` — A nonzero common normalization of the scattering profile cancels from the ratio of the two angular loss rates.
+
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_momentumRate` — The degree-one loss rate for the six-direction kernel is I₁ = 2W(−1) + 4W(0): forward scattering drops out, while backward and orthogonal scattering contribute with different weights.
 - `AngularKernel.AngularKernelMoments.lossRates_eq_legendre` — The dipole and quadrupole loss sums hold for any supplied finite moment data, not only for a zonal profile or six axes.
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_polarization_eq_exp` — Exponential orbital-polarization decay at the six-direction quadrupole rate, conditional on an explicitly supplied quasistationary kinetic closure.
@@ -180,6 +203,8 @@ using a zero-consumer signal as grounds for changing its retention.
   multiple of the identity.
 - `ConservationLaw.correctedChargeCurrentFlux_eq` — physical charge-current
   specialization identifying the corrected current with the local pairing `q v`.
+- `Lorentzian.spectralKernel_sub_eq_iff` — At nonzero broadening, equal spectral weights characterize coincident levels or a probe energy at their midpoint.
+- `Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on` — A weight constant almost everywhere on the window gives limiting mass π times that constant, independently of its value at the center.
 - `Lorentzian.tendsto_spectralTailMass_zero` — model-independent analytic
   approximate-identity result for the vanishing difference of Lorentzian masses
   on any two fixed positive symmetric windows, without a nesting assumption.

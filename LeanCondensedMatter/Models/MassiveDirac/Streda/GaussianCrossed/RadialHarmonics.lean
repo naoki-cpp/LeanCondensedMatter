@@ -691,61 +691,27 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     hvelocity hbroadening hdisorder hpMax hcenterR hcenterA
   exact ⟨(eq_inv_mul_iff_mul_eq₀ hgap).2 h.1, (eq_inv_mul_iff_mul_eq₀ hgap).2 h.2⟩
 
-/-- Reconstruct the two diagonal Pauli coefficients of the finite-cutoff crossed current
-from the independent isotropic `K0` and traceless `K2` radial integrals.
-Both coefficients inherit the existing physical momentum measure exactly once.
-
-This inverts the integrated sum/difference identity without taking a cutoff or
-broadening limit; no `X` or `Psi` diagram has been evaluated. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals
+/-- The K0/K1/K2 moments reconstruct the planar Pauli current matrix and scalar row
+with the physical momentum measure at finite cutoff. -/
+theorem radialCurrentFourierMoments_eq
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
       v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-    let jxx := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-          .x 0 v m probeEnergy broadening disorderStrength hbar pMax radius
-    let jyy := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-          .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius
-    (jxx = moments.1 0 0) ∧ (jyy = moments.1 1 1) := by
+    let S := fun source => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
+      source v m probeEnergy broadening disorderStrength hbar pMax radius
+    let J := fun axis source => finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
+      axis source v m probeEnergy broadening disorderStrength hbar pMax radius
+    moments = (!![J .x 0, J .x 1; J .y 0, J .y 1], ![S 0, S 1]) := by
+  intro moments S J
   obtain ⟨_hi0, _hi2⟩ := intervalIntegrable_gaussianCrossed_diagonal_harmonics
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have h :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics
       v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  dsimp only at h ⊢
-  simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
-    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-  constructor
-  · linear_combination (1 / 2 : ℂ) * h.1 + (1 / 2 : ℂ) * h.2
-  · linear_combination (1 / 2 : ℂ) * h.1 - (1 / 2 : ℂ) * h.2
-
-
-/-- The antisymmetric source-scalar/diagonal-current minor needed in the
-crossed X and Psi Hall amplitudes uses only the two K1 first-harmonic
-scalar-current moments, the isotropic K0 moment, the traceless K2 moment,
-and the independent transverse K0 current. The source-y diagonal channel
-is (K0 - K2)/2; there are no additional Fourier measures or regulator limits. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments
-    (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
-    (pMax radius : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) :
-    let moments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
-      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-    let transverse :=
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-        .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
-        0 v m probeEnergy broadening disorderStrength hbar pMax radius *
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
-        .y 1 v m probeEnergy broadening disorderStrength hbar pMax radius -
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient
-        1 v m probeEnergy broadening disorderStrength hbar pMax radius *
-      transverse =
-      (moments.1.updateRow 0 moments.2).det := by
-  intro moments transverse
+  dsimp only at h
   have hi := intervalIntegrable_gaussianCrossed_first_harmonics
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have _hx := hi.1
@@ -756,16 +722,33 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagon
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have hdiag :=
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals
-      v m probeEnergy broadening disorderStrength hbar pMax radius
-      hbroadening hdisorder hpMax
-  have ht : transverse = moments.1 1 0 :=
+  have ht : J .y 0 = moments.1 1 0 :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  rw [hfirst.1, hfirst.2.1, hdiag.2, ht, Matrix.det_fin_two]
-  rfl
+  have hxy : J .y 0 = -J .x 1 :=
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  symm
+  apply Prod.ext
+  · apply Matrix.ext
+    intro i j
+    fin_cases i <;> fin_cases j
+    · change J .x 0 = moments.1 0 0
+      simp only [moments, J, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
+        Matrix.of_apply, Matrix.cons_val_zero]
+      linear_combination (1 / 2 : ℂ) * h.1 + (1 / 2 : ℂ) * h.2
+    · change J .x 1 = -moments.1 1 0
+      rw [← ht, hxy, neg_neg]
+    · exact ht
+    · change J .y 1 = moments.1 1 1
+      simp only [moments, J, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
+        Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+      linear_combination (1 / 2 : ℂ) * h.1 - (1 / 2 : ℂ) * h.2
+  · funext i
+    fin_cases i
+    · exact hfirst.1
+    · exact hfirst.2.1
 
 
 end

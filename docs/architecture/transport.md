@@ -6,7 +6,7 @@
 topology, resolvent and finite-disorder modules, not concrete [models](../../LeanCondensedMatter/Models.lean).
 Import [`Transport.Analysis`](../../LeanCondensedMatter/Transport/Analysis.lean) for the full
 analysis package. Individual leaves also enter through other routes: for example,
-`Disorder.BornCollision.Eigenbasis` imports `Analysis.BornTransitionRate`.
+`Disorder.CollisionIntegral.Eigenbasis` imports `Analysis.BornTransitionRate`.
 
 `Math.OperatorAlgebra.FiniteTrace` owns ordinary trace, cyclicity, matrix/operator
 transport and differentiation. Response meaning and normalization belong downstream.
@@ -463,11 +463,12 @@ between these regularizations.
 ## Model-independent scattering foundations
 
 `LinearResponse.Perturbation.TransitionProbability` gives a squared Dyson
-matrix element at fixed time. `Disorder.QuantumKinetics` controls the
-finite-time mean equation and its free-history approximation error.
-`Disorder.BornCollision.Kernel` defines the switched collision integral and
+matrix element at fixed time. `QuantumTheory.Disorder.Dynamics` gives the
+exact mean and fluctuation equations. `Disorder.CollisionIntegral.Approximation`
+bounds the finite-time errors of the Born term and free backward evolution.
+`Disorder.CollisionIntegral.Kernel` defines the switched collision integral and
 proves convergence at fixed positive switching rate.
-`Disorder.BornCollision.Eigenbasis` derives its matrix elements and rate sum rules.
+`Disorder.CollisionIntegral.Eigenbasis` derives its matrix elements and rate sum rules.
 In finite dimension at positive switching rate, the collision integral has
 zero trace for every input by cyclicity of the outer commutator. This holds
 even when the collision couples populations and coherences.
@@ -478,7 +479,7 @@ translates a damped pole's half-width into a single-particle lifetime;
 The [scattering roadmap](../roadmaps/scattering-theory.md) separates these
 limits from current relaxation.
 
-The [finite orbital-block specialization](../../LeanCondensedMatter/Transport/Disorder/BornCollision.lean)
+The [finite orbital-block specialization](../../LeanCondensedMatter/Transport/Disorder/CollisionIntegral.lean)
 uses a free Hamiltonian scalar on each momentum block, scalar orbital-identity
 impurity blocks, and a density diagonal in momentum but not necessarily in
 orbital index. At positive switching rate, the diagonal momentum output of the

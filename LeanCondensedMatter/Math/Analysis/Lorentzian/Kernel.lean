@@ -338,25 +338,6 @@ theorem tendsto_integral_spectralKernel_symmetric
   change 0 < broadening at hbroadening
   exact (integral_spectralKernel_symmetric radius broadening hbroadening.ne').symm
 
-/-- Signed difference between the outer and inner symmetric-window Lorentzian masses.
-For nonnegative broadening and nested nonnegative radii this is the mass in the two
-outer segments; without these conditions it need not be nonnegative. -/
-def spectralTailMass (innerRadius outerRadius broadening : ℝ) : ℝ :=
-  (∫ offset in -outerRadius..outerRadius,
-      spectralKernel offset broadening) -
-    (∫ offset in -innerRadius..innerRadius,
-      spectralKernel offset broadening)
-
-/-- Exact arctangent form of the symmetric Lorentzian tail mass. -/
-theorem spectralTailMass_eq_two_mul_arctan_sub
-    (innerRadius outerRadius broadening : ℝ) (hbroadening : broadening ≠ 0) :
-    spectralTailMass innerRadius outerRadius broadening =
-      2 * (Real.arctan (outerRadius / broadening) -
-        Real.arctan (innerRadius / broadening)) := by
-  rw [spectralTailMass,
-    integral_spectralKernel_symmetric outerRadius broadening hbroadening,
-    integral_spectralKernel_symmetric innerRadius broadening hbroadening, mul_sub]
-
 /-- For any two fixed positive radii, the difference of their Lorentzian
 symmetric-window masses tends to zero as broadening approaches zero
 from the positive side. No nesting condition on the radii is needed. -/
@@ -365,15 +346,13 @@ theorem tendsto_spectralTailMass_zero
     (hinner : 0 < innerRadius) (houter : 0 < outerRadius) :
     Tendsto
       (fun broadening : ℝ =>
-        spectralTailMass innerRadius outerRadius broadening)
+        (∫ offset in -outerRadius..outerRadius, spectralKernel offset broadening) -
+          (∫ offset in -innerRadius..innerRadius, spectralKernel offset broadening))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds 0) := by
-  have hOuterMass :=
-    tendsto_integral_spectralKernel_symmetric outerRadius houter
-  have hInnerMass :=
-    tendsto_integral_spectralKernel_symmetric innerRadius hinner
-  have htail := hOuterMass.sub hInnerMass
-  simpa [spectralTailMass] using htail
+  simpa only [sub_self] using
+    (tendsto_integral_spectralKernel_symmetric outerRadius houter).sub
+      (tendsto_integral_spectralKernel_symmetric innerRadius hinner)
 
 end
 

@@ -100,16 +100,10 @@ theorem hamiltonian_mul_density (s : Fin 2) :
       (1 - 2 * (Real.cos (Real.pi / 6) : ℂ)) • density s := by
   have hk : Real.cos (momentum s) = Real.cos (Real.pi / 6) := by
     fin_cases s <;> simp [momentum]
-  have he := state_eigenvector s
-  rw [hk] at he
+  unfold density
+  rw [Matrix.mul_smul, Matrix.mul_vecMulVec, state_eigenvector, hk]
   ext i j
-  have hi := congrFun he i
-  simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hi
-  simp only [density, Matrix.mul_apply, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul]
-  simp_rw [show ∀ k : Mode,
-    hamiltonian (momentum s) i k * ((1 / 2 : ℂ) * (state s k * star (state s j))) =
-      (hamiltonian (momentum s) i k * state s k) * ((1 / 2 : ℂ) * star (state s j)) from fun k => by ring]
-  rw [← Finset.sum_mul, hi]
+  simp only [Matrix.smul_apply, vecMulVec_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
 /-- In each single occupied sector the edges carry opposite, nonzero local spin.

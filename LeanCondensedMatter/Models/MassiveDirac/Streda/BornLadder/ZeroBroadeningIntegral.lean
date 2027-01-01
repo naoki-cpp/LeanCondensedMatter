@@ -203,9 +203,9 @@ theorem tendsto_momentumIntegral
       regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠ 0) :
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       (momentumIntegral 0 0 e regime.v regime.m regime.probeEnergy η.1 regime.disorderStrength
-        regime.hbar regime.pMax (show 0 < η.1 from η.2).ne' regime.disorder_pos.le regime.cutoff_nonneg,
+        regime.hbar regime.pMax (show 0 < η.1 from η.2).ne' regime.disorder_pos.le regime.pMax.property,
        momentumIntegral 0 1 e regime.v regime.m regime.probeEnergy η.1 regime.disorderStrength
-        regime.hbar regime.pMax (show 0 < η.1 from η.2).ne' regime.disorder_pos.le regime.cutoff_nonneg))
+        regime.hbar regime.pMax (show 0 < η.1 from η.2).ne' regime.disorder_pos.le regime.pMax.property))
       atBot
       (nhds (momentumBoundary e regime.v regime.m regime.probeEnergy regime.disorderStrength
         regime.hbar regime.pMax regime.disorder_pos.ne')) := by
@@ -215,8 +215,8 @@ theorem tendsto_momentumIntegral
   have hSolved :=
     tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm hdet
-  have hvelocity := regime.velocity_ne_zero
-  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, pMax, hpMax, hhbar,
+  have hvelocity := NeZero.ne regime.v
+  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, ⟨pMax, hpMax⟩, hhbar,
     hdisorder, hmetal, hcutoff⟩
   letI : NeZero hbar := ⟨hhbar⟩
   have hAction := Matrix.tendsto_planarRotationBlock_mulVec hRung hSolved
