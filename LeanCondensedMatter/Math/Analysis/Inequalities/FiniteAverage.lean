@@ -45,6 +45,22 @@ theorem continuous_finiteWeightedAverage {ι E : Type*} [TopologicalSpace ι]
 
 open MeasureTheory
 open scoped Interval
+
+/-- Integration commutes with a finite weighted average for any measure and signed weights. -/
+theorem integral_finiteWeightedAverage {α E : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    (f : Ω → α → E) (hf : ∀ ω, Integrable (f ω) μ) :
+    Integrable (fun t => finiteWeightedAverage w (fun ω => f ω t)) μ ∧
+      (∫ t, finiteWeightedAverage w (fun ω => f ω t) ∂μ) =
+        finiteWeightedAverage w (fun ω => ∫ t, f ω t ∂μ) := by
+  have hg : ∀ ω ∈ (Finset.univ : Finset Ω), Integrable (fun t => (w ω : ℂ) • f ω t) μ :=
+    fun ω _ => (hf ω).smul (w ω : ℂ)
+  have hsum := integrable_finsetSum Finset.univ hg
+  refine ⟨hsum, ?_⟩
+  simp only [finiteWeightedAverage, finiteWeightedSum_apply, integral_finsetSum Finset.univ hg]
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  exact ((w ω : ℂ) • ContinuousLinearMap.id ℂ E).integral_comp_comm (hf ω)
+
 /-- Interval integration commutes with finite weighted averages of integrable histories.
 The weights may have either sign and the endpoints may be in either order. -/
 theorem intervalIntegral_finiteWeightedAverage {E : Type*}
@@ -53,17 +69,13 @@ theorem intervalIntegral_finiteWeightedAverage {E : Type*}
     IntervalIntegrable (fun t => finiteWeightedAverage w (fun ω => f ω t)) volume a b ∧
       (∫ t in a..b, finiteWeightedAverage w (fun ω => f ω t)) =
         finiteWeightedAverage w (fun ω => ∫ t in a..b, f ω t) := by
-  let g (ω : Ω) (t : ℝ) := (w ω : ℂ) • f ω t
-  have hg : ∀ ω ∈ (Finset.univ : Finset Ω), IntervalIntegrable (g ω) volume a b :=
-    fun ω _ => (hf ω).smul (w ω : ℂ)
-  have hsum : IntervalIntegrable (fun t => ∑ ω, g ω t) volume a b := by
-    simpa only [← Finset.sum_apply] using IntervalIntegrable.sum Finset.univ hg
-  refine ⟨hsum, ?_⟩
-  change (∫ t in a..b, ∑ ω, g ω t) = _
-  rw [intervalIntegral.integral_finsetSum hg]
-  simp only [finiteWeightedAverage, finiteWeightedSum_apply]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  exact ((w ω : ℂ) • ContinuousLinearMap.id ℂ E).intervalIntegral_comp_comm (hf ω)
+  have hab := integral_finiteWeightedAverage w (μ := volume.restrict (Set.Ioc a b)) f (fun ω => (hf ω).1)
+  have hba := integral_finiteWeightedAverage w (μ := volume.restrict (Set.Ioc b a)) f (fun ω => (hf ω).2)
+  refine ⟨⟨hab.1, hba.1⟩, ?_⟩
+  unfold intervalIntegral.integral
+  rw [hab.2, hba.2]
+  exact (map_sub (finiteWeightedAverage w) (fun ω => ∫ t in Set.Ioc a b, f ω t)
+    (fun ω => ∫ t in Set.Ioc b a, f ω t)).symm
 
 /-- A pointwise norm bound passes to a nonnegative weighted finite sum.
 Normalization of the weights is not needed. -/

@@ -101,12 +101,12 @@ private theorem integrable_configurationBornCollisionKernel
 private theorem intervalIntegrable_regularizedBornCollisionKernel
     (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) (t : ℝ) :
     IntervalIntegrable (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) volume 0 t := by
-  have hc : Continuous (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) := by
-    change Continuous (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ)
-    simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
-    exact LinearMap.continuous_finiteWeightedAverage ensemble.law.weights _
-      (fun ω => ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A)
-  exact hc.intervalIntegrable 0 t
+  change IntervalIntegrable (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ) volume 0 t
+  simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
+  exact (LinearMap.intervalIntegral_finiteWeightedAverage ensemble.law.weights
+    (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
+    (fun ω => (ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A).intervalIntegrable
+      (μ := volume) 0 t)).1
 
 /-- Finite upper-time-cutoff version of the Born collision integral, with switching
 rate `η` in inverse time units. Set `η = 0` for the unswitched finite-time equation.
@@ -121,17 +121,13 @@ private theorem finiteTimeRegularizedBornCollisionIntegral_eq_average
     ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos η t A =
       ((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average (fun ω =>
         ∫ τ in (0 : ℝ)..t, ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ) := by
-  have _havg : IntervalIntegrable (fun τ => ensemble.average (fun ω =>
-      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) volume 0 t := by
-    simp_rw [ensemble.average_configurationBornCollisionKernel_eq]
-    exact ensemble.intervalIntegrable_regularizedBornCollisionKernel hbar hbar_pos η A t
+  obtain ⟨_havg, heq⟩ := LinearMap.intervalIntegral_finiteWeightedAverage ensemble.law.weights
+    (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
+    (fun ω => (ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A).intervalIntegrable
+      (μ := volume) 0 t)
   unfold finiteTimeRegularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
-  exact congrArg (((1 / hbar ^ 2 : ℝ) : ℂ) • ·)
-    (LinearMap.intervalIntegral_finiteWeightedAverage ensemble.law.weights
-      (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
-      (fun ω => (ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A).intervalIntegrable
-        (μ := volume) 0 t)).2
+  exact congrArg (((1 / hbar ^ 2 : ℝ) : ℂ) • ·) heq
 
 /-- Exponentially regularized half-line collision integral. This is not
 a claim of existence of the unregularized Markov limit. -/
@@ -147,9 +143,9 @@ theorem integrable_regularizedBornCollisionKernel
       (volume.restrict (Set.Ioi 0)) := by
   change Integrable (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ) _
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
-  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
-  apply integrable_finsetSum
-  exact fun ω _ => (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A).smul (ensemble.law.weights ω : ℂ)
+  exact (LinearMap.integral_finiteWeightedAverage ensemble.law.weights
+    (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
+    (fun ω => ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A)).1
 
 /-- At fixed positive switching rate, the finite observation-time
 collision integral converges in operator norm to the half-line integral.
@@ -179,28 +175,13 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
           (⁅backwardHeisenbergLaplaceTransform system η hη
             (ensemble.impurityPotential ω).1, A⁆)⁆) := by
   intro system
-  have havg : Integrable (fun τ => ensemble.average (fun ω =>
-      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) (volume.restrict (Set.Ioi 0)) := by
-    simp_rw [ensemble.average_configurationBornCollisionKernel_eq]
-    exact ensemble.integrable_regularizedBornCollisionKernel hbar hbar_pos η hη A
-  have _hsum : Integrable (fun τ => ∑ ω, (ensemble.law.weights ω : ℂ) •
-      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)
-      (volume.restrict (Set.Ioi 0)) := by
-    simpa only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply] using havg
+  obtain ⟨_havg, heq⟩ := LinearMap.integral_finiteWeightedAverage ensemble.law.weights
+    (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
+    (fun ω => ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A)
   unfold regularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
   congr 1
-  simp only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply]
-  have hw : ∀ ω ∈ (Finset.univ : Finset Ω),
-      Integrable (fun τ => (ensemble.law.weights ω : ℂ) •
-        ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)
-        (volume.restrict (Set.Ioi 0)) :=
-    fun ω _ => (ensemble.integrable_configurationBornCollisionKernel hbar hbar_pos η hη ω A).smul
-      (ensemble.law.weights ω : ℂ)
-  rw [integral_finsetSum Finset.univ hw]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  rw [integral_smul]
-  congr 1
+  refine heq.trans (congrArg ensemble.average (funext fun ω => ?_))
   exact (ensemble.bornCollisionLinearMap ω A).integral_comp_comm
     (integrableOn_backwardHeisenbergLaplaceIntegrand system η hη _)
 
