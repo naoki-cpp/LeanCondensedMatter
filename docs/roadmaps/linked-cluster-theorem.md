@@ -183,8 +183,14 @@ Mathlib's finite sum reindexing and differentiation rules reduce the two vertice
 to one transition sum and differentiate the mean number. With a positive potential
 coupling the static polarization is nonpositive. Equal energies contribute
 `−β f(1−f)`, including at zero transfer, where the result is `−∂⟨N⟩/∂μ`.
-The [static RPA equation](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/StaticRPA.lean)
-divides this extensive response by the positive volume once. For a repulsive
+At nonzero Matsubara energy the same bubble gives the complex Lehmann response
+with the density vertices. Off the selected transitions, `dynamicLindhard_eq_sum`
+reduces it to ordinary fractions. The uniform response vanishes at nonzero
+energy. At poles the finite part does not represent a retarded boundary limit.
+
+The [RPA equation](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/RPA.lean)
+divides this extensive response by the positive volume once. The feedback equation works over ℂ
+when the dielectric function is nonzero. For a repulsive static
 interaction the dielectric function is at least one. Mathlib’s `eq_div_iff` and
 `div_le_iff₀` give a unique screened interaction in `[0, v]` without a series
 convergence assumption. For Thomas–Fermi screening, keep the 3D Coulomb kernel

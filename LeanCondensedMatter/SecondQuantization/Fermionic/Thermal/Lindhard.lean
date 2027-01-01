@@ -75,6 +75,40 @@ theorem hasDerivAt_sum_occupation_eq_neg_staticLindhard :
   field_simp
   ring
 
+/-- Extensive dynamic density response at complex energy. At a transition pole
+the Lehmann table returns the finite part, not a retarded boundary value. -/
+def dynamicLindhard (σ : Equiv.Perm M) (z : ℂ) : ℂ :=
+  -finiteLehmannTableComplexEnergyResponse
+    { energy := ε
+      probability := Common.thermalOccupation .fermion (fun k => ε k - μ) β
+      matrixA := fun i j => if i = σ j then 1 else 0
+      matrixB := fun i j => if i = σ.symm j then 1 else 0 } z
+
+/-- Only transitions selected by the density vertex must be off resonance. -/
+theorem dynamicLindhard_eq_sum (σ : Equiv.Perm M) (z : ℂ)
+    (hz : ∀ j, ((ε (σ j) - ε j : ℝ) : ℂ) + z ≠ 0) :
+    let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+    dynamicLindhard ε β μ σ z = ∑ j, ((f (σ j) - f j : ℝ) : ℂ) /
+      (((ε (σ j) - ε j : ℝ) : ℂ) + z) := by
+  intro f
+  rw [dynamicLindhard, finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type,
+    Finset.sum_comm, ← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [Finset.sum_eq_single (σ j)]
+  · rw [Complex.simplePoleFinitePart_eq_div _ _ (hz j)]
+    simp [FiniteLehmannTable.transitionNumerator, f, ← neg_div, neg_sub]
+  · intro i _ hi
+    simp [FiniteLehmannTable.transitionNumerator, hi]
+  · simp
+
+/-- Conservation of total number kills the uniform response at nonzero energy.
+The equilibrium zero mode instead measures the derivative of the mean number. -/
+theorem dynamicLindhard_refl (z : ℂ) (hz : z ≠ 0) :
+    dynamicLindhard ε β μ (Equiv.refl M) z = 0 := by
+  rw [dynamicLindhard_eq_sum ε β μ _ z (by intro j; simpa using hz)]
+  simp
+
 variable [LinearOrder M]
 
 /-- The real occupation sum is the expectation of the Fock number operator. -/
@@ -93,15 +127,12 @@ def densityMode (σ : Equiv.Perm M) : Module.End ℂ (OccupationFock M) :=
 term evaluated before any limit in momentum or frequency. -/
 theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
     (hphase : Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = 1) :
-    let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
     (-(∫ τ in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
       connectedCorrelation (Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β)
         (imaginaryTimeEvolve ε τ (densityMode σ))
         (imaginaryTimeEvolve ε 0 (densityMode σ.symm)))) =
       if ν = 0 then (staticLindhard ε β μ σ : ℂ)
-      else ∑ j, Complex.simplePoleFinitePart ((f (σ j) - f j : ℝ) : ℂ)
-        (((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ)) := by
-  intro f
+      else dynamicLindhard ε β μ σ (Complex.I * (ν : ℂ)) := by
   have _hint : IntervalIntegrable (fun τ => Complex.exp (Complex.I * (ν : ℂ) * (τ : ℂ)) *
       connectedCorrelation (Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β)
         (imaginaryTimeEvolve ε τ (densityMode σ))
@@ -109,15 +140,14 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
     intervalIntegrable_exp_mul_connectedCorrelation ε β μ ν
       (fun i j => if i = σ j then 1 else 0) (fun i j => if i = σ.symm j then 1 else 0)
   unfold densityMode
-  rw [integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode ε β μ ν hphase,
-    finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type, freeBilinearZeroModeCovariance,
-    Finset.mul_sum, ← Finset.sum_add_distrib]
-  simp only [Finset.mul_sum, ← Finset.sum_add_distrib, FiniteLehmannTable.transitionNumerator]
-  rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+  rw [integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode ε β μ ν hphase]
   by_cases hn : ν = 0
-  · simp only [ite_eq_left hn]
-    subst ν
-    rw [staticLindhard]
+  · subst ν
+    rw [finiteLehmannTableComplexEnergyResponse, Fintype.sum_prod_type,
+      freeBilinearZeroModeCovariance, Finset.mul_sum, ← Finset.sum_add_distrib]
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib, FiniteLehmannTable.transitionNumerator,
+      ↓reduceIte]
+    rw [Finset.sum_comm, ← Finset.sum_neg_distrib, staticLindhard]
     simp only [Complex.ofReal_sum]
     apply Finset.sum_congr rfl
     intro j _
@@ -134,18 +164,7 @@ theorem neg_integral_densityMode_eq_lindhard (σ : Equiv.Perm M) (ν : ℝ)
     · intro i _ hi
       simp [hi]
     · simp
-  · simp only [ite_eq_right hn, zero_mul, add_zero]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Finset.sum_eq_single (σ j)]
-    · have hd : ((ε (σ j) - ε j : ℝ) : ℂ) + Complex.I * (ν : ℂ) ≠ 0 := by
-        intro h
-        exact hn (by simpa using congrArg Complex.im h)
-      rw [Complex.simplePoleFinitePart_eq_div _ _ hd, Complex.simplePoleFinitePart_eq_div _ _ hd]
-      simp [f, ← neg_div, neg_sub]
-    · intro i _ hi
-      simp [hi]
-    · simp
+  · simp only [ite_eq_right hn, zero_mul, add_zero, dynamicLindhard]
 
 end
 end SecondQuantization.Fermionic
