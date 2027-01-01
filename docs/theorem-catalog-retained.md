@@ -86,6 +86,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed` — Pointwise sign reversal at opposite momenta for an antiunitary partner, without a symmetry assumption on the original system.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed` — Opposite projector Chern integrals on any reciprocal fundamental domain; momentum inversion may change the domain, and no integrality is claimed.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne` — Local rank-one projector/eigenvector Berry-curvature identification under explicit projector and derivative equalities, without assuming a global eigenvector gauge.
+- `QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor` — The full-angle overlap average (1 + m²/ε_F²)/2 supplies the loss weight used to normalize transport rates and the weak-disorder vertex.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGreenOperator_polar_eq` — The polar identity exposes the radial Born–Dyson coefficients directly in Cartesian propagator products used in current vertices and ladder integrals.
+
 - `QuantumTheory.Models.MassiveDirac.berryCurvature_neg_mass` — Reversal of the massive-Dirac algebraic Berry curvature under reversal of the time-reversal-breaking mass; this is a model symmetry, not curvature geometry at a degeneracy.
 - `QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature` — Nondegenerate-band identification of the physical x-y eigenbasis Berry curvature with the closed massive-Dirac formula; retain the geometric model endpoint.
 - `QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature` — Nondegenerate Rashba-exchange interband force-matrix curvature equals the closed model Berry curvature, with nonzero spin-orbit splitting explicitly required.

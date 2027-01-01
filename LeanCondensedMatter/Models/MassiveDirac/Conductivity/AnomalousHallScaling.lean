@@ -70,9 +70,9 @@ theorem tendsto_weakDisorder (hhbar : 0 < p.hbar) :
           p.hbar_ne_zero (hallDenominator_ne_zero p.metallic) : ℂ))) := by
   intro b unit
   have hxx := FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder.tendsto_disorder_mul_conductivity
-    e p.v p.m p.probeEnergy p.hbar p.pMax p.velocity_ne_zero hhbar p.metallic p.cutoff_shell
+    e p.v p.m p.probeEnergy p.hbar p.pMax (NeZero.ne p.v) hhbar p.metallic p.cutoff_shell
   have hxy := FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
-    e p.v p.m p.probeEnergy p.hbar p.pMax p.velocity_ne_zero hhbar p.metallic p.cutoff_shell
+    e p.v p.m p.probeEnergy p.hbar p.pMax (NeZero.ne p.v) hhbar p.metallic p.cutoff_shell
   have scaled := (unit.continuous.tendsto _).comp hxx
   simp only [Function.comp_def, ← smul_eq_mul (_ : ℂ) _, map_smul] at scaled
   exact scaled.prodMk_nhds ((unit.continuous.tendsto _).comp hxy)

@@ -50,12 +50,8 @@ theorem velocity_ne_zero_of_cutoff {v m E P : ℝ} (hmetal : |m| < E)
   rw [hv, zero_pow (by decide : 2 ≠ 0), zero_mul] at h
   exact (lt_irrefl _ h)
 
-/-- The velocity bound follows from the two shell conditions. -/
-theorem FixedCutoffMetallicBornRegime.velocity_ne_zero (r : FixedCutoffMetallicBornRegime) :
-    r.v ≠ 0 :=
-  velocity_ne_zero_of_cutoff r.metallic r.cutoff_shell
-
-instance (r : FixedCutoffMetallicBornRegime) : NeZero r.v := ⟨r.velocity_ne_zero⟩
+instance (r : FixedCutoffMetallicBornRegime) : NeZero r.v :=
+  ⟨velocity_ne_zero_of_cutoff r.metallic r.cutoff_shell⟩
 
 instance (r : FixedCutoffMetallicBornRegime) : NeZero r.hbar := ⟨r.hbar_ne_zero⟩
 
