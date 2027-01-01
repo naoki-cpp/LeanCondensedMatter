@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -47,7 +48,7 @@ open scoped Interval
 /-- Interval integration commutes with finite weighted averages of integrable histories.
 The weights may have either sign and the endpoints may be in either order. -/
 theorem intervalIntegral_finiteWeightedAverage {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     {a b : ℝ} (f : Ω → ℝ → E) (hf : ∀ ω, IntervalIntegrable (f ω) volume a b) :
     IntervalIntegrable (fun t => finiteWeightedAverage w (fun ω => f ω t)) volume a b ∧
       (∫ t in a..b, finiteWeightedAverage w (fun ω => f ω t)) =
@@ -60,7 +61,9 @@ theorem intervalIntegral_finiteWeightedAverage {E : Type*}
   refine ⟨hsum, ?_⟩
   change (∫ t in a..b, ∑ ω, g ω t) = _
   rw [intervalIntegral.integral_finsetSum hg]
-  simp only [g, intervalIntegral.integral_smul, finiteWeightedAverage, finiteWeightedSum_apply]
+  simp only [finiteWeightedAverage, finiteWeightedSum_apply]
+  refine Finset.sum_congr rfl fun ω _ => ?_
+  exact ((w ω : ℂ) • ContinuousLinearMap.id ℂ E).intervalIntegral_comp_comm (hf ω)
 
 /-- A pointwise norm bound passes to a nonnegative weighted finite sum.
 Normalization of the weights is not needed. -/
