@@ -285,11 +285,19 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
   have hw0 : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ)) (l.curry l) (nhds 0) :=
     Complex.continuous_ofReal.continuousAt.tendsto.comp (hw.mono_right inf_le_left)
   have hB : Tendsto (fun q => R q 1 / (q.1 : ℂ)) (l.curry l) (nhds b) := by
-    refine tendsto_ordered_of_boundaries (l := l) (f := fun W η => R (W, η) 1 / (W : ℂ))
-      ?_ (tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
-        v m E ℏ P hmetal hcut)
-    filter_upwards [eventually_tendsto_bornDysonCurrentRung_boundary v m E ℏ P hmetal hcut] with W h
-    exact (tendsto_pi_nhds.mp h 1).div_const (W : ℂ)
+    have hb :=
+      tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
+        v m E ℏ P hmetal hcut
+    rw [tendsto_nhds]
+    intro s hs hs0
+    change ∀ᶠ q : ℝ × ℝ in l.curry l, R q 1 / (q.1 : ℂ) ∈ s
+    rw [eventually_curry_iff]
+    have hpos : ∀ᶠ W in l, 0 < W := self_mem_nhdsWithin
+    refine (hb.eventually (hs.mem_nhds hs0)).mp ?_
+    refine (hpos.and (eventually_tendsto_bornDysonCurrentRung_boundary v m E ℏ P hmetal hcut)).mono ?_
+    intro W hdata hbW
+    have _hne := Complex.ofReal_ne_zero.mpr hdata.1.ne'
+    exact ((tendsto_pi_nhds.mp hdata.2 1).div_const (W : ℂ)) (hs.mem_nhds hbW)
   have hy0 : Tendsto (fun q => R q 1) (l.curry l) (nhds 0) := by
     have h := hB.mul hw0
     rw [mul_zero] at h

@@ -440,8 +440,7 @@ theorem finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
   push_cast
   ring
 
-/-- Compose the fixed-disorder limit with the weak-disorder limit in that order. -/
-theorem tendsto_ordered_of_boundaries {X : Type*} [TopologicalSpace X]
+private theorem tendsto_ordered_of_boundaries {X : Type*} [TopologicalSpace X]
     {l : Filter ℝ} {f : ℝ → ℝ → X} {b : ℝ → X} {x : X}
     (inner : ∀ᶠ W in l, Tendsto (f W) l (nhds (b W))) (outer : Tendsto b l (nhds x)) :
     Tendsto (fun q : ℝ × ℝ => f q.1 q.2) (l.curry l) (nhds x) := by
