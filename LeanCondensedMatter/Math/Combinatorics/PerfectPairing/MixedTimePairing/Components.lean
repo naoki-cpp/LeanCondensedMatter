@@ -137,37 +137,6 @@ theorem pairingInMixedOrder_partner_componentMixedPositionShuffle
     PairingOn.transport_partner, Equiv.symm_symm, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
     componentInteractionTime, d.componentLegShuffle_restrictComponent_partner]
 
-/-- Identify local normalized Wick pairs with the ambient normalized pairs.
-The mixed shuffle preserves the order of both endpoints within each component. -/
-noncomputable def componentMixedPairEquiv :
-    (Σ B : d.vertexGraph.componentPartition.parts,
-      ((d.componentOrderedDiagram B).pairingInMixedOrder
-        (d.componentExternalTime externalTime B)
-        (d.componentInteractionTime σ B)).NormalizedPair) ≃
-      (d.pairingInMixedOrder externalTime σ).NormalizedPair :=
-  (d.pairingInMixedOrder externalTime σ).normalizedPairSigmaEquiv
-    (fun B => (d.componentOrderedDiagram B).pairingInMixedOrder
-      (d.componentExternalTime externalTime B) (d.componentInteractionTime σ B))
-    (d.componentMixedPositionShuffle externalTime σ).slotEquiv
-    (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
-
-/-- The mixed component-pair equivalence applies the mixed shuffle to both endpoints. -/
-@[simp]
-theorem componentMixedPairEquiv_apply
-    (B : d.vertexGraph.componentPartition.parts)
-    (pr : ((d.componentOrderedDiagram B).pairingInMixedOrder
-      (d.componentExternalTime externalTime B)
-      (d.componentInteractionTime σ B)).NormalizedPair) :
-    (d.componentMixedPairEquiv externalTime σ ⟨B, pr⟩).1 =
-      ((d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.1⟩,
-        (d.componentMixedPositionShuffle externalTime σ).slotEquiv ⟨B, pr.1.2⟩) :=
-  PairingOn.normalizedPairSigmaEquiv_apply _ _ _
-    (d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ)
-    B pr ((d.componentMixedPositionShuffle externalTime σ).strictMono B
-      (((d.componentOrderedDiagram B).pairingInMixedOrder
-        (d.componentExternalTime externalTime B)
-        (d.componentInteractionTime σ B)).pairs_normalized pr.2))
-
 end Position
 
 /-- Relative permutation from fixed component-local atomic positions to mixed-time component-local

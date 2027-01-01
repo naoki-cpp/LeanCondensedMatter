@@ -18,8 +18,7 @@ transport that pairing to any target type.
 The ordered finite `Pairing n` inherits this construction directly. Diagrammatic users remain
 responsible only for the invariant predicate and their domain-specific reindexing equivalence.
 
-For a binary splitting, restriction and assembly are inverse constructions. The normalized
-pairs of the assembly are equivalent to the sum of the local normalized pairs. Bipartite
+For a binary splitting, restriction and assembly are inverse constructions. Bipartite
 pairings instead exchange the two sides and induce a matching permutation. Invariant finite
 subsets have even cardinality because every cycle of a fixed-point-free involution has length two.
 -/
@@ -299,50 +298,6 @@ noncomputable def PairingOn.splitEquiv (e : α ⊕ β ≃ γ) :
           (PairingOn.ofSplit_partner_inr e P Q)) }
 
 end Inverse
-
-section NormalizedPairs
-
-variable [Fintype α] [LinearOrder α] [Fintype β] [LinearOrder β] [Fintype γ] [LinearOrder γ]
-
-/-- Normalized pairs of a pairing assembled from two independent parts are precisely
-the normalized pairs of those parts, tagged by their side.
-
-The position splitting is not required to preserve the ambient order: normalization may
-reverse an individual transported pair. This equivalence is the reindexing input for
-factorizing products of pair contractions over an arbitrary slot shuffle. -/
-noncomputable def PairingOn.ofSplitNormalizedPairEquiv
-    (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β) :
-    P.NormalizedPair ⊕ Q.NormalizedPair ≃ (PairingOn.ofSplit e P Q).NormalizedPair :=
-  (PairingOn.ofSplit e P Q).normalizedPairEquivOfEndpointEquiv
-    (((Equiv.sumProdDistrib P.NormalizedPair Q.NormalizedPair (Fin 2)).trans
-      (Equiv.sumCongr P.pairEndpointEquiv Q.pairEndpointEquiv)).trans e)
-    (by
-      rintro (p | q)
-      · exact P.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
-          (fun i => e (Sum.inl i)) (PairingOn.ofSplit_partner_inl e P Q) p
-      · exact Q.partner_map_normalizedPair (PairingOn.ofSplit e P Q)
-          (fun i => e (Sum.inr i)) (PairingOn.ofSplit_partner_inr e P Q) q)
-
-/-- A pair from either half of a binary splitting keeps its original endpoint order
-whenever the two transported endpoints are already increasing.
-
-Unlike an arbitrary position splitting, this hypothesis rules out an orientation reversal for
-the selected pair. In particular, a nonsymmetric fermionic contraction kernel can then be
-evaluated on the transported endpoints in their original order. -/
-theorem PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt
-    (e : α ⊕ β ≃ γ) (P : PairingOn α) (Q : PairingOn β)
-    (pr : P.NormalizedPair ⊕ Q.NormalizedPair)
-    (horder : match pr with
-      | Sum.inl p => e (Sum.inl p.1.1) < e (Sum.inl p.1.2)
-      | Sum.inr p => e (Sum.inr p.1.1) < e (Sum.inr p.1.2)) :
-    (PairingOn.ofSplitNormalizedPairEquiv e P Q pr).1 =
-      match pr with
-      | Sum.inl p => (e (Sum.inl p.1.1), e (Sum.inl p.1.2))
-      | Sum.inr p => (e (Sum.inr p.1.1), e (Sum.inr p.1.2)) := by
-  rw [PairingOn.ofSplitNormalizedPairEquiv, PairingOn.normalizedPairEquivOfEndpointEquiv_apply]
-  cases pr <;> exact ite_eq_left horder
-
-end NormalizedPairs
 
 section Bipartite
 
