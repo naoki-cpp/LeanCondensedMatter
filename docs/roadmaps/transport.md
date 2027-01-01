@@ -539,6 +539,7 @@ alone does not give this for the exact disordered system.
 - **R052 — kinetic bridge:** In an isotropic metal test `σ = e² ν_F D`
   with the [shell density of states](#collision-and-relaxation-time-boundary)
   and the diffusion coefficient from the same charge mode.
-- Evaluate the regulated Ψ diagram and separate
-  skew scattering from side jump. For weak localization, construct the
+- **R060–R061 — Hall mechanisms.** The ordered Gaussian result includes X and Ψ.
+  Separate skew scattering from side jump under explicit scattering assumptions.
+  For weak localization, construct the
   time-reversed scattering channel (Cooperon) separately.
