@@ -29,14 +29,14 @@ private noncomputable def completedSignedToggle (i : Mode) :
   (Common.completedPhaseMultiplier
       (fun n : Occupation Mode => (fermionSign i (toggleOccupation i n) : ℂ))
       (fun _ => by simp [fermionSign])).toContinuousLinearMap *
-    (Common.completedReindex (toggleOccupationEquiv i)).toContinuousLinearMap
+    Common.completedCoordinatePullback (toggleOccupation i) (toggleOccupation_involutive i).injective
 
 open scoped Classical in
 private theorem completedCoordinateProjection_mul_signedToggle_apply (P : Occupation Mode → Prop)
     (i : Mode) (ψ : CompletedFockSpace Mode) (n : Occupation Mode) :
     (Common.completedCoordinateProjection P * completedSignedToggle i) ψ n =
       if P n then (fermionSign i (toggleOccupation i n) : ℂ) * ψ (toggleOccupation i n) else 0 := by
-  simp [completedSignedToggle, ContinuousLinearMap.mul_def, toggleOccupationEquiv_apply]
+  simp [completedSignedToggle, ContinuousLinearMap.mul_def]
 
 /-- Bounded fermionic creation on completed Fock space. -/
 noncomputable def completedCreate (i : Mode) :
@@ -74,10 +74,12 @@ private theorem completedCoordinateProjection_mul_signedToggle_basisState
     (Common.completedCoordinateProjection P * completedSignedToggle i) (completedBasisState n) =
       if P (toggleOccupation i n) then
         (fermionSign i n : ℂ) • completedBasisState (toggleOccupation i n) else 0 := by
+  have hpull := Common.completedCoordinatePullback_basisState_of_image
+    (toggleOccupation i) (toggleOccupation_involutive i).injective (toggleOccupation i n)
+  rw [toggleOccupation_involutive i n] at hpull
   simp only [completedSignedToggle, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply,
-    LinearIsometry.coe_toContinuousLinearMap, Common.completedReindex_basisState,
-    toggleOccupationEquiv_symm, Common.completedPhaseMultiplier_basisState,
-    toggleOccupationEquiv_apply, toggleOccupation_involutive i n, map_smul,
+    hpull, LinearIsometry.coe_toContinuousLinearMap, Common.completedPhaseMultiplier_basisState,
+    toggleOccupation_involutive i n, map_smul,
     Common.completedCoordinateProjection_basisState, smul_ite, smul_zero]
 
 /-- Insertion on the completed basis, with Pauli exclusion at occupied input modes. -/
