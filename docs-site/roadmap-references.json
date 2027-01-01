@@ -656,6 +656,7 @@
     "QuantumTheory.LinearResponse.Perturbation.TransitionProbability",
     "QuantumTheory.LinearResponse.Perturbation.Unitary",
     "QuantumTheory.LinearResponse.Perturbation.StaticTransition",
+    "QuantumTheory.Disorder.Dynamics",
     "Transport.Disorder.QuantumKinetics",
     "Math.Analysis.Fourier.OscillatoryIntegral",
     "Math.LinearAlgebra.FiniteCollision",

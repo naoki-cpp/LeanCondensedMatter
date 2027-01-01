@@ -19,10 +19,10 @@ For static `V`, `norm_staticTransitionFirstVariation_sq` gives
 
 ## Finite-time kinetic error
 
-For a centered [finite impurity ensemble](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean)
+For a centered [finite impurity ensemble](../../LeanCondensedMatter/QuantumTheory/Disorder/Dynamics.lean)
 with `‖Vω‖ ≤ M`, let `X(t)` be the mean of the von Neumann evolutions
 under `H₀ + Vω` from a common initial operator `X₀`. For `ℏ > 0` and
-`t ≥ 0`, integrate the Born kernel only up to `t` (compare
+`t ≥ 0`, integrate the [Born kernel](../../LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean) only up to `t` (compare
 [Culcer et al., Eqs. (23)–(24)](https://arxiv.org/pdf/1612.06865#page=5)):
 `Jₜ(A) = ℏ⁻² ∫₀ᵗ E([Vω, [Vω(−s), A]]) ds`, where
 `Vω(−s) = exp(−iH₀s/ℏ) Vω exp(iH₀s/ℏ)`.
