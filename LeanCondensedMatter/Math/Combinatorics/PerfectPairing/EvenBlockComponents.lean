@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Ring.Nat
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import Mathlib.Algebra.Order.Antidiag.Pi
 
@@ -15,14 +16,6 @@ namespace Combinatorics.VertexDiagram.EvenBlocks
 
 open Combinatorics
 
-/-- Split a component into its external vertices and its ambient interaction slots. -/
-private def componentVertexEquiv {External Vertex : Type} {S : Finset Vertex}
-    (B : Finset (External ⊕ ↥S)) : ↥B ≃ ↥B.toLeft ⊕ ↥(rightSubtypeSector B) :=
-  (Equiv.subtypeSum (p := fun v : External ⊕ ↥S => v ∈ B)).trans <|
-    Equiv.sumCongr ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft.symm)
-      ((Equiv.subtypeEquivRight fun v : ↥S => (mem_rightSubtypeSector_subtype B v).symm).trans
-        (Equiv.subtypeSubtypeEquivSubtype fun hv => rightSubtypeSector_subset B hv))
-
 variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts)
@@ -39,10 +32,11 @@ theorem externalSector_card_even :
   letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
   have h := d.even_sum_card (↑B.1) (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
   simp only [Fintype.card_fin] at h
-  change Even (∑ v : ↥B.1, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
-  rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
-  change Even ((∑ _ : ↥B.1.toLeft, 1) + ∑ _ : ↥(rightSubtypeSector B.1), 2 * r) at h
-  simpa [Nat.even_add, Nat.even_mul] using h
+  change Even (∑ v ∈ B.1.attach, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
+  rw [Finset.sum_attach B.1 (FiniteIndex.singletonBlockSize (2 * r)),
+    Finset.even_sum_iff_even_card_odd, Finset.card_eq_sum_ones, Finset.sum_filter,
+    Finset.sum_sum_eq_sum_toLeft_add_sum_toRight] at h
+  simpa [FiniteIndex.singletonBlockSize, ← Nat.not_even_iff_odd, Nat.even_mul] using h
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/

@@ -76,20 +76,14 @@ noncomputable def Data.vertexGraph {V Labels : Type*} {L : Labels → V → Type
     (d : VertexDiagram.Data Labels L) : SimpleGraph V :=
   PairingOn.vertexGraph d.2 Sigma.fst
 
-section
-
-variable {V Labels : Type*} {L : Labels → V → Type*} (d : VertexDiagram.Data Labels L)
-    (s : Set V)
-
 /-- In a finite closed sector the sum of the vertex arities is even.
 The ambient vertices and the legs outside the sector need not be finite. -/
-theorem Data.even_sum_card [Fintype s] [∀ v : s, Fintype (L d.1 v.1)]
+theorem Data.even_sum_card {V Labels : Type*} {L : Labels → V → Type*}
+    (d : VertexDiagram.Data Labels L) (s : Set V) [Fintype s] [∀ v : s, Fintype (L d.1 v.1)]
     (h : ∀ p : Σ v, L d.1 v, p.1 ∈ s ↔ (d.2.val p).1 ∈ s) :
     Even (∑ v : s, Fintype.card (L d.1 v.1)) := by
   simpa only [Fintype.card_sigma] using
     (d.2.restrictAlongEquiv _ h (Equiv.subtypeSigmaEquiv (L d.1) (· ∈ s))).even_card
-
-end
 
 /-- Connected labelled diagrams form a finite type for any finite local leg family. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
