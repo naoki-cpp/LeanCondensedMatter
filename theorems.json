@@ -185479,7 +185479,7 @@
       "_private.LeanCondensedMatter.Models.QWZ.0.QuantumTheory.Models.QWZ.fundamentalDomain_angleCell"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -185688,7 +185688,7 @@
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.integrableOn_berryCurvature_Ico"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
@@ -214070,10 +214070,7 @@
     "singleConsumerChain": [],
     "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -214101,7 +214098,7 @@
       "QuantumTheory.Transport.Topology.PeriodicBlochProjector.continuous_berryCurvature"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
+    "completedMention": true,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
     "axioms": [
