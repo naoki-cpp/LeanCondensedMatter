@@ -56,7 +56,8 @@ theorem thomasFermi_screening {M : Type*} [Fintype M] (ε : M → ℝ) (β μ : 
     ∃ D : ℝ, 0 ≤ D ∧
       HasDerivAt (fun x => (∑ i, Common.thermalOccupation .fermion (fun j => ε j - x) β i) / V)
         D μ ∧
-      ∀ w : ℝ, w = v + v * χ * w ↔ w = g / (q ^ 2 + g * D) := by
+      ∃ _ : 0 < q ^ 2 + g * D,
+        ∀ w : ℝ, w = v + v * χ * w ↔ w = g / (q ^ 2 + g * D) := by
   intro g v χ
   have hg : 0 ≤ g := by unfold g; positivity
   have hq2 : 0 < q ^ 2 := sq_pos_of_ne_zero hq
@@ -66,10 +67,11 @@ theorem thomasFermi_screening {M : Type*} [Fintype M] (ε : M → ℝ) (β μ : 
   refine ⟨-χ, hD, ?_, ?_⟩
   · simpa only [neg_div, χ] using
       (hasDerivAt_sum_occupation_eq_neg_staticLindhard ε β μ).div_const V
-  intro w
   have hp : 0 < rpaDielectric v χ := zero_lt_one.trans_le
     (staticRPA_screening ε β μ (Equiv.refl M) v V hβ hv hV).1
   have hd : 0 < q ^ 2 + g * -χ := add_pos_of_pos_of_nonneg hq2 (mul_nonneg hg hD)
+  refine ⟨hd, ?_⟩
+  intro w
   have he : q ^ 2 + g * -χ = rpaDielectric v χ * q ^ 2 := by
     rw [rpaDielectric, sub_mul, one_mul, mul_right_comm v χ, show v * q ^ 2 = g from
       div_mul_cancel₀ g hq2.ne', mul_neg, sub_eq_add_neg]
