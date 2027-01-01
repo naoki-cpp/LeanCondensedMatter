@@ -199,8 +199,7 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
   rw [Equiv.symm_apply_apply, WickDiagram.dysonAmplitude]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
-  simp only [BinaryShuffle.integrand, ← shuffle.leftSlots_orderEmbOfFin,
-    ← shuffle.sdiffLeftSlots_orderEmbOfFin]
+  simp only [BinaryShuffle.integrand, shuffle.sumEquiv_apply, Sum.elim_inl, Sum.elim_inr]
   exact assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
     ε β g shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
     shuffle.card_sdiff_leftSlots p.1.1 p.2 externalTime σ

@@ -43,51 +43,35 @@ theorem BinaryShuffle.ext {m n : ℕ} {σ τ : BinaryShuffle m n}
 abbrev BinaryShuffle.leftSlots {m n : ℕ} (σ : BinaryShuffle m n) : Finset (Fin (m + n)) :=
   SumEquiv.leftImage σ.sumEquiv
 
-/-- The increasing enumeration of the left slots is the left shuffle slot map. -/
-theorem BinaryShuffle.leftSlots_orderEmbOfFin {m n : ℕ}
-    (σ : BinaryShuffle m n) (i : Fin m) :
-    σ.leftSlots.orderEmbOfFin (show σ.leftSlots.card = m by simp) i =
-      σ.sumEquiv (Sum.inl i) := by
-  have h := Finset.orderEmbOfFin_unique
-    (s := σ.leftSlots) (h := (show σ.leftSlots.card = m by simp))
-    (f := fun q => σ.sumEquiv (Sum.inl q))
-    (fun q => (SumEquiv.mem_leftImage_iff σ.sumEquiv _).2 ⟨q, rfl⟩)
-    (σ.strictMono false)
-  exact congrFun h.symm i
-
 /-- The complement of the left slots has one position per right slot. -/
 @[simp]
 theorem BinaryShuffle.card_sdiff_leftSlots {m n : ℕ} (σ : BinaryShuffle m n) :
     ((Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots).card = n := by
   simp [Finset.card_sdiff]
 
-/-- The increasing enumeration of the complement of the left slots is the right slot map. -/
-theorem BinaryShuffle.sdiffLeftSlots_orderEmbOfFin {m n : ℕ}
-    (σ : BinaryShuffle m n) (j : Fin n) :
-    ((Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots).orderEmbOfFin
-        σ.card_sdiff_leftSlots j =
-      σ.sumEquiv (Sum.inr j) := by
-  have h := Finset.orderEmbOfFin_unique
-    (s := (Finset.univ : Finset (Fin (m + n))) \ σ.leftSlots)
-    (h := σ.card_sdiff_leftSlots)
-    (f := fun q => σ.sumEquiv (Sum.inr q))
-    (fun q => by
-      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and]
-      exact (SumEquiv.mem_rightImage_iff_not_mem_leftImage σ.sumEquiv _).1
-        ((SumEquiv.mem_rightImage_iff σ.sumEquiv _).2 ⟨q, rfl⟩))
-    (σ.strictMono true)
-  exact congrFun h.symm j
+/-- The two summands enumerate the left slots and their complement in increasing order. -/
+theorem BinaryShuffle.sumEquiv_apply {m n : ℕ} (σ : BinaryShuffle m n) (x : Fin m ⊕ Fin n) :
+    σ.sumEquiv x = Sum.elim
+      (σ.leftSlots.orderEmbOfFin (show σ.leftSlots.card = m by simp))
+      ((Finset.univ \ σ.leftSlots).orderEmbOfFin σ.card_sdiff_leftSlots) x := by
+  cases x with
+  | inl i =>
+    exact σ.orderEmbOfFin_apply false strictMono_id (show σ.leftSlots.card = m by simp)
+      (fun q => (SumEquiv.mem_leftImage_iff σ.sumEquiv _).2 ⟨q, rfl⟩) i
+  | inr j =>
+    refine σ.orderEmbOfFin_apply true strictMono_id σ.card_sdiff_leftSlots ?_ j
+    intro q
+    exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,
+      (SumEquiv.mem_rightImage_iff_not_mem_leftImage σ.sumEquiv _).1
+        ((SumEquiv.mem_rightImage_iff σ.sumEquiv _).2 ⟨q, rfl⟩)⟩
 
-/-- A slot shuffle is uniquely determined by the ambient positions of its left slots. -/
+/-- A binary shuffle is determined by the positions of its left block. -/
 theorem BinaryShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : BinaryShuffle m n}
     (hslots : σ.leftSlots = τ.leftSlots) : σ = τ := by
   apply BinaryShuffle.ext
   apply Equiv.ext
-  rintro (i | j)
-  · rw [← σ.leftSlots_orderEmbOfFin, ← τ.leftSlots_orderEmbOfFin]
-    simp only [hslots]
-  · rw [← σ.sdiffLeftSlots_orderEmbOfFin, ← τ.sdiffLeftSlots_orderEmbOfFin]
-    simp only [hslots]
+  intro x
+  simp only [σ.sumEquiv_apply, τ.sumEquiv_apply, hslots]
 
 /-- The two-block specialization of the multinomial shuffle count. -/
 theorem BinaryShuffle.card_eq_choose (m n : ℕ) :
