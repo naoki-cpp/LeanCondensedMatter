@@ -18,6 +18,19 @@ open scoped BigOperators InnerProductSpace
 
 namespace AddChar
 
+/-- Translating a function multiplies its Fourier coefficient at the difference
+of two characters by their relative phase, written without division. -/
+theorem sum_mul_translate_pair {G R : Type*} [AddCommGroup G] [Fintype G] [CommSemiring R]
+    (χ ψ : AddChar G R) (g : G) (f f' : G → R) (h : ∀ x, f' (x + g) = f x) :
+    ψ g * ∑ x, f' x * (χ x * ψ (-x)) = χ g * ∑ x, f x * (χ x * ψ (-x)) := by
+  rw [← Equiv.sum_comp (Equiv.addRight g) (fun x => f' x * (χ x * ψ (-x)))]
+  simp only [Equiv.coe_addRight, h, AddChar.map_add_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  have hx : ψ g * ψ (-(x + g)) = ψ (-x) := by
+    rw [← AddChar.map_add_eq_mul, neg_add_rev, ← add_assoc, add_neg_cancel, zero_add]
+  rw [← hx]
+  ring
+
 /-- Distinct characters of a finite abelian group, normalized for the counting-measure
 inner product on Euclidean space, form an orthonormal family. Mathlib supplies the
 character orthogonality for the average inner product. -/

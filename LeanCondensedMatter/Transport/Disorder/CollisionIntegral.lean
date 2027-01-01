@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation
 import LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis
-import Mathlib.Algebra.Group.AddChar
+import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 
 set_option linter.style.header false
 
@@ -299,24 +299,6 @@ theorem regularizedBornCollisionIntegral_decouples_iff
         (fun i j => (d i j)⁻¹) (fun i j => inner ℂ (b i) (A (b j)))
         (by intros; simp [d]) hA (by simpa only [ensemble.inner_secondMoment_rankOne] using h) l
 
-omit [Fintype Ω] in
-/-- The commutator of two covariant matrix families obeys the same entrywise
-intertwining relation. The diagonal entries need not be units. -/
-private theorem commutator_entry_intertwines {ι : Type*} [Fintype ι]
-    (σ : Ω ≃ Ω) (phase : ι → ℂ) (X Y : Ω → ι → ι → ℂ)
-    (hX : ∀ ω i j, phase j * X (σ ω) i j = phase i * X ω i j)
-    (hY : ∀ ω i j, phase j * Y (σ ω) i j = phase i * Y ω i j)
-    (ω : Ω) (i j : ι) :
-    let c := fun ξ => ∑ n, (X ξ i n * Y ξ n j - Y ξ i n * X ξ n j)
-    phase j * c (σ ω) = phase i * c ω := by
-  intro c
-  simp only [c, Finset.mul_sum, mul_sub]
-  refine Finset.sum_congr rfl fun n _ => ?_
-  rw [mul_left_comm (phase j) (X _ _ _), hY, mul_left_comm (X _ _ _) (phase n),
-    ← mul_assoc (phase n), hX, mul_assoc (phase i),
-    mul_left_comm (phase j) (Y _ _ _), hX, mul_left_comm (Y _ _ _) (phase n),
-    ← mul_assoc (phase n), hY, mul_assoc (phase i)]
-
 /-- The fixed-width Born collision preserves the blocks separated by a diagonal phase
 if applying the corresponding translation to the impurity configurations preserves
 their probability. The input can have arbitrary coherences within a phase block.
@@ -336,24 +318,14 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
   rw [ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη b energy heigen A m l]
   apply mul_eq_zero_of_right
   let v := fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j))
-  let a := fun (_ : Ω) i j => inner ℂ (b i) (A (b j))
   let r := fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹
   let w := fun ω i j => r i j * v ω i j
-  have hw : ∀ ω i j, phase j * w (σ ω) i j = phase i * w ω i j := by
-    intro ω i j
-    dsimp only [w, v]
-    rw [mul_left_comm, hV, mul_left_comm]
-  have ha : ∀ ω i j, phase j * a (σ ω) i j = phase i * a ω i j := by
-    intro ω i j
-    by_cases h : phase i = phase j
-    · simp only [a, h]
-    · simp only [a, hA i j h, mul_zero]
-  let k := fun ω i j => ∑ n, (w ω i n * a ω n j - a ω i n * w ω n j)
-  exact LinearMap.finiteWeightedSum_eq_zero_of_equiv
+  refine LinearMap.finiteWeightedSum_doubleCommutator_eq_zero_of_equiv
     (fun ω => (ensemble.law.weights ω : ℂ)) σ (fun ω => by rw [hσ])
-    (fun ω => ∑ n, (v ω m n * k ω n l - k ω m n * v ω n l)) hml.symm
-    (fun ω => commutator_entry_intertwines σ phase v k hV
-      (commutator_entry_intertwines σ phase w a hw ha) ω m l)
+    phase v w (fun i j => inner ℂ (b i) (A (b j))) hV ?_ hA m l hml
+  intro ω i j
+  dsimp only [w, v]
+  rw [mul_left_comm, hV, mul_left_comm]
 
 /-- A translation-invariant law for a finite on-site potential preserves momentum
 blocks in the regulated Born collision. The matrix elements use the normalized
@@ -384,19 +356,11 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation
       ?_ A (fun i j hij => hA i j (ne_of_apply_ne (fun χ : AddChar G ℂ => χ g) hij)) m l hg
   intro ω i j
   rw [hV, hV]
-  let f (x : G) := (onsite (translation g ω) x : ℂ) * (momentum i x * momentum j (-x))
-  change momentum j g * ((overlap i j / (Fintype.card G : ℂ)) * ∑ x, f x) = _
-  rw [← Equiv.sum_comp (Equiv.addRight g) f]
-  simp only [Equiv.coe_addRight, f, hsite, neg_add_rev, AddChar.map_add_eq_mul]
-  have hc : momentum j g * momentum j (-g) = 1 := by
-    rw [← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one]
-  simp only [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  calc
-    _ = (overlap i j / (Fintype.card G : ℂ)) * (onsite ω x : ℂ) *
-        (momentum i x * momentum i g * momentum j (-x)) *
-        (momentum j g * momentum j (-g)) := by ring
-    _ = _ := by rw [hc]; ring
+  rw [mul_left_comm (momentum j g), mul_left_comm (momentum i g)]
+  exact congrArg ((overlap i j / (Fintype.card G : ℂ)) * ·)
+    (AddChar.sum_mul_translate_pair (momentum i) (momentum j) g
+      (fun x => (onsite ω x : ℂ)) (fun x => (onsite (translation g ω) x : ℂ))
+      (fun x => by rw [hsite]))
 
 end PopulationCoherence
 
