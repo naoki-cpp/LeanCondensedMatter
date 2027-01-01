@@ -84,12 +84,6 @@ theorem angularTraceMoment_add [Nonempty Ω] (A B X : Ω → ComplexOrbitalMatri
   simp only [angularTraceMoment, add_mul, Matrix.trace_add, Complex.add_re,
     Finset.sum_add_distrib, mul_add]
 
-theorem angularTraceMoment_sub [Nonempty Ω] (A B X : Ω → ComplexOrbitalMatrix) :
-    angularTraceMoment (fun p => A p - B p) X =
-      angularTraceMoment A X - angularTraceMoment B X := by
-  simp only [angularTraceMoment, sub_mul, Matrix.trace_sub, Complex.sub_re,
-    Finset.sum_sub_distrib, mul_sub]
-
 theorem angularTraceMoment_smul [Nonempty Ω] (c : ℝ) (A X : Ω → ComplexOrbitalMatrix) :
     angularTraceMoment (fun p => c • A p) X = c * angularTraceMoment A X := by
   simp only [angularTraceMoment, smul_mul_assoc, Matrix.trace_smul, Complex.real_smul,

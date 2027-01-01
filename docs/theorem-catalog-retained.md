@@ -36,6 +36,14 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff` — Each traceless skew-Hermitian spin matrix comes from a unique infinitesimal rotation.
+- `QuantumTheory.SpinHalf.spinMatrix_commutator` — The spin commutator for arbitrary directions fixes the cross-product orientation and the factor of ℏ.
+- `QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative` — Differentiating the SU(2) action at arbitrary real speed fixes the normalization of the spin generator.
+- `QuantumTheory.SpinHalf.spinMatrix_isHermitian` — Every real spin direction defines a Hermitian observable.
+- `QuantumTheory.Models.OrbitalRelaxation.angularTraceMoment_zero` — This simp rule evaluates the trace moment of the zero field without expanding the angular sum.
+- `QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff` — For nonzero radius and ℏ, centering the six-axis probe is equivalent to equality of the squared couplings.
+- `QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy` — The centered six-axis probe has energy six times the squared unit-time orbital rate.
+
 - `LinearPMap.heatOperator_injective` — Positive-time heat evolution has trivial kernel even without an eigenbasis or a trace-class assumption.
 - `LinearPMap.heatOperator_eq_of_formLowerBound` — Changing the certified lower bound leaves the heat operator unchanged, making its construction independent of that choice.
 - `LinearPMap.continuousOn_heatOperator_apply` — Strong continuity extends to time zero for every vector, including vectors outside the generator domain.

@@ -91,14 +91,6 @@ theorem octahedral_quadrupole_nonzero_iff (i j : Fin 3) :
   · rintro rfl
     exact ⟨(i, 0), by norm_num [quadrupoleMode, signedAxisDirection]⟩
 
-/-- Strictly positive orthogonal scattering gives a positive quadrupole
-relaxation rate, hence a finite positive `τ₂ = (6 W(0))⁻¹`. -/
-theorem octahedral_degreeTwoRate_pos (W : ℝ → ℝ)
-    (hplus : 0 ≤ W 1) (hminus : 0 ≤ W (-1)) (horth : 0 < W 0) :
-    0 < (octahedralMoments W hplus hminus (le_of_lt horth)).degreeTwoRate := by
-  rw [octahedral_degreeTwoRate]
-  positivity
-
 /-- With the collision moments constructed from `W`, the conditional
 quasistationary kinetics uses the mode time `τ₂ = (6 W(0))⁻¹`.
 The closure hypothesis itself is not derived from this scattering kernel. -/
