@@ -57,7 +57,7 @@ private theorem pairedLimit (r h : ℝ) (g c : ℂ) (hg : g ≠ 0) :
   unfold F
   field_simp
   ring_nf
-  simp [Complex.I_sq] <;> ring
+  simp [Complex.I_sq]
 
 /-- On a singly occupied momentum, take z = i t with t > 0. The conversion
 from vector potential to electric field multiplies the response by -ℏ/t. -/
@@ -83,7 +83,8 @@ theorem tendsto_cleanSpinHallDensity (m a q h r θ : ℝ) [NeZero m] [NeZero a]
     have hrr : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
     simp only [F, g, c, cleanSpinHallDensity, Complex.ofReal_zero, mul_zero, add_zero]
     push_cast
-    field_simp <;> ring
+    field_simp
+    ring
   rw [← h0]
   apply (pairedLimit r h g c hg).congr'
   filter_upwards [self_mem_nhdsWithin] with t ht
@@ -95,7 +96,7 @@ theorem tendsto_cleanSpinHallDensity (m a q h r θ : ℝ) [NeZero m] [NeZero a]
   rw [spectralResponse _ _ _ _ _ _ _ _ (fun _ _ => hn _)]
   simp only [Fintype.sum_unique, p, f, polarEnergy m a r θ ha hr,
     one_ne_zero, ↓reduceIte, sub_zero, one_mul]
-  <;> rfl
+  rfl
 
 /-- The Fermi annulus integral of the clean dc density is e/(8π) for q = -e. -/
 theorem cleanSpinHallConductivity (m a ε e h : ℝ) [NeZero m] [NeZero a] [NeZero h]
