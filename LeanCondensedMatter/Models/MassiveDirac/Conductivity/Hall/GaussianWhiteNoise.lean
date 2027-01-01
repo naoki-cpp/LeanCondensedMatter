@@ -244,6 +244,9 @@ theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v �
       bornDysonFullDressedFourierCurrent (if i = 0 then .advanced else .retarded)
         i v m E q.2.2.2 q.2.2.1 ℏ q.2.1
     let T (d : GaussianCrossedDiagram) (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
+      have _hi : IntegrableOn (fun x => gaussianCrossedTraceKernel d
+          (G q .retarded) (G q .advanced) (J q) x) (momentumDisk q.1) :=
+        integrableOn_fullCrossed d v m E ℏ q
       ((bastinStredaTraceConductivityPrefactor ℏ * (e * v) ^ 2 : ℝ) : ℂ) *
         ((q.2.2.1.val : ℂ) ^ 2 * ∫ x in momentumDisk q.1,
           gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)
