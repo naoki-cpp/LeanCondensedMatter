@@ -213,7 +213,8 @@ theorem spinHallResponse_eq_inPlaneSpinResponse
       simp only [Fin.zero_eta, Fin.mk_one, ne_eq, not_true_eq_false, one_ne_zero,
         ↓reduceIte, Complex.ofReal_div, Complex.coe_smul, Complex.ofReal_ofNat,
         Algebra.mul_smul_comm, Algebra.smul_mul_assoc] at hne ⊢ <;>
-      rw [smul_comm ((system.hbar : ℂ) / 2), smul_comm ((system.hbar : ℂ) / 2)]
+      congr 1 <;>
+      simp [inPlanePauliAxis, pauliBasis, sub_mul, mul_sub, add_mul, mul_add]
   have hcomm : ⁅C.source, S⁆ = 0 := by
     have h : ⁅(charge : ℂ) • D V, D A⁆ = 0 := by
       rw [smul_lie, LieRing.of_associative_ring_bracket]
