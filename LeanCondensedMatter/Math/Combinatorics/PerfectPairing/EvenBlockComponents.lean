@@ -30,11 +30,11 @@ theorem externalSector_card_even :
     Even B.1.toLeft.card := by
   classical
   letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
-  have h : Even (∑ v ∈ B.1, FiniteIndex.singletonBlockSize (2 * r) v) := by
-    rw [← Finset.sum_attach]
-    simpa only [Fintype.card_fin] using
-      d.even_sum_card (↑B.1) (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
-  rw [Finset.even_sum_iff_even_card_odd, Finset.card_eq_sum_ones, Finset.sum_filter,
+  have h := d.even_sum_card (↑B.1) (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
+  simp only [Fintype.card_fin] at h
+  change Even (∑ v ∈ B.1.attach, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
+  rw [Finset.sum_attach B.1 (FiniteIndex.singletonBlockSize (2 * r)),
+    Finset.even_sum_iff_even_card_odd, Finset.card_eq_sum_ones, Finset.sum_filter,
     Finset.sum_sum_eq_sum_toLeft_add_sum_toRight] at h
   simpa [FiniteIndex.singletonBlockSize, ← Nat.not_even_iff_odd, Nat.even_mul] using h
 
