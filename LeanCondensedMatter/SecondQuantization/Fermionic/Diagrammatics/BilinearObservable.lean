@@ -242,7 +242,8 @@ private theorem fibers_pairedExternalOwner_parts :
     exact ⟨fun hB => π.part_surjOn hB, by
       rintro ⟨i, hi, rfl⟩
       exact π.part_mem.mpr hi⟩
-  rw [h, show (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} by decide]
+  refine h.trans ((congrArg (Finset.image π.part)
+    (show (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} by decide)).trans ?_)
   simp only [Finset.image_insert, Finset.image_singleton, hpart]
   decide
 
