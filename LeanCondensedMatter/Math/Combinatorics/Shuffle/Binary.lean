@@ -1,6 +1,6 @@
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
-import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Fintype.Powerset
@@ -15,8 +15,8 @@ set_option linter.style.header false
 # Binary shuffles
 
 A `BinaryShuffle m n` interleaves two ordered slot families through an ambient equivalence. Its
-left slots determine it uniquely: increasing enumeration of a left-slot set and its complement
-constructs the inverse correspondence directly, independently of any recursive shuffle presentation.
+left slots determine it uniquely. The multinomial formula gives the same count as the
+number of left-slot subsets, so every such subset occurs.
 -/
 
 namespace Combinatorics
@@ -89,38 +89,27 @@ theorem BinaryShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : BinaryShuffle m n}
   · rw [← σ.sdiffLeftSlots_orderEmbOfFin, ← τ.sdiffLeftSlots_orderEmbOfFin]
     simp only [hslots]
 
-/-- Enumerate a left-slot set and its complement increasingly. -/
-private noncomputable def BinaryShuffle.ofLeftSlotSet {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
-    BinaryShuffle m n := by
-  have hc : ((Finset.univ : Finset (Fin (m + n))) \ s.1).card = n := by simp [Finset.card_sdiff]
-  refine binaryBlockShuffle ((Equiv.sumCongr (s.1.orderIsoOfFin s.2).toEquiv
-      (((Finset.univ : Finset (Fin (m + n))) \ s.1).orderIsoOfFin hc).toEquiv).trans
-      ((subsetSumSdiffEquiv (Finset.subset_univ s.1)).trans
-        (Equiv.subtypeUnivEquiv (fun x : Fin (m + n) => Finset.mem_univ x)))) ?_ ?_
-  · intro i j hij
-    exact (s.1.orderIsoOfFin s.2).strictMono hij
-  · intro i j hij
-    exact (((Finset.univ : Finset (Fin (m + n))) \ s.1).orderIsoOfFin hc).strictMono hij
-
-private theorem BinaryShuffle.ofLeftSlotSet_leftSlots {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
-    (BinaryShuffle.ofLeftSlotSet s).leftSlots = s.1 := by
-  exact Finset.image_orderEmbOfFin_univ s.1 s.2
-
-/-- Ambient slot shuffles are equivalent to their ambient left-slot sets. -/
-noncomputable def BinaryShuffle.equivPowersetCard (m n : ℕ) :
-    BinaryShuffle m n ≃ Set.powersetCard (Fin (m + n)) m where
-  toFun σ := ⟨σ.leftSlots, by simp⟩
-  invFun := BinaryShuffle.ofLeftSlotSet
-  left_inv σ := BinaryShuffle.eq_of_leftSlots_eq (BinaryShuffle.ofLeftSlotSet_leftSlots
-    (m := m) (n := n) ⟨σ.leftSlots, by simp⟩)
-  right_inv s := Subtype.ext (BinaryShuffle.ofLeftSlotSet_leftSlots s)
-
-/-- Ambient slot shuffles have the binomial cardinality of their left-slot sets. -/
+/-- The two-block specialization of the multinomial shuffle count. -/
 theorem BinaryShuffle.card_eq_choose (m n : ℕ) :
     Fintype.card (BinaryShuffle m n) = Nat.choose (m + n) m := by
-  rw [Fintype.card_congr (BinaryShuffle.equivPowersetCard m n)]
-  simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using
-    (Set.powersetCard.card (α := Fin (m + n)) (n := m))
+  apply mul_right_cancel₀ (mul_ne_zero (Nat.factorial_ne_zero m) (Nat.factorial_ne_zero n))
+  have h := ShuffleTo.card_mul_prod_factorial (size := fun b : Bool => if b then n else m)
+    (n := m + n) (by simp [Fintype.sum_bool, Nat.add_comm])
+  rw [← mul_assoc (Nat.choose _ _)]
+  trans (m + n).factorial
+  · simpa [BinaryShuffle, Fintype.prod_bool, Nat.mul_comm] using h
+  · simpa only [Nat.add_sub_cancel_left] using
+      (Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right m n)).symm
+
+/-- Binary shuffles correspond to the subsets occupied by the left block. -/
+noncomputable def BinaryShuffle.equivPowersetCard (m n : ℕ) :
+    BinaryShuffle m n ≃ Set.powersetCard (Fin (m + n)) m :=
+  Equiv.ofBijective (fun σ => ⟨σ.leftSlots, by simp⟩) <| by
+    apply (Fintype.bijective_iff_injective_and_card _).2
+    refine ⟨fun _ _ h => BinaryShuffle.eq_of_leftSlots_eq (congrArg Subtype.val h), ?_⟩
+    rw [BinaryShuffle.card_eq_choose]
+    simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using
+      (Set.powersetCard.card (α := Fin (m + n)) (n := m)).symm
 
 namespace BinaryShuffle
 
