@@ -152,46 +152,33 @@ noncomputable def PairingOn.vertexGraphSigmaCongrRightTransportEmbedding
         subst c
         exact ⟨p, rfl⟩) u v).symm
 
-/-- If all local pairing graphs are preconnected, their disjoint assembly has
-reachability exactly within the prescribed vertex fibers. -/
-theorem PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+/-- Local pairing graphs are preconnected exactly when the assembled graph
+has reachability classes given by the prescribed vertex fibers. -/
+theorem PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected_iff
     {ι A U : Type*} {L V : ι → Type*}
     (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
     (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
-    (h : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
-    (hc : ∀ b, ((P b).vertexGraph (localVertex b)).Preconnected) (u v : U) :
-    (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Reachable u v ↔
-      (f u).1 = (f v).1 :=
-  SimpleGraph.reachable_iff_same_fiber _ f
-    (fun _ _ ha => PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
-      P e f vertex localVertex h ha)
-    (fun b x y => (hc b x y).map
-      (PairingOn.vertexGraphSigmaCongrRightTransportEmbedding P e f vertex localVertex h b).toHom)
-    u v
-
-/-- Reachability within the prescribed fibers of a disjoint assembly implies
-preconnectedness of each local pairing graph, without reindexing its diagram. -/
-theorem PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected
-    {ι A U : Type*} {L V : ι → Type*}
-    (P : ∀ b, PairingOn (L b)) (e : A ≃ Σ b, L b)
-    (f : U ≃ Σ b, V b) (vertex : A → U) (localVertex : ∀ b, L b → V b)
-    (h : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩)
-    (hr : ∀ u v, (f u).1 = (f v).1 →
-      (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Reachable u v)
-    (b : ι) : ((P b).vertexGraph (localVertex b)).Preconnected := by
-  let emb := PairingOn.vertexGraphSigmaCongrRightTransportEmbedding P e f vertex localVertex h b
-  intro u v
-  apply SimpleGraph.reachable_of_closed_image emb emb.injective
-    (fun a c ha => emb.map_rel_iff.mp ha)
+    (h : ∀ p, f (vertex p) = ⟨(e p).1, localVertex (e p).1 (e p).2⟩) :
+    (∀ b, ((P b).vertexGraph (localVertex b)).Preconnected) ↔
+      ∀ u v, (((PairingOn.sigmaCongrRight P).transport e).vertexGraph vertex).Reachable u v ↔
+        (f u).1 = (f v).1 := by
+  let emb := PairingOn.vertexGraphSigmaCongrRightTransportEmbedding P e f vertex localVertex h
+  have same (u v : U) := PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
+    P e f vertex localVertex h (u := u) (v := v)
+  constructor
+  · exact fun hc => SimpleGraph.reachable_iff_same_fiber _ f same
+      (fun b x y => (hc b x y).map (emb b).toHom)
+  intro hr b u v
+  apply SimpleGraph.reachable_of_closed_image (emb b) (emb b).injective
+    (fun a c ha => (emb b).map_rel_iff.mp ha)
   · intro a z haz
     obtain ⟨⟨c, w⟩, rfl⟩ := f.symm.surjective z
-    have hc := PairingOn.vertexGraph_sigmaCongrRight_transport_adj_same_fiber
-      P e f vertex localVertex h haz
+    have hc := same _ _ haz
     change (f (f.symm ⟨b, a⟩)).1 = (f (f.symm ⟨c, w⟩)).1 at hc
     simp only [Equiv.apply_symm_apply] at hc
     subst c
     exact ⟨w, rfl⟩
-  · exact hr (f.symm ⟨b, u⟩) (f.symm ⟨b, v⟩) (by simp only [Equiv.apply_symm_apply])
+  · exact (hr (f.symm ⟨b, u⟩) (f.symm ⟨b, v⟩)).2 (by simp only [Equiv.apply_symm_apply])
 
 /-- The two incident vertices of a paired leg lie in the same connected component of the pairing
 vertex graph. -/
