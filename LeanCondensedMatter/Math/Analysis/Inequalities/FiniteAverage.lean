@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.Basic
@@ -40,6 +41,26 @@ theorem continuous_finiteWeightedAverage {ι E : Type*} [TopologicalSpace ι]
     Continuous (fun t => finiteWeightedAverage w (fun ω => f ω t)) :=
   continuous_iff_continuousAt.mpr fun t =>
     tendsto_finiteWeightedAverage w (a := fun ω => f ω t) (fun ω => (hf ω).continuousAt)
+
+open MeasureTheory
+open scoped Interval
+/-- Interval integration commutes with finite weighted averages of integrable histories.
+The weights may have either sign and the endpoints may be in either order. -/
+theorem intervalIntegral_finiteWeightedAverage {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    {a b : ℝ} (f : Ω → ℝ → E) (hf : ∀ ω, IntervalIntegrable (f ω) volume a b) :
+    IntervalIntegrable (fun t => finiteWeightedAverage w (fun ω => f ω t)) volume a b ∧
+      (∫ t in a..b, finiteWeightedAverage w (fun ω => f ω t)) =
+        finiteWeightedAverage w (fun ω => ∫ t in a..b, f ω t) := by
+  let g (ω : Ω) (t : ℝ) := (w ω : ℂ) • f ω t
+  have hg : ∀ ω ∈ (Finset.univ : Finset Ω), IntervalIntegrable (g ω) volume a b :=
+    fun ω _ => (hf ω).smul (w ω : ℂ)
+  have hsum : IntervalIntegrable (fun t => ∑ ω, g ω t) volume a b := by
+    simpa only [← Finset.sum_apply] using IntervalIntegrable.sum Finset.univ hg
+  refine ⟨hsum, ?_⟩
+  change (∫ t in a..b, ∑ ω, g ω t) = _
+  rw [intervalIntegral.integral_finsetSum hg]
+  simp only [g, intervalIntegral.integral_smul, finiteWeightedAverage, finiteWeightedSum_apply]
 
 /-- A pointwise norm bound passes to a nonnegative weighted finite sum.
 Normalization of the weights is not needed. -/
