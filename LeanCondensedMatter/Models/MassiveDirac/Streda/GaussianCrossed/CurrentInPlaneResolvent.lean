@@ -1718,7 +1718,8 @@ disorder the normalized annulus is arbitrarily small relative to the total shell
 physical observation radius is large. The threshold is independent of both regulators, both
 current orientations, and the diagonal in-plane vertex. -/
 private theorem eventually_weighted_annulus_fourier_current_le
-    (v m E ℏ P a ε : ℝ) [NeZero ℏ] (ha : 0 < a) (haP : a ≤ P) (hh : 0 < ℏ) (hε : 0 < ε) :
+    (v m E ℏ P a ε : ℝ) (ha : 0 < a) (haP : a ≤ P) (hh : 0 < ℏ) (hε : 0 < ε) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let G (η W : ℝ) t p θ := finiteCutoffContinuumBornDysonGreenMatrix t v m
       (p * Real.cos θ) (p * Real.sin θ) E η W ℏ P
     let N (η W : ℝ) t := finiteCutoffBornDysonZeroMomentumNumerator t v m E η W ℏ P
@@ -1731,6 +1732,7 @@ private theorem eventually_weighted_annulus_fourier_current_le
         finiteCutoffMomentumPolarInverseFourier ℏ a f (polarPoint2D R θ))‖ ≤
         ε * ((‖N η W .retarded‖ + c) * ‖V‖ * (‖N η W .advanced‖ + c)) *
         finiteCutoffBornDysonWeightedShellMass v m E η W ℏ P := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro G N c
   filter_upwards [eventually_norm_polarInverseFourier_annulus_le
     AngularHarmonics.quadraticModes a ℏ (2 * Real.pi * ε) ha hh
@@ -1799,8 +1801,9 @@ uniformly to zero outside large disks, with external width sent to zero before d
 The radius threshold is common to all observation angles, entries and both current
 orientations. This current estimate alone is not an integral estimate for a crossed trace. -/
 theorem eventually_small_exterior_weightedFourier_current_ordered
-    (v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ] (s : Fin 2) (hh : 0 < ℏ)
+    (v m E ℏ : ℝ) (P : ℝ≥0) (s : Fin 2) (hh : 0 < ℏ)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) side p θ := finiteCutoffContinuumBornDysonGreenMatrix side v m
       (p * Real.cos θ) (p * Real.sin θ) E q.2 q.1 ℏ P
@@ -1810,6 +1813,7 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
       ∀ R ≥ R₀, ∀ (θ : ℝ) (t : SpectralSide) (i j : Fin 2),
       ‖(q.1 : ℂ) * finiteCutoffMomentumPolarInverseFourier ℏ P
         (fun p φ => (G q t p φ * V q * G q t.opposite p φ) i j) (polarPoint2D R θ)‖ ≤ ε := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   intro l G V ε hε

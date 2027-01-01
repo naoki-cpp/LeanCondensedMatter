@@ -212,12 +212,14 @@ The estimate uses both the single-current exterior tightness and normalized
 Green-function Plancherel; it neither removes the momentum cutoff nor computes
 the common limiting crossed conductivity. -/
 theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCrossedDiagram)
-    (v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ] (hh : 0 < ℏ)
+    (v m E ℏ : ℝ) (P : ℝ≥0) (hh : 0 < ℏ)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (∀ᶠ q : ℝ × ℝ in l.curry l, Integrable (weightedCrossedOrientationError d v m E q.2 q.1 ℏ P)) ∧
       Tendsto (fun q : ℝ × ℝ => ∫ x, weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x)
         (l.curry l) (nhds 0) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l
   let U (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
@@ -314,13 +316,15 @@ integrals tend to zero. The propagators and the sandwich orders on both legs
 are the same on both sides. This proves a dressing reduction, not removal of
 the momentum cutoff or a value for the surviving conductivity. -/
 theorem tendsto_integral_univ_weightedCrossedDressingError
-    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ]
+    (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0)
     (hh : 0 < ℏ) (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (∀ᶠ q : ℝ × ℝ in l.curry l, Integrable (weightedCrossedDressingError d side v m E q.2 q.1 ℏ P)) ∧
       Tendsto (fun q : ℝ × ℝ => ∫ x, weightedCrossedDressingError d side v m E q.2 q.1 ℏ P x)
         (l.curry l) (nhds 0) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l
   let U (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P

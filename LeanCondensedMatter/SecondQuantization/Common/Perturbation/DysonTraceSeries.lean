@@ -58,18 +58,12 @@ theorem constantCoeff_dysonTraceSeries_ne_zero [Finite Config] (energy : Config 
   rw [constantCoeff_dysonTraceSeries, ← traceFock_diagonalEvolution_eq_eigenbasisPartitionFunction]
   exact traceFock_diagonalEvolution_ne_zero energy β
 
-/-- On a nonempty finite configuration space, the free-normalized partition series has
-constant term one. -/
-theorem constantCoeff_normalizeByConstantCoeff_dysonTraceSeries [Finite Config]
-    {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config} :
-    constantCoeff (normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)) = 1 :=
-  constantCoeff_normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)
-
 /-- The normalized Dyson partition series has invertible constant term. -/
 theorem constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero [Finite Config]
     {energy : Config → ℝ} {β : ℝ} {V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config} :
     constantCoeff (normalizeByConstantCoeff (constantCoeff_dysonTraceSeries_ne_zero energy β V)) ≠ 0 :=
-  constantCoeff_normalizeByConstantCoeff_dysonTraceSeries.trans_ne one_ne_zero
+  (constantCoeff_normalizeByConstantCoeff
+    (constantCoeff_dysonTraceSeries_ne_zero energy β V)).trans_ne one_ne_zero
 
 /-- Division by the normalized partition series is equivalent to the product factorization. -/
 theorem mul_inv_normalizedDysonTraceSeries_eq_iff [Finite Config]

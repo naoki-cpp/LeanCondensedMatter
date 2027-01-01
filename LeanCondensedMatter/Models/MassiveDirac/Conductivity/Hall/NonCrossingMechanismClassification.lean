@@ -54,10 +54,11 @@ open Filter QuantumTheory.Transport
 terms. Component `0` remains the `r_y Γ_x` contribution and component `1` remains the
 `r_x Γ_y` contribution. -/
 theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
-    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
+    (e v m probeEnergy hbar pMax : ℝ)
     (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
+    letI : NeZero hbar := ⟨hhbar.ne'⟩
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) => (bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℂ) •
         FiniteCutoffBornDyson.hallMomentumTerms e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne')
@@ -66,6 +67,7 @@ theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
         ((![(((-e ^ 2 * probeEnergy * m /
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
+  letI : NeZero hbar := ⟨hhbar.ne'⟩
   have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar

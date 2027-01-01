@@ -187,7 +187,11 @@ The [static RPA equation](../../LeanCondensedMatter/SecondQuantization/Fermionic
 divides this extensive response by the positive volume once. For a repulsive
 interaction the dielectric function is at least one. Mathlib’s `eq_div_iff` and
 `div_le_iff₀` give a unique screened interaction in `[0, v]` without a series
-convergence assumption. The continuum long-wavelength limit remains separate.
+convergence assumption. For Thomas–Fermi screening, keep the 3D Coulomb kernel
+at nonzero q and use the zero-transfer polarization. Mathlib's `HasDerivAt.div_const`
+gives the density derivative D from the occupation sum. The screened kernel is
+`g / (q² + g D)` with `g = 4πe²` in Gaussian units. Replacing the polarization
+by its uniform value is an approximation. The continuum limit remains separate.
 
 The [finite quenched Bastin comparison](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/QuadraticResponse.lean)
 `tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin` sends positive
@@ -403,10 +407,11 @@ vertices of arbitrary fixed even width, [removing vacuum components](../../LeanC
 Both external propagators remain.
 
 [`vacuumFreeSourceDysonSeries_eq_connected_two`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/PartitionFactorization.lean)
-and [`connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPoint.lean)
-hold for any real `β`. Annihilation at `τ` and creation at `τ'` give the physical-H factor `exp(μ(τ' − τ))`.
-`twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries`
-requires `0 ≤ β` and identifies the vacuum factor of constant coefficient one.
+holds for any real `β`. At `E = 1`, [`grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/LinkedCluster/SourceCumulants.lean)
+and `grandCanonicalExternalSubsetSeries_univ` identify the full two-field cumulant with the connected
+series including the factor `exp(μ(τ' − τ))` for annihilation at `τ` and creation at `τ'`.
+For `0 ≤ β`, specialize `sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries`
+to the same fields. Applying `PowerSeries.coeff_mul` gives the fixed-order convolution with the normalized vacuum series.
 For actual partition normalization, `normalizedWeightedSourceDysonSeries_eq_vacuumFree`
 absorbs the insertion factors into the weights of any finite family.
 `normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments` identifies this normalization

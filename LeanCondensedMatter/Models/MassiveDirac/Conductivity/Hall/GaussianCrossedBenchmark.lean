@@ -267,7 +267,7 @@ the Ψ result additionally needs the Neumann recurrences and independent endpoin
 data, not an assumed integral value. The auxiliary Bessel cutoffs are not the
 physical momentum cutoff or a proof of replacing the regulated crossed trace. -/
 theorem tendsto_bornLadder_add_adoBesselReferences
-    (e v m μ hbar pMax : ℝ) [NeZero hbar] (hh : 0 < hbar) (hm : |m| < μ)
+    (e v m μ hbar pMax : ℝ) (hh : 0 < hbar) (hm : |m| < μ)
     (hp : μ ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (Y₀ Y₁ : ℝ → ℂ)
     (hW : ∀ r : ℝ, 0 < r → Complex.besselJ 1 (r : ℂ) * Y₀ r -
@@ -278,6 +278,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     (hw : Tendsto w atTop (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))))
     (hl : Tendsto lo atTop (nhdsWithin 0 (Set.Ioi 0)))
     (hu : Tendsto hi atTop atTop) :
+    letI : NeZero hbar := ⟨hh.ne'⟩
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
     let A := fun s : ℝ => (s : ℂ) * ((J 0 s) ^ 2 + (J 1 s) ^ 2) - J 0 s * J 1 s
     let B := fun s : ℝ => (s : ℂ) * (J 0 s * Y₀ s + J 1 s * Y₁ s) - J 1 s * Y₀ s
@@ -294,6 +295,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
         ((Real.pi : ℂ) * X / 2) * (∫ s in lo n..hi n, adoPsiBesselIntegrand Y₀ Y₁ s))
         atTop (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced hbar) *
           (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero hbar := ⟨hh.ne'⟩
   intro J A B X c d hA hB hB₀
   have _hX := intervalIntegrable_adoXReference Y₀ Y₁ hW
   have _hΨ (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :=

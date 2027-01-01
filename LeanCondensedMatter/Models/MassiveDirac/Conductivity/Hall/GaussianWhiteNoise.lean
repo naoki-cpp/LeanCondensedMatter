@@ -31,12 +31,14 @@ private theorem eventually_cutoff_above_shell (v m E : ℝ) (hv : v ≠ 0) :
     (tendsto_pow_atTop (by decide : (2 : ℕ) ≠ 0)).const_mul_atTop (sq_pos_of_ne_zero hv)
   exact (h.comp tendsto_momentumCutoff).eventually_gt_atTop _
 
-private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ]
+private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0)
     (hh : 0 < ℏ) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     Tendsto (fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2 q.1 ℏ P
         (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property).hallComponent 0 1)
       (atBot.curry atBot) (𝓝 (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   let l := 𝓝[>] (0 : ℝ)
@@ -69,8 +71,9 @@ The tuple is `(R, P, W, η)`. The outer radius goes to infinity last. Each
 finite momentum cutoff encloses the shell eventually, and the weak-disorder
 limit is taken at that fixed cutoff after the external width goes to zero.
 No fixed-positive-disorder removal of the ultraviolet cutoff is used. -/
-theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
+theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2.2.2 q.2.2.1 ℏ q.2.1
         (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property).hallComponent 0 1 +
@@ -80,6 +83,7 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] 
       (atTop.curry (atTop.curry (atBot.curry atBot)))
       (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m ^ 3 / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   letI : NeZero v := ⟨hv⟩
   let N := (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)
   have hn : Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
@@ -131,7 +135,8 @@ same leading conductivity as the diagonal-current expression, separately for
 X and Ψ. Both error bounds are used on each fixed disk, before either cutoff
 is removed. -/
 theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiagram)
-    (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0) (_hh : 0 < ℏ) (hmetal : |m| < E) :
+    (e v m E ℏ : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ) (hmetal : |m| < E) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let G (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2.2.2 q.2.2.1 ℏ q.2.1
     let J (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
@@ -145,6 +150,7 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
         d e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1
           (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property)
       (atTop.curry (atTop.curry (atBot.curry atBot))) (𝓝 0) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   letI : NeZero v := ⟨hv⟩
   intro G J
   have hfull (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
@@ -226,14 +232,18 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
 current legs. The x current has the A–R orientation and y has R–A. The disk
 integral carries the physical displacement measure and exactly two scalar
 disorder correlators. -/
-theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
+theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let G (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2.2.2 q.2.2.1 ℏ q.2.1
     let J (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
       bornDysonFullDressedFourierCurrent (if i = 0 then .advanced else .retarded)
         i v m E q.2.2.2 q.2.2.1 ℏ q.2.1
     let T (d : GaussianCrossedDiagram) (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
+      have _hi : IntegrableOn (fun x => gaussianCrossedTraceKernel d
+          (G q .retarded) (G q .advanced) (J q) x) (momentumDisk q.1) :=
+        integrableOn_fullCrossed d v m E ℏ q
       ((bastinStredaTraceConductivityPrefactor ℏ * (e * v) ^ 2 : ℝ) : ℂ) *
         ((q.2.2.1.val : ℂ) ^ 2 * ∫ x in momentumDisk q.1,
           gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)
@@ -243,6 +253,7 @@ theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero �
       (atTop.curry (atTop.curry (atBot.curry atBot)))
       (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m ^ 3 / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   letI : NeZero v := ⟨hv⟩
   intro G J T
   have hd (d : GaussianCrossedDiagram) := tendsto_fullCrossed_sub_gaussianCrossed_ordered

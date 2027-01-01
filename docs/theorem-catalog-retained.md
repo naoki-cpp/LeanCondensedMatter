@@ -36,6 +36,14 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff` — Each traceless skew-Hermitian spin matrix comes from a unique infinitesimal rotation.
+- `QuantumTheory.SpinHalf.spinMatrix_commutator` — The spin commutator for arbitrary directions fixes the cross-product orientation and the factor of ℏ.
+- `QuantumTheory.SpinHalf.spinMatrix_eq_rotationDerivative` — Differentiating the SU(2) action at arbitrary real speed fixes the normalization of the spin generator.
+- `QuantumTheory.SpinHalf.spinMatrix_isHermitian` — Every real spin direction defines a Hermitian observable.
+- `QuantumTheory.Models.OrbitalRelaxation.angularTraceMoment_zero` — This simp rule evaluates the trace moment of the zero field without expanding the angular sum.
+- `QuantumTheory.Models.OrbitalRelaxation.octahedral_sum_shellFeedbackProbe_eq_zero_iff` — For nonzero radius and ℏ, centering the six-axis probe is equivalent to equality of the squared couplings.
+- `QuantumTheory.Models.OrbitalRelaxation.octahedral_centered_feedback_energy` — The centered six-axis probe has energy six times the squared unit-time orbital rate.
+
 - `LinearPMap.heatOperator_injective` — Positive-time heat evolution has trivial kernel even without an eigenbasis or a trace-class assumption.
 - `LinearPMap.heatOperator_eq_of_formLowerBound` — Changing the certified lower bound leaves the heat operator unchanged, making its construction independent of that choice.
 - `LinearPMap.continuousOn_heatOperator_apply` — Strong continuity extends to time zero for every vector, including vectors outside the generator domain.
@@ -154,7 +162,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.grandCanonicalGibbsDensityOperator_compress_sector` — Grand-canonical density compressed to a nonempty sharp-particle-number sector equals its probability times the zero-extended canonical density; the compression is generally unnormalized.
 - `SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical` — The canonical mixture converges to the grand-canonical density in operator norm, with empty sectors zero; no trace-norm convergence is claimed.
 - `SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical` — The probability-weighted canonical series converges to the grand-canonical expectation for any bounded operator, including operators that mix sectors.
-- `SecondQuantization.Fermionic.twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_normalizedDysonPartitionCoeff` — Fixed-order fermionic two-point Dyson coefficient factors by Cauchy convolution into externally connected coefficients and the normalized vacuum coefficients; a substantive diagrammatic statement, not a source-functional higher-point theorem.
 - `QuantumTheory.SpectralSide.sign_opposite` — canonical `[simp]` law for the retarded/advanced spectral-side involution; retaining the sign reversal provides a stable normalization rule independently of its current regulator consumer.
 - `QuantumTheory.spectralParameter_im` — canonical `[simp]` evaluation of the imaginary part of a side-indexed complex spectral parameter as its signed regulator; this is the physical-to-analytic boundary even with a single compiled private consumer.
 - `Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed` — A union of vertex components induces a closed pairing split without a valence or finiteness assumption.
