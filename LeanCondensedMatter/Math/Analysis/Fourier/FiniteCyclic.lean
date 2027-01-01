@@ -140,11 +140,6 @@ def cyclicLaplacianEigenvalue [_hN : NeZero N] (w : ℝ) (q : ZMod N) : ℝ :=
 
 variable [NeZero N]
 
-theorem cyclicLaplacianEigenvalue_nonneg (w : ℝ) (hw : 0 ≤ w) (q : ZMod N) :
-    0 ≤ cyclicLaplacianEigenvalue w q := by
-  unfold cyclicLaplacianEigenvalue
-  exact mul_nonneg (mul_nonneg (by norm_num) hw) (sub_nonneg.mpr (Real.cos_le_one _))
-
 theorem cyclicLaplacianEigenvalue_zero (w : ℝ) : cyclicLaplacianEigenvalue (N := N) w 0 = 0 := by
   simp [cyclicLaplacianEigenvalue]
 
@@ -154,6 +149,11 @@ private theorem cyclicLaplacianEigenvalue_eq_normSq (w : ℝ) (q : ZMod N) :
     AddChar.norm_apply, Complex.normSq_one, map_one, mul_one, stdAddChar_apply,
     toCircle_eq_circleExp, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
   ring
+
+theorem cyclicLaplacianEigenvalue_nonneg (w : ℝ) (hw : 0 ≤ w) (q : ZMod N) :
+    0 ≤ cyclicLaplacianEigenvalue w q := by
+  rw [cyclicLaplacianEigenvalue_eq_normSq]
+  exact mul_nonneg hw (Complex.normSq_nonneg _)
 
 /-- The complete normalized Fourier basis diagonalizes the weighted cyclic Laplacian. -/
 theorem cyclicLaplacian_fourierBasis (w : ℝ) (q : ZMod N) :
