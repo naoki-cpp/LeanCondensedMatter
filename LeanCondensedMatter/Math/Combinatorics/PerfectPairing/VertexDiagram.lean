@@ -91,6 +91,27 @@ theorem Data.even_sum_card [Fintype s] [∀ v : s, Fintype (L d.1 v.1)]
 
 end
 
+/-- A closed sector with one leg per left vertex and even arity at each right vertex
+contains an even number of left vertices. The right arities may vary. -/
+theorem Data.even_card_toLeft {X Y Labels : Type*} {L : Labels → X ⊕ Y → Type*}
+    (d : VertexDiagram.Data Labels L) [∀ v, Fintype (L d.1 v)] (B : Finset (X ⊕ Y))
+    (closed : ∀ p : Σ v, L d.1 v, p.1 ∈ B ↔ (d.2.val p).1 ∈ B)
+    (left : ∀ x, Fintype.card (L d.1 (.inl x)) = 1)
+    (right : ∀ y, Even (Fintype.card (L d.1 (.inr y)))) :
+    Even B.toLeft.card := by
+  classical
+  letI : Fintype (↥(↑B : Set (X ⊕ Y))) := inferInstanceAs (Fintype ↥B)
+  have h := d.even_sum_card (↑B) closed
+  let e := Equiv.subtypeSum (p := fun v : X ⊕ Y => v ∈ B)
+  change Even (∑ v : ↥B, Fintype.card (L d.1 v.1)) at h
+  rw [← Equiv.sum_comp e.symm, Fintype.sum_sum_type] at h
+  change Even ((∑ x : {x : X // Sum.inl x ∈ B}, Fintype.card (L d.1 (.inl x.1))) +
+    ∑ y : {y : Y // Sum.inr y ∈ B}, Fintype.card (L d.1 (.inr y.1))) at h
+  have hl := (Nat.even_add.mp h).mpr (Finset.even_sum fun y _ => right y.1)
+  let f : {x : X // Sum.inl x ∈ B} ≃ ↥B.toLeft :=
+    (Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft.symm
+  simpa [left, Fintype.card_congr f] using hl
+
 /-- Connected labelled diagrams form a finite type for any finite local leg family. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :
     Fintype {d : VertexDiagram Leg S // d.vertexGraph.Connected} :=

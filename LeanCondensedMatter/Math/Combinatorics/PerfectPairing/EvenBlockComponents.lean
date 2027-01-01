@@ -15,14 +15,6 @@ namespace Combinatorics.VertexDiagram.EvenBlocks
 
 open Combinatorics
 
-/-- Split a component into its external vertices and its ambient interaction slots. -/
-private def componentVertexEquiv {External Vertex : Type} {S : Finset Vertex}
-    (B : Finset (External ⊕ ↥S)) : ↥B ≃ ↥B.toLeft ⊕ ↥(rightSubtypeSector B) :=
-  (Equiv.subtypeSum (p := fun v : External ⊕ ↥S => v ∈ B)).trans <|
-    Equiv.sumCongr ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft.symm)
-      ((Equiv.subtypeEquivRight fun v : ↥S => (mem_rightSubtypeSector_subtype B v).symm).trans
-        (Equiv.subtypeSubtypeEquivSubtype fun hv => rightSubtypeSector_subset B hv))
-
 variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)}
     (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S)
     (B : d.vertexGraph.componentPartition.parts)
@@ -34,15 +26,10 @@ private theorem mem_component_iff_partner {L : Type*} {P : PairingOn L}
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
-    Even B.1.toLeft.card := by
-  classical
-  letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
-  have h := d.even_sum_card (↑B.1) (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
-  simp only [Fintype.card_fin] at h
-  change Even (∑ v : ↥B.1, FiniteIndex.singletonBlockSize (2 * r) v.1) at h
-  rw [← Equiv.sum_comp (componentVertexEquiv B.1).symm, Fintype.sum_sum_type] at h
-  change Even ((∑ _ : ↥B.1.toLeft, 1) + ∑ _ : ↥(rightSubtypeSector B.1), 2 * r) at h
-  simpa [Nat.even_add, Nat.even_mul] using h
+    Even B.1.toLeft.card :=
+  d.even_card_toLeft B.1 (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
+    (fun _ => Fintype.card_fin 1)
+    (fun _ => by change Even (Fintype.card (Fin (2 * r))); simp)
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
