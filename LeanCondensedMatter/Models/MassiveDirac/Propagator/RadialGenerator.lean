@@ -119,7 +119,7 @@ theorem radialGreenGenerator_tracelessHessian [NeZero hbar] (radius : ℝ) :
   ring
 
 /-- A continuous numerator preserves integrability of every finite angular moment. -/
-theorem radialGreen_moment_integrable [NeZero hbar] (r : ℝ) (n : ℕ)
+theorem radialGreen_moment_integrable [_hbar_ne : NeZero hbar] (r : ℝ) (n : ℕ)
     (g : ℝ → ℂ) (hg : Continuous g) (hc : Continuous f) :
     IntervalIntegrable (fun p : ℝ => (p : ℂ) *
       (polarFourierAngularKernel n (p * r / hbar) * (f p * g p))) volume 0 P :=

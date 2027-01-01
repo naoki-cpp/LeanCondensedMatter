@@ -223,6 +223,8 @@ theorem bornDysonRadialGreenCoefficients_eq_generator
   have _hx := radialGreen_moment_integrable _ hbar P r 1
     (fun p => ((v * p : ℝ) : ℂ)) (by fun_prop) hc
   have _hd := differentiableAt_bornDysonRadialGenerator side v m E η W hbar P r hη hW hP
+  have _hF : DifferentiableAt ℝ (bornDysonRadialGenerator side v m E η W hbar P hη hW hP P) r :=
+    (radialGreenGenerator_hasDerivAt _ hbar P hc r).differentiableAt
   have hrec (p : ℝ) := diracGreenReciprocal_of_ne_zero (hn p)
   have hp (a : InternalSpace.PauliAxis) :=
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
