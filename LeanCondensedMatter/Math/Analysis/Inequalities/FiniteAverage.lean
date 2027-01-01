@@ -72,8 +72,7 @@ theorem intervalIntegral_finiteWeightedAverage {E : Type*}
   have hab := integral_finiteWeightedAverage w (μ := volume.restrict (Set.Ioc a b)) f (fun ω => (hf ω).1)
   have hba := integral_finiteWeightedAverage w (μ := volume.restrict (Set.Ioc b a)) f (fun ω => (hf ω).2)
   refine ⟨⟨hab.1, hba.1⟩, ?_⟩
-  unfold intervalIntegral.integral
-  rw [hab.2, hba.2]
+  refine (congrArg₂ (· - ·) hab.2 hba.2).trans ?_
   exact (map_sub (finiteWeightedAverage w) (fun ω => ∫ t in Set.Ioc a b, f ω t)
     (fun ω => ∫ t in Set.Ioc b a, f ω t)).symm
 
