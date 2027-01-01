@@ -163,7 +163,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmoni
               ((advanced p).1 * ((retarded p).2 .x) - (retarded p).1 * ((advanced p).2 .x))) * factor))) := by
   intro factor advanced retarded
   obtain ⟨_hx, _hy, _hzx, _hzy⟩ := intervalIntegrable_gaussianCrossed_first_harmonics
-  obtain ⟨_hi0, _hi2⟩ := intervalIntegrable_gaussianCrossed_diagonal_harmonics
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have hs (i : Fin 2) :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient_eq_radialKernel_integral
       i v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
@@ -696,7 +696,7 @@ theorem radialCurrentFourierMoments_eq
       v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   dsimp only at h
   obtain ⟨_hx, _hy, _hzx, _hzy⟩ := intervalIntegrable_gaussianCrossed_first_harmonics
-  obtain ⟨_hi0, _hi2⟩ := intervalIntegrable_gaussianCrossed_diagonal_harmonics
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have hfirst :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels
       v m probeEnergy broadening disorderStrength hbar pMax radius
