@@ -2780,7 +2780,8 @@
       "name": "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Boundary",
       "sourceFile": "LeanCondensedMatter/Models/MassiveDirac/Disorder/Born/Boundary.lean",
       "imports": [
-        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Denominator"
+        "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Denominator",
+        "LeanCondensedMatter.Models.MassiveDirac.TransportDomain"
       ],
       "externalImportCount": 0
     },
@@ -2791,6 +2792,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Boundary",
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.RadialKernel",
         "LeanCondensedMatter.Models.MassiveDirac.Model.FermiSurface",
+        "LeanCondensedMatter.Models.MassiveDirac.TransportDomain",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
       "externalImportCount": 4
