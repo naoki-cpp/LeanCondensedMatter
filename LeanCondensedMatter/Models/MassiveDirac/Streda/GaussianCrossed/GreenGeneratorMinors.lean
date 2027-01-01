@@ -159,17 +159,16 @@ Pauli coefficients unchanged. The equality is *pointwise in radius*
 and precedes the real-space integration. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)
-    (hhbar : hbar ≠ 0)
+    [NeZero hbar]
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor (_hbar_ne := ⟨hhbar⟩) .x
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor .x
         v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
-      finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor (_hbar_ne := ⟨hhbar⟩) .x
+      finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor .x
         v m probeEnergy broadening disorderStrength hbar pMax radius 1 0 =
       2 * finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
-        (_hbar_ne := ⟨hhbar⟩) v m probeEnergy broadening disorderStrength hbar pMax radius
+        v m probeEnergy broadening disorderStrength hbar pMax radius
         hbroadening hdisorder hpMax := by
-  letI : NeZero hbar := ⟨hhbar⟩
   have htrace :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors
       v m probeEnergy broadening disorderStrength hbar pMax radius

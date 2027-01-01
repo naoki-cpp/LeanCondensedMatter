@@ -73,7 +73,7 @@ private theorem intervalIntegrable_crossedXGeneratorRadialAmplitude
   intro r _
   dsimp only
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
-    v m μ η g ℏ P r (NeZero.ne ℏ) hη hg hP, mul_div_cancel_left₀ _ (by norm_num : (2 : ℂ) ≠ 0)]
+    v m μ η g ℏ P r hη hg hP, mul_div_cancel_left₀ _ (by norm_num : (2 : ℂ) ≠ 0)]
 
 /-- The regulated physical X Hall conductivity is the radial integral of the
 three independent transverse-current Pauli minors. The retarded/advanced
@@ -160,7 +160,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   dsimp only
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
     v m probeEnergy broadening disorderStrength hbar pMax radius
-    (NeZero.ne hbar) hbroadening hdisorder hpMax]
+    hbroadening hdisorder hpMax]
   ring
 
 /-- At *any finite regulator* the physically normalized Gaussian crossed
