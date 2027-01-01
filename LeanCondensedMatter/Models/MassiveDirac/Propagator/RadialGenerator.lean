@@ -159,7 +159,7 @@ theorem radialGreenGenerator_inPlane [NeZero hbar] (r v : ℝ) :
   intro p _
   rw [show ((v * p : ℝ) : ℂ) = ((hbar * v : ℝ) : ℂ) * ((p / hbar : ℝ) : ℂ) by
     push_cast
-    field_simp [NeZero.ne hbar]]
+    field_simp [NeZero.ne hbar] ]
   ring_nf
   simp only [Complex.I_sq]
   ring
