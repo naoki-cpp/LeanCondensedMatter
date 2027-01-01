@@ -144442,7 +144442,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (e : ℝ) (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun η =>\n          (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral 0 0 e regime.v regime.m\n              regime.probeEnergy (↑η) regime.disorderStrength regime.hbar regime.pMax ⋯ ⋯ ⋯,\n            QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral 0 1 e regime.v regime.m\n              regime.probeEnergy (↑η) regime.disorderStrength regime.hbar regime.pMax ⋯ ⋯ ⋯))\n        Filter.atBot\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary e regime.v regime.m\n            regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ⋯))",
+    "statement": "∀ (e : ℝ) (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun η =>\n          (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral 0 0 e regime.v regime.m\n              regime.probeEnergy (↑η) regime.disorderStrength regime.hbar ↑regime.pMax ⋯ ⋯ ⋯,\n            QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral 0 1 e regime.v regime.m\n              regime.probeEnergy (↑η) regime.disorderStrength regime.hbar ↑regime.pMax ⋯ ⋯ ⋯))\n        Filter.atBot\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary e regime.v regime.m\n            regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax ⋯))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144620,7 +144620,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (i j : Fin 2) (e : ℝ) (r : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization r.v r.m r.probeEnergy\n        r.disorderStrength r.hbar r.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary r.v r.m\n          r.probeEnergy r.disorderStrength r.hbar r.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun η =>\n          (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor e r.v r.m r.probeEnergy (↑η)\n                r.disorderStrength r.hbar r.pMax ⋯ ⋯ ⋯).component\n            i j)\n        Filter.atBot\n        (nhds\n          ((QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceBoundary e r.v r.m r.probeEnergy\n                r.disorderStrength r.hbar r.pMax ⋯).component\n            i j))",
+    "statement": "∀ (i j : Fin 2) (e : ℝ) (r : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization r.v r.m r.probeEnergy\n        r.disorderStrength r.hbar ↑r.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary r.v r.m\n          r.probeEnergy r.disorderStrength r.hbar ↑r.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun η =>\n          (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor e r.v r.m r.probeEnergy (↑η)\n                r.disorderStrength r.hbar ↑r.pMax ⋯ ⋯ ⋯).component\n            i j)\n        Filter.atBot\n        (nhds\n          ((QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceBoundary e r.v r.m r.probeEnergy\n                r.disorderStrength r.hbar ↑r.pMax ⋯).component\n            i j))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144887,7 +144887,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (p : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime) (e : ℝ) (he : e ≠ 0),\n  0 < p.hbar →\n    have b := fun W =>\n      QuantumTheory.Transport.ConductivityTensor.dimensionlessPair e p.hbar he\n        (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceBoundary e p.v p.m p.probeEnergy (↑W) p.hbar\n          p.pMax ⋯);\n    have unit := QuantumTheory.Transport.dimensionlessSheetConductivity e p.hbar he;\n    Filter.Tendsto (fun W => (↑↑W * (b W).1, (b W).2)) (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))\n      (nhds\n        (unit\n            ↑(e ^ 2 * p.hbar * p.v ^ 2 * (p.probeEnergy ^ 2 - p.m ^ 2) / (Real.pi * (p.probeEnergy ^ 2 + 3 * p.m ^ 2))),\n          unit ↑(QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity e p.hbar p.m p.probeEnergy ⋯ ⋯)))",
+    "statement": "∀ (p : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime) (e : ℝ) (he : e ≠ 0),\n  0 < p.hbar →\n    have b := fun W =>\n      QuantumTheory.Transport.ConductivityTensor.dimensionlessPair e p.hbar he\n        (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceBoundary e p.v p.m p.probeEnergy (↑W) p.hbar\n          ↑p.pMax ⋯);\n    have unit := QuantumTheory.Transport.dimensionlessSheetConductivity e p.hbar he;\n    Filter.Tendsto (fun W => (↑↑W * (b W).1, (b W).2)) (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))\n      (nhds\n        (unit\n            ↑(e ^ 2 * p.hbar * p.v ^ 2 * (p.probeEnergy ^ 2 - p.m ^ 2) / (Real.pi * (p.probeEnergy ^ 2 + 3 * p.m ^ 2))),\n          unit ↑(QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity e p.hbar p.m p.probeEnergy ⋯ ⋯)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -144956,7 +144956,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (p : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime) (e : ℝ) (he : e ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization p.v p.m p.probeEnergy\n        p.disorderStrength p.hbar p.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary p.v p.m\n          p.probeEnergy p.disorderStrength p.hbar p.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun η =>\n          QuantumTheory.Transport.ConductivityTensor.dimensionlessPair e p.hbar he\n            (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor e p.v p.m p.probeEnergy (↑η)\n              p.disorderStrength p.hbar p.pMax ⋯ ⋯ ⋯))\n        Filter.atBot\n        (nhds\n          (QuantumTheory.Transport.ConductivityTensor.dimensionlessPair e p.hbar he\n            (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceBoundary e p.v p.m p.probeEnergy\n              p.disorderStrength p.hbar p.pMax ⋯)))",
+    "statement": "∀ (p : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime) (e : ℝ) (he : e ≠ 0),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization p.v p.m p.probeEnergy\n        p.disorderStrength p.hbar ↑p.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary p.v p.m\n          p.probeEnergy p.disorderStrength p.hbar ↑p.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun η =>\n          QuantumTheory.Transport.ConductivityTensor.dimensionlessPair e p.hbar he\n            (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceTensor e p.v p.m p.probeEnergy (↑η)\n              p.disorderStrength p.hbar ↑p.pMax ⋯ ⋯ ⋯))\n        Filter.atBot\n        (nhds\n          (QuantumTheory.Transport.ConductivityTensor.dimensionlessPair e p.hbar he\n            (QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.surfaceBoundary e p.v p.m p.probeEnergy\n              p.disorderStrength p.hbar ↑p.pMax ⋯)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -153526,7 +153526,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠\n        0 →\n      ∀ᶠ (broadening : ℝ) in nhdsWithin 0 (Set.Ioi 0),\n        IsUnit\n          (1 -\n            (Matrix.toCLMAlgEquiv (Fin 2) ℂ)\n              (Matrix.planarRotationBlock\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n                  regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)))",
+    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax ≠\n        0 →\n      ∀ᶠ (broadening : ℝ) in nhdsWithin 0 (Set.Ioi 0),\n        IsUnit\n          (1 -\n            (Matrix.toCLMAlgEquiv (Fin 2) ℂ)\n              (Matrix.planarRotationBlock\n                (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n                  regime.probeEnergy broadening regime.disorderStrength regime.hbar ↑regime.pMax)))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -178248,7 +178248,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    Filter.Tendsto\n      (fun broadening =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n          regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary\n          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax))",
+    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax <\n      1 →\n    Filter.Tendsto\n      (fun broadening =>\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n          regime.probeEnergy broadening regime.disorderStrength regime.hbar ↑regime.pMax)\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary\n          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -178736,7 +178736,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    Filter.Tendsto\n      (fun broadening =>\n        (1 -\n            Matrix.planarRotationBlock\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n                regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)).det)\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary\n          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax))",
+    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax <\n      1 →\n    Filter.Tendsto\n      (fun broadening =>\n        (1 -\n            Matrix.planarRotationBlock\n              (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonCurrentRungVector regime.v regime.m\n                regime.probeEnergy broadening regime.disorderStrength regime.hbar ↑regime.pMax)).det)\n      (nhdsWithin 0 (Set.Ioi 0))\n      (nhds\n        (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary\n          regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -178984,7 +178984,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun broadening =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector regime.v regime.m\n            regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)\n        (nhdsWithin 0 (Set.Ioi 0))\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary\n            regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax))",
+    "statement": "∀ (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun broadening =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVector regime.v regime.m\n            regime.probeEnergy broadening regime.disorderStrength regime.hbar ↑regime.pMax)\n        (nhdsWithin 0 (Set.Ioi 0))\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderSolvedVectorZeroBroadeningBoundary\n            regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -179536,7 +179536,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (source : Fin 2) (e : ℝ) (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun broadening =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n            source e regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar regime.pMax)\n        (nhdsWithin 0 (Set.Ioi 0))\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperatorZeroBroadeningBoundary\n            source e regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax))",
+    "statement": "∀ (source : Fin 2) (e : ℝ) (regime : QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornBoundaryRealRenormalization regime.v regime.m\n        regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax <\n      1 →\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary regime.v\n          regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax ≠\n        0 →\n      Filter.Tendsto\n        (fun broadening =>\n          QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperator\n            source e regime.v regime.m regime.probeEnergy broadening regime.disorderStrength regime.hbar ↑regime.pMax)\n        (nhdsWithin 0 (Set.Ioi 0))\n        (nhds\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentOperatorZeroBroadeningBoundary\n            source e regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar ↑regime.pMax))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -196784,12 +196784,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The rank-one sector density is positive semidefinite, as required for a physical mixed-state component.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.density_posSemidef",
     "module": "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
@@ -196831,12 +196830,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The factor of one half normalizes each of the two sector densities to unit trace.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.density_trace",
     "module": "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
@@ -196878,12 +196876,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The strip Hamiltonian is Hermitian at every Bloch momentum, including the reversed transverse bond.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.hamiltonian_isHermitian",
     "module": "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
@@ -196925,12 +196922,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The two opposite-momentum densities are supported at the same energy in their respective sectors.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.hamiltonian_mul_density",
     "module": "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
@@ -197027,12 +197023,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The spin on each edge is proportional to the sector occupation imbalance and vanishes for equal weights.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.localSpin_weighted",
     "module": "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
@@ -201409,12 +201404,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The signed horizontal displacement fixes the charge source matrix entries from the hopping amplitudes.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX_amplitude_eq",
     "module": "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
@@ -201458,12 +201452,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The benchmark resolves the proper response into conventional spin current and torque dipole contributions.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_conventional_add_torqueDipole",
     "module": "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
@@ -201565,12 +201558,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The occupied resolvent formula gives an alternative evaluation of the finite Lehmann response.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_occupied_resolvent_sum",
     "module": "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
@@ -201667,12 +201659,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The selected occupied level minimizes the energy without requiring uniqueness.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied_energy_min",
     "module": "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
@@ -201714,12 +201705,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The site-spin entries fix the transverse origin and spin normalization used in the benchmark.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.spinDisplacementY_amplitude_eq",
     "module": "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
@@ -201767,12 +201757,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "The reference hopping matrix includes both bond orientations with an explicit factor of two.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.Models.RashbaExchange.RectangleBenchmark.twice_hopping_amplitude_eq",
     "module": "LeanCondensedMatter.Models.RashbaExchange.RectangleBenchmark",
