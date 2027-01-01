@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.OperatorNorm
 import LeanCondensedMatter.Math.Analysis.Fourier.DiskGrid
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CompactOrientation
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.Ladder.RegulatorBoundaryWeakDisorder
@@ -27,42 +28,6 @@ noncomputable section
 
 namespace QuantumTheory.Models.MassiveDirac
 
-private theorem crossed_rowNorm_le {A : InternalSpace.PauliMatrix} {c : ℝ} (hc : 0 ≤ c)
-    (hA : ∀ i j, ‖A i j‖ ≤ c) : ‖A‖ ≤ 2 * c := by
-  rw [Matrix.linfty_opNorm_def]
-  let d : ℝ≥0 := ⟨2 * c, by positivity⟩
-  change ((↑(Finset.univ.sup fun i : Fin 2 => ∑ j, ‖A i j‖₊) : ℝ)) ≤ (d : ℝ)
-  exact NNReal.coe_le_coe.mpr (Finset.sup_le fun i _ => by
-    apply NNReal.coe_le_coe.mp
-    rw [Fin.sum_univ_two, NNReal.coe_add]
-    change ‖A i 0‖ + ‖A i 1‖ ≤ 2 * c
-    linarith [hA i 0, hA i 1])
-
-private theorem crossed_rowNorm_sq_le (A : InternalSpace.PauliMatrix) :
-    ‖A‖ ^ 2 ≤ 2 * ∑ i : Fin 2, ∑ j : Fin 2, ‖A i j‖ ^ 2 := by
-  let S : ℝ := 2 * ∑ i : Fin 2, ∑ j : Fin 2, ‖A i j‖ ^ 2
-  have hS : 0 ≤ S := by dsimp [S]; positivity
-  have hrow (i : Fin 2) : ‖A i 0‖ + ‖A i 1‖ ≤ √S := by
-    have hsum : ∑ j : Fin 2, ‖A i j‖ ^ 2 ≤ ∑ k : Fin 2, ∑ j : Fin 2, ‖A k j‖ ^ 2 :=
-      Finset.single_le_sum (f := fun k => ∑ j : Fin 2, ‖A k j‖ ^ 2)
-        (fun k _ => by positivity) (Finset.mem_univ i)
-    rw [Fin.sum_univ_two] at hsum
-    have hle : (‖A i 0‖ + ‖A i 1‖) ^ 2 ≤ S := by
-      dsimp [S]
-      nlinarith only [hsum, sq_nonneg (‖A i 0‖ - ‖A i 1‖)]
-    exact le_of_sq_le_sq (hle.trans_eq (Real.sq_sqrt hS).symm) (Real.sqrt_nonneg _)
-  have hmax : ‖A‖ ≤ √S := by
-    rw [Matrix.linfty_opNorm_def]
-    let d : ℝ≥0 := ⟨√S, Real.sqrt_nonneg _⟩
-    change ((↑(Finset.univ.sup fun i : Fin 2 => ∑ j, ‖A i j‖₊) : ℝ)) ≤ (d : ℝ)
-    exact NNReal.coe_le_coe.mpr (Finset.sup_le fun i _ => by
-      apply NNReal.coe_le_coe.mp
-      rw [Fin.sum_univ_two, NNReal.coe_add]
-      exact hrow i)
-  calc
-    ‖A‖ ^ 2 ≤ (√S) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hmax 2
-    _ = S := Real.sq_sqrt hS
-
 private theorem crossed_memLp_and_mass_of_entries
     {S : Type*} [MeasurableSpace S] (μ : Measure S) (G : S → InternalSpace.PauliMatrix)
     (hG : AEStronglyMeasurable G μ)
@@ -75,7 +40,8 @@ private theorem crossed_memLp_and_mass_of_entries
   have hIsum : Integrable (fun r => ∑ i : Fin 2, ∑ j : Fin 2, ‖G r i j‖ ^ 2) μ :=
     integrable_finsetSum _ fun i _ => hsum i
   have hf : Integrable f μ := hIsum.const_mul 2
-  have hle : ∀ᵐ r ∂μ, ‖G r‖ ^ 2 ≤ f r := .of_forall (fun r => crossed_rowNorm_sq_le (G r))
+  have hle : ∀ᵐ r ∂μ, ‖G r‖ ^ 2 ≤ f r := .of_forall (fun r => by
+    simpa [f] using Matrix.linfty_opNorm_sq_le_card_mul_sum_sq (G r))
   have hI : Integrable (fun r => ‖G r‖ ^ 2) μ := by
     apply hf.mono' ((hG.norm.aemeasurable.pow_const 2).aestronglyMeasurable)
     filter_upwards [hle] with r hr
@@ -295,7 +261,8 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
   have hM : 0 ≤ M := by dsimp [M]; positivity
   have hdefect : ∀ᶠ q in l.curry l, ∀ x, ‖H q 1 x‖ ≤ M := by
     filter_upwards [hMJ] with q h x
-    exact crossed_rowNorm_le hc (fun i j => ((h x i j).2).trans (le_max_right _ _))
+    simpa [M] using Matrix.linfty_opNorm_le_card_mul_of_entry_le (A := H q 1 x)
+      hc (fun i j => ((h x i j).2).trans (le_max_right _ _))
   suffices h : (∀ᶠ q in l.curry l, Integrable (K q)) ∧
       Tendsto (fun q => ∫ x, K q x) (l.curry l) (nhds 0) by
     have hEq : ∀ᶠ q in l.curry l,
@@ -351,7 +318,7 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     have hX (i j : Fin 2) : ‖(H q 0 x) i j‖ ≤ δ / 2 := by
       rw [heq]
       exact hq r (hn.trans hr.le) θ .advanced i j
-    exact (crossed_rowNorm_le (half_pos hδ).le hX).trans_eq (by ring)
+    simpa [two_mul, add_halves] using Matrix.linfty_opNorm_le_card_mul_of_entry_le (half_pos hδ).le hX
 
 private theorem crossed_neg_mem_disk {R : ℝ} {x : Fin 2 → ℝ} (hx : x ∈ momentumDisk R) :
     -x ∈ momentumDisk R := by
@@ -410,7 +377,8 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
   have hM : 0 ≤ M := by dsimp [M]; positivity
   have hΔ : ∀ᶠ q in l.curry l, ∀ i x, ‖Δ q i x‖ ≤ M := by
     filter_upwards [hb] with q h i x
-    exact crossed_rowNorm_le (le_max_left _ _) (fun j k' => (h i x j k').trans (le_max_right _ _))
+    simpa [M] using Matrix.linfty_opNorm_le_card_mul_of_entry_le (A := Δ q i x)
+      (le_max_left 0 b) (fun j k' => (h i x j k').trans (le_max_right _ _))
   apply MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm volume (l.curry l) K R S
     window (fun n => (hD n).measurableSet) B hB
   · have hmeas : ∀ᶠ q in l.curry l, AEStronglyMeasurable (K q) volume :=
@@ -458,7 +426,8 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
     filter_upwards [hR0, hR1, hΔ, hwM, crossed_eventually_pos] with q h0 h1 hd hwq hq
     have small (i : Fin 2) (x : Fin 2 → ℝ) (hx : x ∉ window n) : ‖DD q i x‖ ≤ c := by
       obtain ⟨r, θ, hr, rfl⟩ := crossed_polar_of_notMem_disk x hx
-      apply (crossed_rowNorm_le (half_pos hc).le ?_).trans_eq (by rw [two_mul, add_halves])
+      refine (Matrix.linfty_opNorm_le_card_mul_of_entry_le (A := DD q i (polarPoint2D r θ))
+        (half_pos hc).le ?_).trans_eq (by rw [Fintype.card_fin, Nat.cast_ofNat, two_mul, add_halves])
       intro j k'
       fin_cases i
       · exact h0 r ((le_max_left _ _).trans (hn.trans hr.le)) θ (side 0) j k'
@@ -742,7 +711,8 @@ private theorem eventually_norm_weightedFullCurrent_onPlane
   refine ⟨L, hL, ?_⟩
   filter_upwards [hD, hC₀, hC₁, hw] with q hq h0 h1 hqW
   intro i x
-  apply crossed_rowNorm_le (by positivity : 0 ≤ max 0 D + max 0 (max C₀ C₁))
+  refine (Matrix.linfty_opNorm_le_card_mul_of_entry_le (A := J q i x)
+    (by positivity : 0 ≤ max 0 D + max 0 (max C₀ C₁)) ?_).trans_eq (by simp [L])
   intro j k
   let F := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
   let A := bornDysonDiagonalDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x

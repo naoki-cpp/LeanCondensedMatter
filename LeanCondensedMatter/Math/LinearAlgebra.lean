@@ -12,6 +12,7 @@ import LeanCondensedMatter.Math.LinearAlgebra.LinearPMap.Composition
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianProjectors
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.CartesianRotation
+import LeanCondensedMatter.Math.LinearAlgebra.Matrix.OperatorNorm
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliRotation
