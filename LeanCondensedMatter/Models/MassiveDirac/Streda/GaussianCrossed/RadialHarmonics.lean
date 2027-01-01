@@ -715,7 +715,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics
       v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   dsimp only at h ⊢
-  dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments] at ⊢
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
   constructor
   · linear_combination (1 / 2 : ℂ) * h.1 + (1 / 2 : ℂ) * h.2
   · linear_combination (1 / 2 : ℂ) * h.1 - (1 / 2 : ℂ) * h.2
