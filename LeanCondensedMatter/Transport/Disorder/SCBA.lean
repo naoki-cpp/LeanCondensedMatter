@@ -153,6 +153,8 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
   let γ := side.regulator broadening
   have hγ : γ ≠ 0 := side.regulator_ne_zero (ne_of_gt solution.broadening_pos)
   have _hwidth : |side.regulator broadening| ≠ 0 := abs_ne_zero.mpr hγ
+  have _habs : |(spectralParameter side energy broadening).im| ≠ 0 := by
+    simpa only [spectralParameter_im] using _hwidth
   let B : ℝ := |γ|⁻¹
   let G₀ := ensemble.freeGreenOfRegulator energy γ
   let G := solution.green side
