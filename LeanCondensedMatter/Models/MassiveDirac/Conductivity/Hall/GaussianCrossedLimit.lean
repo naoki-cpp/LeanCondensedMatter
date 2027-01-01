@@ -278,9 +278,10 @@ private theorem radialTrace_x (r : ℝ) (E m g h z t a u w : ℂ) :
 
 open BesselRadialMoments BesselHypergeometric
 
-private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (j t H : ℂ) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
     let b := ((v * p : ℝ) : ℂ)
     let c := (((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2)
@@ -289,6 +290,7 @@ private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (h
       (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) *
         (((p / ℏ : ℝ) : ℂ) * (j * t * H)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro D b c
   have hD : (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 ≠ 0 := by
     exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
@@ -304,9 +306,10 @@ private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0) (h
   simp [show Complex.I ^ 4 = 1 by norm_num [show (4 : ℕ) = 2 * 2 from rfl,
     pow_mul, Complex.I_sq]]
 
-private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
+private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ)
     (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p) (hr : 0 ≤ r)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
         (by rw [← ha]; exact radialShell_interior hv hp hP) r
     let s := p * r / ℏ
@@ -316,6 +319,7 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ) [NeZero ℏ]
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) *
         (((p / ℏ : ℝ) : ℂ) * (Complex.besselJ 1 s * (Complex.besselJ 0 s + Complex.besselJ 2 s) *
           hankelShellProjection (P / p) s)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro G s J
   let b := ((v * p : ℝ) : ℂ)
   let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
@@ -359,8 +363,9 @@ in [Ado et al., Eq. (17)](https://arxiv.org/pdf/1504.03658#page=5).
 The tuple is `(R, P, W, η)`. The curried filter removes external broadening
 first, then disorder at fixed cutoffs, then momentum cutoff at fixed displacement
 radius, and finally the radius. -/
-theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
+theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .x e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1
@@ -492,9 +497,10 @@ private theorem psi_real_part (E m b c D u w t g h : ℂ) (_hD : D ≠ 0)
   linear_combination (Real.pi * E * m * c ^ 2 * b ^ 4 * (u + t) * (8 : ℂ) / D ^ 2 *
     ((w ^ 2 + u * (u - t)) * g + u * w * h)) * Complex.I_sq
 
-private theorem normalize_psi (e v m E ℏ p r : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_psi (e v m E ℏ p r : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (w T F : ℂ) (hw : 2 * w = ((p * r / ℏ : ℝ) : ℂ) * T) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
     let b := ((v * p : ℝ) : ℂ)
     let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
@@ -502,6 +508,7 @@ private theorem normalize_psi (e v m E ℏ p r : ℝ) [NeZero ℏ] (hv : v ≠ 0
       (-2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
           (((p / ℏ : ℝ) : ℂ) * (w * F)) := by
+  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro D b c
   have hD : (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 ≠ 0 := by
     exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
@@ -615,8 +622,9 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
 order as X, as in [Ado et al., Eq. (17)](https://arxiv.org/pdf/1504.03658#page=5).
 The real part of the retarded moment is retained throughout the finite-radius
 calculation. No asymptotic boundary condition on a second-kind solution is needed. -/
-theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
+theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
+    letI : NeZero ℏ := ⟨hh.ne'⟩
     Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1

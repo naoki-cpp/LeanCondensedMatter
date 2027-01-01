@@ -150,9 +150,9 @@ theorem continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate
 /-- A nonzero transport rate rules out zero single-particle damping by the rate comparison. -/
 theorem continuumBornUpperBandDampingEnergy_ne_zero_of_transportRate_ne_zero
     {v m fermiEnergy disorderStrength hbar : ℝ} [NeZero v] [NeZero hbar]
-    {hv : v ≠ 0} {hhbar : hbar ≠ 0} {hF : fermiEnergy ≠ 0}
+    {hF : fermiEnergy ≠ 0}
     (hrate : continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar hv hhbar hF ≠ 0) :
+      v m fermiEnergy disorderStrength hbar (NeZero.ne v) (NeZero.ne hbar) hF ≠ 0) :
     continuumBornUpperBandDampingEnergy v m fermiEnergy disorderStrength hbar hF ≠ 0 := by
   rw [continuumBornUpperBandTransportRate_eq_factor_mul_singleParticleRate] at hrate
   intro hΓ
