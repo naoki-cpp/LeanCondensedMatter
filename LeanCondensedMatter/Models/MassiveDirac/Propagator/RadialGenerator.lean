@@ -2,6 +2,7 @@ import LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
 import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.FieldSimp
 
 set_option linter.style.header false
 
@@ -115,6 +116,56 @@ theorem radialGreenGenerator_tracelessHessian [NeZero hbar] (radius : ℝ) :
   apply congrArg (fun z : ℂ => -(radius : ℂ) * (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
+  ring
+
+/-- A continuous numerator preserves integrability of every finite angular moment. -/
+theorem radialGreen_moment_integrable [_hbar_ne : NeZero hbar] (r : ℝ) (n : ℕ)
+    (g : ℝ → ℂ) (hg : Continuous g) (hc : Continuous f) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) *
+      (polarFourierAngularKernel n (p * r / hbar) * (f p * g p))) volume 0 P :=
+  (Complex.continuous_ofReal.mul (((continuous_polarFourierAngularKernel n).comp
+    (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop)).mul
+      (hc.mul hg))).intervalIntegrable (μ := volume) 0 P
+
+/-- A momentum-independent numerator (complex energy or mass) multiplies
+the zeroth angular moment of any continuous radial profile. -/
+theorem radialGreenGenerator_diagonal [NeZero hbar] (r : ℝ) (c : ℂ) :
+    have _hi := radialGreen_moment_integrable f hbar P r 0
+      (fun _ => c) continuous_const hf
+    (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P,
+      (p : ℂ) * (polarFourierAngularKernel 0 (p * r / hbar) * (f p * c))) =
+      c * radialGreenGenerator f hbar P hf r := by
+  intro hi
+  have _hi₀ := radialGreen_integrable f hbar P hf r
+  simp only [radialGreenGenerator]
+  rw [mul_left_comm c, ← intervalIntegral.integral_const_mul c]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro p _
+  ring
+
+/-- The in-plane Dirac numerator becomes the radial derivative for the
+positive Fourier phase, independently of the choice of radial profile. -/
+theorem radialGreenGenerator_inPlane [NeZero hbar] (r v : ℝ) :
+    have _hi := radialGreen_moment_integrable f hbar P r 1
+      (fun p => ((v * p : ℝ) : ℂ)) (by fun_prop) hf
+    (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P,
+      (p : ℂ) * (polarFourierAngularKernel 1 (p * r / hbar) * (f p * ((v * p : ℝ) : ℂ)))) =
+      -Complex.I * ((hbar * v : ℝ) : ℂ) * deriv (radialGreenGenerator f hbar P hf) r := by
+  intro hi
+  have _hi₁ := radialGreen_deriv_integrable f hbar P hf r
+  have hd := radialGreenGenerator_hasDerivAt f hbar P hf r
+  rw [hd.deriv, mul_left_comm (-Complex.I * ((hbar * v : ℝ) : ℂ)),
+    ← intervalIntegral.integral_const_mul (-Complex.I * ((hbar * v : ℝ) : ℂ))]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro p _
+  dsimp only
+  rw [show ((v * p : ℝ) : ℂ) = ((hbar * v : ℝ) : ℂ) * ((p / hbar : ℝ) : ℂ) by
+    push_cast
+    field_simp [NeZero.ne hbar] ]
+  ring_nf
+  simp only [Complex.I_sq]
   ring
 
 open InternalSpace in

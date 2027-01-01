@@ -140,12 +140,9 @@ theorem finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced
   letI : NeZero hbar := ⟨hhbar⟩
   have _hd (s : SpectralSide) := differentiableAt_bornDysonRadialGenerator
     s v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  rw [finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator
-    .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax,
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_eq_deriv_generator
-    .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    hhbar hbroadening hdisorder hpMax]
+  have hx s := (bornDysonRadialGreenCoefficients_eq_generator
+    s v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax).2.2
+  rw [hx .retarded, hx .advanced]
   simp only [map_mul, map_neg, Complex.conj_I, Complex.conj_ofReal]
   rw [← finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
