@@ -1,10 +1,9 @@
-import LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexDiagram
-import LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonTraceSeries
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.RingTheory.PowerSeries.Basic
 
 set_option linter.style.header false
 
@@ -78,23 +77,6 @@ noncomputable def vacuumFreeSourceDysonSeries {r E : ℕ}
     (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
   PowerSeries.mk (vacuumFreeSourceDysonCoefficient
     ε β g externalLabel externalTime)
-
-/-- Partition-function-normalized arbitrary-external Dyson series.
-
-The normalization cancels only vacuum connected components. It does not enforce
-connectivity among distinct externally supported components.
-
-The partition series is normalized to constant coefficient one because the diagram amplitudes use
-free Gibbs expectations, exactly as in the two-point expansion. -/
-noncomputable def partitionFunctionNormalizedSourceDysonSeries {r E : ℕ}
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) : PowerSeries ℂ :=
-  sourceDysonSeries ε β g externalLabel externalTime *
-    (PowerSeries.normalizeByConstantCoeff
-      (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy ε) β
-        (Common.ladderInteractionOn Finset.univ create annihilate
-          Common.NumberConservingVertexLabel.localLeg g)))⁻¹
 
 /-- Order-`n` vacuum-free Wick diagrams with fixed external labels, weighted by
 the number of connected components that meet the external sector. -/

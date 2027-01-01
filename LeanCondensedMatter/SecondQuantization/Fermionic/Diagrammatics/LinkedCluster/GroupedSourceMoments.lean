@@ -225,29 +225,6 @@ theorem coeff_grandCanonicalGroupedSourceCumulant_eq_sum_preconnected
   rw [Finpartition.cumulantFromMoment_grouped_mul_elementWeights, ← map_prod, PowerSeries.coeff_C_mul,
     coeff_groupedSourceCumulant_eq_sum_preconnected group hs _ β hβ g labels times hE n heven hsep]
 
-private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
-    (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * m) → LadderLabel Mode) (times : Fin (2 * m) → ℝ) :
-    vacuumFreeSourceDysonSeries ε β g labels times = 1 := by
-  classical
-  subst m
-  rw [vacuumFreeSourceDysonSeries_eq_sum_evenPartitionConnectedSeries ε β hβ]
-  let : IsEmpty (Fin (2 * 0)) := inferInstanceAs (IsEmpty (Fin 0))
-  let S : Finset (Fin (2 * 0)) := Finset.univ
-  have hs : S = ∅ := Finset.univ_eq_empty
-  let : Unique (Finpartition S) :=
-    hs ▸ inferInstanceAs (Unique (Finpartition (⊥ : Finset (Fin (2 * 0)))))
-  change (∑ π : Finpartition S, _) = _
-  rw [Fintype.sum_unique]
-  have hparts : (default : Finpartition S).parts = ∅ := Finpartition.parts_eq_empty_iff.mpr hs
-  let : IsEmpty ↥(default : Finpartition S).parts := ⟨fun b => by simpa [hparts] using b.2⟩
-  have heven : ∀ B : (default : Finpartition S).parts, Even B.val.card :=
-    fun B => isEmptyElim B
-  rw [dite_eq_left heven, Fintype.prod_empty, mul_one]
-  simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
-    Finpartition.koszulSign_top ℂ S]
-
 /-- Enumerating selected slots and then extracting one word gives exactly its
 original ordered list of slots, or the empty word at an unselected source. -/
 private theorem map_selectedFiber {m k d : ℕ} (owner : Fin m → Fin k)
@@ -297,38 +274,6 @@ private theorem selectedFiber_even {m k d : ℕ} (owner : Fin m → Fin k)
       ⟨fun i => hv (i.2 ▸ (Finset.mem_filter.mp (e i.1).2).2)⟩
     simp
 
-private theorem selectedMoment_mul_partition
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : Fin (2 * E) → LadderLabel Mode)
-    (times : Fin (2 * E) → ℝ)
-    (S : Finset (Fin (2 * E))) (heven : Even S.card) :
-    grandCanonicalExternalSubsetMomentSeries ε β μ g labels times S *
-        PowerSeries.normalizeByConstantCoeff
-          (constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
-            (ladderInteractionOn Finset.univ create annihilate NumberConservingVertexLabel.localLeg g)) =
-      sourceVertexDysonSeries ε β μ g
-        (Finset.restrictEvenOrder labels S heven)
-        (Finset.restrictEvenOrder times S heven) := by
-  classical
-  rcases eq_or_ne S ∅ with rfl | hn
-  · rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries ε β μ hβ]
-    let : IsEmpty (Fin (2 * (∅ : Finset (Fin (2 * E))).halfCard heven)) :=
-      inferInstanceAs (IsEmpty (Fin 0))
-    let x := Finset.restrictEvenOrder labels ∅ heven
-    let u := Finset.restrictEvenOrder times ∅ heven
-    have hzero : (∅ : Finset (Fin (2 * E))).halfCard heven = 0 := by
-      rw [Finset.halfCard, Nat.divExact_eq_div, Finset.card_empty, Nat.zero_div]
-    rw [vacuumFreeSourceDysonSeries_no_slots hzero
-      (fun k => ε k - μ) β hβ g x u]
-    have hf : Common.insertionChemicalPotentialFactor μ x u = 1 := by
-      unfold Common.insertionChemicalPotentialFactor
-      apply Finset.prod_of_isEmpty
-    rw [hf]
-    simp [grandCanonicalExternalSubsetMomentSeries, externalSubsetMomentSeries]
-  · exact grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries
-      ε β μ hβ g labels times S hn heven
-
 /-- Multiply the vacuum-normalized moment of selected even source words by
 the normalized vacuum partition series. Each coefficient of this product is
 the integrated physical operator product on the original slots, not compact
@@ -363,7 +308,8 @@ theorem coeff_selectedEvenSourceMoment_mul_partition {k : ℕ}
     rw [show S = Finset.univ.filter (fun i => owner i ∈ A) from rfl,
       ← Finset.sum_card_fiberwise_eq_card_filter Finset.univ A owner]
     exact Finset.dvd_sum (fun v _ => by rw [← Fintype.card_subtype]; exact heven v)
-  rw [selectedMoment_mul_partition ε β μ hβ g labels (time ∘ owner) S hS,
+  rw [grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries
+      ε β μ hβ g labels (time ∘ owner) S hS,
     sourceVertexDysonSeries, PowerSeries.coeff_mk]
   let e := S.evenOrderIso hS
   let f := fun i => (e i).1

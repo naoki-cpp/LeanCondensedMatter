@@ -414,20 +414,5 @@ theorem sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
   exact sourceDysonCoefficient_eq_sum_vacuumFree_mul_normalizedDysonPartitionCoeff
     ε β hβ g externalLabel externalTime n
 
-/-- Partition-function normalization of the diagrammatic arbitrary-external Dyson series
-removes exactly the pure-vacuum connected components. Distinct components
-meeting the external sector need not be connected to one another. -/
-theorem partitionFunctionNormalizedSourceDysonSeries_eq_vacuumFreeSourceDysonSeries
-    {E : ℕ} (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalLabel : Fin (2 * E) → Common.LadderLabel Mode)
-    (externalTime : Fin (2 * E) → ℝ) :
-    partitionFunctionNormalizedSourceDysonSeries ε β g externalLabel externalTime =
-      vacuumFreeSourceDysonSeries ε β g externalLabel externalTime := by
-  rw [partitionFunctionNormalizedSourceDysonSeries,
-    Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
-  exact sourceDysonSeries_eq_vacuumFree_mul_normalizedDysonPartitionSeries
-    ε β hβ g externalLabel externalTime
-
 end Fermionic
 end SecondQuantization
