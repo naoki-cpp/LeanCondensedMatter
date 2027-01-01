@@ -155,7 +155,11 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r
     rw [mul_smul_comm, smul_mul_assoc, Matrix.smul_apply, smul_eq_mul, mul_left_comm]
   change Tendsto _ _ (𝓝 ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
     ∫ θ in (0 : ℝ)..(2 * Real.pi), A θ)) at ht
-  simp_rw [A, hph, hn, heq] at ht
+  have entry (θ : ℝ) : A θ =
+      (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
+    unfold A
+    rw [hph, hn, heq]
+  simp_rw [entry] at ht
   rw [intervalIntegral.integral_const_mul, shell_sandwich m E b s i j k hb,
     ← mul_assoc, ← mul_assoc, hc] at ht
   convert ht using 2
