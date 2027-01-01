@@ -349,19 +349,16 @@ private theorem weightedGroupedSourceCumulantSeries_pair_eq_covariance
             creationAnnihilationSourceLabels (fun _ => τ') (fun p => rightKernel p.1 p.2) := by
   classical
   symm
-  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 2)
-    ε β μ hβ g pairedObservableExternalLabels (Common.pairedExternalTimes τ τ')
-    (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
-    (fun p => leftKernel p.1.1 p.1.2 * rightKernel p.2.1 p.2.2)
-    (fun p => by rw [insertionChemicalPotentialFactor_pairedObservable μ τ τ' p, mul_one]),
-    normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 1)
-      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ)
-      (fun p => leftKernel p.1 p.2) (fun p => leftKernel p.1 p.2)
-      (fun p => by rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ p, mul_one]),
-    normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := 1)
-      ε β μ hβ g creationAnnihilationSourceLabels (fun _ => τ')
-      (fun p => rightKernel p.1 p.2) (fun p => rightKernel p.1 p.2)
-      (fun p => by rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ' p, mul_one])]
+  simp only [normalizedWeightedSourceDysonSeries_eq_vacuumFree ε β μ hβ]
+  conv_lhs =>
+    enter [1, 2, p]
+    rw [insertionChemicalPotentialFactor_pairedObservable μ τ τ' p, mul_one]
+  conv_lhs =>
+    enter [2, 1, 2, p]
+    rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ p, mul_one]
+  conv_lhs =>
+    enter [2, 2, 2, p]
+    rw [insertionChemicalPotentialFactor_creationAnnihilation μ τ' p, mul_one]
   unfold weightedGroupedSourceCumulantSeries
   simp only [Fintype.sum_prod_type, vacuumFreeSourceDysonSeries_eq_connected_two]
   simp_rw [groupedPairedObservableMoment_eq_covariance (fun m => ε m - μ) β g τ τ']
@@ -757,14 +754,9 @@ theorem constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs
       creationAnnihilationSourceLabels (fun _ => τ) (fun p => j p.1 p.2)) =
       Common.finiteGibbsExpectation (fermionEnergy (fun i => ε i - μ)) β
         (imaginaryTimeEvolve ε τ (occupationDgamma j)) := by
-  have _hZ := Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero
-    (energy := fermionEnergy (fun k => ε k - μ)) (β := β)
-    (V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
   unfold normalizedWeightedSourceDysonSeries
   simp only [Fintype.sum_prod_type]
-  rw [map_mul, PowerSeries.constantCoeff_inv,
-    Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
-    inv_one, mul_one]
+  rw [PowerSeries.constantCoeff_mul_inv_normalizeByConstantCoeff]
   simp only [map_sum, map_mul, PowerSeries.constantCoeff_C,
     constantCoeff_sourceVertexDysonSeries_observablePair,
     imaginaryTimeEvolve_occupationDgamma_eq_sum, map_smul, smul_eq_mul]
@@ -789,15 +781,9 @@ theorem constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs
   rw [weightedGroupedSourceCumulantSeries_pair_eq_covariance ε β μ τ τ' hβ, map_sub, map_mul,
     constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ τ,
     constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs ε β μ τ']
-  have _hZ := Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero
-    (energy := fermionEnergy (fun k => ε k - μ)) (β := β)
-    (V := Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g)
   unfold normalizedWeightedSourceDysonSeries
   simp only [Fintype.sum_prod_type]
-  rw [map_mul,
-    PowerSeries.constantCoeff_inv,
-    Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries,
-    inv_one, mul_one, constantCoeff_weightedSourceDysonSeries]
+  rw [PowerSeries.constantCoeff_mul_inv_normalizeByConstantCoeff, constantCoeff_weightedSourceDysonSeries]
 
 end
 end SecondQuantization.Fermionic

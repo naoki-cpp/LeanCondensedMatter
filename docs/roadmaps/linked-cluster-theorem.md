@@ -395,9 +395,9 @@ hold for any real `β`. Annihilation at `τ` and creation at `τ'` give the phys
 `twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries`
 requires `0 ≤ β` and identifies the vacuum factor of constant coefficient one.
 For actual partition normalization, `normalizedWeightedSourceDysonSeries_eq_vacuumFree`
-uses a singleton index family and the physical two-point factor as its effective weight.
-`normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments` identifies the same
-weighted normalization with the existing full-subset grand-canonical moments.
+absorbs the insertion factors into the weights of any finite family.
+`normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments` identifies this normalization
+with the full-subset grand-canonical moments, including the empty external sector.
 
 The [Dyson product](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
 has the exchange sign, not the overall minus sign of the
