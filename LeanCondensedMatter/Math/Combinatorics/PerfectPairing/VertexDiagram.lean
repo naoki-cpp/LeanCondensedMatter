@@ -76,36 +76,14 @@ noncomputable def Data.vertexGraph {V Labels : Type*} {L : Labels → V → Type
     (d : VertexDiagram.Data Labels L) : SimpleGraph V :=
   PairingOn.vertexGraph d.2 Sigma.fst
 
-section
-
-variable {V Labels : Type*} {L : Labels → V → Type*} (d : VertexDiagram.Data Labels L)
-    (s : Set V)
-
 /-- In a finite closed sector the sum of the vertex arities is even.
 The ambient vertices and the legs outside the sector need not be finite. -/
-theorem Data.even_sum_card [Fintype s] [∀ v : s, Fintype (L d.1 v.1)]
+theorem Data.even_sum_card {V Labels : Type*} {L : Labels → V → Type*}
+    (d : VertexDiagram.Data Labels L) (s : Set V) [Fintype s] [∀ v : s, Fintype (L d.1 v.1)]
     (h : ∀ p : Σ v, L d.1 v, p.1 ∈ s ↔ (d.2.val p).1 ∈ s) :
     Even (∑ v : s, Fintype.card (L d.1 v.1)) := by
   simpa only [Fintype.card_sigma] using
     (d.2.restrictAlongEquiv _ h (Equiv.subtypeSigmaEquiv (L d.1) (· ∈ s))).even_card
-
-end
-
-/-- A closed sector with one leg per left vertex and even arity at each right vertex
-contains an even number of left vertices. The right arities may vary. -/
-theorem Data.even_card_toLeft {X Y Labels : Type*} {L : Labels → X ⊕ Y → Type*}
-    (d : VertexDiagram.Data Labels L) [∀ v, Fintype (L d.1 v)] (B : Finset (X ⊕ Y))
-    (closed : ∀ p : Σ v, L d.1 v, p.1 ∈ B ↔ (d.2.val p).1 ∈ B)
-    (left : ∀ x, Fintype.card (L d.1 (.inl x)) = 1)
-    (right : ∀ y, Even (Fintype.card (L d.1 (.inr y)))) :
-    Even B.toLeft.card := by
-  classical
-  letI : Fintype (↥(↑B : Set (X ⊕ Y))) := inferInstanceAs (Fintype ↥B)
-  have h : Even (∑ v ∈ B, Fintype.card (L d.1 v)) := by
-    rw [← Finset.sum_attach]
-    exact d.even_sum_card (↑B) closed
-  rw [Finset.sum_sum_eq_sum_toLeft_add_sum_toRight, Nat.even_add] at h
-  simpa [left] using h.mpr (Finset.even_sum _ fun y _ => right y)
 
 /-- Connected labelled diagrams form a finite type for any finite local leg family. -/
 noncomputable instance [Fintype Label] [∀ a, Fintype (Leg a)] :

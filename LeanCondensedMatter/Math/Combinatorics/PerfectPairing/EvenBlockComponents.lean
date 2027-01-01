@@ -1,3 +1,4 @@
+import Mathlib.Algebra.BigOperators.Ring.Nat
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import Mathlib.Algebra.Order.Antidiag.Pi
 
@@ -26,10 +27,16 @@ private theorem mem_component_iff_partner {L : Type*} {P : PairingOn L}
 
 /-- Every connected component contains an even number of external insertions. -/
 theorem externalSector_card_even :
-    Even B.1.toLeft.card :=
-  d.even_card_toLeft B.1 (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
-    (fun _ => Fintype.card_fin 1)
-    (fun _ => by simp only [Fintype.card_fin]; exact even_two_mul r)
+    Even B.1.toLeft.card := by
+  classical
+  letI : Fintype (↥(↑B.1 : Set (Fin (2 * E) ⊕ ↥S))) := inferInstanceAs (Fintype ↥B.1)
+  have h : Even (∑ v ∈ B.1, FiniteIndex.singletonBlockSize (2 * r) v) := by
+    rw [← Finset.sum_attach]
+    simpa only [Fintype.card_fin] using
+      d.even_sum_card (↑B.1) (d.mem_component_iff_partner B (P := d.2) (f := Sigma.fst) rfl)
+  rw [Finset.even_sum_iff_even_card_odd, Finset.card_eq_sum_ones, Finset.sum_filter,
+    Finset.sum_sum_eq_sum_toLeft_add_sum_toRight] at h
+  simpa [FiniteIndex.singletonBlockSize, ← Nat.not_even_iff_odd, Nat.even_mul] using h
 
 /-- The local external-sector parameter: half the number of one-legged external insertions
 carried by one connected component. -/
