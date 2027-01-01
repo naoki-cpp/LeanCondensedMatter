@@ -275,7 +275,8 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
   apply tendsto_integral_gaussianCrossedTraceKernel_of_window_tail volume (l.curry l) d
     (fun q => G q .retarded) (fun q => G q .advanced) H D
     (fun n => (hD n).measurableSet) M B hM hB
-  · exact (hK.mono fun _ hc => hc.aestronglyMeasurable (μ := volume)).and hMass
+  · have h := (hK.mono fun _ hc => hc.aestronglyMeasurable (μ := volume)).and hMass
+    exact h
   · intro n
     refine crossed_disk_limit hK ?_ n (Nat.cast_nonneg _)
     have hu := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hP hmetal hcut
@@ -361,7 +362,8 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
       (le_max_left 0 b) (fun j k' => (h i x j k').trans (le_max_right _ _))
   apply MeasureTheory.tendsto_integral_of_window_tail_le_mul_norm volume (l.curry l) K R S
     window (fun n => (hD n).measurableSet) B hB
-  · exact (hK.mono fun _ hc => hc.aestronglyMeasurable (μ := volume)).and hMass
+  · have h := (hK.mono fun _ hc => hc.aestronglyMeasurable (μ := volume)).and hMass
+    exact h
   · exact fun n => crossed_disk_limit hK
       (tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hP hmetal hcut)
       n (Nat.cast_nonneg _)
