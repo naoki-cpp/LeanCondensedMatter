@@ -33,10 +33,17 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
+/-- Equal squared momentum lengths give equal dispersion, including at the cone tip. -/
+theorem energySq_eq_of_sq_add_sq_eq (v m : ℝ) {x y u w : ℝ}
+    (h : x ^ 2 + y ^ 2 = u ^ 2 + w ^ 2) :
+    energySq v m x y = energySq v m u w := by
+  rw [energySq, energySq, h]
+
 /-- The massive-Dirac dispersion polynomial is radial in polar momentum coordinates. -/
 @[simp] theorem energySq_polar (v m p θ : ℝ) :
     energySq v m (p * Real.cos θ) (p * Real.sin θ) = energySq v m p 0 := by
-  simp [energySq, mul_pow, ← mul_add, Real.cos_sq_add_sin_sq]
+  apply energySq_eq_of_sq_add_sq_eq
+  simp [mul_pow, ← mul_add, Real.cos_sq_add_sin_sq]
 
 /-- The positive massive-Dirac energy is radial in polar momentum coordinates. -/
 @[simp] theorem energy_polar_eq_radial (v m p θ : ℝ) :

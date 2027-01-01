@@ -134,7 +134,9 @@ theorem isotropicFermiSurfaceMeanSquareVelocityX_pos
 
 open QuantumTheory.TwoBand
 
-private theorem upperBandProjectorOverlap_eq
+/-- Upper-band overlap for arbitrary nondegenerate momenta, without a common
+energy or a choice of polar axis. -/
+theorem upperBandProjectorOverlap_eq
     (v m px py qx qy : ℝ)
     (hp : energy v m px py ≠ 0) (hq : energy v m qx qy ≠ 0) :
     Matrix.trace
