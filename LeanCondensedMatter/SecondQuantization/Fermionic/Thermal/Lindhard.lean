@@ -101,7 +101,8 @@ theorem dynamicLindhard_eq_sum (σ : Equiv.Perm M) (z : ℂ)
   intro j _
   rw [Finset.sum_eq_single (σ j)]
   · rw [Complex.simplePoleFinitePart_eq_div _ _ (hz j)]
-    simp [FiniteLehmannTable.transitionNumerator, f, ← neg_div, neg_sub]
+    simp only [FiniteLehmannTable.transitionNumerator, Equiv.symm_apply_apply, ↓reduceIte,
+      mul_one, ← neg_div, ← Complex.ofReal_neg, neg_sub, f]
   · intro i _ hi
     simp [FiniteLehmannTable.transitionNumerator, hi]
   · simp
@@ -110,8 +111,13 @@ theorem dynamicLindhard_eq_sum (σ : Equiv.Perm M) (z : ℂ)
 The equilibrium zero mode instead measures the derivative of the mean number. -/
 theorem dynamicLindhard_refl (z : ℂ) (hz : z ≠ 0) :
     dynamicLindhard ε β μ (Equiv.refl M) z = 0 := by
-  rw [dynamicLindhard_eq_sum ε β μ _ z (by intro j; simpa using hz)]
-  simp
+  have hgap (j : M) : ((ε ((Equiv.refl M) j) - ε j : ℝ) : ℂ) + z ≠ 0 := by
+    simpa using hz
+  rw [dynamicLindhard_eq_sum ε β μ _ z hgap]
+  apply Finset.sum_eq_zero
+  intro j _
+  have _hd := hgap j
+  simp only [Equiv.refl_apply, sub_self, Complex.ofReal_zero, zero_add, zero_div]
 
 end
 
