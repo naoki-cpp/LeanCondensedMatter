@@ -18,16 +18,18 @@ Fourier block includes the physical momentum measure.
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
+
+open scoped NNReal
 noncomputable section
 open Set (Ioi Ici)
 open Filter QuantumTheory.Transport FiniteCutoffBornDyson
 open scoped Topology
 
-private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) [NeZero ℏ]
-    (hh : 0 < ℏ) (hmetal : |m| < E) (hP : 0 ≤ P) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ]
+    (hh : 0 < ℏ) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     Tendsto (fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2 q.1 ℏ P
-        (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le hP).hallComponent 0 1)
+        (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property).hallComponent 0 1)
       (atBot.curry atBot) (𝓝 (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)) := by
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
@@ -47,7 +49,7 @@ private theorem tendsto_surface_hall (e v m E ℏ P : ℝ) [NeZero ℏ]
   filter_upwards [(hr.comp ht).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
       ht.eventually (eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
         v m E ℏ P hv hmetal hcut), hboundary] with W hren hdet hb
-  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hP, hh.ne', W.property, hmetal, hcut⟩
+  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, P.property, hh.ne', W.property, hmetal, hcut⟩
   have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
     (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
   exact hη.eventually_mem hb
@@ -86,7 +88,7 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) [NeZero ℏ] 
     have hc : Tendsto (Subtype.val : Ici (0 : ℝ) → ℝ) atTop atTop :=
       tendsto_Ici_atTop.mp tendsto_id
     filter_upwards [(htop.comp hc).eventually_gt_atTop (E ^ 2 - m ^ 2)] with P hcut
-    exact tendsto_surface_hall e v m E ℏ P hh hmetal P.property hcut
+    exact tendsto_surface_hall e v m E ℏ ⟨P, P.property⟩ hh hmetal hcut
   have hx := tendsto_gaussianCrossedX_ordered e v m E ℏ hv hh hmetal
   have hp := tendsto_gaussianCrossedPsi_ordered e v m E ℏ hv hh hmetal
   have h := hn.add (hx.add hp)
@@ -172,13 +174,13 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
       weightedCrossedDressingError d side v m E q.2 q.1 ℏ P) hR
     (Metric.tendstoUniformly_iff.mpr fun ε hε => tendsto_positive_regulators.eventually
       (Metric.tendstoUniformly_iff.mp (tendstoUniformly_weightedCrossedDressingError
-        d side v m E ℏ P hP hmetal hcut) ε hε)) (Eventually.of_forall hDressing)
+        d side v m E ℏ ⟨P, hP⟩ hmetal hcut) ε hε)) (Eventually.of_forall hDressing)
   have ho := tendsto_integral_polar_of_tendstoUniformly_zero (l := atBot.curry atBot)
     (f := fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       weightedCrossedOrientationError d v m E q.2 q.1 ℏ P) hR
     (Metric.tendstoUniformly_iff.mpr fun ε hε => tendsto_positive_regulators.eventually
       (Metric.tendstoUniformly_iff.mp (tendstoUniformly_weightedCrossedOrientationError
-        d v m E ℏ P hP hmetal hcut) ε hε)) (Eventually.of_forall hOrientation)
+        d v m E ℏ ⟨P, hP⟩ hmetal hcut) ε hε)) (Eventually.of_forall hOrientation)
   have h := (hd.add ho).const_mul c
   rw [add_zero, mul_zero] at h
   apply h.congr
