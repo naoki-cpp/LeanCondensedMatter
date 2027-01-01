@@ -734,13 +734,15 @@ theorem radialCurrentFourierMoments_eq
   · apply Matrix.ext
     intro i j
     fin_cases i <;> fin_cases j
-    · simp only [moments, J, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
+    · change J .x 0 = moments.1 0 0
+      simp only [moments, J, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
       linear_combination (1 / 2 : ℂ) * h.1 + (1 / 2 : ℂ) * h.2
     · change J .x 1 = -moments.1 1 0
       rw [← ht, hxy, neg_neg]
     · exact ht
-    · simp only [moments, J, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
+    · change J .y 1 = moments.1 1 1
+      simp only [moments, J, finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
       linear_combination (1 / 2 : ℂ) * h.1 - (1 / 2 : ℂ) * h.2
   · funext i
