@@ -219,7 +219,7 @@ theorem tendsto_momentumIntegral
   have hden (side : SpectralSide) (p : ℝ) :=
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
       side regime.v regime.m p regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax
-      regime.disorder_pos regime.metallic regime.cutoff_shell hrenorm
+      regime.disorder_pos.ne' regime.metallic regime.cutoff_shell hrenorm
   have same (side : SpectralSide) := tendsto_sameSideEndpoint
     side regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax
     regime.metallic regime.cutoff_shell

@@ -346,7 +346,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_
   exact
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
       regime.v regime.m p regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax
-      regime.disorder_pos regime.metallic regime.cutoff_shell hrenorm
+      regime.disorder_pos.ne' regime.metallic regime.cutoff_shell hrenorm
 
 end
 

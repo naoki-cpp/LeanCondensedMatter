@@ -146,7 +146,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       v m probeEnergy disorderStrength hbar pMax (fun p _ =>
         finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
           v m p probeEnergy disorderStrength hbar pMax
-          hdisorder hmetal hcutoff hrenorm)
+          hdisorder.ne' hmetal hcutoff hrenorm)
   have hy := finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
     v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   rw [hy] at hcross
