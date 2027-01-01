@@ -176,15 +176,16 @@ theorem coe_diracFactor_eq_projectorTrace
             (metallicFermiRadius v m fermiEnergy hv hmF * Real.cos θ)
             (metallicFermiRadius v m fermiEnergy hv hmF * Real.sin θ)) := by
   have hE := energy_metallicFermiRadius v m fermiEnergy hv hmF
-  rw [upperBandProjectorOverlap_eq,
+  have hp := ne_of_eq_of_ne hE hfermiEnergy
+  have hq := ne_of_eq_of_ne (energy_polar_eq_radial v m (metallicFermiRadius v m fermiEnergy hv hmF) θ) hp
+  rw [upperBandProjectorOverlap_eq _ _ _ _ _ _ hp hq,
     energy_polar_eq_radial, hE, zero_mul, add_zero,
     ← mul_assoc (metallicFermiRadius v m fermiEnergy hv hmF), ← sq (metallicFermiRadius v m fermiEnergy hv hmF),
     metallicFermiRadius_sq v m fermiEnergy hv hmF]
-  · unfold diracFactor
-    push_cast
-    field_simp [hfermiEnergy, hv]
-    ring
-  all_goals simpa only [energy_polar_eq_radial, hE] using hfermiEnergy
+  unfold diracFactor
+  push_cast
+  field_simp [hfermiEnergy, hv]
+  ring
 
 end
 
