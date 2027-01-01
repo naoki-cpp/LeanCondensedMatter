@@ -1072,9 +1072,9 @@ private theorem greenMatrix_eq_split_numerator (s : SpectralSide) (v m E η W hb
       (finiteCutoffContinuumBornDysonDenominator s v m p 0 E η W hbar P)⁻¹ •
         (finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P +
           hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)) := by
-  unfold finiteCutoffContinuumBornDysonDenominator at _hd ⊢
+  rw [← diracGreenReciprocal_of_ne_zero _hd]
   simp only [finiteCutoffContinuumBornDysonGreenMatrix, massiveDiracGreenMatrix_eq_split,
-    massiveDiracDenominator_polar, diracGreenReciprocal_of_ne_zero _hd, finiteCutoffBornDysonZeroMomentumNumerator]
+    massiveDiracDenominator_polar, finiteCutoffContinuumBornDysonDenominator, finiteCutoffBornDysonZeroMomentumNumerator]
 
 /-- A Cartesian bound on any momentum set with bounded coordinates. -/
 theorem norm_massless_hamiltonian_le (v x y P : ℝ) (hx : |x| ≤ P) (hy : |y| ≤ P) :

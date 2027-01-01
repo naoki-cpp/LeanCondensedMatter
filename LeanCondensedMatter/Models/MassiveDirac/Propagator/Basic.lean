@@ -153,21 +153,8 @@ theorem pauliGreenDenominatorOfRegulator_ne_zero
     probeEnergy regulator (energy v m px py) hregulator
   have hplus := spectralParameterOfRegulator_sub_real_ne_zero
     probeEnergy regulator (-energy v m px py) hregulator
-  have hEsq :
-      (((energySq v m px py : ℝ) : ℂ)) =
-        (((energy v m px py : ℝ) : ℂ)) ^ 2 := by
-    norm_cast
-    exact (energy_sq v m px py).symm
-  unfold pauliGreenDenominatorOfRegulator
-  rw [hEsq]
-  rw [show
-    spectralParameterOfRegulator probeEnergy regulator ^ 2 -
-          (((energy v m px py : ℝ) : ℂ)) ^ 2 =
-        (spectralParameterOfRegulator probeEnergy regulator -
-            ((energy v m px py : ℝ) : ℂ)) *
-          (spectralParameterOfRegulator probeEnergy regulator +
-            ((energy v m px py : ℝ) : ℂ)) by ring]
-  exact mul_ne_zero hminus (by simpa using hplus)
+  rw [pauliGreenDenominatorOfRegulator, ← energy_sq, Complex.ofReal_pow, sq_sub_sq]
+  exact mul_ne_zero (by simpa using hplus) hminus
 
 /-- Identity-matrix coefficient at a nonzero signed regulator. -/
 def pauliGreenScalarCoefficientOfRegulator
