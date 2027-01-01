@@ -451,6 +451,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Models.HolsteinPrimakoff.comm_spinPlus_spinMinus` — Physical-sector exact Holstein–Primakoff SU(2) relation [S⁺,S⁻] = 2ℏ Sᶻ; the occupation cap is essential, and the statement does not assert unrestricted bosonic commutators.
 - `Models.HolsteinPrimakoff.comm_spinZ_spinPlus` — Exact Holstein–Primakoff [Sᶻ,S⁺] = ℏ S⁺ operator relation in its algebraic representation; retain the named spin-raising commutator as physical spin algebra.
 - `Models.HolsteinPrimakoff.comm_spinZ_spinMinus` — Exact Holstein–Primakoff [Sᶻ,S⁻] = −ℏ S⁻ operator relation in its algebraic representation; retain the lowering counterpart of the spin commutator.
+- `FiniteFourier.resolvent_matrixMultiplier` — A common regular spectral parameter permits blockwise evaluation of the resolvent of a matrix-valued Fourier multiplier.
+- `FiniteFourier.adjoint_characterFiberEmbedding_comp_characterFiberEmbedding` — The adjoint composition gives the identity on equal fibers and zero on distinct fibers, fixing the normalization for counting measure.
+- `ZMod.cyclicLaplacianEigenvalue_zero` — The constant Fourier mode has zero energy for every coupling, including negative coupling.
+- `ZMod.cyclicLaplacianEigenvalue_nonneg` — Nonnegative coupling gives a nonnegative spectrum for all modes, including the zero mode and the zero-coupling case.
 - `ZMod.cyclicLaplacianEigenvalue_pos` — Strict positivity of every nonzero cyclic-Laplacian Fourier excitation energy at positive coupling; records the finite-ring one-magnon spectrum's nonzero-mode stability rather than a continuum magnon gap.
 - `QuantumTheory.Models.MassiveDirac.energySq_neg_momentum` — canonical `[simp]` invariance of the quadratic Dirac dispersion under simultaneous momentum reversal, reused by propagator calculations.
 - `QuantumTheory.TwoBand.bandSign_lower` — canonical `[simp]` constructor evaluation of the lower-band energy sign; terminal status reflects the normal-form role, not dead API.
