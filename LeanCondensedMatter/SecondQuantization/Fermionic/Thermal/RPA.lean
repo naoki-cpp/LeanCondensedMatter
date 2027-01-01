@@ -5,9 +5,11 @@ import Mathlib.Tactic.Ring
 set_option linter.style.header false
 
 /-!
-# Static screening in the random phase approximation
+# Screening in the random phase approximation
 
-We assume the RPA feedback equation for a single momentum transfer.
+The feedback equation applies to both real static and complex dynamic response.
+For dynamic screening use dynamicLindhard divided by volume away from poles.
+Only the static bounds require an ordered response.
 The finite Lindhard sum is extensive, so the polarization entering the
 dielectric function is the sum per unit volume, as in
 [Tafuri et al., Eq. (10.179)](https://arxiv.org/pdf/2507.09229#page=315).
@@ -16,10 +18,10 @@ dielectric function is the sum per unit volume, as in
 namespace SecondQuantization.Fermionic
 
 /-- Dielectric function for bare interaction v and polarization χ per unit volume. -/
-noncomputable def rpaDielectric (v χ : ℝ) : ℝ := 1 - v * χ
+def rpaDielectric {K : Type*} [Field K] (v χ : K) : K := 1 - v * χ
 
 /-- Solve the RPA feedback equation without assuming convergence of a geometric series. -/
-theorem rpa_screening_iff (v χ w : ℝ) (h : rpaDielectric v χ ≠ 0) :
+theorem rpa_screening_iff {K : Type*} [Field K] (v χ w : K) (h : rpaDielectric v χ ≠ 0) :
     w = v + v * χ * w ↔ w = v / rpaDielectric v χ := by
   rw [eq_div_iff h, rpaDielectric, show w * (1 - v * χ) = w - v * χ * w by ring,
     sub_eq_iff_eq_add]
