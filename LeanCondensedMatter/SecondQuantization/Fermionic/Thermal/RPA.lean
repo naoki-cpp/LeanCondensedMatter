@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard
+import Mathlib.Analysis.Normed.Field.Lemmas
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -25,6 +26,35 @@ theorem rpa_screening_iff {K : Type*} [Field K] (v χ w : K) (h : rpaDielectric 
     w = v + v * χ * w ↔ w = v / rpaDielectric v χ := by
   rw [eq_div_iff h, rpaDielectric, show w * (1 - v * χ) = w - v * χ * w by ring,
     sub_eq_iff_eq_add]
+
+open Filter Topology Bornology in
+/-- At fixed momentum the RPA dielectric function tends to one. The coefficient
+of the inverse-square correction is the bare interaction times the density
+f-sum per volume, with z in energy units. -/
+theorem tendsto_rpaDielectric_highEnergy {M : Type*} [Fintype M] [DecidableEq M]
+    (ε : M → ℝ) (β μ : ℝ) (σ : Equiv.Perm M) (v V : ℝ) (hV : 0 < V) :
+    let f := Common.thermalOccupation .fermion (fun i => ε i - μ) β
+    let S := ∑ j, f j * (ε (σ j) + ε (σ.symm j) - 2 * ε j)
+    let D := fun z : ℂ => rpaDielectric (v : ℂ) (dynamicLindhard ε β μ σ z / (V : ℂ))
+    Tendsto D (cobounded ℂ) (𝓝 1) ∧
+      Tendsto (fun z => z ^ 2 * (1 - D z)) (cobounded ℂ) (𝓝 ((v : ℂ) * (S / (V : ℂ)))) := by
+  intro f S D
+  have _hV : (V : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hV.ne'
+  have h : Tendsto (fun z => z ^ 2 * (1 - D z)) (cobounded ℂ)
+      (𝓝 ((v : ℂ) * (S / (V : ℂ)))) := by
+    refine (((tendsto_sq_mul_dynamicLindhard ε β μ σ).div_const (V : ℂ)).const_mul
+      (v : ℂ)).congr' (Eventually.of_forall fun z => ?_)
+    simp only [D, rpaDielectric, sub_sub_cancel, div_eq_mul_inv]
+    ring
+  refine ⟨?_, h⟩
+  have _hne : ∀ᶠ z : ℂ in cobounded ℂ, z ≠ 0 := eventually_ne_cobounded 0
+  have hzero : Tendsto (fun z => 1 - D z) (cobounded ℂ) (𝓝 0) := by
+    have ht := ((tendsto_inv₀_cobounded (α := ℂ)).pow 2).mul h
+    rw [zero_pow (by decide : 2 ≠ 0), zero_mul] at ht
+    refine ht.congr' ?_
+    filter_upwards [_hne] with z hz
+    simp only [inv_pow, inv_mul_cancel_left₀ (pow_ne_zero 2 hz)]
+  simpa only [sub_sub_cancel, sub_zero] using hzero.const_sub (1 : ℂ)
 
 /-- For a repulsive interaction the static dielectric function is at least one.
 The unique solution among all real interactions lies between zero and the bare value. -/

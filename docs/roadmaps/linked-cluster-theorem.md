@@ -205,7 +205,10 @@ remainder estimate. At poles the finite part does not represent a retarded bound
 
 The [RPA equation](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/RPA.lean)
 divides this extensive response by the positive volume once. The feedback equation works over ℂ
-when the dielectric function is nonzero. For a repulsive static
+when the dielectric function is nonzero. At fixed transfer the dielectric
+function tends to one, and `z² (1 − ε)` tends to the interaction times the
+band f-sum per volume. This large-energy limit does not locate a finite
+dielectric zero or establish a plasmon dispersion. For a repulsive static
 interaction the dielectric function is at least one. Mathlib’s `eq_div_iff` and
 `div_le_iff₀` give a unique screened interaction in `[0, v]` without a series
 convergence assumption. For Thomas–Fermi screening, keep the 3D Coulomb kernel
