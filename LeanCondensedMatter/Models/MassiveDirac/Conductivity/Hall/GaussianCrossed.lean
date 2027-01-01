@@ -73,7 +73,7 @@ private theorem intervalIntegrable_crossedXGeneratorRadialAmplitude
   intro r _
   dsimp only
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
-    v m μ η g ℏ P r (NeZero.ne ℏ) hη hg hP, mul_div_cancel_left₀ _ (by norm_num : (2 : ℂ) ≠ 0)]
+    v m μ η g ℏ P r hη hg hP, mul_div_cancel_left₀ _ (by norm_num : (2 : ℂ) ≠ 0)]
 
 /-- The regulated physical X Hall conductivity is the radial integral of the
 three independent transverse-current Pauli minors. The retarded/advanced
@@ -160,7 +160,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   dsimp only
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude
     v m probeEnergy broadening disorderStrength hbar pMax radius
-    (NeZero.ne hbar) hbroadening hdisorder hpMax]
+    hbroadening hdisorder hpMax]
   ring
 
 /-- At *any finite regulator* the physically normalized Gaussian crossed
@@ -173,12 +173,10 @@ This exact massless statement is not an evaluation of the massive-metal
 X integral or its ultraviolet/broadening limits. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_zero_mass
     (e v probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
-    (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       .x e v 0 probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax = 0 := by
-  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v 0 probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
