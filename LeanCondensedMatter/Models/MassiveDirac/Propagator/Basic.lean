@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.Pauli
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli
 import LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 
 set_option linter.style.header false
 
@@ -28,7 +28,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
 
 /-- Cartesian denominator at arbitrary complex energy and mass. -/
 def massiveDiracDenominator (v px py : ℝ) (z M : ℂ) : ℂ :=

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral
 import LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral
 import LeanCondensedMatter.Models.RashbaExchange.Current
 import LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin

@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 
 set_option linter.style.header false
 
@@ -19,7 +19,6 @@ limit, or conductivity claim is made here.
 -/
 
 namespace QuantumTheory
-namespace Transport
 
 noncomputable section
 
@@ -118,5 +117,4 @@ theorem resolvent_spectralParameterOfRegulator_eq_sum
     energy regulator (eigenvalue i) hregulator)]
 
 end
-end Transport
 end QuantumTheory

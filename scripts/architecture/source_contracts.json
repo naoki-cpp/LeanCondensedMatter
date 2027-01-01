@@ -33,6 +33,7 @@
       "id": "quantumTheoryPublicUmbrella",
       "path": "LeanCondensedMatter/QuantumTheory.lean",
       "modules": [
+        "LeanCondensedMatter.QuantumTheory.GreenFunction",
         "LeanCondensedMatter.QuantumTheory.LinearResponse"
       ]
     },
@@ -49,7 +50,6 @@
       "modules": [
         "LeanCondensedMatter.Transport.Core",
         "LeanCondensedMatter.Transport.FiniteConductivityTable",
-        "LeanCondensedMatter.Transport.Resolvent",
         "LeanCondensedMatter.Transport.LehmannResolvent",
         "LeanCondensedMatter.Transport.Streda",
         "LeanCondensedMatter.Transport.Disorder"
@@ -107,9 +107,9 @@
       "modules": ["LeanCondensedMatter.Transport.Core.ConductivityTensor"]
     },
     {
-      "id": "transportResolventUmbrella",
-      "path": "LeanCondensedMatter/Transport/Resolvent.lean",
-      "modules": ["LeanCondensedMatter.Transport.Resolvent.Basic"]
+      "id": "greenFunctionUmbrella",
+      "path": "LeanCondensedMatter/QuantumTheory/GreenFunction.lean",
+      "modules": ["LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent"]
     },
     {
       "id": "transportLehmannResolventUmbrella",
@@ -211,8 +211,8 @@
       ]
     },
     {
-      "id": "transportResolventUmbrellaLorentzian",
-      "path": "LeanCondensedMatter/Transport/Resolvent.lean",
+      "id": "greenFunctionUmbrellaLorentzian",
+      "path": "LeanCondensedMatter/QuantumTheory/GreenFunction.lean",
       "modules": ["LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel"]
     },
     {
@@ -228,7 +228,7 @@
     {
       "id": "parabolic2DEGCleanModelResolventBoundary",
       "path": "LeanCondensedMatter/Models/Parabolic2DEG/Model.lean",
-      "modules": ["LeanCondensedMatter.Transport.Resolvent.Spectral"]
+      "modules": ["LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral"]
     },
     {
       "id": "rashbaExchangeCleanOperatorStredaBoundary",

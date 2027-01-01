@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Algebra.FiniteGeometric
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Abel

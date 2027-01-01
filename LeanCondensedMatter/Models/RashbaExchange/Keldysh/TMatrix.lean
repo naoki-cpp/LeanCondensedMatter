@@ -8,7 +8,7 @@ import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
 import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Transport.Keldysh
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 

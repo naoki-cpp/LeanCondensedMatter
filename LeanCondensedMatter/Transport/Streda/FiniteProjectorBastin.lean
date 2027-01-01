@@ -5,7 +5,7 @@ import Mathlib.Topology.Algebra.GroupWithZero
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral
 
 set_option linter.style.header false
 

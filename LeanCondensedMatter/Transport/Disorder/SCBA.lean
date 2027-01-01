@@ -4,8 +4,8 @@ import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import LeanCondensedMatter.Transport.Resolvent.Basic
-import LeanCondensedMatter.Transport.Resolvent.SelfEnergy
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
+import LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Tactic.Ring
 

@@ -20,7 +20,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
 
 /-- Common positive-scale expression multiplying the metallic Born scalar and `σ_z` damping
 channels. Positivity requires the physical hypotheses proved downstream when needed. -/

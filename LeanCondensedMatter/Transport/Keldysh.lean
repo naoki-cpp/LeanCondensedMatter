@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import LeanCondensedMatter.Transport.Streda.TraceKernel
 import LeanCondensedMatter.Transport.Streda.TraceRepresentation

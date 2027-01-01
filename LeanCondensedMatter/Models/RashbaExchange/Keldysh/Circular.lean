@@ -8,7 +8,7 @@ import LeanCondensedMatter.Models.RashbaExchange.Operator
 import LeanCondensedMatter.Models.RashbaExchange.TMatrix
 import LeanCondensedMatter.Transport.Keldysh
 import LeanCondensedMatter.Transport.Keldysh.Disk
-import LeanCondensedMatter.Transport.Resolvent.Basic
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic

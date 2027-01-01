@@ -20,7 +20,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport QuantumTheory.TwoBand
+open QuantumTheory.TwoBand
 
 open BerryGeometry
 

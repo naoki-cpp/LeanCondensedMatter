@@ -3,7 +3,7 @@ import Mathlib.RingTheory.Idempotents
 import LeanCondensedMatter.QuantumTheory.TwoBand
 import LeanCondensedMatter.Models.MassiveDirac.Model.Operator
 import LeanCondensedMatter.Models.MassiveDirac.Model.Spectral
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral
 
 set_option linter.style.header false
 
@@ -29,7 +29,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport QuantumTheory.TwoBand
+open QuantumTheory.TwoBand
 
 open ContinuousLinearMap
 

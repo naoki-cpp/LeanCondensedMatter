@@ -8,7 +8,6 @@ import LeanCondensedMatter.Transport.FiniteConductivityTable
 import LeanCondensedMatter.Transport.FiniteConductivityTable.Eigenbasis
 import LeanCondensedMatter.Transport.OnsagerCasimir
 import LeanCondensedMatter.Transport.KuboSymmetry.FiniteTime
-import LeanCondensedMatter.Transport.Resolvent
 import LeanCondensedMatter.Transport.LehmannResolvent
 import LeanCondensedMatter.Transport.Streda
 import LeanCondensedMatter.Transport.Keldysh

@@ -1,3 +1,4 @@
+import LeanCondensedMatter.QuantumTheory.GreenFunction
 import LeanCondensedMatter.QuantumTheory.Scattering.TMatrix
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.QuantumTheory.Postulates

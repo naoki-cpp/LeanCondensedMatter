@@ -858,8 +858,8 @@ private def presentationTree (value : Expr) : MetaM Json :=
 /-- A small reviewed presentation selection, independent of theorem retention and audit policy.
 Use exact names; a new body needs semantic review before joining this list. -/
 private def reviewedDefinitionBody (name : Name) : Bool :=
-  name == `QuantumTheory.Transport.IsSelfEnergy ||
-  name == `QuantumTheory.Transport.spectralParameterOfRegulator ||
+  name == `QuantumTheory.IsSelfEnergy ||
+  name == `QuantumTheory.spectralParameterOfRegulator ||
   name == `QuantumTheory.ConservationLaw.heisenbergScale ||
   name == `Finpartition.partitionProduct ||
   name == `Finpartition.weightedPartitionSum

@@ -30,7 +30,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
 
 /-- Continuum disorder strength corresponding exactly to a chosen Born damping scale `γ`. -/
 def continuumBornDisorderStrengthOfDampingScale (v hbar gamma : ℝ) : ℝ :=

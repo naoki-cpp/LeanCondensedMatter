@@ -30,7 +30,6 @@ outside this module.
 -/
 
 namespace QuantumTheory
-namespace Transport
 
 noncomputable section
 
@@ -365,5 +364,4 @@ theorem spectralResolvent_mul_spectralShift
     (side.regulator broadening) (side.regulator_ne_zero hbroadening)
 
 end
-end Transport
 end QuantumTheory

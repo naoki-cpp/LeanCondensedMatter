@@ -31,7 +31,7 @@ analytic differentiation requires a separate convergence argument.
 
 ## 3. Parameter-dependent operator-valued Green functions
 
-At a fixed parameter [`IsSelfEnergy`](../../LeanCondensedMatter/Transport/Resolvent/SelfEnergy.lean)
+At a fixed parameter [`IsSelfEnergy`](../../LeanCondensedMatter/QuantumTheory/GreenFunction/SelfEnergy.lean)
 requires both `G = G₀ + G₀ Σ G` and `G = G₀ + G Σ G₀`.
 With two-sided inverses this is equivalent to `Σ = G₀⁻¹ − G⁻¹`.
 

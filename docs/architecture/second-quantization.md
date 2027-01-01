@@ -394,7 +394,7 @@ vacuum-support split. The generic `PairingOn.preconnected_withoutPair_iff_marked
 needs even leg counts at unmarked vertices, not quartic interactions. The sum retains its
 external propagators: identifying it with a proper self-energy still requires an
 amplitude-preserving 1PI decomposition, external-leg amputation, and a representation
-matching `QuantumTheory.Transport.IsSelfEnergy`.
+matching `QuantumTheory.IsSelfEnergy`.
 
 ### Amplitudes and linked-cluster endpoints
 

@@ -2,8 +2,8 @@ import LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Ladder
 import LeanCondensedMatter.Transport.Disorder.Resolvent
-import LeanCondensedMatter.Transport.Resolvent.Basic
-import LeanCondensedMatter.Transport.Resolvent.Spectral
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
+import LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral
 import LeanCondensedMatter.Transport.Disorder.Finite
 import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate

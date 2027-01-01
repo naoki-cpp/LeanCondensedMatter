@@ -190,8 +190,8 @@ def validate_retained_catalog(document, declarations, theorems):
 def validate_reviewed_definition_bodies(declarations):
     """Check the compiled pilot selection and lexical scope of structured body nodes."""
     expected = {
-        "QuantumTheory.Transport.IsSelfEnergy",
-        "QuantumTheory.Transport.spectralParameterOfRegulator",
+        "QuantumTheory.IsSelfEnergy",
+        "QuantumTheory.spectralParameterOfRegulator",
         "QuantumTheory.ConservationLaw.heisenbergScale",
         "Finpartition.partitionProduct",
         "Finpartition.weightedPartitionSum",
@@ -239,7 +239,7 @@ def validate_reviewed_definition_bodies(declarations):
 
 def validate_numeral_presentation(declarations):
     """A compiled statement must distinguish its numeral from a bare OfNat application."""
-    name = "QuantumTheory.Transport.SpectralSide.sign_retarded"
+    name = "QuantumTheory.SpectralSide.sign_retarded"
     row = next(row for row in declarations if row["name"] == name)
     conclusion = row["structuredStatement"]["conclusion"]
     assert conclusion["kind"] == "app" and conclusion["fn"]["name"] == "Eq", name

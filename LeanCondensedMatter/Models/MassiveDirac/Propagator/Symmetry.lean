@@ -19,7 +19,6 @@ namespace QuantumTheory.Models.MassiveDirac
 
 noncomputable section
 
-open QuantumTheory.Transport
 
 /-- Sign acquired by a Pauli-vector coefficient under simultaneous in-plane momentum inversion. -/
 def pauliAxisMomentumInversionSign : InternalSpace.PauliAxis → ℝ
