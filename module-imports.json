@@ -3414,7 +3414,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Propagator.Basic",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Propagator.Symmetry",
@@ -3705,7 +3705,7 @@
         "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
       ],
-      "externalImportCount": 2
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialTrace",
@@ -5144,7 +5144,7 @@
         "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy"
       ],
-      "externalImportCount": 5
+      "externalImportCount": 6
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Disorder",
@@ -5392,7 +5392,8 @@
         "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
         "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
         "LeanCondensedMatter.Math.OperatorTheory.Exponential",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.Postulates"
       ],
       "externalImportCount": 1
     },
@@ -5400,7 +5401,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/GreenFunction/SelfEnergy.lean",
       "imports": [],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
@@ -8133,7 +8134,6 @@
         "LeanCondensedMatter.QuantumTheory.Disorder.Resolvent",
         "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy",
-        "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.Ladder"
       ],
       "externalImportCount": 2
