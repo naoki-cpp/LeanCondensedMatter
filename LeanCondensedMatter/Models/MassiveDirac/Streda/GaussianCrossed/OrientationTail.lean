@@ -426,8 +426,8 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
     filter_upwards [hR0, hR1, hΔ, hwM, crossed_eventually_pos] with q h0 h1 hd hwq hq
     have small (i : Fin 2) (x : Fin 2 → ℝ) (hx : x ∉ window n) : ‖DD q i x‖ ≤ c := by
       obtain ⟨r, θ, hr, rfl⟩ := crossed_polar_of_notMem_disk x hx
-      refine (Matrix.linfty_opNorm_le_card_mul_of_entry_le (A := DD q i x)
-        (half_pos hc).le ?_).trans_eq (by simp [two_mul, add_halves])
+      refine (Matrix.linfty_opNorm_le_card_mul_of_entry_le (A := DD q i (polarPoint2D r θ))
+        (half_pos hc).le ?_).trans_eq (by rw [Fintype.card_fin, Nat.cast_ofNat, two_mul, add_halves])
       intro j k'
       fin_cases i
       · exact h0 r ((le_max_left _ _).trans (hn.trans hr.le)) θ (side 0) j k'
