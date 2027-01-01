@@ -127,7 +127,7 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentK
   let greenScalar := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hs .retarded)
   let greenZ := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hp .z .retarded)
   let minor := (greenFirst * greenSecondMoment) * (J.updateRow 0 F).det - greenScalar * J.det
-  ((-8 * (greenZ.re * minor.im + greenZ.im * minor.re) : ℝ) : ℂ)
+  ((-8 * (greenZ * minor).im : ℝ) : ℂ)
 
 private theorem radialCurrent_minors
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
@@ -217,19 +217,18 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
 
 
 /-- The conjugate-symmetric part of the Psi Pauli triple is a real scalar.
-The right-hand side is resolved into the real and imaginary Pauli minor
-channels, ready for radial scalar-kernel analysis. -/
-private theorem psi_conjugate_triple_half_eq_real_channels (z q : ℂ) :
+It selects the imaginary part of the Green coefficient times the current minor. -/
+private theorem psi_conjugate_triple_half_eq_im (z q : ℂ) :
     (8 * Complex.I * z * q +
         (starRingEnd ℂ) (8 * Complex.I * z * q)) / 2 =
-      ((-8 * (z.re * q.im + z.im * q.re) : ℝ) : ℂ) := by
+      ((-8 * (z * q).im : ℝ) : ℂ) := by
   apply (div_eq_iff (by norm_num : (2 : ℂ) ≠ 0)).2
   apply Complex.ext
   · simp [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.neg_re]
     ring
   · simp [Complex.mul_re, Complex.mul_im, Complex.add_im, Complex.neg_im]
 
-/-- The regulated Psi antisymmetric radial trace expressed through real and imaginary minor channels. -/
+/-- The regulated Psi antisymmetric radial trace expressed through the imaginary part of the product. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ)
@@ -254,15 +253,12 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
       let w := InternalSpace.pauliVectorCoefficient Jy
       let minor := gx * (a * w .y - c * u .y) -
         b * ((u .y) ^ 2 + u .x * w .y)
-      ((-8 * (gz.re * minor.im + gz.im * minor.re) : ℝ) : ℂ) := by
+      ((-8 * (gz * minor).im : ℝ) : ℂ) := by
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax]
   dsimp only
-  rw [psi_conjugate_triple_half_eq_real_channels]
-
-private def psiRealMinorChannels (z q : ℂ) : ℂ :=
-  ((-8 * (z.re * q.im + z.im * q.re) : ℝ) : ℂ)
+  rw [psi_conjugate_triple_half_eq_im]
 
 /-- The finite-regulator Psi antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
@@ -315,13 +311,13 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
   rw [finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor
     v m probeEnergy broadening disorderStrength hbar pMax radius
     hbroadening hdisorder hpMax]
-  change psiRealMinorChannels (G .z)
+  refine congrArg (fun w : ℂ => ((-8 * w.im : ℝ) : ℂ)) ?_
+  change G .z *
       (G .x * (S 0 * J .y 1 - S 1 * J .y 0) -
         B * ((J .y 0) ^ 2 + J .x 0 * J .y 1)) =
-    psiRealMinorChannels z
+    z *
       (x * (moments.1.updateRow 0 moments.2).det - b * moments.1.det)
-  refine congrArg₂ psiRealMinorChannels hz ?_
-  rw [hx, hb, hm.1, hm.2.1]
+  rw [hz, hx, hb, hm.1, hm.2.1]
   ring
 
 
