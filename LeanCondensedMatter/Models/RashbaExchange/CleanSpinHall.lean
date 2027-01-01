@@ -31,7 +31,37 @@ private theorem polarEnergy (m a r θ : ℝ) [NeZero m] (ha : 0 < a) (hr : 0 < r
 /-- DC contribution per dr dθ before multiplication by the continuum prefactor.
 The charge q is signed. The polar Jacobian cancels the inverse radius. -/
 def cleanSpinHallDensity (m a q h θ : ℝ) [NeZero m] [NeZero a] : ℝ :=
-  -q * h ^ 2 / (2 * m * a) * Real.sin θ ^ 2
+  -q * h ^ 2 / (4 * m * a) * Real.sin θ ^ 2
+
+private theorem pairedLimit (r h : ℝ) (g c : ℂ) (hg : g ≠ 0) :
+    Tendsto (fun t : ℝ => (-r * h : ℂ) / t * (Complex.I * c / (-g + Complex.I * t) +
+      Complex.I * c / (g + Complex.I * t))) (𝓝[>] 0)
+      (𝓝 (2 * (r : ℂ) * h * c / ((-g + Complex.I * (↑(0 : ℝ) : ℂ)) *
+        (g + Complex.I * (↑(0 : ℝ) : ℂ))))) := by
+  let F := fun t : ℝ => 2 * (r : ℂ) * h * c /
+    ((-g + Complex.I * t) * (g + Complex.I * t))
+  have hc : ContinuousAt F 0 := by
+    unfold F
+    apply ContinuousAt.div
+    · exact continuousAt_const
+    · fun_prop
+    · simp [hg]
+  change Tendsto _ _ (𝓝 (F 0))
+  have hlim : Tendsto F (𝓝[>] 0) (𝓝 (F 0)) := hc.tendsto.mono_left nhdsWithin_le_nhds
+  apply hlim.congr'
+  have hd : ContinuousAt (fun t : ℝ => (-g + Complex.I * t) * (g + Complex.I * t)) 0 := by
+    fun_prop
+  have hn : ∀ᶠ t : ℝ in 𝓝 0, (-g + Complex.I * t) * (g + Complex.I * t) ≠ 0 :=
+    hd.tendsto.eventually (eventually_ne_nhds (by simp [hg]))
+  filter_upwards [self_mem_nhdsWithin, hn.filter_mono nhdsWithin_le_nhds] with t ht htne
+  have ht' : 0 < t := ht
+  have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht'.ne'
+  have hm := left_ne_zero_of_mul htne
+  have hp := right_ne_zero_of_mul htne
+  unfold F
+  field_simp
+  ring_nf
+  simp [Complex.I_sq] <;> ring
 
 /-- On a singly occupied momentum, take z = i t with t > 0. The conversion
 from vector potential to electric field multiplies the response by -ℏ/t. -/
@@ -51,41 +81,25 @@ theorem tendsto_cleanSpinHallDensity (m a q h r θ : ℝ) [NeZero m] [NeZero a]
   have hg : g ≠ 0 := by unfold g; exact mul_ne_zero (by norm_num) (by exact_mod_cast (mul_pos ha hr).ne')
   let F := fun t : ℝ => 2 * (r : ℂ) * h * c /
     ((-g + Complex.I * t) * (g + Complex.I * t))
-  have hc : ContinuousAt F 0 := by
-    unfold F
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · simp [hg]
   have h0 : F 0 = (cleanSpinHallDensity m a q h θ : ℂ) := by
     have hm : (m : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne m
     have har : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
     have hrr : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
     simp only [F, g, c, cleanSpinHallDensity, Complex.ofReal_zero, mul_zero, add_zero]
     push_cast
-    field_simp
-    <;> ring
+    field_simp <;> ring
   rw [← h0]
-  apply (hc.tendsto.mono_left nhdsWithin_le_nhds).congr'
+  apply (pairedLimit r h g c hg).congr'
   filter_upwards [self_mem_nhdsWithin] with t ht
   have ht' : 0 < t := ht
-  have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht'.ne'
   have hn (d : ℝ) : (d : ℂ) + Complex.I * t ≠ 0 := by
     intro he
     exact ht'.ne' (by simpa using congrArg Complex.im he)
-  have hm : -g + Complex.I * t ≠ 0 := by simpa [g] using hn (-(2 * (a * r)))
-  have hp : g + Complex.I * t ≠ 0 := by simpa [g] using hn (2 * (a * r))
   unfold T
   rw [spectralResponse _ _ _ _ _ _ _ _ (fun _ _ => hn _)]
   simp only [Fintype.sum_unique, p, f, polarEnergy m a r θ ha hr, ite_true,
     one_ne_zero, ↓reduceIte, sub_zero, one_mul]
-  change F t = -↑r * ↑h / ↑t * (Complex.I * c / (-g + Complex.I * t) +
-    Complex.I * c / (g + Complex.I * t))
-  unfold F
-  field_simp
-  ring_nf
-  <;> simp [Complex.I_sq]
-  <;> ring
+  <;> rfl
 
 /-- The Fermi annulus integral of the clean dc density is e/(8π) for q = -e. -/
 theorem cleanSpinHallConductivity (m a ε e h : ℝ) [NeZero m] [NeZero a] [NeZero h]
@@ -100,12 +114,12 @@ theorem cleanSpinHallConductivity (m a ε e h : ℝ) [NeZero m] [NeZero a] [NeZe
   have hinner : 0 < K - m * a := by
     simpa only [K, bandSign_upper, one_mul] using (metallicFermiShell m a ε hm ha hε .upper).1
   refine ⟨hinner, ?_⟩
+  have hh := NeZero.ne h
   have hπ := Real.pi_pos
   unfold cleanSpinHallDensity Transport.momentumMeasurePrefactor
   rw [intervalIntegral.integral_const_mul, integral_sin_sq, Real.sin_zero, Real.sin_two_pi,
     intervalIntegral.integral_const, smul_eq_mul]
-  field_simp
-  <;> ring
+  field_simp <;> ring
 
 end
 end QuantumTheory.Models.RashbaExchange.HelicityGrid
