@@ -39,8 +39,7 @@ theorem tendsto_disorder_mul_momentum_integral
       (fun W : Set.Ioi (0 : ℝ) =>
         (W.1 : ℂ) *
           (momentumBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').1)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds
+      atBot (nhds
         (2 * ((((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))) ^ 2 *
           (((momentumMeasurePrefactor hbar : ℝ) : ℂ))⁻¹ *
           (((probeEnergy ^ 2 - m ^ 2) /
@@ -51,9 +50,8 @@ theorem tendsto_disorder_mul_momentum_integral
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
   have hmeasure : (momentumMeasurePrefactor hbar : ℂ) ≠ 0 := by
     exact_mod_cast (momentumMeasurePrefactor_pos hbar).ne'
-  have hval : Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhdsWithin 0 (Set.Ioi 0)) :=
-    Filter.tendsto_comap
+  have hval : Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ) atBot (nhdsWithin 0 (Set.Ioi 0)) :=
+    (tendsto_Ioi_atBot (a := (0 : ℝ))).mp tendsto_id
   have same (side : SpectralSide) := tendsto_disorder_mul_sameSideBoundary
     side v m probeEnergy hbar pMax hcutoff
   have haction :=
@@ -85,8 +83,7 @@ theorem tendsto_orderedXY_momentumIntegral
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) =>
         (momentumBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').2)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds
+      atBot (nhds
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))) := by

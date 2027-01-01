@@ -138,8 +138,7 @@ theorem tendsto_disorderStrength_mul_bornRtaLongitudinalConductivityClosedForm
       (fun w : Set.Ioi (0 : ℝ) =>
         w.1 * bornRtaLongitudinalConductivityClosedForm
           e hbar v m fermiEnergy w.1 hden (show 0 < w.1 from w.2).ne')
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds
+      atBot (nhds
         (e ^ 2 * hbar * v ^ 2 * (fermiEnergy ^ 2 - m ^ 2) /
           (Real.pi * (fermiEnergy ^ 2 + 3 * m ^ 2)))) := by
   refine tendsto_const_nhds.congr' (Eventually.of_forall fun w => ?_)

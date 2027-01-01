@@ -43,7 +43,6 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) [NeZero ℏ] (P : ℝ�
   have hN := Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
     e v m E ℏ P hmetal hcut
   refine tendsto_iff_forall_eventually_mem.mpr fun s hs => eventually_curry_iff.mpr ?_
-  rw [comap_coe_Ioi_nhdsGT (0 : ℝ)] at hN
   have hboundary := hN.eventually (eventually_mem_nhds_iff.mpr hs)
   have ht : Tendsto (Subtype.val : Ioi (0 : ℝ) → ℝ) atBot l :=
     (tendsto_Ioi_atBot (a := (0 : ℝ))).mp tendsto_id
