@@ -191,25 +191,19 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
     ∀ (m n : ℕ) (β : ℝ) (f : (Fin m → ℝ) → ℂ) (g : (Fin n → ℝ) → ℂ),
       MeasurableLocallyBounded f → MeasurableLocallyBounded g →
       (∑ σ : SlotShuffle m n, orderedSimplexIntegral (m + n) β (σ.integrand f g)) =
-        orderedSimplexIntegral m β f * orderedSimplexIntegral n β g := by
-  intro m
-  induction m with
-  | zero =>
-    intro n β f g _hf hg
-    simp [fun σ => orderedSimplexIntegral_zero_left σ β f g hg, card_eq_choose]
-  | succ m ihLeft =>
-    intro n
-    induction n with
-    | zero =>
-      intro β f g hf _hg
+        orderedSimplexIntegral m β f * orderedSimplexIntegral n β g
+  | 0, n, β, f, g, _hf, hg => by
+      simp [fun σ => orderedSimplexIntegral_zero_left σ β f g hg, card_eq_choose]
+  | m + 1, 0, β, f, g, hf, _hg => by
       simp [fun σ => orderedSimplexIntegral_zero_right σ β f g hf, card_eq_choose]
-    | succ n ihRight =>
-      intro β f g hf hg
+  | m + 1, n + 1, β, f, g, hf, hg => by
       rw [sum_succ_succ]
       have hleft := fun t : ℝ =>
-        ihLeft (n + 1) t (fun rest => f (Fin.cons t rest)) g (hf.finCons t) hg
+        sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
+          m (n + 1) t (fun rest => f (Fin.cons t rest)) g (hf.finCons t) hg
       have hright := fun t : ℝ =>
-        ihRight t f (fun rest => g (Fin.cons t rest)) hf (hg.finCons t)
+        sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
+          (m + 1) n t f (fun rest => g (Fin.cons t rest)) hf (hg.finCons t)
       have hIntLeft : ∀ σ : SlotShuffle m (n + 1), IntervalIntegrable (fun t : ℝ =>
           orderedSimplexIntegral (m + (n + 1)) t
           (σ.integrand (fun rest => f (Fin.cons t rest)) g)) volume 0 β := by

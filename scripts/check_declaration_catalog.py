@@ -38,8 +38,21 @@ def validate(declarations, theorems):
         for key, value in theorem.items():
             if key not in {"dependencies", "dependents"}:
                 assert row[key] == value, (row["name"], key, "audit changed")
-        # The audit contains only theorem references in proof terms.
-        assert set(theorem["dependencies"]) <= set(row["valueDependencies"])
+        # Independently reconstruct the source-level edges from the raw graph.
+        pending = list(row["valueDependencies"])
+        seen = {row["name"]}
+        expected = set()
+        while pending:
+            name = pending.pop()
+            if name in seen:
+                continue
+            seen.add(name)
+            dep = by_name[name]
+            if dep["generated"]:
+                pending.extend(dep["valueDependencies"])
+            elif dep["kind"] == "theorem" and not dep["projection"]:
+                expected.add(name)
+        assert set(theorem["dependencies"]) == expected, (row["name"], "source dependencies")
 
 
 
