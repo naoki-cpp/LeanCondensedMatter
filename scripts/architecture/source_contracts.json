@@ -33,6 +33,7 @@
       "id": "quantumTheoryPublicUmbrella",
       "path": "LeanCondensedMatter/QuantumTheory.lean",
       "modules": [
+        "LeanCondensedMatter.QuantumTheory.Disorder",
         "LeanCondensedMatter.QuantumTheory.GreenFunction",
         "LeanCondensedMatter.QuantumTheory.LinearResponse"
       ]
@@ -130,7 +131,7 @@
     {
       "id": "transportDisorderUmbrella",
       "path": "LeanCondensedMatter/Transport/Disorder.lean",
-      "modules": ["LeanCondensedMatter.Transport.Disorder.Resolvent"]
+      "modules": ["LeanCondensedMatter.QuantumTheory.Disorder.Resolvent"]
     },
     {
       "id": "massiveDiracModelUmbrella",

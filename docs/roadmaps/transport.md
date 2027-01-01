@@ -163,10 +163,10 @@ a local exchange torque is not itself the transferred current.
 For a finite ensemble of bounded self-adjoint Hamiltonians, the averaged
 resolvent is invertible off the real axis, even in infinite dimension.
 
-For a [normalized finite ensemble](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
+For a [normalized finite ensemble](../../LeanCondensedMatter/QuantumTheory/Disorder/Finite.lean)
 with bounded self-adjoint `H₀, Vω`, write `Gω = (z − H₀ − Vω)⁻¹`,
 `Ḡ = E[Gω]` and `G₀ = (z − H₀)⁻¹` for `z = E + iγ`, `γ ≠ 0`.
-[`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/Transport/Disorder/Resolvent.lean)
+[`averagedGreenOfRegulator_isUnit`](../../LeanCondensedMatter/QuantumTheory/Disorder/Resolvent.lean)
 allows the exact self-energy definition `Σ = G₀⁻¹ − Ḡ⁻¹`.
 At this width, `Im ⟨Ḡv, ΣḠv⟩ = −γ E[‖Gωv − Ḡv‖²]`. Surjectivity of
 `Ḡ` gives the signed dissipative inequality for every vector
@@ -193,7 +193,7 @@ discarding it on the basis of a vanishing signed third moment.
 
 Let `L,R` denote position in a product, not spectral side. Take nonzero
 signed regulators with `B_L = 1/|γ_L|`, `B_R = 1/|γ_R|`
-and assume `‖Vω‖ ≤ M`. The [connected insertion](../../LeanCondensedMatter/Transport/Disorder/Resolvent.lean)
+and assume `‖Vω‖ ≤ M`. The [connected insertion](../../LeanCondensedMatter/QuantumTheory/Disorder/Resolvent.lean)
 `C(J) = E[Gᴸ J Gᴿ] − Ḡᴸ J Ḡᴿ` obeys `‖C(J)‖ ≤ B_L² B_R² M² ‖J‖`
 without centering. This keeps the unit coefficient by applying the finite
 average inequality to the fluctuations on each Hilbert-space vector, rather

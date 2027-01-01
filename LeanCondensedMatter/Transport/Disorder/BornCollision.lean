@@ -18,7 +18,9 @@ motivated by Culcer, Sekine and MacDonald, arXiv:1612.06865, Eqs. (23)–(24)
 and (48)–(49); neither takes an on-shell or regulator-removal limit.
 -/
 
-namespace QuantumTheory.Transport.FiniteDisorderEnsemble
+namespace QuantumTheory.FiniteDisorderEnsemble
+
+open QuantumTheory.Transport
 
 open scoped BigOperators
 
@@ -435,4 +437,4 @@ end PopulationCoherence
 
 end
 
-end QuantumTheory.Transport.FiniteDisorderEnsemble
+end QuantumTheory.FiniteDisorderEnsemble

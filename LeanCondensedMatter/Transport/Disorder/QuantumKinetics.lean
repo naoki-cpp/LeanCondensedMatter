@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
-import LeanCondensedMatter.Transport.Disorder.Finite
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Algebra.Lie.OfAssociative
@@ -19,7 +19,7 @@ equations of Culcer, Sekine and MacDonald, arXiv:1612.06865, Eq. (20).
 We bound the error in replacing the mean history by free backward evolution.
 -/
 
-namespace QuantumTheory.Transport.FiniteDisorderEnsemble
+namespace QuantumTheory.FiniteDisorderEnsemble
 
 open QuantumTheory.LinearResponse MeasureTheory
 open ContinuousLinearMap (commutator)
@@ -643,4 +643,4 @@ theorem norm_deriv_average_add_collisionIntegral_le
 
 end
 
-end QuantumTheory.Transport.FiniteDisorderEnsemble
+end QuantumTheory.FiniteDisorderEnsemble

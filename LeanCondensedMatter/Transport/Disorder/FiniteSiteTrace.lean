@@ -16,12 +16,18 @@ loops through four sites; each site can carry an internal space of any finite ra
 The two ordered current blocks are `A X R` and `R Y A`, not the same dressing.
 -/
 
-namespace QuantumTheory.Transport
+namespace QuantumTheory
+
+open Transport
 
 open ContinuousLinearMap
 open scoped BigOperators
 
 noncomputable section
+
+variable {H S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
+
+namespace Transport
 
 /-- With an explicitly supplied fourth-moment Wick identity, the two noncrossing pairings
 of four cyclic positions retain their own trace weights. The crossing `(13)(24)` for
@@ -78,8 +84,6 @@ theorem localFourBlockTrace_crossed
       gaussianCrossedTraceKernel .x gR gA J r + gaussianCrossedTraceKernel .psi gR gA J r := by
   simp only [localFourBlockTrace, hx, hr', hy, ha, hr, hy', gaussianCrossedTraceKernel,
     gaussianCrossedTraceTensor, gaussianCrossedTraceWord, starRingEnd_apply]
-
-variable {H S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
 
 /-- All five placements of four impurities in the ordered `Tr(X R Y A)` expansion,
 with the last insertion followed cyclically by the measured current. The first and last
@@ -142,6 +146,8 @@ theorem quarticTwoGreenSiteWord_crossing_eq_endpoints_add_gaussianCrossed
   simp only [quarticTwoGreenSiteWord, Finset.sum_add_distrib, hm]
   simp only [Jx, Jy, fourBlockTrace_eq_localFourBlockTrace]
   abel
+
+end Transport
 
 namespace FiniteDisorderEnsemble
 
@@ -262,4 +268,4 @@ end FiniteDisorderEnsemble
 
 end
 
-end QuantumTheory.Transport
+end QuantumTheory

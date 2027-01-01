@@ -14,10 +14,10 @@ source response: electric-field normalization and the static contact/Ward
 premise belong to that separate comparison.
 -/
 
-namespace QuantumTheory.Transport
+namespace QuantumTheory
 namespace FiniteDisorderEnsemble
 
-open MeasureTheory
+open Transport MeasureTheory
 open scoped BigOperators
 
 noncomputable section
@@ -194,4 +194,4 @@ theorem average_bastin_add_retardedAdvancedCorrection
 
 end
 end FiniteDisorderEnsemble
-end QuantumTheory.Transport
+end QuantumTheory

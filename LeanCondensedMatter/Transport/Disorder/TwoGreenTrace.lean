@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Algebra.FiniteGeometric
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.QuantumTheory.Disorder.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
 import Mathlib.Analysis.Normed.Ring.Basic
@@ -24,7 +24,7 @@ derives the coherent potential approximation, or takes a DC limit.
 -/
 
 namespace QuantumTheory
-namespace Transport
+open Transport
 
 open scoped BigOperators
 
@@ -264,5 +264,4 @@ theorem norm_averagedTwoGreenTrace_sub_dressed_le_residuals
 end FiniteDisorderEnsemble
 
 end
-end Transport
 end QuantumTheory

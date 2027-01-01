@@ -109,6 +109,8 @@
     {
       "id": "finiteDisorderClosures",
       "sourceRoots": [
+        "LeanCondensedMatter/QuantumTheory/Disorder",
+        "LeanCondensedMatter/QuantumTheory/GreenFunction",
         "LeanCondensedMatter/Math/OperatorAlgebra",
         "LeanCondensedMatter/Transport"
       ],
@@ -116,7 +118,7 @@
         {"id": "finiteTrace", "modulePrefixes": ["LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace"]},
         {"id": "stredaTraceKernel", "modulePrefixes": ["LeanCondensedMatter.Transport.Streda.TraceKernel"]},
         {"id": "resolvent", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent"]},
-        {"id": "finiteDisorderCore", "modulePrefixes": ["LeanCondensedMatter.Transport.Disorder.Finite", "LeanCondensedMatter.Transport.Disorder.Resolvent"]},
+        {"id": "finiteDisorderCore", "modulePrefixes": ["LeanCondensedMatter.QuantumTheory.Disorder.Finite", "LeanCondensedMatter.QuantumTheory.Disorder.Resolvent"]},
         {"id": "bornScba", "modulePrefixes": ["LeanCondensedMatter.Transport.Disorder.Born", "LeanCondensedMatter.Transport.Disorder.SCBA"]}
       ],
       "edges": [
