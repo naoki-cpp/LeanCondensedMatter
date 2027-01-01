@@ -3193,9 +3193,9 @@
         "LeanCondensedMatter.Models.MassiveDirac.Disorder.Vertex.BornDyson.DressedCurrent",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Models.MassiveDirac.Streda.BornLadder.TraceBridge",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.Keldysh.Disk",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
       ],
       "externalImportCount": 0
@@ -3348,8 +3348,8 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Operator",
         "LeanCondensedMatter.Models.MassiveDirac.Model.Spectral",
-        "LeanCondensedMatter.QuantumTheory.TwoBand",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
+        "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 1
     },
@@ -3395,7 +3395,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.Pauli",
         "LeanCondensedMatter.Models.MassiveDirac.Model.OperatorSpectral",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent"
       ],
       "externalImportCount": 0
     },
@@ -4021,8 +4021,8 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.RashbaExchange.Current",
         "LeanCondensedMatter.Models.RashbaExchange.Model.OperatorSpectral",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
         "LeanCondensedMatter.QuantumTheory.TwoBand",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral",
         "LeanCondensedMatter.Transport.Streda.FiniteProjectorBastin",
         "LeanCondensedMatter.Transport.Streda.InterbandPole"
       ],
@@ -4087,10 +4087,10 @@
         "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable",
         "LeanCondensedMatter.Transport.Core.ConductivityNormalization",
-        "LeanCondensedMatter.Transport.FiniteConductivityTable",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
+        "LeanCondensedMatter.Transport.FiniteConductivityTable"
       ],
       "externalImportCount": 0
     },
@@ -4170,9 +4170,9 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.Transport.Keldysh",
-        "LeanCondensedMatter.Transport.Keldysh.Disk",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
+        "LeanCondensedMatter.Transport.Keldysh.Disk"
       ],
       "externalImportCount": 6
     },
@@ -4231,6 +4231,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model.Dispersion",
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Keldysh",
@@ -4259,11 +4260,11 @@
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
         "LeanCondensedMatter.Models.RashbaExchange.TMatrix",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",
-        "LeanCondensedMatter.Transport.Keldysh",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
+        "LeanCondensedMatter.Transport.Keldysh"
       ],
       "externalImportCount": 2
     },
@@ -4307,8 +4308,8 @@
       "imports": [
         "LeanCondensedMatter.Models.RashbaExchange.Model.Spectral",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
-        "LeanCondensedMatter.QuantumTheory.TwoBand",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
+        "LeanCondensedMatter.QuantumTheory.TwoBand"
       ],
       "externalImportCount": 1
     },
@@ -4441,10 +4442,10 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Models.RashbaExchange.Model",
         "LeanCondensedMatter.Models.RashbaExchange.Operator",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
-        "LeanCondensedMatter.Transport.Disorder.TMatrix",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
+        "LeanCondensedMatter.Transport.Disorder.TMatrix"
       ],
       "externalImportCount": 6
     },
@@ -4541,7 +4542,7 @@
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Models.Weyl.Node",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
@@ -5345,6 +5346,43 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/GreenFunction/Resolvent.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
+        "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
+        "LeanCondensedMatter.Math.OperatorTheory.Exponential",
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
+      ],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/GreenFunction/SelfEnergy.lean",
+      "imports": [],
+      "externalImportCount": 1
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/GreenFunction/Spectral.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+        "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent"
+      ],
+      "externalImportCount": 0
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.GreenFunction",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/GreenFunction.lean",
+      "imports": [
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral"
+      ],
+      "externalImportCount": 0
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.AdiabaticSwitching",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/LinearResponse/Frequency/AdiabaticSwitching.lean",
       "imports": [
@@ -5808,6 +5846,7 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics",
         "LeanCondensedMatter.QuantumTheory.Entropy",
         "LeanCondensedMatter.QuantumTheory.Gibbs",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction",
         "LeanCondensedMatter.QuantumTheory.LinearResponse",
         "LeanCondensedMatter.QuantumTheory.Occupation",
         "LeanCondensedMatter.QuantumTheory.POVM",
@@ -7663,6 +7702,7 @@
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.FermiSurface",
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Transport/FermiSurface.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
@@ -7938,10 +7978,11 @@
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
+        "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
       "externalImportCount": 5
     },
@@ -7953,14 +7994,14 @@
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
+        "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
       "externalImportCount": 5
     },
@@ -8060,9 +8101,9 @@
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
-        "LeanCondensedMatter.Transport.Disorder.Finite",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
-        "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy",
+        "LeanCondensedMatter.Transport.Disorder.Finite"
       ],
       "externalImportCount": 5
     },
@@ -8072,12 +8113,12 @@
       "imports": [
         "LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy",
         "LeanCondensedMatter.Transport.Disorder.Born",
         "LeanCondensedMatter.Transport.Disorder.Finite",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
-        "LeanCondensedMatter.Transport.Resolvent.SelfEnergy"
+        "LeanCondensedMatter.Transport.Disorder.Resolvent"
       ],
       "externalImportCount": 2
     },
@@ -8105,8 +8146,8 @@
         "LeanCondensedMatter.Math.Algebra.FiniteGeometric",
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Resolvent",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
       "externalImportCount": 2
@@ -8174,12 +8215,12 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.PolarDisk",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure",
         "LeanCondensedMatter.Transport.Core.ConductivityScaling",
         "LeanCondensedMatter.Transport.Core.ConductivityTensor",
         "LeanCondensedMatter.Transport.Keldysh",
         "LeanCondensedMatter.Transport.Keldysh.Disk",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced"
       ],
@@ -8190,8 +8231,8 @@
       "sourceFile": "LeanCondensedMatter/Transport/Keldysh.lean",
       "imports": [
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.QuantumTheory.Occupation.ZeroTemperature",
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
         "LeanCondensedMatter.Transport.Streda.RetardedAdvanced",
         "LeanCondensedMatter.Transport.Streda.TraceKernel",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
@@ -8216,9 +8257,9 @@
       "name": "LeanCondensedMatter.Transport.LehmannResolvent.Finite",
       "sourceFile": "LeanCondensedMatter/Transport/LehmannResolvent/Finite.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
-        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.FrequencyDomain"
       ],
       "externalImportCount": 0
     },
@@ -8262,43 +8303,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Transport.Resolvent.Basic",
-      "sourceFile": "LeanCondensedMatter/Transport/Resolvent/Basic.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral",
-        "LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded",
-        "LeanCondensedMatter.Math.OperatorTheory.Exponential",
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent"
-      ],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Resolvent.SelfEnergy",
-      "sourceFile": "LeanCondensedMatter/Transport/Resolvent/SelfEnergy.lean",
-      "imports": [],
-      "externalImportCount": 1
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Resolvent.Spectral",
-      "sourceFile": "LeanCondensedMatter/Transport/Resolvent/Spectral.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
-        "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
-      ],
-      "externalImportCount": 0
-    },
-    {
-      "name": "LeanCondensedMatter.Transport.Resolvent",
-      "sourceFile": "LeanCondensedMatter/Transport/Resolvent.lean",
-      "imports": [
-        "LeanCondensedMatter.Transport.Resolvent.Basic",
-        "LeanCondensedMatter.Transport.Resolvent.SelfEnergy",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral"
-      ],
-      "externalImportCount": 0
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/ConductivityNormalization.lean",
       "imports": [
@@ -8313,7 +8317,7 @@
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
         "LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent",
         "LeanCondensedMatter.Math.RingTheory.Idempotents.WeightedSum",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
         "LeanCondensedMatter.Transport.Streda.InterbandPole",
         "LeanCondensedMatter.Transport.Streda.OperatorKernel",
         "LeanCondensedMatter.Transport.Streda.TraceKernel"
@@ -8334,7 +8338,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Streda/InterbandPole.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Pole",
-        "LeanCondensedMatter.Transport.Resolvent.Spectral",
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
         "LeanCondensedMatter.Transport.Streda.OperatorKernel"
       ],
       "externalImportCount": 5
@@ -8354,7 +8358,7 @@
       "name": "LeanCondensedMatter.Transport.Streda.OperatorKernel",
       "sourceFile": "LeanCondensedMatter/Transport/Streda/OperatorKernel.lean",
       "imports": [
-        "LeanCondensedMatter.Transport.Resolvent.Basic"
+        "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent"
       ],
       "externalImportCount": 1
     },
@@ -8482,7 +8486,6 @@
         "LeanCondensedMatter.Transport.LehmannResolvent",
         "LeanCondensedMatter.Transport.OnsagerCasimir",
         "LeanCondensedMatter.Transport.OrbitalCurrent",
-        "LeanCondensedMatter.Transport.Resolvent",
         "LeanCondensedMatter.Transport.Streda",
         "LeanCondensedMatter.Transport.Topology",
         "LeanCondensedMatter.Transport.Topology.Kubo",
