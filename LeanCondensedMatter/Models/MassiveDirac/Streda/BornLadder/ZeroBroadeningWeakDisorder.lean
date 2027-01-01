@@ -33,7 +33,6 @@ namespace FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 momentum integral by the disorder strength gives a finite weak-disorder limit. -/
 theorem tendsto_disorder_mul_momentum_integral
     (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -46,6 +45,7 @@ theorem tendsto_disorder_mul_momentum_integral
           (((momentumMeasurePrefactor hbar : ℝ) : ℂ))⁻¹ *
           (((probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ))) := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)
@@ -58,7 +58,7 @@ theorem tendsto_disorder_mul_momentum_integral
     side v m probeEnergy hbar pMax hcutoff
   have haction :=
     tendsto_finiteCutoffContinuumBornDysonLongitudinalLadderActionZeroBroadeningBoundary_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hmetal hcutoff
+      v m probeEnergy hbar pMax hmetal hcutoff
   have hTotal := (haction.const_mul (2 * q ^ 2 * measure⁻¹)).sub
     (((same .retarded).add (same .advanced)).const_mul ((((2 * Real.pi : ℝ) : ℂ)) * q ^ 2))
   simp only [add_zero, mul_zero, sub_zero] at hTotal
@@ -80,7 +80,6 @@ namespace FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder
 finite one-sided weak-disorder limit. -/
 theorem tendsto_orderedXY_momentumIntegral
     (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -91,9 +90,10 @@ theorem tendsto_orderedXY_momentumIntegral
         (((-16 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
           (probeEnergy ^ 2 + m ^ 2) /
           (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))) := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   have terms := tendsto_pi_nhds.mp
-    (tendsto_hallMomentumTerms e v m probeEnergy hbar pMax hvelocity hmetal hcutoff)
+    (tendsto_hallMomentumTerms e v m probeEnergy hbar pMax hmetal hcutoff)
   have total := (terms 0).add (terms 1)
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at total
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal

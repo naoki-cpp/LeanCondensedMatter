@@ -55,7 +55,7 @@ terms. Component `0` remains the `r_y Γ_x` contribution and component `1` remai
 `r_x Γ_y` contribution. -/
 theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
     (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hhbar : 0 < hbar)
+    (hhbar : 0 < hbar)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -66,11 +66,12 @@ theorem FiniteCutoffBornDyson.tendsto_hallConductivityTerms
         ((![(((-e ^ 2 * probeEnergy * m /
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ)), (((-e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 - m ^ 2) /
             (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
   have hraw :=
     FiniteCutoffBornDyson.tendsto_hallMomentumTerms
-      e v m probeEnergy hbar pMax hvelocity hmetal hcutoff
+      e v m probeEnergy hbar pMax hmetal hcutoff
   let normalization : ℂ := ((bastinStredaConductivityNormalization hbar (momentumMeasurePrefactor hbar) : ℝ) : ℂ)
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by positivity

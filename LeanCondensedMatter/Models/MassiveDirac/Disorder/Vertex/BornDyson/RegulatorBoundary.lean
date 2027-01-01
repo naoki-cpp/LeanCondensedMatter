@@ -61,13 +61,14 @@ theorem angularNumeratorBoundary_yx_eq_im (v m E W hbar P : ℝ) [NeZero hbar] :
 strength. This is a fixed-disorder boundary identity, not a weak-disorder limit. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
         1 0 v m probeEnergy disorderStrength hbar pMax =
       (disorderStrength : ℂ) *
         (((2 * Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           v ^ 2 : ℝ) : ℂ)) := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   let a : ℂ := ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ)
   let jR := finiteCutoffContinuumBornDenominatorIntegralBoundaryValue
     .retarded v m probeEnergy pMax
@@ -76,7 +77,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroade
   have hj : jR - jA = -Complex.I * (((Real.pi / v ^ 2 : ℝ) : ℂ)) := by
     simpa [jR, jA] using
       finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_retarded_sub_advanced
-        v m probeEnergy pMax hvelocity hmetal hcutoff
+        v m probeEnergy pMax hmetal hcutoff
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
   simp only [Matrix.planarRotationBlock_apply_one_zero, InternalSpace.pauliSandwichInPlaneCoefficients]
   unfold finiteCutoffContinuumBornEffectiveEnergyZeroBroadeningBoundary
@@ -105,7 +106,7 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroade
 theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_broadening_zero
     (i j : Fin 2)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
@@ -116,13 +117,13 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_b
         (finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary
           i j v m probeEnergy disorderStrength hbar pMax)) := by
   have hER := tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
-    .retarded v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    .retarded v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hEA := tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
-    .advanced v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    .advanced v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hMR := tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
-    .retarded v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    .retarded v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hMA := tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
-    .advanced v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    .advanced v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hX := (hER.mul hEA).sub (hMR.mul hMA)
   have hY := ((hEA.mul hMR).sub (hER.mul hMA)).const_mul Complex.I
   fin_cases i <;> fin_cases j
@@ -151,7 +152,7 @@ boundary. -/
 theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero
     (i j : Fin 2)
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hden : finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
       v m p probeEnergy disorderStrength hbar pMax ≠ 0) :
@@ -165,10 +166,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialI
           i j v m p probeEnergy disorderStrength hbar pMax)) := by
   have hdenLimit :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_broadening_zero
-      v m p probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      v m p probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hnum :=
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator_broadening_zero
-      i j v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      i j v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hevent := hdenLimit.eventually_ne hden
   have hclosed :=
     ((hdenLimit.inv₀ hden).const_mul (((2 * Real.pi : ℝ) : ℂ))).mul hnum

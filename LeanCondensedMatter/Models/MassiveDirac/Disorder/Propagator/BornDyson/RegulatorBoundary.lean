@@ -78,7 +78,7 @@ theorem star_finiteCutoffContinuumBornEffectiveMassZeroBroadeningBoundary
 theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
     (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
@@ -90,7 +90,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
           side v m probeEnergy disorderStrength hbar pMax)) := by
   have hsigma :=
     tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
-      .scalar side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      .scalar side v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hspectral :
       Tendsto
         (fun broadening : ℝ => spectralParameter side probeEnergy broadening)
@@ -112,7 +112,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
 theorem tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
     (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
@@ -124,7 +124,7 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
           side v m probeEnergy disorderStrength hbar pMax)) := by
   have hsigma :=
     tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
-      .z side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      .z side v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hmass :
       Tendsto (fun _ : ℝ => (m : ℂ))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (m : ℂ)) := tendsto_const_nhds
@@ -161,7 +161,7 @@ fixed-cutoff zero-broadening boundary at fixed disorder strength. -/
 theorem tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
     (side : SpectralSide)
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
@@ -173,10 +173,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
           side v m p probeEnergy disorderStrength hbar pMax)) := by
   have henergy :=
     tendsto_finiteCutoffContinuumBornEffectiveEnergy_broadening_zero
-      side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      side v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hmass :=
     tendsto_finiteCutoffContinuumBornEffectiveMass_broadening_zero
-      side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+      side v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   simpa [finiteCutoffContinuumBornDysonDenominator, massiveDiracDenominator,
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary, pow_two] using
     ((henergy.mul henergy).sub (hmass.mul hmass)).sub
@@ -198,7 +198,7 @@ def finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeni
 of the separately established retarded and advanced zero-broadening boundaries. -/
 theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_broadening_zero
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun broadening : ℝ =>
@@ -209,9 +209,9 @@ theorem tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct
         (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
           v m p probeEnergy disorderStrength hbar pMax)) := by
   have hret := tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
-    .retarded v m p probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    .retarded v m p probeEnergy disorderStrength hbar pMax hmetal hcutoff
   have hadv := tendsto_finiteCutoffContinuumBornDysonDenominator_broadening_zero
-    .advanced v m p probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    .advanced v m p probeEnergy disorderStrength hbar pMax hmetal hcutoff
   simpa only [finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct,
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary] using
     hret.mul hadv
@@ -251,7 +251,6 @@ zero-broadening Born-Dyson denominator away from zero at every radial momentum. 
 theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     (side : SpectralSide)
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hrenorm :
@@ -259,6 +258,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
         v m probeEnergy disorderStrength hbar pMax < 1) :
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary
       side v m p probeEnergy disorderStrength hbar pMax ≠ 0 := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   have hgap : 0 < probeEnergy ^ 2 - m ^ 2 :=
     sub_pos.mpr (sq_lt_sq.mpr (hmetal.trans_le (le_abs_self _)))
   have hmeasure : 0 < fullAngleMomentumMeasurePrefactor hbar :=
@@ -275,7 +275,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
     dsimp [lambda, J]
     unfold finiteCutoffContinuumBornBoundaryRealRenormalization at hrenorm
     unfold finiteCutoffContinuumBornDenominatorIntegralBoundaryValue at hrenorm ⊢
-    rw [dite_eq_left ⟨hvelocity, hmetal, hcutoff⟩] at hrenorm ⊢
+    rw [dite_eq_left ⟨hmetal, hcutoff⟩] at hrenorm ⊢
     exact hrenorm
   have hlambdaGap :
       lambda * (probeEnergy ^ 2 - m ^ 2) < probeEnergy ^ 2 - m ^ 2 := by
@@ -286,7 +286,7 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
   have hJim : J.im ≠ 0 := by
     dsimp [J]
     rw [finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im
-      side v m probeEnergy pMax hvelocity hmetal hcutoff]
+      side v m probeEnergy pMax hmetal hcutoff]
     have hsign : side.sign ≠ 0 := by cases side <;> simp [SpectralSide.sign]
     exact mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero (mul_ne_zero two_ne_zero
       (pow_ne_zero 2 hvelocity)))) (mul_ne_zero hsign Real.pi_ne_zero)
@@ -308,7 +308,6 @@ theorem finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
 product is nonzero at every radial momentum. -/
 theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
     (v m p probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hdisorder : 0 < disorderStrength) (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (hrenorm :
@@ -319,11 +318,9 @@ theorem finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroa
   unfold finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary
   exact mul_ne_zero
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
-      .retarded v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hdisorder hmetal hcutoff hrenorm)
+      .retarded v m p probeEnergy disorderStrength hbar pMax hdisorder hmetal hcutoff hrenorm)
     (finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
-      .advanced v m p probeEnergy disorderStrength hbar pMax
-      hvelocity hdisorder hmetal hcutoff hrenorm)
+      .advanced v m p probeEnergy disorderStrength hbar pMax hdisorder hmetal hcutoff hrenorm)
 
 end
 

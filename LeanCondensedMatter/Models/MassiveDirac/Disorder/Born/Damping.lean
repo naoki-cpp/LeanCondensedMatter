@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Models.MassiveDirac.TransportDomain
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.Boundary
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Born.RadialKernel
@@ -50,8 +51,9 @@ surviving Pauli channel. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
     (channel : DiagonalPauliComponent) (side : SpectralSide)
     (v m probeEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmetal : |m| < probeEnergy)
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
+    have _hv : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornSelfEnergyCoefficient
@@ -60,15 +62,16 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zer
       (nhds ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
         ((match channel with | .scalar => probeEnergy | .z => m) *
           (-(((2 : ℝ) * v ^ 2)⁻¹) * (side.sign * Real.pi))))) := by
+  intro hvelocity
   have h := Complex.continuous_im.continuousAt.tendsto.comp
     (tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_broadening_zero
-      channel side v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff)
+      channel side v m probeEnergy disorderStrength hbar pMax hmetal hcutoff)
   cases channel <;>
     simpa [Function.comp_def, bornSelfEnergyChannelWeight,
       bornSelfEnergyChannelWeightOfRegulator, SpectralSide.regulator,
       spectralParameterOfRegulator, Complex.mul_im,
       finiteCutoffContinuumBornDenominatorIntegralBoundaryValue_im
-        side v m probeEnergy pMax hvelocity hmetal hcutoff] using h
+        side v m probeEnergy pMax hmetal hcutoff] using h
 
 /-- Retarded continuum Born self-energy projected onto the upper-band Fermi-surface state through
 its gauge-independent rank-one projector. -/
@@ -156,8 +159,9 @@ self-energy has the metallic zero-broadening imaginary limit before simplifying 
 measure prefactor. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
     (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0) (hmF : |m| < fermiEnergy)
+    (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
+    have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmF hcutoff
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
@@ -167,9 +171,10 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
         (-((disorderStrength * fullAngleMomentumMeasurePrefactor hbar) *
           (((2 : ℝ) * v ^ 2)⁻¹ * Real.pi) *
             (fermiEnergy + m ^ 2 / fermiEnergy)))) := by
+  intro hvelocity
   have hcoeff (channel : DiagonalPauliComponent) :=
     tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_im_broadening_zero
-      channel .retarded v m fermiEnergy disorderStrength hbar pMax hvelocity hmF hcutoff
+      channel .retarded v m fermiEnergy disorderStrength hbar pMax hmF hcutoff
   have hsum := (hcoeff .scalar).add ((hcoeff .z).const_mul (m / fermiEnergy))
   convert hsum.congr' (f₂ := fun broadening =>
     (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
@@ -185,9 +190,10 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_bro
 /-- With the physical momentum measure simplified, the projected retarded self-energy approaches
 minus the positive Born damping energy. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dampingEnergy
-    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero v] [NeZero hbar]
+    (v m fermiEnergy disorderStrength hbar pMax : ℝ) [NeZero hbar]
     (hmF : |m| < fermiEnergy)
     (hcutoff : fermiEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
+    letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmF hcutoff⟩
     Tendsto
       (fun broadening : ℝ =>
         (finiteCutoffContinuumBornRetardedUpperBandFermiProjection
@@ -195,11 +201,12 @@ theorem tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_dam
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds (-continuumBornUpperBandDampingEnergy
         v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne')) := by
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmF hcutoff⟩
   simpa only [continuumBornUpperBandDampingEnergy_eq v m fermiEnergy disorderStrength hbar
       (ne_of_gt ((abs_nonneg m).trans_lt hmF)),
     continuumBornDampingScale_eq_selfEnergyPrefactor v disorderStrength hbar] using
     tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero
-      v m fermiEnergy disorderStrength hbar pMax (NeZero.ne v) hmF hcutoff
+      v m fermiEnergy disorderStrength hbar pMax hmF hcutoff
 
 end
 

@@ -53,7 +53,6 @@ private theorem currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
 coefficient divided by `W` has a finite one-sided weak-disorder limit. -/
 theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_y_div_disorder_zero
     (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
-    (hvelocity : v ≠ 0)
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
@@ -65,6 +64,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
       (nhds
         (((Real.pi * fullAngleMomentumMeasurePrefactor hbar * probeEnergy * m /
           (v ^ 2 * (probeEnergy ^ 2 + m ^ 2)) : ℝ) : ℂ))) := by
+  have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
   let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
   let x := fun disorderStrength : ℝ =>
@@ -100,7 +100,7 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     exact mul_ne_zero hgapC hsumC
   have hrung :=
     tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
-      v m probeEnergy hbar pMax hvelocity hmetal hcutoff
+      v m probeEnergy hbar pMax hmetal hcutoff
   have hrx : Tendsto rx l
       (nhds (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
         m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal) : ℂ)) := by
@@ -145,10 +145,10 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBou
     currentRungBoundary_yx_mul_xxNumerator_eq_xx_mul_yxNumerator
       v m probeEnergy disorderStrength hbar pMax (fun p _ =>
         finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
-          v m p probeEnergy disorderStrength hbar pMax hvelocity
+          v m p probeEnergy disorderStrength hbar pMax
           hdisorder hmetal hcutoff hrenorm)
   have hy := finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumeratorZeroBroadeningBoundary_yx_eq_disorder_mul
-    v m probeEnergy disorderStrength hbar pMax hvelocity hmetal hcutoff
+    v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
   rw [hy] at hcross
   have hcross' :
       ry disorderStrength * x disorderStrength =
