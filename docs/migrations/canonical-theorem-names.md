@@ -9,6 +9,6 @@ Use the current declarations directly. The linked-cluster roadmap states their a
 | Analytic Dyson partition-function summation | `SecondQuantization.Common.hasSum_dysonTraceCoeff_analyticDysonPartitionFunction` |
 | Formal-log connected even-leg amplitude sum | `SecondQuantization.Fermionic.factorial_mul_coeff_dysonFormalLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude` |
 | Analytic normalized-log connected even-leg amplitude sum | `SecondQuantization.Fermionic.iteratedDeriv_analyticNormalizedLogPartitionFunction_eq_sum_connectedWickDiagramAmplitude` |
-| Two-point connected/partition coefficient convolution | `SecondQuantization.Fermionic.twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_normalizedDysonPartitionCoeff` |
+| Physical source series and normalized vacuum factor | `SecondQuantization.Fermionic.sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries` |
 
 See the [linked-cluster roadmap](../roadmaps/linked-cluster-theorem.md).
