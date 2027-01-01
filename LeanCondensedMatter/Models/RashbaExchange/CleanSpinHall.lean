@@ -30,26 +30,38 @@ private theorem polarEnergy (m a r θ : ℝ) [NeZero m] (ha : 0 < a) (hr : 0 < r
 
 /-- DC contribution per dr dθ before multiplication by the continuum prefactor.
 The charge q is signed. The polar Jacobian cancels the inverse radius. -/
-def cleanSpinHallDensity (m a q h θ : ℝ) [NeZero m] [NeZero a] : ℝ :=
+def cleanSpinHallDensity (m a q h θ : ℝ) [_hm : NeZero m] [_ha : NeZero a] : ℝ :=
   -q * h ^ 2 / (4 * m * a) * Real.sin θ ^ 2
 
-private theorem pairedLimit (r h : ℝ) (g c : ℂ) (hg : g ≠ 0) :
-    Tendsto (fun t : ℝ => (-r * h : ℂ) / t * (Complex.I * c / (-g + Complex.I * t) +
+private theorem gap_ne (g : ℂ) (hg : g.re ≠ 0) (t : ℝ) :
+    g + Complex.I * t ≠ 0 := by
+  intro he
+  exact hg (by simpa using congrArg Complex.re he)
+
+private theorem pairedLimit (r h : ℝ) (g c : ℂ) (hg : g.re ≠ 0) :
+    Tendsto (fun t : ℝ =>
+      have _hm := gap_ne (-g) (by simpa using hg) t
+      have _hp := gap_ne g hg t
+      (-r * h : ℂ) / t * (Complex.I * c / (-g + Complex.I * t) +
       Complex.I * c / (g + Complex.I * t))) (𝓝[>] 0)
-      (𝓝 (2 * (r : ℂ) * h * c / ((-g + Complex.I * (↑(0 : ℝ) : ℂ)) *
+      (𝓝 (
+        have _hd := mul_ne_zero (gap_ne (-g) (by simpa using hg) 0) (gap_ne g hg 0)
+        2 * (r : ℂ) * h * c / ((-g + Complex.I * (↑(0 : ℝ) : ℂ)) *
         (g + Complex.I * (↑(0 : ℝ) : ℂ))))) := by
-  let F := fun t : ℝ => 2 * (r : ℂ) * h * c /
+  have hg0 : g ≠ 0 := fun he => hg (by simp [he])
+  let F := fun t : ℝ =>
+    have _hd := mul_ne_zero (gap_ne (-g) (by simpa using hg) t) (gap_ne g hg t)
+    2 * (r : ℂ) * h * c /
     ((-g + Complex.I * t) * (g + Complex.I * t))
   have hd : ContinuousAt (fun t : ℝ => (-g + Complex.I * t) * (g + Complex.I * t)) 0 := by
     fun_prop
   have hnum : ContinuousAt (fun _ : ℝ => 2 * (r : ℂ) * h * c) 0 := continuousAt_const
-  have hc : ContinuousAt F 0 := hnum.div hd (by simp [hg])
+  have hc : ContinuousAt F 0 := hnum.div hd (by simp [hg0])
   change Tendsto _ _ (𝓝 (F 0))
   have hlim : Tendsto F (𝓝[>] 0) (𝓝 (F 0)) := hc.tendsto.mono_left nhdsWithin_le_nhds
   apply hlim.congr'
-  have hn : ∀ᶠ t : ℝ in 𝓝 0, (-g + Complex.I * t) * (g + Complex.I * t) ≠ 0 :=
-    hd.tendsto.eventually (eventually_ne_nhds (by simp [hg]))
-  filter_upwards [self_mem_nhdsWithin, hn.filter_mono nhdsWithin_le_nhds] with t ht htne
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have htne := mul_ne_zero (gap_ne (-g) (by simpa using hg) t) (gap_ne g hg t)
   have ht' : 0 < t := ht
   have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht'.ne'
   have hm := left_ne_zero_of_mul htne
@@ -74,14 +86,15 @@ theorem tendsto_cleanSpinHallDensity (m a q h r θ : ℝ) [NeZero m] [NeZero a]
   let g : ℂ := 2 * ((a * r : ℝ) : ℂ)
   let c : ℂ := ((r * Real.sin θ / m * h * q * a *
     (a * (r * Real.sin θ) / (a * r)) / 2 : ℝ) : ℂ)
-  have hg : g ≠ 0 := by unfold g; exact mul_ne_zero (by norm_num) (by exact_mod_cast (mul_pos ha hr).ne')
-  let F := fun t : ℝ => 2 * (r : ℂ) * h * c /
-    ((-g + Complex.I * t) * (g + Complex.I * t))
-  have h0 : F 0 = (cleanSpinHallDensity m a q h θ : ℂ) := by
+  have hg : g.re ≠ 0 := by
+    simp [g, ha.ne', hr.ne']
+  have _hd := mul_ne_zero (gap_ne (-g) (by simpa using hg) 0) (gap_ne g hg 0)
+  have h0 : 2 * (r : ℂ) * h * c /
+      ((-g + Complex.I * (↑(0 : ℝ) : ℂ)) * (g + Complex.I * (↑(0 : ℝ) : ℂ))) = (cleanSpinHallDensity m a q h θ : ℂ) := by
     have hm : (m : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne m
     have har : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
     have hrr : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
-    simp only [F, g, c, cleanSpinHallDensity, Complex.ofReal_zero, mul_zero, add_zero]
+    simp only [g, c, cleanSpinHallDensity, Complex.ofReal_zero, mul_zero, add_zero]
     push_cast
     field_simp
     ring
@@ -102,12 +115,17 @@ theorem tendsto_cleanSpinHallDensity (m a q h r θ : ℝ) [NeZero m] [NeZero a]
 theorem cleanSpinHallConductivity (m a ε e h : ℝ) [NeZero m] [NeZero a] [NeZero h]
     (hm : 0 < m) (ha : 0 < a) (hε : 0 < ε) :
     let K := Real.sqrt (2 * m * ε + (m * a) ^ 2)
+    have _hi : IntervalIntegrable (fun θ => cleanSpinHallDensity m a (-e) h θ)
+        MeasureTheory.volume 0 (2 * Real.pi) :=
+      (show Continuous (fun θ => cleanSpinHallDensity m a (-e) h θ) by
+        unfold cleanSpinHallDensity
+        fun_prop).intervalIntegrable _ _
     0 < K - m * a ∧
     Transport.momentumMeasurePrefactor h *
       (∫ _r in (K - m * a)..(K + m * a),
         ∫ θ in (0 : ℝ)..(2 * Real.pi), cleanSpinHallDensity m a (-e) h θ) =
       e / (8 * Real.pi) := by
-  intro K
+  intro K _hi
   have hinner : 0 < K - m * a := by
     simpa only [K, bandSign_upper, one_mul] using (metallicFermiShell m a ε hm ha hε .upper).1
   refine ⟨hinner, ?_⟩
