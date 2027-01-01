@@ -197,7 +197,11 @@ coupling the static polarization is nonpositive. Equal energies contribute
 At nonzero Matsubara energy the same bubble gives the complex Lehmann response
 with the density vertices. Off the selected transitions, `dynamicLindhard_eq_sum`
 reduces it to ordinary fractions. The uniform response vanishes at nonzero
-energy. At poles the finite part does not represent a retarded boundary limit.
+energy. As `‖z‖ → ∞` in any complex direction, the leading weight cancels
+by permutation. The limit of `z² Π₀(q,z)` is the same band second difference
+as in the operator f-sum, now weighted by mode occupations. The finite
+Lehmann table uses Mathlib's finite sum limit and a direct single-pole
+remainder estimate. At poles the finite part does not represent a retarded boundary limit.
 
 The [RPA equation](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/RPA.lean)
 divides this extensive response by the positive volume once. The feedback equation works over ℂ
