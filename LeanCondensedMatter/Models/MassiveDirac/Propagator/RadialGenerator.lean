@@ -118,14 +118,20 @@ theorem radialGreenGenerator_tracelessHessian [NeZero hbar] (radius : ℝ) :
   intro p _
   ring
 
+/-- A continuous numerator preserves integrability of every finite angular moment. -/
+theorem radialGreen_moment_integrable [NeZero hbar] (r : ℝ) (n : ℕ)
+    (g : ℝ → ℂ) (hg : Continuous g) (hc : Continuous f) :
+    IntervalIntegrable (fun p : ℝ => (p : ℂ) *
+      (polarFourierAngularKernel n (p * r / hbar) * (f p * g p))) volume 0 P :=
+  (Complex.continuous_ofReal.mul (((continuous_polarFourierAngularKernel n).comp
+    (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop)).mul
+      (hc.mul hg))).intervalIntegrable (μ := volume) 0 P
+
 /-- A momentum-independent numerator (complex energy or mass) multiplies
 the zeroth angular moment of any continuous radial profile. -/
 theorem radialGreenGenerator_diagonal [NeZero hbar] (r : ℝ) (c : ℂ) :
-    have _hi := ((Complex.continuous_ofReal.mul
-      (((continuous_polarFourierAngularKernel 0).comp
-        (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop)).mul
-          (hf.mul continuous_const : Continuous (fun p => f p * c)))).intervalIntegrable
-            (μ := volume) 0 P)
+    have _hi := radialGreen_moment_integrable f hbar P r 0
+      (fun _ => c) continuous_const hf
     (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P,
       (p : ℂ) * (polarFourierAngularKernel 0 (p * r / hbar) * (f p * c))) =
       c * radialGreenGenerator f hbar P hf r := by
@@ -141,11 +147,8 @@ theorem radialGreenGenerator_diagonal [NeZero hbar] (r : ℝ) (c : ℂ) :
 /-- The in-plane Dirac numerator becomes the radial derivative for the
 positive Fourier phase, independently of the choice of radial profile. -/
 theorem radialGreenGenerator_inPlane [NeZero hbar] (r v : ℝ) :
-    have _hi := (Complex.continuous_ofReal.mul
-      (((continuous_polarFourierAngularKernel 1).comp
-        (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop)).mul
-          (hf.mul (show Continuous (fun p : ℝ => ((v * p : ℝ) : ℂ)) by fun_prop)))).intervalIntegrable
-            (μ := volume) 0 P
+    have _hi := radialGreen_moment_integrable f hbar P r 1
+      (fun p => ((v * p : ℝ) : ℂ)) (by fun_prop) hf
     (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P,
       (p : ℂ) * (polarFourierAngularKernel 1 (p * r / hbar) * (f p * ((v * p : ℝ) : ℂ)))) =
       -Complex.I * ((hbar * v : ℝ) : ℂ) * deriv (radialGreenGenerator f hbar P hf) r := by

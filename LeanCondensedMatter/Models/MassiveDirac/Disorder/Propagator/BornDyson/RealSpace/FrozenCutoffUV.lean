@@ -177,11 +177,15 @@ theorem finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_a
   refine ⟨value, ?_, ?_⟩
   · apply (hlimit.const_mul (spectralParameter side probeEnergy broadening)).congr'
     filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with pMax hpMax
+    have _hd := differentiableAt_bornDysonRadialGenerator
+      side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax
     rw [(bornDysonRadialGreenCoefficients_eq_generator
       side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax).1]
     simp [finiteCutoffContinuumBornEffectiveEnergy]
   · apply (hlimit.const_mul (m : ℂ)).congr'
     filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with pMax hpMax
+    have _hd := differentiableAt_bornDysonRadialGenerator
+      side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax
     rw [(bornDysonRadialGreenCoefficients_eq_generator
       side v m probeEnergy broadening 0 hbar pMax radius hbroadening le_rfl hpMax).2.1]
     simp [finiteCutoffContinuumBornEffectiveMass]

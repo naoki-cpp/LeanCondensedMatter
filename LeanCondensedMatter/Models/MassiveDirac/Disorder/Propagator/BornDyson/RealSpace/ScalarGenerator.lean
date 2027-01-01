@@ -216,6 +216,13 @@ theorem bornDysonRadialGreenCoefficients_eq_generator
     side v m p 0 E η W hbar P hη hW hP
   have hc := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     side v m E η W hbar P hη hW hP
+  have _hs := radialGreen_moment_integrable _ hbar P r 0
+    (fun _ => finiteCutoffContinuumBornEffectiveEnergy side v m E η W hbar P) continuous_const hc
+  have _hz := radialGreen_moment_integrable _ hbar P r 0
+    (fun _ => finiteCutoffContinuumBornEffectiveMass side v m E η W hbar P) continuous_const hc
+  have _hx := radialGreen_moment_integrable _ hbar P r 1
+    (fun p => ((v * p : ℝ) : ℂ)) (by fun_prop) hc
+  have _hd := differentiableAt_bornDysonRadialGenerator side v m E η W hbar P r hη hW hP
   have hrec (p : ℝ) := diracGreenReciprocal_of_ne_zero (hn p)
   have hp (a : InternalSpace.PauliAxis) :=
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
