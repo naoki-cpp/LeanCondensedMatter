@@ -562,11 +562,9 @@ local instance : MeasurableMul₂ InternalSpace.PauliMatrix :=
 private theorem measurable_bornDysonCleanFourierGreen
     (s : SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0) (hh : ℏ ≠ 0)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
     Measurable (bornDysonCleanFourierGreen (_hbar_ne := ⟨hh⟩) s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩) := by
-  intro hv
-  letI : NeZero v := ⟨hv⟩
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   letI : NeZero ℏ := ⟨hh⟩
   have hrad : Continuous (finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩) := by

@@ -223,7 +223,6 @@ private theorem tendsto_retarded_radial_moment
     (v m E hbar : ℝ) (P : ℝ≥0) [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2)
     (F : ℝ → ℂ) (hF : Continuous F) (hdF : DifferentiableAt ℝ F (E ^ 2 - m ^ 2)) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     have _hreg := eventually_retarded_denominator_ne_zero v m E hbar P P.property
     have _hfc : Continuous (fun p : ℝ => F (v ^ 2 * p ^ 2)) := hF.comp (by fun_prop)
@@ -234,7 +233,7 @@ private theorem tendsto_retarded_radial_moment
         F (v ^ 2 * p ^ 2)) (l.curry l)
       (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
         ⟨radialShell_metallic hmetal, hcut⟩ F ⟨hF, hdF⟩)) := by
-  intro hv
+  have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   intro l hreg hfc hint
   let a := E ^ 2 - m ^ 2
@@ -394,12 +393,11 @@ nor an exchange of the radial derivative with a limit is assumed. -/
 theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
     (side : SpectralSide) (v m E hbar : ℝ) (P : ℝ≥0) (r : ℝ) (hh : hbar ≠ 0)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩)
       side v m E q.2 q.1 hbar P r) (l.curry l)
       (nhds (finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) side v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩ r)) := by
-  intro hv
+  have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l
@@ -452,15 +450,13 @@ two-dimensional Fourier Green function. The spin rotation is independent of both
 theorem tendsto_finiteCutoffBornDysonRealSpaceGreenMatrix_polarPoint2D_ordered
     (side : SpectralSide) (v m E hbar : ℝ) (P : ℝ≥0) (r θ : ℝ) [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRealSpaceGreenMatrix
       side v m E q.2 q.1 hbar P (polarPoint2D r θ)) (l.curry l)
       (nhds (InternalSpace.inPlaneSpinRotation θ *
         finiteCutoffBornDysonRadialGreenCleanBoundary side v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩ r *
         InternalSpace.inPlaneSpinRotation (-θ))) := by
-  intro hv
-  letI : NeZero v := ⟨hv⟩
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l
   have h := tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
     side v m E hbar P r (NeZero.ne hbar) hmetal hcut
@@ -806,13 +802,11 @@ continuous on this interval. Neither assertion is an all-space estimate. -/
 theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     (v m E hbar : ℝ) (P : ℝ≥0) (R : ℝ) (hh : hbar ≠ 0)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     (∃ C : ℝ, ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, r ∈ Set.Icc (-R) R →
       ‖finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix (_hbar_ne := ⟨hh⟩) s v m E q.2 q.1 hbar P r‖ ≤ C) ∧
     ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh⟩) s v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩) (Set.Icc (-R) R) := by
-  intro hv
-  letI : NeZero v := ⟨hv⟩
+  letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   letI : NeZero hbar := ⟨hh⟩
   intro l
   have _hd := eventually_differentiable_radial_generator v m E hbar P P.property
