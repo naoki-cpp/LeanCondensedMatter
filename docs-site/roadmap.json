@@ -42,6 +42,10 @@
       ],
       "milestones": [
         {
+          "status": "proved",
+          "scope": "Cartesian p-shell rotation generators and five coordinates for symmetric trace-free d-shell tensors"
+        },
+        {
           "status": "idea",
           "scope": "Construct the harmonic d orbitals, split them under octahedral symmetry and compute the angular momentum compressed to the cubic triplet"
         }
@@ -465,8 +469,8 @@
           "scope": "Ordinary cumulants of normalized subset moments for separated even groups select signed partitions connected after grouping; kernel-weighted two-bilinear comparison"
         },
         {
-          "status": "idea",
-          "scope": "Identify stably ordered time-local composite-operator amplitudes at each interaction order and match the selection to connectedness of the vacuum-free grouped vertex graph"
+          "status": "proved",
+          "scope": "At each finite order, ordered even source words give the physical subset moments after multiplication by the normalized partition series. For nonempty separated groups and β ≥ 0, the grouped cumulant selects preconnected vacuum-free graphs, including equal-time insertions"
         }
       ],
       "details": {
@@ -748,8 +752,12 @@
           "scope": "Finite grid: conventional current with supplied variation; stationary-spin cancellation for nonzero pure linear Rashba coupling and spin-independent disorder. Finite lattice: spin-displacement current, contact and positive-rate Lehmann conductivity"
         },
         {
+          "status": "proved",
+          "scope": "Clean helicity-grid response at nondegenerate momenta and finite spin–charge force reciprocity with induced contacts at reversed exchange"
+        },
+        {
           "status": "idea",
-          "scope": "Certify nonzero rectangle and momentum-grid responses separately; derive local torque balance and inverse reciprocity; distinguish skew, side jump and edge accumulation"
+          "scope": "Certify open-rectangle nonvanishing in Lean, match the electric source to the force formulation and derive local torque balance. Separate skew, side jump and edge accumulation"
         }
       ],
       "details": {
@@ -1409,11 +1417,15 @@
       "milestones": [
         {
           "status": "proved",
-          "scope": "Clean two-mode Fock Hall limit at a fixed nondegenerate momentum; radial reduction of regulated crossed diagrams"
+          "scope": "Clean two-mode Hall response and its finite-grid Fock sum, with the switching limit at fixed grid"
+        },
+        {
+          "status": "proved",
+          "scope": "Massive Dirac Gaussian white noise with both X and Ψ contributions and the full mixed-order ladder. Limits remove external width, disorder, momentum cutoff and displacement radius in order"
         },
         {
           "status": "idea",
-          "scope": "Reduce finite disordered Fock response to one-particle transitions and independently control the weak-disorder Hall limit including crossed diagrams"
+          "scope": "Reduce the disordered finite-grid Fock response for each configuration before averaging and justify its comparison with the static Středa integral"
         }
       ],
       "details": {
@@ -1438,8 +1450,12 @@
           "scope": "Pure-cone conditional zero-broadening then non-crossing weak-disorder Hall limit; distinct fixed-longitudinal-momentum quadratic bands, interband curvature and resonance edge"
         },
         {
+          "status": "proved",
+          "scope": "Single-circle Hall ratio under boundary-loop and residue hypotheses. For localized hopping, the activation law gives the log slope 2 − c under sublinear log prefactors"
+        },
+        {
           "status": "idea",
-          "scope": "Match Keldysh and Středa response for fixed longitudinal momentum; separate extended-state skew and intrinsic regimes from a localized hopping model"
+          "scope": "Match Keldysh and Středa response at fixed longitudinal momentum, control the skew and intrinsic regimes across densities and derive hopping prefactors from rates and triad statistics"
         }
       ],
       "details": {
