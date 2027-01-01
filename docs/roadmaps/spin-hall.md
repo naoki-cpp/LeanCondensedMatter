@@ -220,10 +220,14 @@ side-jump conductivity of Engel–Halperin–Rashba.
 ## Open targets
 
 1. **Finite response.** The [2D clean evaluation](../../LeanCondensedMatter/Models/RashbaExchange/HelicityGrid.lean)
-   now covers nondegenerate momenta at zero exchange. Complete the separate
-   open-rectangle nonvanishing certificate in Lean, and fix source, contacts
-   and volume normalization before comparing with the
-   [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603).
+   covers nondegenerate momenta at zero exchange. The [clean two-sheet
+   integral](../../LeanCondensedMatter/Models/RashbaExchange/CleanSpinHall.lean)
+   gives the [intrinsic benchmark](https://doi.org/10.1103/PhysRevLett.92.126603)
+   e/(8π) for q = −e with the zero-temperature Fermi annulus specified.
+   The paired poles give a radial factor bounded by one, so taking the dc
+   limit before or after momentum integration agrees. This does not treat
+   disorder or the grid-to-continuum limit. Complete the separate
+   open-rectangle nonvanishing certificate in Lean.
 2. **Proper and inverse currents.** The
    [finite displacement-force theorem](../../LeanCondensedMatter/Models/RashbaExchange/ForceReciprocity.lean)
    treats direct and inverse forces at reversed exchange with induced
