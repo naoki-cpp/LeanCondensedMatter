@@ -13,9 +13,9 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 set_option linter.style.header false
 
 /-!
-# Finite-width response of a single Weyl node
+# Weyl nodes, Dirac slices and Hall response
 
-The regulator is a node-centred cube in wave-vector space with a constant
+For the single-node response the regulator is a node-centred cube in wave-vector space with a constant
 positive Green-function half-width. Neither choice follows from a lattice.
 Only the conventional Smrčka–Středa I primitive at the chemical potential
 is integrated, not the II term or a universal Hall conductivity.
@@ -121,6 +121,30 @@ theorem quadratic_mass_node_pair {a b ax ay : ℝ} (hab : a < b)
     (sub_ne_zero.mpr hab.ne.symm)
   refine ⟨by simp [M, sub_eq_zero], l, r, pl, pr, sl, sr, ?_⟩
   rw [cl, cr, ← neg_sub b a, mul_neg, Left.sign_neg]
+
+/-- Conditional two-node Hall response, following the slice integral of
+[Burkov and Balents](https://arxiv.org/abs/1105.5138). Extend the slice conductance
+by zero outside the Brillouin interval. In right-handed axes with σxy = jx/Ey,
+take G = e²/h for occupied-slice Chern number +1 in the convention σxy = C e²/h.
+The plateau and zero background are global inputs. Neither gapless slice
+requires a prescribed value. -/
+theorem hall_of_slice_plateau {a b G : ℝ} (hab : a < b) (σ : ℝ → ℝ)
+    (hs : ∀ z, z ≠ a → z ≠ b → σ z = if a < z ∧ z < b then G else 0) :
+    have he : σ =ᵐ[volume] (Set.Ioo a b).indicator (fun _ => G) := by
+      have hz (c : ℝ) : ∀ᵐ z ∂(volume : Measure ℝ), z ≠ c := by simp [ae_iff]
+      filter_upwards [hz a, hz b] with z za zb
+      rw [hs z za zb]
+      simp only [Set.indicator, Set.mem_Ioo]
+    have _hint : Integrable σ := by
+      have hc : IntegrableOn (fun _ : ℝ => G) (Set.Icc a b) :=
+        continuousOn_const.integrableOn_compact isCompact_Icc
+      have hi : IntegrableOn (fun _ : ℝ => G) (Set.Ioo a b) :=
+        hc.mono_set Set.Ioo_subset_Icc_self
+      exact (hi.integrable_indicator measurableSet_Ioo).congr he.symm
+    (∫ z, σ z) / (2 * Real.pi) = G * (b - a) / (2 * Real.pi) := by
+  intro he _hint
+  rw [integral_congr_ae he, integral_indicator measurableSet_Ioo, setIntegral_const,
+    Real.volume_real_Ioo_of_le hab.le, smul_eq_mul, mul_comm (b - a)]
 
 /-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where

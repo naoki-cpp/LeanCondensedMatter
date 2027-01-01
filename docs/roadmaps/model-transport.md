@@ -120,6 +120,16 @@ or a single energy pole requires a different benchmark.
   At fixed chemical potential and positive broadening the conventional Smrčka–Středa I
   kernel is continuous at the crossing and integrable on a finite cube with measure
   \(d^3 k/(2\pi)^3\). Treat II separately. This is not a periodic lattice model.
+- **Weyl slices.** At fixed \(k_z\), the signed transverse rescaling pulls back
+  the massive Dirac curvature with Jacobian \(s_x s_y\). A simple mass zero
+  gives a local cone. The mass \((k_z-a)(k_z-b)\), \(a<b\), gives two opposite
+  chiralities. Following [Burkov and Balents](https://arxiv.org/abs/1105.5138),
+  `hall_of_slice_plateau` integrates a supplied plateau to \(G(b-a)/(2\pi)\).
+  In right-handed axes take \(\sigma_{xy}=j_x/E_y\) and \(G=e^2/h\) for
+  \(C=+1\) between the nodes and zero background outside. This assumes occupied
+  gapped slices at the chosen chemical potential away from the nodes. The two
+  gapless slices are null sets. Fixing the occupied-band Chern numbers requires
+  lattice or ultraviolet input beyond the local cones and their finite-width kernel.
 - **Rashba–exchange.** At fixed nondegenerate momentum and positive broadening,
   [interval-integrable occupation](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean)
   suffices to combine the two ordered energy integrals; diagonal band pairs cancel
