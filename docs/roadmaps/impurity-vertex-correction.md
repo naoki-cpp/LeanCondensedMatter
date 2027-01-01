@@ -1,6 +1,6 @@
 # Conserving impurity vertex corrections
 
-The [finite ensemble](transport.md#proved-disorder-chain) supplies the [raw second moment](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
+The [finite ensemble](transport.md#proved-disorder-chain) supplies the [raw second moment](../../LeanCondensedMatter/QuantumTheory/Disorder/Finite.lean)
 `C₂(X) = E[Vω X Vω]`, a covariance for centered disorder, in any Hilbert dimension.
 
 ## SCBA boundary
@@ -49,7 +49,7 @@ Use the same finite-ensemble moment
 `C₂(X) = E[Vω X Vω]` in both the self-consistent Born equation and the
 ladder `L(X) = C₂(Gᴿ X Gᴬ)`.
 
-[`ChargeSymmetry`](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
+[`ChargeSymmetry`](../../LeanCondensedMatter/QuantumTheory/Disorder/Finite.lean)
 takes `H₀`, `C₂` and `Q` directly and requires `H₀ Q = Q H₀`, `C₂(X) Q = C₂(X Q)` and `Q C₂(X) = C₂(Q X)`. Pointwise
 commutation of every `Vω` with `Q` suffices for the last two conditions, by
 specializing one two-sided second-moment identity with the identity on either side.

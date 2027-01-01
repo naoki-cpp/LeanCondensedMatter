@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
-import LeanCondensedMatter.Transport.Disorder.Finite
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy
 
@@ -36,7 +36,6 @@ continuum limit is used here.
 -/
 
 namespace QuantumTheory
-namespace Transport
 
 open scoped BigOperators
 
@@ -400,5 +399,4 @@ theorem norm_connectedTwoGreenInsertion_le_uniformPotential_sq
 end FiniteDisorderEnsemble
 
 end
-end Transport
 end QuantumTheory

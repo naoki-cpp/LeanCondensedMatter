@@ -18,7 +18,7 @@ not an energy-integrated or zero-width DC spin Hall conductivity.
 namespace QuantumTheory.Models.RashbaExchange
 
 open QuantumTheory.SpinfulModes QuantumTheory.SpinHalf QuantumTheory.ConservationLaw
-open QuantumTheory.Transport QuantumTheory.Transport.FiniteDisorderEnsemble
+open QuantumTheory.Transport QuantumTheory.FiniteDisorderEnsemble
 open SecondQuantization InternalSpace
 
 noncomputable section

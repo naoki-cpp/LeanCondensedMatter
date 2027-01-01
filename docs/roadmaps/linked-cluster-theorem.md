@@ -189,7 +189,7 @@ No identity at a common nonzero rate, coefficientwise analytic continuation, or
 nonzero thermodynamic DC value follows.
 
 **Static impurity diagram comparison ([#3380](https://github.com/naoki-cpp/LeanCondensedMatter/issues/3380)).**
-The [finite second-moment action](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
+The [finite second-moment action](../../LeanCondensedMatter/QuantumTheory/Disorder/Finite.lean)
 `secondMoment_rankOne_of_eigenvectors` realizes the scalar pair moment on rank-one
 site blocks. In the [finite-site fourth-order response](../../LeanCondensedMatter/Transport/Disorder/FiniteSiteTrace.lean),
 the sampled fourth Wick rule is an independent hypothesis, not a consequence of

@@ -23,7 +23,6 @@ volume, or infinite-volume limit is introduced here.
 -/
 
 namespace QuantumTheory
-namespace Transport
 
 open scoped BigOperators
 open LinearResponse
@@ -334,5 +333,4 @@ theorem ChargeSymmetry.one {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 
 end
 
-end Transport
 end QuantumTheory

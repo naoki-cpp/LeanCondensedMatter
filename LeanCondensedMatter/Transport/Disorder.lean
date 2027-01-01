@@ -1,8 +1,8 @@
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
-import LeanCondensedMatter.Transport.Disorder.Finite
-import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
+import LeanCondensedMatter.QuantumTheory.Disorder.Resolvent
 import LeanCondensedMatter.Transport.Disorder.TwoGreenTrace
 import LeanCondensedMatter.Transport.Disorder.Streda
 import LeanCondensedMatter.Transport.Disorder.QuantumKinetics

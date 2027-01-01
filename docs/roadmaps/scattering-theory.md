@@ -119,7 +119,7 @@ transport inserts `1 − cos θ` under the average ([Ado et al., Eqs. (18)–(20
 
 **Finite spectral measure.** Fix a finite orthonormal energy basis, `ℏ, η > 0`,
 `Wₘₙ = regularizedBornTransitionRate m n` and `A|m⟩ = fₘ|m⟩`. Evaluate the
-clean resolvents `G₀ᴿ,ᴬ` at `Eₙ ± iℏη`. The [same raw second moment](../../LeanCondensedMatter/Transport/Disorder/Finite.lean)
+clean resolvents `G₀ᴿ,ᴬ` at `Eₙ ± iℏη`. The [same raw second moment](../../LeanCondensedMatter/QuantumTheory/Disorder/Finite.lean)
 `C₂(X) = E[V X V]` enters both [identities](../../LeanCondensedMatter/Transport/Disorder/BornCollision/Eigenbasis.lean):
 
 ```text

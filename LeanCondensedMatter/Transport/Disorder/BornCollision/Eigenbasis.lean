@@ -1,10 +1,10 @@
 import LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Ladder
-import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.QuantumTheory.Disorder.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral
-import LeanCondensedMatter.Transport.Disorder.Finite
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.Transport.Analysis.BornTransitionRate
 import LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate
 import LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel
@@ -25,7 +25,9 @@ The switched collision integral determines transition rates and their
 self-energy and ladder sum rules at fixed positive switching rate.
 -/
 
-namespace QuantumTheory.Transport.FiniteDisorderEnsemble
+namespace QuantumTheory.FiniteDisorderEnsemble
+
+open QuantumTheory.Transport
 
 open QuantumTheory.LinearResponse MeasureTheory
 open scoped BigOperators
@@ -368,4 +370,4 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
 
 end
 
-end QuantumTheory.Transport.FiniteDisorderEnsemble
+end QuantumTheory.FiniteDisorderEnsemble

@@ -35,7 +35,7 @@ At a fixed parameter [`IsSelfEnergy`](../../LeanCondensedMatter/QuantumTheory/Gr
 requires both `G = G₀ + G₀ Σ G` and `G = G₀ + G Σ G₀`.
 With two-sided inverses this is equivalent to `Σ = G₀⁻¹ − G⁻¹`.
 
-Adjunction exchanges the two equations. [Finite averages](../../LeanCondensedMatter/Transport/Disorder/Resolvent.lean)
+Adjunction exchanges the two equations. [Finite averages](../../LeanCondensedMatter/QuantumTheory/Disorder/Resolvent.lean)
 already respect regulator reversal, and [self-consistent Born theory](../../LeanCondensedMatter/Transport/Disorder/SCBA.lean)
 constructs the advanced side by adjunction. The target is a family on an
 explicit complex domain: prove analytic dependence of `G(z)` and `Σ(z)`

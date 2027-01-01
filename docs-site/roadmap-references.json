@@ -327,8 +327,8 @@
     "averagedGreenOfRegulator_isUnit",
     "exactSelfEnergyOfRegulator_dissipative",
     "bornSelfEnergyOfRegulator_of_scalar",
-    "Transport.Disorder.Finite",
-    "Transport.Disorder.Resolvent",
+    "QuantumTheory.Disorder.Finite",
+    "QuantumTheory.Disorder.Resolvent",
     "Transport.Disorder.Born",
     "Transport.Disorder.TwoGreenTrace"
   ],
@@ -601,7 +601,7 @@
     "SecondQuantization.Fermionic.Transport.DiagrammaticResponse",
     "SecondQuantization.Fermionic.Transport.QuadraticResponse",
     "Transport.Streda.TraceRepresentation",
-    "Transport.Disorder.Finite",
+    "QuantumTheory.Disorder.Finite",
     "Transport.Disorder.FiniteSiteTrace",
     "Transport.Disorder.FiniteSiteFourier",
     "Models.MassiveDirac.Streda.FiniteSiteHallComparison",
@@ -630,7 +630,7 @@
     "ChargeSymmetry",
     "resummedLadderVertex_charge_ward_consistency",
     "tendsto_norm_charge_insertion_atTop_of_green_jump",
-    "Transport.Disorder.Finite",
+    "QuantumTheory.Disorder.Finite",
     "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
     "Transport.Disorder.Born",
@@ -640,7 +640,7 @@
     "ChargeSymmetry",
     "resummedLadderVertex_charge_ward_consistency",
     "tendsto_norm_charge_insertion_atTop_of_green_jump",
-    "Transport.Disorder.Finite",
+    "QuantumTheory.Disorder.Finite",
     "Transport.Disorder.SCBA"
   ],
   "docs/roadmaps/scattering-theory.md": [
@@ -665,7 +665,7 @@
     "Models.MassiveDirac.Disorder.Born.Damping",
     "Models.MassiveDirac.Disorder.SingleParticleRate",
     "Models.MassiveDirac.Disorder.TransportRate",
-    "Transport.Disorder.Finite",
+    "QuantumTheory.Disorder.Finite",
     "Transport.Disorder.Born",
     "Transport.Disorder.Ladder"
   ],

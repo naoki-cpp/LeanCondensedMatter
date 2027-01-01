@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
-import LeanCondensedMatter.Transport.Disorder.Finite
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Algebra.Lie.OfAssociative
@@ -19,7 +19,7 @@ The infinite-time limit keeps a positive switching rate. The final identity
 evaluates the scattering term on a prescribed free backward trajectory.
 -/
 
-namespace QuantumTheory.Transport.FiniteDisorderEnsemble
+namespace QuantumTheory.FiniteDisorderEnsemble
 
 open QuantumTheory.LinearResponse MeasureTheory
 open ContinuousLinearMap (commutator finiteDimensionalOperatorTrace finiteDimensionalOperatorTrace_mul_comm)
@@ -351,4 +351,4 @@ theorem bornScatteringTerm_free_backward_eq_neg_collisionIntegral
 
 end
 
-end QuantumTheory.Transport.FiniteDisorderEnsemble
+end QuantumTheory.FiniteDisorderEnsemble

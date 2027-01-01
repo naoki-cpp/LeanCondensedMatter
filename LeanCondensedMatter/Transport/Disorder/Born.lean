@@ -3,8 +3,8 @@ import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
-import LeanCondensedMatter.Transport.Disorder.Finite
-import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
+import LeanCondensedMatter.QuantumTheory.Disorder.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Tactic.Ring
@@ -40,7 +40,7 @@ No SCBA closure, diffusion pole or DC limit is asserted.
 -/
 
 namespace QuantumTheory
-namespace Transport
+open Transport
 
 open scoped BigOperators
 
@@ -50,6 +50,7 @@ variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable [Fintype Ω]
 
+namespace Transport
 section
 
 variable (H₀ : Observable H) (C₂ : (H →L[ℂ] H) →L[ℂ] (H →L[ℂ] H))
@@ -86,6 +87,7 @@ theorem star_bornSelfEnergyOfRegulator
     star_resolvent_spectralParameterOfRegulator _ H₀.2]
 
 end
+end Transport
 
 namespace FiniteDisorderEnsemble
 
@@ -436,5 +438,4 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
 end FiniteDisorderEnsemble
 
 end
-end Transport
 end QuantumTheory

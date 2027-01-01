@@ -1,9 +1,9 @@
 import LeanCondensedMatter.Math.OperatorTheory.AffineFixedPoint
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Transport.Disorder.Born
-import LeanCondensedMatter.Transport.Disorder.Finite
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.Transport.Disorder.Ladder
-import LeanCondensedMatter.Transport.Disorder.Resolvent
+import LeanCondensedMatter.QuantumTheory.Disorder.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.SelfEnergy
 import Mathlib.Topology.MetricSpace.Contracting
@@ -35,13 +35,15 @@ No finite-momentum diffusion pole or exact disorder-averaged conductivity is ass
 -/
 
 namespace QuantumTheory
-namespace Transport
+open Transport
 
 noncomputable section
 
 variable {H Ω : Type*}
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable [Fintype Ω]
+
+namespace Transport
 
 /-- Side-indexed SCBA shift `zˢ I - H₀ - Σˢ`. -/
 noncomputable def scbaShift
@@ -125,6 +127,8 @@ private theorem star_scbaShift_retarded
       scbaShift H₀ .advanced energy broadening (star selfEnergy) := by
   simp only [scbaShift, Algebra.algebraMap_eq_smul_one, star_sub, star_smul, star_one,
     H₀.2.star_eq, star_spectralParameter, SpectralSide.opposite]
+
+end Transport
 
 namespace FiniteDisorderEnsemble
 
@@ -334,6 +338,8 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
 
 end FiniteDisorderEnsemble
 
+namespace Transport
+
 /-- A disorder vertex which is equivariant for the second moment need not commute
 with the clean Hamiltonian. In that case the bare retarded–advanced Ward insertion
 retains the torque `H₀ Q - Q H₀` as well as the spectral separation. The same
@@ -369,6 +375,8 @@ theorem resummedLadderVertex_ward_with_commutator
     abel
   rw [(ContinuousLinearMap.eq_inverse_one_sub_apply_iff ladder hinvertible _ _).mpr hfixed] at hinsertion
   exact hinsertion
+
+end Transport
 
 namespace FiniteDisorderEnsemble.FiniteSCBASolution
 
@@ -428,5 +436,4 @@ theorem tendsto_norm_charge_insertion_atTop_of_green_jump
 end FiniteDisorderEnsemble.FiniteSCBASolution
 
 end
-end Transport
 end QuantumTheory
