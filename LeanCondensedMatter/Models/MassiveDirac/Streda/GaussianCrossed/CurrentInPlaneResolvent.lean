@@ -1228,18 +1228,6 @@ theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
     (disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass s v m E q.2 q.1 hbar P i j
       hq.2.2.ne' hq.2.1.le P.property).trans hq.1
 
-private theorem continuous_bornDyson_polar_entry (s : SpectralSide)
-    (v m E η W hbar P : ℝ) [NeZero hbar] (i j : Fin 2)
-    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
-    Continuous (Function.uncurry fun p θ => finiteCutoffContinuumBornDysonGreenMatrix s v m
-      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P i j) := by
-  have hc := (continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E η W hbar P
-    hη hW hP).matrix_elem i j
-  change Continuous (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGreenMatrix s v m
-    (q.1 * Real.cos q.2) (q.1 * Real.sin q.2) E η W hbar P i j)
-  simpa only [Function.comp_def, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    hc.comp (continuous_polarPoint2D continuous_fst continuous_snd)
-
 /-- At fixed metallic momentum cutoff, the disorder-square-root-normalized *single*
 Born-Dyson propagator vanishes uniformly over all Fourier displacements, on either
 spectral side. The external width tends to zero first. The proof uses the finite
@@ -1300,7 +1288,10 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
     (continuous_id.mul (continuous_const.div hd.norm (fun p => norm_ne_zero_iff.mpr (hn p)))).intervalIntegrable _ _
   have hf := norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral hbar P
     (fun p θ => G q p θ i j) (fun p => C q / ‖D q p‖) r P.property
-    (continuous_bornDyson_polar_entry s v m E q.2 q.1 hbar P i j hq.2.ne' hq.1.le P.property)
+    (by
+      have hc := (continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E q.2 q.1 hbar P
+        hq.2.ne' hq.1.le P.property).matrix_elem i j
+      exact hc.comp (continuous_polarPoint2D continuous_fst continuous_snd))
     hint henv
   apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left hf (Real.sqrt_nonneg _))
   apply lt_of_eq_of_lt _ heps
@@ -1380,20 +1371,6 @@ theorem norm_weightedFourier_orientation_le_shellMass
     ((Matrix.norm_apply_le_linfty_opNorm _ i j).trans
       (orientation_numerator_bound R A V S _ (norm_massless_polar_le v p θ P hp)))
     (inv_nonneg.mpr (Complex.normSq_nonneg _))
-
-private theorem signedFourier_current_eq_sub (v m E η W hbar P : ℝ) [NeZero hbar]
-    (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ) (i j : Fin 2) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
-    let G := fun s p θ => finiteCutoffContinuumBornDysonGreenMatrix s v m
-      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
-    let k := fun s t p θ => (G s p θ * V * G t p θ) i j
-    finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => k .retarded .advanced p θ -
-        k .advanced .retarded p θ) r =
-      finiteCutoffMomentumPolarInverseFourier hbar P (k .retarded .advanced) r -
-        finiteCutoffMomentumPolarInverseFourier hbar P (k .advanced .retarded) r := by
-  intro G k
-  have hc (s t : SpectralSide) : Continuous (Function.uncurry (k s t)) :=
-    continuous_bornDyson_polar_sandwich s t V v m E η W hbar P i j hη hW hP
-  exact finiteCutoffMomentumPolarInverseFourier_sub hbar P r _ _ (hc _ _) (hc _ _)
 
 /-- The zero-momentum numerator jump is genuinely linear in disorder after taking the
 external-width boundary at fixed positive disorder. The coefficient is independent of the
@@ -1660,10 +1637,13 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   · intro t
     exact (norm_weightedFourier_current_le_shellMass v m E q.2 q.1 hbar P t (V q) r i j
       hposq.2.ne' hposq.1.le P.property).trans (max_le_iff.mp hq).1
-  · have ht := signedFourier_current_eq_sub v m E q.2 q.1 hbar P (V q) r i j hposq.2.ne' hposq.1.le P.property
+  · have hc (s t : SpectralSide) := continuous_bornDyson_polar_sandwich s t (V q)
+      v m E q.2 q.1 hbar P i j hposq.2.ne' hposq.1.le P.property
+    have ht := finiteCutoffMomentumPolarInverseFourier_sub hbar P r _ _
+      (hc .retarded .advanced) (hc .advanced .retarded)
     have h := norm_weightedFourier_orientation_le_shellMass v m E q.2 q.1 hbar P (V q)
       r i j hposq.2.ne' hposq.1.le P.property
-    dsimp only at h ht
+    dsimp only at h
     simp only [Matrix.sub_apply] at h
     rw [ht, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposq.1] at h
     apply le_trans _ (max_le_iff.mp hq).2
