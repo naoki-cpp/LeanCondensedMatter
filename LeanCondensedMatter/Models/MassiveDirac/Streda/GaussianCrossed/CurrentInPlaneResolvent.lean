@@ -2055,9 +2055,12 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hS (θ : ℝ) : S θ = S₀ + momentumSpinorPart v p₀ θ := by
     simp only [S, S₀, InternalSpace.polarPauliMatrix, momentumSpinorPart, Complex.ofReal_mul]
     module
+  have hi₀ : IntervalIntegrable (fun θ => phase p₀ θ *
+      ((S₀ + momentumSpinorPart v p₀ θ) * V₀ * (S₀ + momentumSpinorPart v p₀ θ)) i j)
+      volume 0 (2 * Real.pi) := _hint (u₀, p₀)
   have _hi : IntervalIntegrable (fun θ => phase p₀ θ * (S θ * V₀ * S θ) i j) volume 0 (2 * Real.pi) := by
     simp_rw [hS]
-    exact _hint (u₀, p₀)
+    exact hi₀
   have hi (q : ℝ × ℝ) (hq : 0 < q.1 ∧ 0 < q.2) :
       IntervalIntegrable (fun p => (ρ q p : ℂ) * f (u q,p)) volume 0 P :=
     ((Complex.continuous_ofReal.comp (hcρ q hq.1 hq.2)).mul
