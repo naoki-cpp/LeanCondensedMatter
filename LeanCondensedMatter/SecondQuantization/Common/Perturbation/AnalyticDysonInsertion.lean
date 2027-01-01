@@ -336,6 +336,146 @@ private theorem continuous_orderedInteractionProduct (energy : Config → ℝ)
   continuous_list_prod l fun i _ =>
     ((continuous_continuousInteractionPicture energy V).comp (continuous_apply i)).neg
 
+open intervalIntegral (countAbove countAbove_ofFn countAbove_drop)
+
+/-- Time-ordered signed interaction product on decreasing vertex times.
+Each pair specifies the interval before an insertion and its operator.
+The final interval has length `b`. Tied insertions retain list order. -/
+def dysonOrderedProduct (energy : Config → ℝ) (V : Module.End ℂ (AlgebraicFock Config))
+    (b : ℝ) : List (ℝ × FiniteContinuousOperator Config) → List ℝ → FiniteContinuousOperator Config
+  | [], ts => (ts.map fun t => -continuousInteractionPicture energy V t).prod
+  | x :: xs, ts =>
+    let c := (xs.map Prod.fst).sum + b
+    let k := countAbove c ts
+    ((ts.take k).map fun t => -continuousInteractionPicture energy V t).prod *
+      (continuousDiagonalEvolution energy c * (x.2 * continuousDiagonalEvolution energy (-c))) *
+      dysonOrderedProduct energy V b xs (ts.drop k)
+
+private theorem measurable_orderedProduct (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (b : ℝ)
+    (xs : List (ℝ × FiniteContinuousOperator Config)) {n : ℕ}
+    (L : FiniteContinuousOperator Config →L[ℂ] ℂ)
+    (F : (Fin n → ℝ) → FiniteContinuousOperator Config) (hF : Continuous F)
+    (l : List (Fin n)) :
+    intervalIntegral.MeasurableLocallyBounded (fun σ =>
+      L (F σ * dysonOrderedProduct energy V b xs (l.map σ))) := by
+  induction xs generalizing F l with
+  | nil =>
+    simp only [dysonOrderedProduct, List.map_map, Function.comp_def]
+    exact intervalIntegral.Continuous.measurableLocallyBounded
+      (L.continuous.comp (hF.mul (continuous_orderedInteractionProduct energy V l)))
+  | cons x xs ih =>
+    let c := (xs.map Prod.fst).sum + b
+    let B := continuousDiagonalEvolution energy c * (x.2 * continuousDiagonalEvolution energy (-c))
+    let K (σ : Fin n → ℝ) := countAbove c (l.map σ)
+    have hm : Measurable K ∧ ∀ σ, K σ ≤ l.length := by
+      unfold K countAbove
+      clear ih
+      induction l with
+      | nil => simp [measurable_const]
+      | cons i l hl =>
+        simp only [List.map_cons, List.foldr_cons, List.length_cons]
+        refine ⟨Measurable.add (Measurable.ite
+          (measurableSet_lt measurable_const (continuous_apply i).measurable)
+          measurable_const measurable_const) hl.1, ?_⟩
+        intro σ
+        have := hl.2 σ
+        split <;> omega
+    let G (k : ℕ) (σ : Fin n → ℝ) := F σ *
+      ((l.take k).map fun i => -continuousInteractionPicture energy V (σ i)).prod * B
+    let sector (k : ℕ) (σ : Fin n → ℝ) := if K σ = k then
+      L (G k σ * dysonOrderedProduct energy V b xs ((l.drop k).map σ)) else 0
+    have hs (k : ℕ) (_ : k ∈ Finset.range (l.length + 1)) :
+        intervalIntegral.MeasurableLocallyBounded (sector k) :=
+      intervalIntegral.measurableLocallyBounded_mask
+        (ih (G k) ((hF.mul (continuous_orderedInteractionProduct energy V (l.take k))).mul_const B)
+          (l.drop k)) (p := fun σ => K σ = k) (hm.1 (measurableSet_singleton k))
+    convert intervalIntegral.MeasurableLocallyBounded.finsetSum _ sector hs using 1
+    funext σ
+    have hk := Finset.mem_range.mpr (Nat.lt_succ_of_le (hm.2 σ))
+    simp only [sector, Finset.sum_ite_eq, hk, ite_true]
+    simp only [dysonOrderedProduct, G, B, K, c,
+      ← List.map_take, ← List.map_drop, List.map_map, Function.comp_def, mul_assoc]
+
+private theorem integral_orderedProduct (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (b : ℝ) (hb : 0 ≤ b)
+    (xs : List (ℝ × FiniteContinuousOperator Config)) (hx : ∀ x ∈ xs, 0 ≤ x.1)
+    (n : ℕ) (L : FiniteContinuousOperator Config →L[ℂ] ℂ) :
+    let β := (xs.map Prod.fst).sum + b
+    intervalIntegral.orderedSimplexIntegral n β (fun σ =>
+      L (continuousDiagonalEvolution energy (-β) * dysonOrderedProduct energy V b xs (List.ofFn σ))) =
+      L (xs.foldr (fun x (tail : ℕ → FiniteContinuousOperator Config) m =>
+        ∑ k ∈ Finset.range (m + 1), dysonPropagatorCoeff energy V x.1 k * x.2 * tail (m - k))
+        (dysonPropagatorCoeff energy V b) n) := by
+  induction xs generalizing n L with
+  | nil =>
+    let M := L.comp (ContinuousLinearMap.mul ℂ _ (continuousDiagonalEvolution energy (-b)))
+    simpa only [List.map_nil, List.sum_nil, zero_add, List.foldr_nil, dysonOrderedProduct,
+      List.map_ofFn, Function.comp_def, M, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.mul_apply', dysonPropagatorCoeff, finiteContinuousOperator_dysonCoeff_eq_coeff]
+      using Dyson.orderedSimplexIntegral_map_prod _ (continuous_continuousInteractionPicture energy V) M n b
+  | cons x xs ih =>
+    let c := (xs.map Prod.fst).sum + b
+    let β := x.1 + c
+    let U := continuousDiagonalEvolution energy
+    let W := continuousInteractionPicture energy V
+    let B := U c * (x.2 * U (-c))
+    let M := L.comp (ContinuousLinearMap.mul ℂ _ (U (-β)))
+    let D := xs.foldr (fun y (tail : ℕ → FiniteContinuousOperator Config) m =>
+      ∑ k ∈ Finset.range (m + 1), dysonPropagatorCoeff energy V y.1 k * y.2 * tail (m - k))
+        (dysonPropagatorCoeff energy V b)
+    have ht : ∀ y ∈ xs, 0 ≤ y.1 := fun y hy => hx y (List.mem_cons_of_mem _ hy)
+    have hc : 0 ≤ c := add_nonneg (List.sum_nonneg (by
+      intro a ha
+      obtain ⟨y, hy, rfl⟩ := List.mem_map.mp ha
+      exact ht y hy)) hb
+    have hβ : c ≤ β := le_add_of_nonneg_left (hx x (by simp))
+    let branch (k : ℕ) (σ : Fin n → ℝ) :=
+      M (((List.ofFn (fun i => -W (σ i))).take k).prod *
+        (B * dysonOrderedProduct energy V b xs ((List.ofFn σ).drop k)))
+    have hbranch (k : ℕ) (_ : k ≤ n) : intervalIntegral.MeasurableLocallyBounded (branch k) := by
+      have hprod := continuous_orderedInteractionProduct energy V ((List.finRange n).take k)
+      simpa only [branch, W, List.ofFn_eq_map, ← List.map_drop, ← List.map_take, mul_assoc] using
+        measurable_orderedProduct energy V b xs M _ (hprod.mul_const B) ((List.finRange n).drop k)
+    simp only [List.map_cons, List.sum_cons, List.foldr_cons]
+    rw [add_assoc, map_sum]
+    refine (intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hβ _ branch hbranch ?_).trans ?_
+    · intro σ _ _
+      simp only [branch, dysonOrderedProduct, countAbove_ofFn, List.map_ofFn, Function.comp_def,
+        List.map_take, M, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply',
+        B, U, W, β, c, mul_assoc]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    have hk' := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+    let P := fun (_ : List (FiniteContinuousOperator Config)) ts =>
+      B * dysonOrderedProduct energy V b xs ts
+    have h (F : FiniteContinuousOperator Config →L[ℂ] ℂ) :
+        intervalIntegral.orderedSimplexIntegral (n - k) c
+          (fun σ => F (B * dysonOrderedProduct energy V b xs (List.ofFn σ))) =
+        F (U c * (x.2 * D (n - k))) := by
+      simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', B, mul_assoc,
+        U, D, c] using ih ht (n - k) (F.comp (ContinuousLinearMap.mul ℂ _ (U c * x.2)))
+    refine (Dyson.orderedSimplexBlockIntegral_map_prod _ (continuous_continuousInteractionPicture energy V)
+      M n k hk' c β (fun r => intervalIntegral.orderedSimplexIntegral r c)
+      P (U c * (x.2 * D (n - k))) h).trans ?_
+    have he : β - c = x.1 := add_sub_cancel_right _ _
+    simp only [M, ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply', U,
+      Dyson.coeff_shift_mul _ _ (continuous_continuousInteractionPicture energy V)
+        (continuousDiagonalEvolution_zero energy) (continuousDiagonalEvolution_add energy)
+        (continuousInteractionPicture_add energy V), he, dysonPropagatorCoeff,
+      finiteContinuousOperator_dysonCoeff_eq_coeff, mul_assoc, D]
+
+/-- The ordered interaction-picture integral gives the unnormalized thermal
+trace coefficient for every finite insertion list and perturbation order. -/
+theorem orderedSimplexIntegral_eq_dysonInsertionTraceCoeff (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (xs : List (ℝ × FiniteContinuousOperator Config))
+    {b : ℝ} (hb : 0 ≤ b) (hx : ∀ x ∈ xs, 0 ≤ x.1) (n : ℕ) :
+    let β := (xs.map Prod.fst).sum + b
+    intervalIntegral.orderedSimplexIntegral n β (fun σ =>
+      ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) * dysonOrderedProduct energy V b xs (List.ofFn σ))) =
+      dysonInsertionTraceCoeff energy V xs b n :=
+  integral_orderedProduct energy V b hb xs hx n ContinuousLinearMap.finiteDimensionalOperatorTrace
+
 /-- A one-insertion time-order sector of the unnormalized free-weighted
 interaction-picture trace is the corresponding ordered product of the
 interacting propagator coefficients. The fixed observable is transported
@@ -389,6 +529,26 @@ theorem orderedSimplexTwoCutIntegral_interactionPicture_trace
       (continuousDiagonalEvolution_zero energy)
       (continuousDiagonalEvolution_add energy) (continuousInteractionPicture_add energy V)]
 
+private theorem integral_of_orderedProduct (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (xs : List (ℝ × FiniteContinuousOperator Config))
+    {b β : ℝ} (hb : 0 ≤ b) (hx : ∀ x ∈ xs, 0 ≤ x.1) (he : (xs.map Prod.fst).sum + b = β)
+    (n : ℕ) (f : (Fin n → ℝ) → ℂ) {s : Set ℝ} (hs : MeasureTheory.volume s = 0)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → (∀ i, σ i ∈ Set.Ioo 0 β \ s) →
+      f σ = ContinuousLinearMap.finiteDimensionalOperatorTrace
+        (continuousDiagonalEvolution energy (-β) * dysonOrderedProduct energy V b xs (List.ofFn σ))) :
+    intervalIntegral.orderedSimplexIntegral n β f = dysonInsertionTraceCoeff energy V xs b n := by
+  have hβ : 0 ≤ β := he ▸ add_nonneg (List.sum_nonneg (by
+    intro a ha
+    obtain ⟨x, hx', rfl⟩ := List.mem_map.mp ha
+    exact hx x hx')) hb
+  have heq := orderedSimplexIntegral_eq_dysonInsertionTraceCoeff energy V xs hb hx n
+  dsimp only at heq
+  rw [he] at heq
+  refine (intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti hs n β hβ _ _ ?_ h).trans heq
+  simpa only [List.ofFn_eq_map] using measurable_orderedProduct energy V b xs
+    ContinuousLinearMap.finiteDimensionalOperatorTrace (fun _ : Fin n → ℝ =>
+      continuousDiagonalEvolution energy (-β)) continuous_const (List.finRange n)
+
 /-- Agreement with the one-insertion trace away from the cut in the open chamber suffices
 to identify the thermal trace coefficient. -/
 theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
@@ -405,26 +565,13 @@ theorem orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff
     intervalIntegral.orderedSimplexIntegral n β f =
       dysonInsertionTraceCoeff energy V
         [(β - c, finiteContinuousOperatorAlgEquiv A)] c n := by
-  let branch (k : ℕ) (σ : Fin n → ℝ) :=
-    let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
-    ContinuousLinearMap.finiteDimensionalOperatorTrace
-      (continuousDiagonalEvolution energy (-β) *
-        ((xs.take k).prod * continuousInteractionPicture energy A c * (xs.drop k).prod))
-  have hbranch (k : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k) := by
-    have hprod := continuous_orderedInteractionProduct energy V (n := n)
-    apply intervalIntegral.Continuous.measurableLocallyBounded
-    unfold branch
-    simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
-    let l := List.finRange n
-    exact (freeWeightedTrace energy β).continuous.comp
-      (((hprod (l.take k)).mul continuous_const).mul (hprod (l.drop k)))
-  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq n hc hcβ f
-    branch (fun k _ => hbranch k) h]
-  simp only [dysonInsertionTraceCoeff, List.foldr_cons, List.foldr_nil, map_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  exact orderedSimplexCutIntegral_interactionPicture_trace energy V A n k
-    (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) c β
+  refine integral_of_orderedProduct energy V [(β - c, finiteContinuousOperatorAlgEquiv A)] hc
+    (by simpa using sub_nonneg.mpr hcβ)
+    (by simp) n f (s := {c}) (by simp) ?_
+  intro σ ha hσ
+  simpa only [dysonOrderedProduct, List.map_nil, List.sum_nil, zero_add, countAbove_ofFn,
+    List.map_take, List.map_drop, List.map_ofFn, Function.comp_def,
+    continuousInteractionPicture_eq_conj energy A c] using h σ ha hσ
 
 /-- Agreement with the two-insertion trace away from the cuts in the open chamber suffices
 to identify the unnormalized thermal trace coefficient. Each fixed branch is continuous. -/
@@ -446,40 +593,91 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
       dysonInsertionTraceCoeff energy V
         [(β - d, finiteContinuousOperatorAlgEquiv A),
           (d - c, finiteContinuousOperatorAlgEquiv B)] c n := by
-  have _hcut := fun σ : Fin n → ℝ => intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
-  let branch (k m : ℕ) (σ : Fin n → ℝ) :=
-    let xs := List.ofFn (fun i => -continuousInteractionPicture energy V (σ i))
-    ContinuousLinearMap.finiteDimensionalOperatorTrace
-      (continuousDiagonalEvolution energy (-β) *
-        ((xs.take k).prod * continuousInteractionPicture energy A d *
-          (((xs.drop k).take m).prod * continuousInteractionPicture energy B c *
-            (xs.drop (k + m)).prod)))
-  have hbranch (k m : ℕ) : intervalIntegral.MeasurableLocallyBounded (branch k m) := by
-    have hprod := continuous_orderedInteractionProduct energy V (n := n)
-    apply intervalIntegral.Continuous.measurableLocallyBounded
-    unfold branch
-    simp only [List.ofFn_eq_map, ← List.map_drop, ← List.map_take]
-    let l := List.finRange n
-    exact (freeWeightedTrace energy β).continuous.comp
-      (((hprod (l.take k)).mul continuous_const).mul
-        (((hprod ((l.drop k).take m)).mul continuous_const).mul (hprod (l.drop (k + m)))))
-  rw [intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq n hc hcd hdβ f
-    branch (fun k m _ => hbranch k m) h]
-  change _ = ContinuousLinearMap.finiteDimensionalOperatorTrace
-    (∑ k ∈ Finset.range (n + 1), dysonPropagatorCoeff energy V (β - d) k *
-      finiteContinuousOperatorAlgEquiv A *
-      ∑ m ∈ Finset.range (n - k + 1), dysonPropagatorCoeff energy V (d - c) m *
-        finiteContinuousOperatorAlgEquiv B * dysonPropagatorCoeff energy V c (n - k - m))
-  simp only [Finset.mul_sum, map_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [show n - k + 1 = n + 1 - k by have := Finset.mem_range.mp hk; omega]
-  apply Finset.sum_congr rfl
-  intro m hm
-  have hk' := Finset.mem_range.mp hk
-  have hm' := Finset.mem_range.mp hm
-  have hkm : k + m ≤ n := by omega
-  exact orderedSimplexTwoCutIntegral_interactionPicture_trace energy V A B n k m hkm c d β
+  refine integral_of_orderedProduct energy V
+    [(β - d, finiteContinuousOperatorAlgEquiv A), (d - c, finiteContinuousOperatorAlgEquiv B)]
+    hc ?_ (by simp) n f (s := {c, d})
+    (Set.Countable.measure_zero (by simp) _) ?_
+  · rw [List.forall_mem_cons, List.forall_mem_cons]
+    exact ⟨sub_nonneg.mpr hdβ, sub_nonneg.mpr hcd, by simp⟩
+  intro σ ha hσ
+  have hk := intervalIntegral.orderedSimplexAboveCutCount_antitone hcd σ
+  simpa only [dysonOrderedProduct, List.map_nil, List.map_cons, List.sum_nil, List.sum_cons,
+    zero_add, add_zero, sub_add_cancel, countAbove_ofFn, countAbove_drop c σ ha _ hk,
+    List.map_take, List.map_drop, List.map_ofFn, Function.comp_def, List.drop_drop,
+    continuousInteractionPicture_eq_conj energy A d, continuousInteractionPicture_eq_conj energy B c]
+    using h σ ha hσ
+
+/-- Convert ordered insertion times to successive propagation lengths and
+the last interval down to zero. The operator slots retain their given order. -/
+def dysonInsertionIntervals {m : ℕ} (t : Fin m → ℝ)
+    (A : Fin m → Module.End ℂ (AlgebraicFock Config)) :
+    ℝ → List (Fin m) → List (ℝ × FiniteContinuousOperator Config) × ℝ
+  | β, [] => ([], β)
+  | β, e :: es =>
+    let rest := dysonInsertionIntervals t A (t e) es
+    ((β - t e, finiteContinuousOperatorAlgEquiv (A e)) :: rest.1, rest.2)
+
+private theorem orderedInsertionData {m : ℕ} (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (t : Fin m → ℝ) (ht : Antitone t)
+    (A : Fin m → Module.End ℂ (AlgebraicFock Config))
+    (es : List (Fin m)) (he : es.Pairwise (· ≤ ·)) (β : ℝ) (hβ : 0 ≤ β)
+    (hb : ∀ e ∈ es, t e ∈ Set.Icc 0 β) :
+    let q := dysonInsertionIntervals t A β es
+    0 ≤ q.2 ∧ (∀ x ∈ q.1, 0 ≤ x.1) ∧ (q.1.map Prod.fst).sum + q.2 = β ∧
+    ∀ {n : ℕ} (σ : Fin n → ℝ), Antitone σ → ∀ vs : List (Fin n), vs.Pairwise (· ≤ ·) →
+      finiteContinuousOperatorAlgEquiv (((intervalIntegral.insertEvents t σ es vs).map
+        (Sum.elim (fun e => interactionPicture energy (A e) (t e))
+          (fun i => -interactionPicture energy V (σ i)))).prod) =
+        dysonOrderedProduct energy V q.2 q.1 (vs.map σ) := by
+  induction es generalizing β with
+  | nil =>
+    simp [dysonInsertionIntervals, hβ, intervalIntegral.insertEvents, dysonOrderedProduct,
+      List.map_map, Function.comp_def, map_list_prod, continuousInteractionPicture]
+  | cons e es ih =>
+    obtain ⟨hle, hs⟩ := List.pairwise_cons.mp he
+    obtain ⟨h0, hu⟩ := hb e (by simp)
+    obtain ⟨hb', hx, hsum, hp⟩ := ih hs (t e) h0
+      (fun i hi => ⟨(hb i (List.mem_cons_of_mem _ hi)).1, ht (hle i hi)⟩)
+    simp only [dysonInsertionIntervals, List.forall_mem_cons, List.map_cons, List.sum_cons]
+    refine ⟨hb', ⟨sub_nonneg.mpr hu, hx⟩, by rw [add_assoc, hsum, sub_add_cancel], ?_⟩
+    intro n σ hσ vs hv
+    let k := countAbove (t e) (vs.map σ)
+    have htail := hp σ hσ (vs.drop k) (hv.sublist (List.drop_sublist _ _))
+    rw [intervalIntegral.insertEvents_cons t σ ht hσ e es hle vs hv]
+    simp only [List.map_append, List.map_cons, List.prod_append, List.prod_cons, map_mul,
+      Sum.elim_inl, dysonOrderedProduct, hsum, ← List.map_take, ← List.map_drop, ← mul_assoc]
+    rw [htail]
+    simp only [map_list_prod, List.map_map, Function.comp_def, Sum.elim_inr, map_neg,
+      ← continuousInteractionPicture_eq_conj, continuousInteractionPicture, k, mul_assoc]
+
+/-- Stable ordering of arbitrarily many external operators gives the same
+unnormalized coefficient as the ordered thermal trace. The input times are
+weakly decreasing. Equal-time slots stay in index order before tied vertices. -/
+theorem orderedGibbsIntegral_eq_dysonInsertionTraceCoeff [Nonempty Config] {m n : ℕ}
+    (energy : Config → ℝ) (V : Module.End ℂ (AlgebraicFock Config))
+    (t : Fin m → ℝ) (A : Fin m → Module.End ℂ (AlgebraicFock Config))
+    {β : ℝ} (hβ : 0 ≤ β) (ht : Antitone t) (hb : ∀ e, t e ∈ Set.Icc 0 β)
+    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → f σ = finiteGibbsExpectation energy β
+      (((Combinatorics.stableEventOrder t σ).map (Sum.elim
+        (fun e => interactionPicture energy (A e) (t e))
+        (fun i => -interactionPicture energy V (σ i)))).prod)) :
+    let q := dysonInsertionIntervals t A β (List.ofFn id)
+    (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) *
+      intervalIntegral.orderedSimplexIntegral n β f =
+      dysonInsertionTraceCoeff energy V q.1 q.2 n := by
+  have data := orderedInsertionData energy V t ht A
+    (List.ofFn id) (List.pairwise_ofFn.mpr fun _ _ hij => hij.le) β hβ (fun i _ => hb i)
+  dsimp only
+  rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ f hf]
+  refine integral_of_orderedProduct energy V _ data.1 data.2.1 data.2.2.1 n _ (s := ∅) (by simp) ?_
+  intro σ hσ _
+  rw [h σ hσ, eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
+  have hp := data.2.2.2 σ hσ.antitone
+    (List.ofFn id) (List.pairwise_ofFn.mpr fun _ _ hij => hij.le)
+  rw [Combinatorics.stableEventOrder_of_antitone t σ hσ.antitone]
+  simp only [intervalIntegral.insertEvents, List.map_ofFn, Function.comp_def, id_eq] at hp
+  rw [hp]
 
 /-- Two arbitrary observables in stable time order give the thermal Dyson trace.
 Equal times retain A before B. Only the open ordered chamber contributes. -/
@@ -499,23 +697,22 @@ theorem orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff [Nonempty Config]
       dysonInsertionTraceCoeff energy V
         [(β - t 0, finiteContinuousOperatorAlgEquiv A),
           (t 0 - t 1, finiteContinuousOperatorAlgEquiv B)] (t 1) n := by
-  rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ f hf]
-  apply orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff energy V A B n h0 ht hβ
-  intro σ hσ _
-  let ext : Fin 2 → Module.End ℂ (AlgebraicFock Config) := fun e =>
-    if e = 0 then interactionPicture energy A (t 0) else interactionPicture energy B (t 1)
-  let vertex := fun i => -interactionPicture energy V (σ i)
-  change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) * f σ = _
-  rw [h σ hσ, eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
-  have hcut := intervalIntegral.stableEventOrder_prod_two_eq_cut t ht σ hσ ext vertex
-  change ContinuousLinearMap.finiteDimensionalOperatorTrace
-    (continuousDiagonalEvolution energy (-β) * finiteContinuousOperatorAlgEquiv
-      (((Combinatorics.stableEventOrder t σ).map (Sum.elim ext vertex)).prod)) = _
-  rw [hcut]
-  simp only [Nat.add_sub_of_le (intervalIntegral.orderedSimplexAboveCutCount_antitone ht σ),
-    map_mul, map_list_prod, List.map_take, List.map_drop, List.map_ofFn,
-    Function.comp_def, vertex, map_neg, continuousInteractionPicture, ext,
-    ite_eq_left (show (0 : Fin 2) = 0 from rfl), ite_eq_right (show (1 : Fin 2) ≠ 0 by decide)]
+  let O := fun e : Fin 2 => if e = 0 then A else B
+  have ha : Antitone t := Fin.antitone_iff_succ_le.mpr fun i => by
+    rw [Subsingleton.elim i 0]
+    exact ht
+  have hb (e : Fin 2) : t e ∈ Set.Icc 0 β :=
+    ⟨h0.trans (ha (show e ≤ 1 by omega)), (ha (Fin.zero_le e)).trans hβ⟩
+  have he : (fun e => interactionPicture energy (O e) (t e)) =
+      fun e : Fin 2 => if e = 0 then interactionPicture energy A (t 0)
+        else interactionPicture energy B (t 1) := by
+    funext e
+    rcases (show e = 0 ∨ e = 1 by omega) with rfl | rfl <;> simp [O]
+  refine orderedGibbsIntegral_eq_dysonInsertionTraceCoeff energy V t O
+    (h0.trans (ht.trans hβ)) ha hb f hf ?_
+  intro σ hσ
+  rw [he]
+  exact h σ hσ
 
 end
 end SecondQuantization.Common

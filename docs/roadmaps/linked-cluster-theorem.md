@@ -53,14 +53,27 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
   `orderedSimplexCutIntegral_interactionPicture_trace` and
   `orderedSimplexTwoCutIntegral_interactionPicture_trace` identify the resulting
   operator products inside the trace without requiring ordered cuts.
+- **Arbitrary finite insertions.** `orderedSimplexIntegral_eq_dysonInsertionTraceCoeff`
+  identifies the integral of `dysonOrderedProduct` with each unnormalized trace
+  coefficient. Each insertion carries the nonnegative interval before it, and
+  the last interval follows the list. Their sum is the inverse temperature.
+  At each cut, the upper block contains only strictly later interaction times.
+  Equal-time insertions keep their list order. This applies to finite configurations
+  and does not derive signs for a permutation of charged fields.
 - **Full two-insertion integral.** For `0 ≤ c ≤ d ≤ β`,
-  `orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` sums the sectors for
+  `orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff` specializes the list identity to
   intervals `β - d, d - c, c`. Each fixed branch is continuous. The integrand need only equal
   the free-weighted ordered trace at strictly decreasing interaction times in
   `(0, β)` outside `{c, d}`. The two insertions may coincide.
 - **Stable order.** [`Combinatorics.stableEventOrder`](../../LeanCondensedMatter/Math/Combinatorics/Order/StableEvents.lean)
   sorts events from arbitrary finite families indexed by `Fin m` and `Fin n` in decreasing time,
   using the flattened left-first slot rank at a tie.
+  `orderedGibbsIntegral_eq_dysonInsertionTraceCoeff` connects this order to the
+  thermal coefficient for any weakly decreasing external list in `[0, β]`.
+  The integrand must agree with the free Gibbs expectation of the signed
+  interaction product on the strict chamber. Multiplying by the free partition
+  function restores the unnormalized coefficient. No exchange signs for
+  permuting charged external fields are inferred.
   For two insertions, [`intervalIntegral.stableEventOrder_two_eq_cut`](../../LeanCondensedMatter/Math/Analysis/OrderedSimplex/EventCut.lean)
   splits strictly decreasing interaction times at `d ≥ c`. Insertions precede
   tied interactions and keep their slot order at `d = c`.
