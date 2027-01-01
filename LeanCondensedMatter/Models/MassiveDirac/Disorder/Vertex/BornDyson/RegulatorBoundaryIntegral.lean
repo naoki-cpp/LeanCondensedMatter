@@ -337,17 +337,16 @@ theorem tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_
           regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax)) := by
   rw [tendsto_pi_nhds]
   intro output
-  have hvelocity := NeZero.ne regime.v
-  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, ⟨pMax, hpMax⟩, hhbar,
-    hdisorder, hmetal, hcutoff⟩
-  letI : NeZero hbar := ⟨hhbar⟩
   apply
     tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero
-      output 0 v m probeEnergy disorderStrength hbar pMax hpMax hdisorder.le hmetal hcutoff
+      output 0 regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax
+      regime.pMax.property
+      regime.disorder_pos.le regime.metallic regime.cutoff_shell
   intro p _
   exact
     finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero
-      v m p probeEnergy disorderStrength hbar pMax hdisorder hmetal hcutoff hrenorm
+      regime.v regime.m p regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax
+      regime.disorder_pos regime.metallic regime.cutoff_shell hrenorm
 
 end
 

@@ -463,6 +463,20 @@ theorem tendsto_finiteCutoffContinuumBornBoundaryRealRenormalization_disorder_ze
   simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using
     h.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
 
+/-- For sufficiently weak positive disorder, the whole current rung has
+a zero-width boundary at fixed metallic cutoff. -/
+theorem eventually_tendsto_bornDysonCurrentRung_boundary
+    (v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ]
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
+    let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
+    ∀ᶠ W in l, Tendsto (fun η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W ℏ P)
+      l (nhds (finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary v m E W ℏ P)) := by
+  intro l
+  have hren := tendsto_finiteCutoffContinuumBornBoundaryRealRenormalization_disorder_zero v m E ℏ P
+  filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hr
+  exact tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
+    ⟨v, m, E, W, ℏ, P, NeZero.ne ℏ, hW, hmetal, hcut⟩ hr
+
 /-- The longitudinal rung and the spectral coefficients which form the Dirac Fourier
 numerator have concrete metallic limits in the order `η→0⁺` at fixed `W`, then `W→0⁺`.
 In particular the retarded and advanced numerators become equal; this is not a hypothesis
@@ -484,14 +498,10 @@ theorem finiteCutoffBornDyson_ordered_fourierData
   have hl : l ≤ nhds 0 := inf_le_left
   constructor
   · let Rb W := finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary v m E W hbar P 0
-    have hren := tendsto_finiteCutoffContinuumBornBoundaryRealRenormalization_disorder_zero v m E hbar P
     apply tendsto_ordered_of_boundaries (l := l) (b := Rb)
       (f := fun W η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0)
-    · filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hrenW
-      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, (NeZero.ne hbar), hW, hmetal, hcut⟩
-      exact tendsto_pi_nhds.mp
-        (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
-          regime hrenW) 0
+    · exact (eventually_tendsto_bornDysonCurrentRung_boundary v m E hbar P hmetal hcut).mono
+        fun _ h => tendsto_pi_nhds.mp h 0
     · exact tendsto_pi_nhds.mp
         (tendsto_finiteCutoffContinuumBornDysonCurrentRungVectorZeroBroadeningBoundary_disorder_zero
           v m E hbar P hmetal hcut) 0

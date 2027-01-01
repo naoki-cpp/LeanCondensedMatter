@@ -215,28 +215,26 @@ theorem tendsto_momentumIntegral
   have hSolved :=
     tendsto_finiteCutoffContinuumBornDysonLadderSolvedVector_broadening_zero_of_boundary_realRenormalization_lt_one
       regime hrenorm hdet
-  have hvelocity := NeZero.ne regime.v
-  rcases regime with ⟨v, m, probeEnergy, disorderStrength, hbar, ⟨pMax, hpMax⟩, hhbar,
-    hdisorder, hmetal, hcutoff⟩
-  letI : NeZero hbar := ⟨hhbar⟩
   have hAction := Matrix.tendsto_planarRotationBlock_mulVec hRung hSolved
   have hden (side : SpectralSide) (p : ℝ) :=
     finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary_ne_zero
-      side v m p probeEnergy disorderStrength hbar pMax hdisorder hmetal hcutoff hrenorm
+      side regime.v regime.m p regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax
+      regime.disorder_pos regime.metallic regime.cutoff_shell hrenorm
   have same (side : SpectralSide) := tendsto_sameSideEndpoint
-    side v m probeEnergy disorderStrength hbar pMax hmetal hcutoff
-    (hden side pMax)
-  let q : ℂ := ((-e : ℝ) : ℂ) * (v : ℂ)
-  let pref : ℂ := weightedMomentumMeasurePrefactor disorderStrength hbar
-  have _hpref : pref ≠ 0 := weightedPrefactor_ne hdisorder.ne'
+    side regime.v regime.m regime.probeEnergy regime.disorderStrength regime.hbar regime.pMax
+    regime.metallic regime.cutoff_shell
+    (hden side regime.pMax)
+  let q : ℂ := ((-e : ℝ) : ℂ) * (regime.v : ℂ)
+  let pref : ℂ := weightedMomentumMeasurePrefactor regime.disorderStrength regime.hbar
+  have _hpref : pref ≠ 0 := weightedPrefactor_ne regime.disorder_pos.ne'
   have hxx := ((tendsto_pi_nhds.mp hAction 0).const_mul (2 * q ^ 2 * pref⁻¹)).sub
     (((same .retarded).add (same .advanced)).const_mul (((2 * Real.pi : ℝ) : ℂ) * q ^ 2))
   have hxy := (tendsto_pi_nhds.mp hAction 1).const_mul ((-2 : ℂ) * q ^ 2 * pref⁻¹)
   apply Tendsto.congr' ?_ ((tendsto_comp_coe_Ioi_atBot (a := (0 : ℝ))).mpr (hxx.prodMk_nhds hxy))
   refine Eventually.of_forall fun η => ?_
   have hη : 0 < η.1 := η.2
-  exact (momentumIntegral_eq_endpoint e v m probeEnergy η disorderStrength hbar pMax
-    hpMax (ne_of_gt hη) hdisorder).symm
+  exact (momentumIntegral_eq_endpoint e regime.v regime.m regime.probeEnergy η regime.disorderStrength regime.hbar regime.pMax
+    regime.pMax.property (ne_of_gt hη) regime.disorder_pos).symm
 
 end
 

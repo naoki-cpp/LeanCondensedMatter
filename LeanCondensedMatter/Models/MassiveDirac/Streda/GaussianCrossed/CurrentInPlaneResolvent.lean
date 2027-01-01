@@ -277,13 +277,6 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   have hk : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have hden : Tendsto (fun W => (1 : ℂ) - Rb W 0) l (nhds (1 - κ)) :=
     tendsto_const_nhds.sub hRx
-  have hren : Tendsto (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
-      v m E W hbar pMax) l (nhds 0) := by
-    have h : ContinuousAt (fun W => finiteCutoffContinuumBornBoundaryRealRenormalization
-        v m E W hbar pMax) 0 := by
-      unfold finiteCutoffContinuumBornBoundaryRealRenormalization
-      fun_prop
-    simpa [finiteCutoffContinuumBornBoundaryRealRenormalization] using h.tendsto.mono_left hl
   have hcoord (η W : ℝ) :
       InternalSpace.pauliVectorCoefficient (-(J η W).transpose - J η W) .x =
         -2 * finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient
@@ -302,13 +295,10 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
   have hδ := ((tendsto_longitudinalLadderFactor hRx hk).const_mul (-2) |>.mul hQc)
   refine ⟨_, ?_, hδ, ?_⟩
   · filter_upwards [self_mem_nhdsWithin, hden.eventually_ne hk,
-      hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hd hr
+      eventually_tendsto_bornDysonCurrentRung_boundary v m E hbar ⟨pMax, hP⟩ hmetal hcut] with W hW hd hrung
+    change Tendsto (fun η => R η W) l (nhds (Rb W)) at hrung
     have hWp : 0 < W := hW
     have hWc : (W : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hWp.ne'
-    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, ⟨pMax, hP⟩, (NeZero.ne hbar), hWp, hmetal, hcut⟩
-    have hrung : Tendsto (fun η => R η W) l (nhds (Rb W)) :=
-      tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
-        regime hr
     have hf := tendsto_longitudinalLadderFactor (tendsto_pi_nhds.mp hrung 0) hd
     have hy := (tendsto_pi_nhds.mp hrung 1).div_const (W : ℂ)
     have hval : Q W = Rb W 1 / (W : ℂ) := by simp only [Q, dite_eq_right hWp.ne']
