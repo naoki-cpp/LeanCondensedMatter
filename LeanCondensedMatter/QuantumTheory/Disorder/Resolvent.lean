@@ -144,25 +144,13 @@ requires additional quantitative control of the impurity potentials and resolven
 theorem averagedGreenOfRegulator_eq_secondOrder_add_remainder_of_centered
     (energy regulator : ℝ) (hregulator : regulator ≠ 0)
     (hcentered : ensemble.IsCentered) :
+    let G₀ := ensemble.freeGreenOfRegulator energy regulator
+    let V := fun ω => (ensemble.impurityPotential ω).1
+    let G := ensemble.configurationGreenOfRegulator energy regulator
+    let remainder := fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
     ensemble.averagedGreenOfRegulator energy regulator =
-      ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.freeGreenOfRegulator energy regulator *
-          ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator) *
-            ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.average (fun ω =>
-          ensemble.freeGreenOfRegulator energy regulator *
-            (ensemble.impurityPotential ω).1 *
-            ensemble.freeGreenOfRegulator energy regulator *
-            (ensemble.impurityPotential ω).1 *
-            ensemble.configurationGreenOfRegulator energy regulator ω *
-            (ensemble.impurityPotential ω).1 *
-            ensemble.freeGreenOfRegulator energy regulator) := by
-  let G₀ := ensemble.freeGreenOfRegulator energy regulator
-  let V : Ω → H →L[ℂ] H := fun ω => (ensemble.impurityPotential ω).1
-  let G : Ω → H →L[ℂ] H :=
-    fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
-  let remainder : Ω → H →L[ℂ] H :=
-    fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
+      G₀ + G₀ * ensemble.secondMoment G₀ * G₀ + ensemble.average remainder := by
+  intro G₀ V G remainder
   let sandwich := ((ContinuousLinearMap.mulLeftRight ℂ (H →L[ℂ] H)) G₀ G₀).toLinearMap
   have hpoint : G = (fun _ => G₀) + (fun ω => sandwich (V ω)) +
       (fun ω => sandwich (V ω * G₀ * V ω)) + remainder := by
@@ -235,22 +223,13 @@ theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
 in the centered resolvent expansion, independent of a separate centering hypothesis. -/
 theorem norm_thirdOrderRemainder_le_thirdNormMoment
     (energy regulator : ℝ) (hregulator : regulator ≠ 0) :
-    ‖ensemble.average (fun ω =>
-      ensemble.freeGreenOfRegulator energy regulator *
-        (ensemble.impurityPotential ω).1 *
-        ensemble.freeGreenOfRegulator energy regulator *
-        (ensemble.impurityPotential ω).1 *
-        ensemble.configurationGreenOfRegulator energy regulator ω *
-        (ensemble.impurityPotential ω).1 *
-        ensemble.freeGreenOfRegulator energy regulator)‖ ≤
-      |regulator|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment := by
+    let G₀ := ensemble.freeGreenOfRegulator energy regulator
+    let V := fun ω => (ensemble.impurityPotential ω).1
+    let G := ensemble.configurationGreenOfRegulator energy regulator
+    let remainder := fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
+    ‖ensemble.average remainder‖ ≤ |regulator|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment := by
+  intro G₀ V G remainder
   let B : ℝ := |regulator|⁻¹
-  let G₀ := ensemble.freeGreenOfRegulator energy regulator
-  let V : Ω → H →L[ℂ] H := fun ω => (ensemble.impurityPotential ω).1
-  let G : Ω → H →L[ℂ] H :=
-    fun ω => ensemble.configurationGreenOfRegulator energy regulator ω
-  let remainder : Ω → H →L[ℂ] H :=
-    fun ω => G₀ * V ω * G₀ * V ω * G ω * V ω * G₀
   have hfree : ‖G₀‖ ≤ B :=
     ensemble.norm_freeGreenOfRegulator_le energy regulator hregulator
   have hpoint (ω : Ω) : ‖remainder ω‖ ≤ B ^ 4 * ‖V ω‖ ^ 3 := by
@@ -277,12 +256,10 @@ second-order polynomial at every nonzero signed regulator. -/
 theorem norm_averagedGreen_sub_secondOrder_le
     (energy regulator : ℝ) (hregulator : regulator ≠ 0)
     (hcentered : ensemble.IsCentered) :
-    ‖ensemble.averagedGreenOfRegulator energy regulator -
-      (ensemble.freeGreenOfRegulator energy regulator +
-        ensemble.freeGreenOfRegulator energy regulator *
-          ensemble.secondMoment (ensemble.freeGreenOfRegulator energy regulator) *
-            ensemble.freeGreenOfRegulator energy regulator)‖ ≤
+    let G₀ := ensemble.freeGreenOfRegulator energy regulator
+    ‖ensemble.averagedGreenOfRegulator energy regulator - (G₀ + G₀ * ensemble.secondMoment G₀ * G₀)‖ ≤
       |regulator|⁻¹ ^ 4 * ensemble.impurityThirdNormMoment := by
+  dsimp only
   rw [ensemble.averagedGreenOfRegulator_eq_secondOrder_add_remainder_of_centered
     energy regulator hregulator hcentered]
   simpa only [add_sub_cancel_left] using

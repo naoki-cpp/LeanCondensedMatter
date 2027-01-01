@@ -185,6 +185,25 @@ theorem integrableOn_backwardHeisenbergLaplaceIntegrand
       ((continuous_heisenbergEvolution system A).comp continuous_neg).aestronglyMeasurable
       (Filter.Eventually.of_forall fun τ => (norm_heisenbergEvolution _ A (-τ)).le)
 
+/-- Unitary evolution preserves the norm, so the backward transform is bounded
+by the mass of the exponential weight times the operator norm. -/
+theorem norm_backwardHeisenbergLaplaceTransform_le
+    (η : ℝ) (hη : 0 < η) (A : H →L[ℂ] H) :
+    ‖backwardHeisenbergLaplaceTransform system η hη A‖ ≤ (1 / η) * ‖A‖ := by
+  have _hn := (integrableOn_backwardHeisenbergLaplaceIntegrand system η hη A).norm
+  have _hdecay : Integrable (fun t => Real.exp (-η * t)) (volume.restrict (Set.Ioi 0)) :=
+    integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hη) 0
+  have _hexp := _hdecay.mul_const ‖A‖
+  have hnorm (t : ℝ) : ‖backwardHeisenbergLaplaceIntegrand system η A t‖ =
+      Real.exp (-η * t) * ‖A‖ := by
+    rw [backwardHeisenbergLaplaceIntegrand, norm_smul, norm_heisenbergEvolution]
+    simp [Complex.norm_exp]
+  unfold backwardHeisenbergLaplaceTransform
+  refine (norm_integral_le_integral_norm _).trans_eq ?_
+  simp_rw [hnorm]
+  rw [integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
+  simp
+
 /-- Heisenberg evolution of an observable, bundled with the preserved self-adjointness proof. -/
 noncomputable def heisenbergObservable (A : Observable H) (t : ℝ) : Observable H :=
   ⟨heisenbergEvolution (freePropagatorGroup system) t A.1, by

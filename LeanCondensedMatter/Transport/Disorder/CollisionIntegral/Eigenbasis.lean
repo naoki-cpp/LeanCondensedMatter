@@ -1,4 +1,3 @@
-import LeanCondensedMatter.QuantumTheory.Disorder.Dynamics
 import LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel
 import LeanCondensedMatter.Transport.Disorder.Born
 import LeanCondensedMatter.Transport.Disorder.Ladder
@@ -329,27 +328,8 @@ theorem norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le
   let V := fun ω => (ensemble.impurityPotential ω).1
   let W := fun ω => backwardHeisenbergLaplaceTransform system η hη (V ω)
   have hw (ω : Ω) : ‖W ω‖ ≤ (1 / η) * M := by
-    have hi := integrableOn_backwardHeisenbergLaplaceIntegrand system η hη (V ω)
-    have _hn : Integrable (fun t : ℝ => ‖Complex.exp (-(η : ℂ) * (t : ℂ)) •
-        heisenbergEvolution (freePropagatorGroup system) (-t) (V ω)‖)
-        (volume.restrict (Set.Ioi 0)) := hi.norm
-    have hnorm (t : ℝ) : ‖Complex.exp (-(η : ℂ) * (t : ℂ)) •
-        heisenbergEvolution (freePropagatorGroup system) (-t) (V ω)‖ =
-        Real.exp (-η * t) * ‖V ω‖ := by
-      rw [norm_smul, norm_heisenbergEvolution]
-      simp [Complex.norm_exp]
-    have _hdecay : Integrable (fun t => Real.exp (-η * t)) (volume.restrict (Set.Ioi 0)) :=
-      integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hη) 0
-    have _hexp : Integrable (fun t : ℝ => Real.exp (-η * t) * ‖V ω‖)
-        (volume.restrict (Set.Ioi 0)) := _hdecay.mul_const _
-    refine (norm_integral_le_integral_norm _).trans ?_
-    have he : (∫ t : ℝ in Set.Ioi 0, ‖Complex.exp (-(η : ℂ) * (t : ℂ)) •
-        heisenbergEvolution (freePropagatorGroup system) (-t) (V ω)‖) =
-        (1 / η) * ‖V ω‖ := by
-      simp_rw [hnorm]
-      rw [integral_mul_const, integral_exp_mul_Ioi (neg_lt_zero.mpr hη)]
-      simp
-    exact he.le.trans (mul_le_mul_of_nonneg_left (hpotential ω) (by positivity))
+    exact (norm_backwardHeisenbergLaplaceTransform_le system η hη (V ω)).trans
+      (mul_le_mul_of_nonneg_left (hpotential ω) (by positivity))
   have havg := ensemble.norm_average_impurity_lie_le (fun ω => ⁅W ω, X - A⁆) M
     (2 * (1 / η * M) * ‖X - A‖) hpotential (fun ω => norm_lie_le_of_le _ _ (hw ω) le_rfl)
   let K := ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη

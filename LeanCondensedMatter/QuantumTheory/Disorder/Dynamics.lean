@@ -38,15 +38,6 @@ variable (ensemble : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
 local notation "Op" => (H →L[ℂ] H)
 
-/-- Uniform bound on the averaged impurity commutator. -/
-theorem norm_average_impurity_lie_le
-    (Y : Ω → Op) (M D : ℝ)
-    (hV : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
-    (hY : ∀ ω, ‖Y ω‖ ≤ D) :
-    ‖ensemble.average (fun ω => ⁅(ensemble.impurityPotential ω).1, Y ω⁆)‖ ≤ 2 * M * D :=
-  ensemble.law.norm_finiteWeightedAverage_le_of_forall _ _
-    (fun ω => norm_lie_le_of_le _ _ (hV ω) (hY ω))
-
 /-- The exact average of the configuration commutator is the clean mean
 commutator plus the impurity-density fluctuation correlation. -/
 theorem average_configuration_lie
