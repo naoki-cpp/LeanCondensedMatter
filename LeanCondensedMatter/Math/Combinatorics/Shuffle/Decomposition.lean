@@ -53,9 +53,9 @@ noncomputable def Shuffle.cons (size : Fin (k + 1) → ℕ)
   strictMono := by
     intro i
     refine Fin.cases ?_ (fun r => ?_) i
-    · exact (Fin.castOrderIso (Fin.sum_univ_succ size).symm).strictMono.comp outer.strictMonoLeft
+    · exact (Fin.castOrderIso (Fin.sum_univ_succ size).symm).strictMono.comp (outer.strictMono false)
     · exact (Fin.castOrderIso (Fin.sum_univ_succ size).symm).strictMono.comp
-        (outer.strictMonoRight.comp (tail.strictMono r))
+        ((outer.strictMono true).comp (tail.strictMono r))
 
 @[simp]
 theorem Shuffle.cons_toEquiv_zero (size : Fin (k + 1) → ℕ)

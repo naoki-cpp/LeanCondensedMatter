@@ -39,14 +39,6 @@ theorem BinaryShuffle.ext {m n : ℕ} {σ τ : BinaryShuffle m n}
   obtain ⟨y, rfl⟩ := (binaryBlockTagEquiv m n).symm.surjective x
   exact congrArg (fun e : Fin m ⊕ Fin n ≃ Fin (m + n) => e y) h
 
-theorem BinaryShuffle.strictMonoLeft {m n : ℕ} (σ : BinaryShuffle m n) :
-    StrictMono (fun i => σ.sumEquiv (Sum.inl i)) :=
-  σ.strictMono false
-
-theorem BinaryShuffle.strictMonoRight {m n : ℕ} (σ : BinaryShuffle m n) :
-    StrictMono (fun j => σ.sumEquiv (Sum.inr j)) :=
-  σ.strictMono true
-
 /-- Ambient positions occupied by the left local slots. -/
 abbrev BinaryShuffle.leftSlots {m n : ℕ} (σ : BinaryShuffle m n) : Finset (Fin (m + n)) :=
   SumEquiv.leftImage σ.sumEquiv
@@ -60,7 +52,7 @@ theorem BinaryShuffle.leftSlots_orderEmbOfFin {m n : ℕ}
     (s := σ.leftSlots) (h := (show σ.leftSlots.card = m by simp))
     (f := fun q => σ.sumEquiv (Sum.inl q))
     (fun q => (SumEquiv.mem_leftImage_iff σ.sumEquiv _).2 ⟨q, rfl⟩)
-    σ.strictMonoLeft
+    (σ.strictMono false)
   exact congrFun h.symm i
 
 /-- The complement of the left slots has one position per right slot. -/
@@ -83,7 +75,7 @@ theorem BinaryShuffle.sdiffLeftSlots_orderEmbOfFin {m n : ℕ}
       simp only [Finset.mem_sdiff, Finset.mem_univ, true_and]
       exact (SumEquiv.mem_rightImage_iff_not_mem_leftImage σ.sumEquiv _).1
         ((SumEquiv.mem_rightImage_iff σ.sumEquiv _).2 ⟨q, rfl⟩))
-    σ.strictMonoRight
+    (σ.strictMono true)
   exact congrFun h.symm j
 
 /-- A slot shuffle is uniquely determined by the ambient positions of its left slots. -/
@@ -97,23 +89,18 @@ theorem BinaryShuffle.eq_of_leftSlots_eq {m n : ℕ} {σ τ : BinaryShuffle m n}
   · rw [← σ.sdiffLeftSlots_orderEmbOfFin, ← τ.sdiffLeftSlots_orderEmbOfFin]
     simp only [hslots]
 
-private theorem card_leftSlotSet_complement {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
-    ((Finset.univ : Finset (Fin (m + n))) \ s.1).card = n := by
-  simp [Finset.card_sdiff]
-
 /-- Enumerate a left-slot set and its complement increasingly. -/
 private noncomputable def BinaryShuffle.ofLeftSlotSet {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
     BinaryShuffle m n := by
+  have hc : ((Finset.univ : Finset (Fin (m + n))) \ s.1).card = n := by simp [Finset.card_sdiff]
   refine binaryBlockShuffle ((Equiv.sumCongr (s.1.orderIsoOfFin s.2).toEquiv
-      (((Finset.univ : Finset (Fin (m + n))) \ s.1).orderIsoOfFin
-        (card_leftSlotSet_complement s)).toEquiv).trans
+      (((Finset.univ : Finset (Fin (m + n))) \ s.1).orderIsoOfFin hc).toEquiv).trans
       ((subsetSumSdiffEquiv (Finset.subset_univ s.1)).trans
         (Equiv.subtypeUnivEquiv (fun x : Fin (m + n) => Finset.mem_univ x)))) ?_ ?_
   · intro i j hij
     exact (s.1.orderIsoOfFin s.2).strictMono hij
   · intro i j hij
-    exact (((Finset.univ : Finset (Fin (m + n))) \ s.1).orderIsoOfFin
-      (card_leftSlotSet_complement s)).strictMono hij
+    exact (((Finset.univ : Finset (Fin (m + n))) \ s.1).orderIsoOfFin hc).strictMono hij
 
 private theorem BinaryShuffle.ofLeftSlotSet_leftSlots {m n : ℕ} (s : Set.powersetCard (Fin (m + n)) m) :
     (BinaryShuffle.ofLeftSlotSet s).leftSlots = s.1 := by
@@ -166,21 +153,21 @@ def consLeft {m n : ℕ} (σ : BinaryShuffle m n) : BinaryShuffle (m + 1) n := b
     · intro j
       simp [Fin.tail, leftEquiv, leftStep, Equiv.sumCongr_apply, Fin.lt_def]
     · intro i j hij
-      simpa [Fin.tail, leftEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoLeft hij
+      simpa [Fin.tail, leftEquiv, leftStep, Equiv.sumCongr_apply] using! σ.strictMono false hij
   · intro i j hij
-    simpa [leftEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoRight hij
+    simpa [leftEquiv, leftStep, Equiv.sumCongr_apply] using! σ.strictMono true hij
 
 /-- Adjoin the outermost right slot to an ambient shuffle. -/
 def consRight {m n : ℕ} (σ : BinaryShuffle m n) : BinaryShuffle m (n + 1) := by
   refine binaryBlockShuffle (rightEquiv σ) ?_ ?_
   · intro i j hij
-    simpa [rightEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoLeft hij
+    simpa [rightEquiv, leftStep, Equiv.sumCongr_apply] using! σ.strictMono false hij
   · rw [← Fin.cons_self_tail (fun j => rightEquiv σ (.inr j)), Fin.strictMono_cons]
     constructor
     · intro j
       simp [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply]
     · intro i j hij
-      simpa [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply] using σ.strictMonoRight hij
+      simpa [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply] using! σ.strictMono true hij
 
 @[simp]
 theorem consLeft_toEquiv_inl_zero {m n : ℕ} (σ : BinaryShuffle m n) :
