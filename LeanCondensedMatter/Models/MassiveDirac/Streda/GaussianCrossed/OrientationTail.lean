@@ -479,7 +479,7 @@ private def onShellSpinor (v m E : ℝ) [NeZero v] (hmetal : |m| < E) (θ : ℝ)
   (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
     (((v * p₀ * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)
 
-private def onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [NeZero ℏ]
+private def onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [_hbar_ne : NeZero ℏ]
     (hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
   let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
   Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ)))
