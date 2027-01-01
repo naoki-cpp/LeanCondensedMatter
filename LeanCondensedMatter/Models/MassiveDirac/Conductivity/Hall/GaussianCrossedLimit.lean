@@ -284,10 +284,9 @@ private theorem radialTrace_x (r : ℝ) (E m g h z t a u w : ℂ) :
 
 open BesselRadialMoments BesselHypergeometric
 
-private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_x (e v m E ℏ p : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (j t H : ℂ) :
-    letI : NeZero ℏ := ⟨hh.ne'⟩
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
     let b := ((v * p : ℝ) : ℂ)
     let c := (((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2)
@@ -296,13 +295,12 @@ private theorem normalize_x (e v m E ℏ p : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
       (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) *
         (((p / ℏ : ℝ) : ℂ) * (j * t * H)) := by
-  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro D b c
   have hD : (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 ≠ 0 := by
     exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
   have hπ := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have hv' := Complex.ofReal_ne_zero.mpr hv
-  have hh' := Complex.ofReal_ne_zero.mpr hh.ne'
+  have hh' := Complex.ofReal_ne_zero.mpr (NeZero.ne ℏ)
   rw [← ha]
   unfold c b D momentumMeasurePrefactor planckConstantFromReduced
   push_cast
@@ -361,7 +359,7 @@ private theorem clean_radialTrace_x (e v m E ℏ P p r : ℝ)
     ring
   rw [hX, hY, show radialTrace .x r (G .retarded) (G .advanced) _ _ = _ from
     radialTrace_x r E m g (conj g) (-Complex.I * d * z) (-Complex.I * d * conj z) a u w, hd]
-  exact normalize_x e v m E ℏ p hv hh hE ha (Complex.besselJ 1 s) t
+  exact normalize_x e v m E ℏ p hv hE ha (Complex.besselJ 1 s) t
     (hankelShellProjection (P / p) s)
 
 /-- The physically normalized X conductivity of the Gaussian white-noise model
@@ -500,10 +498,9 @@ private theorem psi_real_part (E m b c D u w t g h : ℂ) (_hD : D ≠ 0)
   linear_combination (Real.pi * E * m * c ^ 2 * b ^ 4 * (u + t) * (8 : ℂ) / D ^ 2 *
     ((w ^ 2 + u * (u - t)) * g + u * w * h)) * Complex.I_sq
 
-private theorem normalize_psi (e v m E ℏ p r : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ)
+private theorem normalize_psi (e v m E ℏ p r : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hE : 0 < E) (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2)
     (w T F : ℂ) (hw : 2 * w = ((p * r / ℏ : ℝ) : ℂ) * T) :
-    letI : NeZero ℏ := ⟨hh.ne'⟩
     let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
     let b := ((v * p : ℝ) : ℂ)
     let c := ((2 * Real.pi : ℝ) : ℂ) * momentumMeasurePrefactor ℏ / (v : ℂ) ^ 2
@@ -511,13 +508,12 @@ private theorem normalize_psi (e v m E ℏ p r : ℝ) (hv : v ≠ 0) (hh : 0 < �
       (-2 * (((4 * e ^ 2 / planckConstantFromReduced ℏ) *
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
           (((p / ℏ : ℝ) : ℂ) * (w * F)) := by
-  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro D b c
   have hD : (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2 ≠ 0 := by
     exact_mod_cast (show E ^ 2 + 3 * m ^ 2 ≠ 0 by positivity)
   have hπ := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have hv' := Complex.ofReal_ne_zero.mpr hv
-  have hh' := Complex.ofReal_ne_zero.mpr hh.ne'
+  have hh' := Complex.ofReal_ne_zero.mpr (NeZero.ne ℏ)
   rw [← ha, show w = ((p * r / ℏ : ℝ) : ℂ) * T / 2 by linear_combination hw / 2]
   unfold c b D momentumMeasurePrefactor planckConstantFromReduced
   push_cast
@@ -547,10 +543,10 @@ private theorem mixed_moment (s L : ℝ) (hL : 1 < L) :
   change w * (w ^ 2 + u * (u - t)) * g + u * w ^ 2 * h = _
   ring
 
-private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
-    (hv : v ≠ 0) (hh : 0 < ℏ) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
+private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ) [NeZero ℏ]
+    (hv : v ≠ 0) (hE : 0 < E) (hP : p < P) (hp : 0 < p)
     (ha : v ^ 2 * p ^ 2 = E ^ 2 - m ^ 2) :
-    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary (_hbar_ne := ⟨hh.ne'⟩) s v m E ℏ P
+    let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
         (by rw [← ha]; exact radialShell_interior hv hp hP) r
     let s := p * r / ℏ
     let J := onShellRadialCurrent m E (v * p) s hE
@@ -559,7 +555,6 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
         (E * m * (E ^ 2 - m ^ 2) / (E ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) *
         (((p / ℏ : ℝ) : ℂ) * radialPV (P / p) (mixedBesselKernel s)
           ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP))) := by
-  letI : NeZero ℏ := ⟨hh.ne'⟩
   intro G s J
   let b := ((v * p : ℝ) : ℂ)
   let D := (E : ℂ) ^ 2 + 3 * (m : ℂ) ^ 2
@@ -597,7 +592,7 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
     rw [show M₁ = -((p / ℏ : ℝ) : ℂ) * c * (h - Complex.I * Real.pi / 2 * w) from hM.2]
     unfold b
     push_cast
-    have hh' := Complex.ofReal_ne_zero.mpr hh.ne'
+    have hh' := Complex.ofReal_ne_zero.mpr (NeZero.ne ℏ)
     field_simp
   have j (n : ℕ) (x : ℝ) : conj (Complex.besselJ n x) = Complex.besselJ n x :=
     Complex.conj_eq_iff_re.mpr (besselJ_nat_ofReal_re n x)
@@ -618,7 +613,7 @@ private theorem clean_radialTrace_psi (e v m E ℏ P p r : ℝ)
   rw [hX, hY, show radialTrace .psi r (G .retarded) (G .advanced) _ _ = _ from htr]
   dsimp only at hreal ⊢
   rw [h₀, h₁, hreal, mixed_moment s L hL]
-  exact normalize_psi e v m E ℏ p r hv hh hE ha w (u + t)
+  exact normalize_psi e v m E ℏ p r hv hE ha w (u + t)
     ((w ^ 2 + u * (u - t)) * g + u * w * h) hr
 
 /-- The Ψ conductivity of the Gaussian white-noise model vanishes in the same
@@ -689,7 +684,7 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
       intro r _
       rw [show k * r = p * r / ℏ from div_mul_eq_mul_div p ℏ r]
       rw [hcutEq]
-      exact clean_radialTrace_psi e v m E ℏ P p r hv hh hE hP hp hpsq
+      exact clean_radialTrace_psi e v m E ℏ P p r hv hE hP hp hpsq
     rw [← heq]
     exact h
   rw [tendsto_def]

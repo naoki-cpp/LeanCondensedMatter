@@ -30,11 +30,9 @@ namespace FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 /-- The disorder-scaled fixed-cutoff zero-broadening Born-Dyson longitudinal conductivity tends to
 the finite Drude coefficient. -/
 theorem tendsto_disorder_mul_conductivity
-    (e v m probeEnergy hbar pMax : ℝ)
-    (hhbar : 0 < hbar)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    letI : NeZero hbar := ⟨hhbar.ne'⟩
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) =>
         (W.1 : ℂ) *
@@ -43,10 +41,9 @@ theorem tendsto_disorder_mul_conductivity
       (nhds
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))) := by
-  letI : NeZero hbar := ⟨hhbar.ne'⟩
   have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
-  have hhbarNe : hbar ≠ 0 := ne_of_gt hhbar
+  have hhbarNe : hbar ≠ 0 := NeZero.ne hbar
   have hmomentum :=
     tendsto_disorder_mul_momentum_integral
       e v m probeEnergy hbar pMax hmetal hcutoff
@@ -101,7 +98,7 @@ theorem tendsto_disorder_mul_conductivity_born_rta
     e hbar v m probeEnergy referenceDisorderStrength hvelocity hhbar hdisorder hmetal]
   exact
     tendsto_disorder_mul_conductivity
-      e v m probeEnergy hbar pMax hhbar hmetal hcutoff
+      e v m probeEnergy hbar pMax hmetal hcutoff
 
 end FiniteCutoffBornDyson.Longitudinal.ZeroBroadeningWeakDisorder
 

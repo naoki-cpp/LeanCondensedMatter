@@ -31,19 +31,17 @@ private theorem eventually_cutoff_above_shell (v m E : ℝ) (hv : v ≠ 0) :
     (tendsto_pow_atTop (by decide : (2 : ℕ) ≠ 0)).const_mul_atTop (sq_pos_of_ne_zero hv)
   exact (h.comp tendsto_momentumCutoff).eventually_gt_atTop _
 
-private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0)
-    (hh : 0 < ℏ) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    letI : NeZero ℏ := ⟨hh.ne'⟩
+private theorem tendsto_surface_hall (e v m E ℏ : ℝ) [NeZero ℏ] (P : ℝ≥0)
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     Tendsto (fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2 q.1 ℏ P
         (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property).hallComponent 0 1)
-      (atBot.curry atBot) (𝓝 (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)) := by
-  letI : NeZero ℏ := ⟨hh.ne'⟩
+      (atBot.curry atBot) (𝓝 (nonCrossingHallConductivity e ℏ m E (NeZero.ne ℏ) (hallDenominator_ne_zero hmetal) : ℂ)) := by
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
   let l := 𝓝[>] (0 : ℝ)
   have hN := Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
-    e v m E ℏ P hh hmetal hcut
+    e v m E ℏ P hmetal hcut
   refine tendsto_iff_forall_eventually_mem.mpr fun s hs => eventually_curry_iff.mpr ?_
   rw [comap_coe_Ioi_nhdsGT (0 : ℝ)] at hN
   have hboundary := hN.eventually (eventually_mem_nhds_iff.mpr hs)
@@ -57,7 +55,7 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0)
   filter_upwards [(hr.comp ht).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
       ht.eventually (eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
         v m E ℏ P hmetal hcut), hboundary] with W hren hdet hb
-  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, hh.ne', W.property, hmetal, hcut⟩
+  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, (NeZero.ne ℏ), W.property, hmetal, hcut⟩
   have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
     (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
   exact hη.eventually_mem hb
@@ -94,7 +92,7 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0
     refine Eventually.of_forall fun _ => ?_
     apply (tendsto_const_nhds (x := N)).curry_nhds
     filter_upwards [eventually_cutoff_above_shell v m E hv] with P hcut
-    exact tendsto_surface_hall e v m E ℏ P hh hmetal hcut
+    exact tendsto_surface_hall e v m E ℏ P hmetal hcut
   have hx := tendsto_gaussianCrossedX_ordered e v m E ℏ hv hh hmetal
   have hp := tendsto_gaussianCrossedPsi_ordered e v m E ℏ hv hh hmetal
   have h := hn.add (hx.add hp)
@@ -135,8 +133,7 @@ same leading conductivity as the diagonal-current expression, separately for
 X and Ψ. Both error bounds are used on each fixed disk, before either cutoff
 is removed. -/
 theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiagram)
-    (e v m E ℏ : ℝ) (hv : v ≠ 0) (hh : 0 < ℏ) (hmetal : |m| < E) :
-    letI : NeZero ℏ := ⟨hh.ne'⟩
+    (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hmetal : |m| < E) :
     let G (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2.2.2 q.2.2.1 ℏ q.2.1
     let J (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
@@ -150,7 +147,6 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
         d e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1
           (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property)
       (atTop.curry (atTop.curry (atBot.curry atBot))) (𝓝 0) := by
-  letI : NeZero ℏ := ⟨hh.ne'⟩
   letI : NeZero v := ⟨hv⟩
   intro G J
   have hfull (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
@@ -257,7 +253,7 @@ theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v �
   letI : NeZero v := ⟨hv⟩
   intro G J T
   have hd (d : GaussianCrossedDiagram) := tendsto_fullCrossed_sub_gaussianCrossed_ordered
-    d e v m E ℏ hv hh hmetal
+    d e v m E ℏ hv hmetal
   have h := (tendsto_gaussianWhiteNoiseHall_ordered e v m E ℏ hv hh hmetal).add
     ((hd .x).add (hd .psi))
   rw [add_zero, add_zero] at h

@@ -45,10 +45,9 @@ The cutoff condition `probeEnergy² - m² < v² pMax²` is exactly what forces t
 endpoints to lie on opposite sides of the resonance as the disorder broadening vanishes.
 The filter `atBot` on positive strengths approaches zero from the right. -/
 theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_x_disorder_zero
-    (v m probeEnergy hbar pMax : ℝ)
-    (hhbar : 0 < hbar) (hmetal : |m| < probeEnergy)
+    (v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
+    (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    letI : NeZero hbar := ⟨hhbar.ne'⟩
     letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcutoff⟩
     Tendsto
       (fun disorderStrength : Set.Ioi (0 : ℝ) =>
@@ -60,7 +59,6 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       (nhds
         (continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
           m probeEnergy (sq_add_sq_ne_zero_of_metallic hmetal))) := by
-  letI : NeZero hbar := ⟨hhbar.ne'⟩
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcutoff⟩
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hdelta : 0 < probeEnergy ^ 2 - m ^ 2 := by
@@ -85,6 +83,7 @@ theorem tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoeffi
       change 0 < continuumBornRADenominatorWidth v m probeEnergy d hbar
       unfold continuumBornRADenominatorWidth continuumBornDampingScale
       have hv := NeZero.ne v
+      have hhbar := NeZero.ne hbar
       positivity
   have hcenter (p : ℝ) : Tendsto (fun d : Set.Ioi (0 : ℝ) => continuumBornRADenominatorCenter v m p probeEnergy d hbar)
       atBot (nhds (probeEnergy ^ 2 - m ^ 2 - v ^ 2 * p ^ 2)) := by
