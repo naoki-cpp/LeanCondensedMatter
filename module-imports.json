@@ -5124,6 +5124,18 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.QuantumTheory.Disorder.Dynamics",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Disorder/Dynamics.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
+        "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
+      ],
+      "externalImportCount": 6
+    },
+    {
       "name": "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Disorder/Finite.lean",
       "imports": [
@@ -5150,6 +5162,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.Disorder",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Disorder.lean",
       "imports": [
+        "LeanCondensedMatter.QuantumTheory.Disorder.Dynamics",
         "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
         "LeanCondensedMatter.QuantumTheory.Disorder.Resolvent"
       ],
@@ -8033,6 +8046,7 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
+        "LeanCondensedMatter.QuantumTheory.Disorder.Dynamics",
         "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
         "LeanCondensedMatter.QuantumTheory.Disorder.Resolvent",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
@@ -8118,6 +8132,7 @@
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
+        "LeanCondensedMatter.QuantumTheory.Disorder.Dynamics",
         "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
         "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel"
