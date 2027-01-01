@@ -298,6 +298,7 @@ theorem regularizedBornCollisionIntegral_decouples_iff
         (fun i j => (d i j)⁻¹) (fun i j => inner ℂ (b i) (A (b j)))
         (by intros; simp [d]) hA (by simpa only [ensemble.inner_secondMoment_rankOne] using h) l
 
+omit [Fintype Ω] in
 /-- The commutator of two covariant matrix families obeys the same entrywise
 intertwining relation. The diagonal entries need not be units. -/
 private theorem commutator_entry_intertwines {ι : Type*} [Fintype ι]
