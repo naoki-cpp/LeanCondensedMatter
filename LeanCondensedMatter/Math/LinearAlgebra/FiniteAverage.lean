@@ -94,6 +94,46 @@ theorem finiteWeightedSum_eq_zero_of_equiv [IsCancelMulZero R]
 
 end ScalarWeights
 
+/-- The commutator of two covariant matrix families obeys the same entrywise
+intertwining relation. The diagonal entries need not be units. -/
+private theorem commutator_entry_intertwines {R Ω ι : Type*} [CommRing R] [Fintype ι]
+    (σ : Ω ≃ Ω) (phase : ι → R) (X Y : Ω → ι → ι → R)
+    (hX : ∀ ω i j, phase j * X (σ ω) i j = phase i * X ω i j)
+    (hY : ∀ ω i j, phase j * Y (σ ω) i j = phase i * Y ω i j)
+    (ω : Ω) (i j : ι) :
+    let c := fun ξ => ∑ n, (X ξ i n * Y ξ n j - Y ξ i n * X ξ n j)
+    phase j * c (σ ω) = phase i * c ω := by
+  intro c
+  simp only [c, Finset.mul_sum, mul_sub]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [mul_left_comm (phase j) (X _ _ _), hY, mul_left_comm (X _ _ _) (phase n),
+    ← mul_assoc (phase n), hX, mul_assoc (phase i),
+    mul_left_comm (phase j) (Y _ _ _), hX, mul_left_comm (Y _ _ _) (phase n),
+    ← mul_assoc (phase n), hY, mul_assoc (phase i)]
+
+/-- Averaging the double commutator [X,[Y,A]] preserves the blocks of a diagonal
+symmetry when the two families transform under the same weight-preserving permutation.
+The diagonal labels need not be invertible and the weights need not be normalized. -/
+theorem finiteWeightedSum_doubleCommutator_eq_zero_of_equiv
+    {R Ω ι : Type*} [CommRing R] [IsCancelMulZero R] [Fintype Ω] [Fintype ι]
+    (w : Ω → R) (σ : Ω ≃ Ω) (hw : ∀ ω, w (σ ω) = w ω)
+    (d : ι → R) (X Y : Ω → ι → ι → R) (A : ι → ι → R)
+    (hX : ∀ ω i j, d j * X (σ ω) i j = d i * X ω i j)
+    (hY : ∀ ω i j, d j * Y (σ ω) i j = d i * Y ω i j)
+    (hA : ∀ i j, d i ≠ d j → A i j = 0) (i j : ι) (hij : d i ≠ d j) :
+    let K := fun ω a b => ∑ n, (Y ω a n * A n b - A a n * Y ω n b)
+    finiteWeightedSum w (fun ω => ∑ n, (X ω i n * K ω n j - K ω i n * X ω n j)) = 0 := by
+  intro K
+  have ha : ∀ (_ : Ω) a b, d b * A a b = d a * A a b := by
+    intro _ a b
+    by_cases h : d a = d b
+    · rw [h]
+    · rw [hA a b h, mul_zero, mul_zero]
+  exact finiteWeightedSum_eq_zero_of_equiv w σ hw
+    (fun ω => ∑ n, (X ω i n * K ω n j - K ω i n * X ω n j)) hij.symm
+    (fun ω => commutator_entry_intertwines σ d X K hX
+      (commutator_entry_intertwines σ d Y (fun _ => A) hY ha) ω i j)
+
 /-- Evaluate an ordered fourth moment with diagonal pair moments. Of the three
 Isserlis contractions, only `(13)(24)` identifies the two opposite pairs in the
 crossed term. The fourth-moment formula is an explicit assumption, not a
