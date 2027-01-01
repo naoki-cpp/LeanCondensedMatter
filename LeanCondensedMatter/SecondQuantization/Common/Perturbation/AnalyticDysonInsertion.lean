@@ -626,6 +626,79 @@ theorem orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff
     continuousInteractionPicture_eq_conj energy A d, continuousInteractionPicture_eq_conj energy B c]
     using h σ ha hσ
 
+/-- Convert ordered insertion times to successive propagation lengths and
+the last interval down to zero. The operator slots retain their given order. -/
+def dysonInsertionIntervals {m : ℕ} (t : Fin m → ℝ)
+    (A : Fin m → Module.End ℂ (AlgebraicFock Config)) :
+    ℝ → List (Fin m) → List (ℝ × FiniteContinuousOperator Config) × ℝ
+  | β, [] => ([], β)
+  | β, e :: es =>
+    let rest := dysonInsertionIntervals t A (t e) es
+    ((β - t e, finiteContinuousOperatorAlgEquiv (A e)) :: rest.1, rest.2)
+
+private theorem orderedInsertionData {m : ℕ} (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (t : Fin m → ℝ) (ht : Antitone t)
+    (A : Fin m → Module.End ℂ (AlgebraicFock Config))
+    (es : List (Fin m)) (he : es.Pairwise (· ≤ ·)) (β : ℝ) (hβ : 0 ≤ β)
+    (hb : ∀ e ∈ es, t e ∈ Set.Icc 0 β) :
+    let q := dysonInsertionIntervals t A β es
+    0 ≤ q.2 ∧ (∀ x ∈ q.1, 0 ≤ x.1) ∧ (q.1.map Prod.fst).sum + q.2 = β ∧
+    ∀ {n : ℕ} (σ : Fin n → ℝ), Antitone σ → ∀ vs : List (Fin n), vs.Pairwise (· ≤ ·) →
+      finiteContinuousOperatorAlgEquiv (((intervalIntegral.insertEvents t σ es vs).map
+        (Sum.elim (fun e => interactionPicture energy (A e) (t e))
+          (fun i => -interactionPicture energy V (σ i)))).prod) =
+        dysonOrderedProduct energy V q.2 q.1 (vs.map σ) := by
+  induction es generalizing β with
+  | nil =>
+    simp [dysonInsertionIntervals, hβ, intervalIntegral.insertEvents, dysonOrderedProduct,
+      List.map_map, Function.comp_def, map_list_prod, continuousInteractionPicture]
+  | cons e es ih =>
+    obtain ⟨hle, hs⟩ := List.pairwise_cons.mp he
+    obtain ⟨h0, hu⟩ := hb e (by simp)
+    obtain ⟨hb', hx, hsum, hp⟩ := ih hs (t e) h0
+      (fun i hi => ⟨(hb i (List.mem_cons_of_mem _ hi)).1, ht (hle i hi)⟩)
+    simp only [dysonInsertionIntervals, List.forall_mem_cons, List.map_cons, List.sum_cons]
+    refine ⟨hb', ⟨sub_nonneg.mpr hu, hx⟩, by rw [add_assoc, hsum, sub_add_cancel], ?_⟩
+    intro n σ hσ vs hv
+    let k := countAbove (t e) (vs.map σ)
+    have htail := hp σ hσ (vs.drop k) (hv.sublist (List.drop_sublist _ _))
+    rw [intervalIntegral.insertEvents_cons t σ ht hσ e es hle vs hv]
+    simp only [List.map_append, List.map_cons, List.prod_append, List.prod_cons, map_mul,
+      Sum.elim_inl, dysonOrderedProduct, hsum, ← List.map_take, ← List.map_drop, ← mul_assoc]
+    rw [htail]
+    simp only [map_list_prod, List.map_map, Function.comp_def, Sum.elim_inr, map_neg,
+      ← continuousInteractionPicture_eq_conj, continuousInteractionPicture, k, mul_assoc]
+
+/-- Stable ordering of arbitrarily many external operators gives the same
+unnormalized coefficient as the ordered thermal trace. The input times are
+weakly decreasing. Equal-time slots stay in index order before tied vertices. -/
+theorem orderedGibbsIntegral_eq_dysonInsertionTraceCoeff [Nonempty Config] {m n : ℕ}
+    (energy : Config → ℝ) (V : Module.End ℂ (AlgebraicFock Config))
+    (t : Fin m → ℝ) (A : Fin m → Module.End ℂ (AlgebraicFock Config))
+    {β : ℝ} (hβ : 0 ≤ β) (ht : Antitone t) (hb : ∀ e, t e ∈ Set.Icc 0 β)
+    (f : (Fin n → ℝ) → ℂ) (hf : intervalIntegral.MeasurableLocallyBounded f)
+    (h : ∀ σ : Fin n → ℝ, StrictAnti σ → f σ = finiteGibbsExpectation energy β
+      (((Combinatorics.stableEventOrder t σ).map (Sum.elim
+        (fun e => interactionPicture energy (A e) (t e))
+        (fun i => -interactionPicture energy V (σ i)))).prod)) :
+    let q := dysonInsertionIntervals t A β (List.ofFn id)
+    (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) *
+      intervalIntegral.orderedSimplexIntegral n β f =
+      dysonInsertionTraceCoeff energy V q.1 q.2 n := by
+  have data := orderedInsertionData energy V t ht A
+    (List.ofFn id) (List.pairwise_ofFn.mpr fun _ _ hij => hij.le) β hβ (fun i _ => hb i)
+  dsimp only
+  rw [← intervalIntegral.orderedSimplexIntegral_smul n β _ f hf]
+  refine integral_of_orderedProduct energy V _ data.1 data.2.1 data.2.2.1 n _ (s := ∅) (by simp) ?_
+  intro σ hσ _
+  change (QuantumTheory.eigenbasisPartitionFunction energy β : ℂ) * f σ = _
+  rw [h σ hσ, eigenbasisPartitionFunction_mul_finiteGibbsExpectation]
+  have hp := data.2.2.2 σ hσ.antitone
+    (List.ofFn id) (List.pairwise_ofFn.mpr fun _ _ hij => hij.le)
+  rw [Combinatorics.stableEventOrder_of_antitone t σ hσ.antitone]
+  simp only [intervalIntegral.insertEvents, List.map_ofFn, Function.comp_def, id_eq] at hp
+  rw [hp]
+
 /-- Two arbitrary observables in stable time order give the thermal Dyson trace.
 Equal times retain A before B. Only the open ordered chamber contributes. -/
 theorem orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff [Nonempty Config]

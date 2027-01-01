@@ -38,7 +38,7 @@ theorem insertEvents_cons {m n : ℕ} (t : Fin m → ℝ) (σ : Fin n → ℝ)
   classical
   let R := eventPrecedes t σ
   have hleft (i : Fin n) : R (.inl e) (.inr i) ↔ σ i ≤ t e :=
-    (eventPrecedes_iff_of_rank t σ _ _ (e.isLt.le.trans (Nat.le_add_right _ i.val))).trans not_lt
+    (eventPrecedes_iff_of_rank t σ (.inl e) (.inr i) (e.isLt.le.trans (Nat.le_add_right _ i.val))).trans not_lt
   have hhead (l : List (Fin n)) (hl : ∀ i ∈ l, σ i ≤ t e) :
       List.orderedInsert R (.inl e) (insertEvents t σ es l) =
         .inl e :: insertEvents t σ es l := by
@@ -68,7 +68,7 @@ theorem insertEvents_cons {m n : ℕ} (t : Fin m → ℝ) (σ : Fin n → ℝ)
     | cons z zs ih =>
       intro hz
       have hn : ¬ eventPrecedes t σ (.inl z) (.inr i) := by
-        rw [eventPrecedes_iff_of_rank t σ _ _ (z.isLt.le.trans (Nat.le_add_right _ i.val))]
+        rw [eventPrecedes_iff_of_rank t σ (.inl z) (.inr i) (z.isLt.le.trans (Nat.le_add_right _ i.val))]
         exact not_not.mpr (lt_of_le_of_lt (ht (hz z (by simp))) hi)
       unfold insertEvents at ih ⊢
       simp only [List.map_cons, List.foldr_cons] at ih ⊢
@@ -79,8 +79,8 @@ theorem insertEvents_cons {m n : ℕ} (t : Fin m → ℝ) (σ : Fin n → ℝ)
   | cons i is ih =>
     obtain ⟨hi, his⟩ := List.pairwise_cons.mp hv
     by_cases h : t e < σ i
-    · rw [hskip e es i is (by simp [he]) h, ih his]
-      simp [countAbove, h, add_comm]
+    · rw [hskip e es i is (List.forall_mem_cons.mpr ⟨le_rfl, he⟩) h, ih his]
+      simp [countAbove, h, Nat.one_add]
     · have hl : ∀ j ∈ i :: is, σ j ≤ t e := by
         simp only [List.forall_mem_cons]
         exact ⟨le_of_not_gt h, fun j hj => (hσ (hi j hj)).trans (le_of_not_gt h)⟩
