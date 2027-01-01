@@ -138,9 +138,9 @@ theorem stableEventOrder_two_eq_cut {n : ℕ}
     rw [stableEventOrder_of_antitone t σ hσ.antitone]
     simp only [insertEvents, vs, List.map_ofFn, Function.comp_def, id_eq]
     rfl
-  rw [he, insertEvents_cons t σ ht hσ 0 [1] (by simp) vs hv]
+  rw [he, insertEvents_cons t σ ht hσ.antitone 0 [1] (by simp) vs hv]
   dsimp only
-  rw [insertEvents_cons t σ ht hσ 1 [] (by simp) _ (hv.sublist (List.drop_sublist _ _))]
+  rw [insertEvents_cons t σ ht hσ.antitone 1 [] (by simp) _ (hv.sublist (List.drop_sublist _ _))]
   have hk := orderedSimplexAboveCutCount_antitone hcd σ
   simp only [vs, List.map_drop, List.map_take, List.map_ofFn, Function.comp_def, id_eq,
     countAbove_ofFn, countAbove_drop _ _ hσ _ hk, insertEvents, List.map_nil, List.foldr_nil,
