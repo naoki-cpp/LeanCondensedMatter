@@ -577,7 +577,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.Inequalities.Gibbs",
@@ -963,9 +963,10 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Moment",
+        "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Refinement"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
@@ -992,6 +993,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Cumulant/Product.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.Cumulant.Inversion",
+        "LeanCondensedMatter.Math.Combinatorics.IncidenceAlgebra.Mobius",
         "LeanCondensedMatter.Math.Combinatorics.SetPartition.Stirling"
       ],
       "externalImportCount": 1
@@ -4089,6 +4091,16 @@
       "externalImportCount": 0
     },
     {
+      "name": "LeanCondensedMatter.Models.RashbaExchange.CleanSpinHall",
+      "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/CleanSpinHall.lean",
+      "imports": [
+        "LeanCondensedMatter.Models.RashbaExchange.HelicityGrid",
+        "LeanCondensedMatter.Models.RashbaExchange.IsotropicFermiShell",
+        "LeanCondensedMatter.Transport.Analysis.ContinuumMeasure"
+      ],
+      "externalImportCount": 3
+    },
+    {
       "name": "LeanCondensedMatter.Models.RashbaExchange.CollinearGrid",
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/CollinearGrid.lean",
       "imports": [
@@ -4440,6 +4452,7 @@
         "LeanCondensedMatter.QuantumMechanics.SingleParticle.SpinfulModes",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
         "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.QuantumTheory.LinearResponse.Frequency.InfiniteTime",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization"
       ],
       "externalImportCount": 1
@@ -4485,6 +4498,7 @@
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.Pole",
         "LeanCondensedMatter.Models.RashbaExchange.Bastin.ResponseBridge",
         "LeanCondensedMatter.Models.RashbaExchange.BenchmarkFock",
+        "LeanCondensedMatter.Models.RashbaExchange.CleanSpinHall",
         "LeanCondensedMatter.Models.RashbaExchange.Current",
         "LeanCondensedMatter.Models.RashbaExchange.EdgeSpinDensity",
         "LeanCondensedMatter.Models.RashbaExchange.ForceReciprocity",
@@ -4551,6 +4565,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
+        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
         "LeanCondensedMatter.Models.Weyl.Node",
         "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
@@ -5135,7 +5150,7 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.Free",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
@@ -5590,7 +5605,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Transition"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 8
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Limits",
@@ -5883,7 +5898,7 @@
       "name": "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix",
       "sourceFile": "LeanCondensedMatter/QuantumTheory/Scattering/TMatrix.lean",
       "imports": [],
-      "externalImportCount": 11
+      "externalImportCount": 12
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.TwoBand",
@@ -7398,9 +7413,7 @@
         "LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants",
         "LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering"
       ],
       "externalImportCount": 0
@@ -7649,12 +7662,12 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.StaticRPA",
-      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/StaticRPA.lean",
+      "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.RPA",
+      "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/RPA.lean",
       "imports": [
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 3
     },
     {
       "name": "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction",
@@ -7682,7 +7695,7 @@
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.OneBodyExpectation",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble",
-        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.StaticRPA",
+        "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.RPA",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContraction"
       ],
       "externalImportCount": 0
@@ -8051,7 +8064,7 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
         "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel"
       ],
-      "externalImportCount": 6
+      "externalImportCount": 5
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
@@ -8060,7 +8073,6 @@
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteCollision",
-        "LeanCondensedMatter.QuantumTheory.Disorder.Dynamics",
         "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
         "LeanCondensedMatter.QuantumTheory.Disorder.Resolvent",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Eigenstate",
@@ -8088,11 +8100,12 @@
       "name": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/CollisionIntegral.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic",
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation",
         "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
@@ -8161,6 +8174,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.Streda",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/Streda.lean",
       "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
         "LeanCondensedMatter.Transport.Streda.TraceRepresentation"
       ],
@@ -8172,7 +8186,7 @@
       "imports": [
         "LeanCondensedMatter.QuantumTheory.Scattering.TMatrix"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Transport.Disorder.TwoGreenTrace",
