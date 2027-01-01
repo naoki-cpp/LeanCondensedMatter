@@ -23,7 +23,7 @@ namespace QuantumTheory.Models.MassiveDirac
 
 open scoped NNReal
 noncomputable section
-open Set (Ioi Ici)
+open Set (Ioi)
 open Filter MeasureTheory QuantumTheory.Transport PolarRadialKernels
 open scoped Topology ComplexConjugate Matrix.Norms.Elementwise
 
@@ -98,6 +98,12 @@ private theorem continuous_shell_current (m E b k : ℝ) (hE : 0 < E) (i : Fin 2
       (term ((b : ℂ)^2) InternalSpace.pauliX ((hJ 0).sub (hJ 2)))).add
       (term (2 * Complex.I * b * m) InternalSpace.pauliZ (hJ 1))
   · exact term ((b : ℂ)^2) InternalSpace.pauliY ((hJ 0).add (hJ 2))
+
+/-- A nonnegative momentum cutoff tending to infinity also tends to infinity
+as a real integration endpoint. -/
+theorem tendsto_momentumCutoff : Tendsto (fun P : ℝ≥0 => (P : ℝ)) atTop atTop :=
+  show Tendsto (Subtype.val : Set.Ici (0 : ℝ) → ℝ) atTop atTop from
+    tendsto_Ici_atTop.mp tendsto_id
 
 /-- Positive disorder and width, in that order, approach the same two
 right limits as the real-valued parameters in the Green functions. -/
@@ -361,7 +367,7 @@ first, then disorder at fixed cutoffs, then momentum cutoff at fixed displacemen
 radius, and finally the radius. -/
 theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
-    Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+    Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .x e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1
           (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property)
@@ -401,16 +407,13 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
     simpa only [id_eq, div_eq_mul_inv] using tendsto_id.atTop_mul_const (inv_pos.mpr hp)
   have hcut := (tendsto_integral_mul_hankelShellProjection (k * R) (mul_nonneg hk.le hR)
     g (hg.intervalIntegrable _ _)).comp hL
-  have hc : Tendsto (Subtype.val : Ici (0 : ℝ) → ℝ) atTop atTop :=
-    tendsto_Ici_atTop.mp tendsto_id
-  apply ((hcut.comp hc).const_mul C).curry_nhds
-  filter_upwards [hc.eventually (eventually_gt_atTop p)] with Q hP
-  let P := Q.val
-  have hP' := hp.trans hP
+  apply ((hcut.comp tendsto_momentumCutoff).const_mul C).curry_nhds
+  filter_upwards [tendsto_momentumCutoff.eventually_gt_atTop p] with Q hP
+  let P : ℝ := Q
   have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
     rw [← hpsq]
     exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-  obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ ⟨P, hP'.le⟩ R hR hmetal hinside
+  obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .x e v m E ℏ Q R hR hmetal hinside
   let f (s : ℝ) := g s * hankelShellProjection (P / p) s
   have hf : IntervalIntegrable f volume 0 (k * R) := _hproj (P / p) R
   change Tendsto _ _ (𝓝 (C * ∫ s in (0 : ℝ)..k * R, f s))
@@ -617,7 +620,7 @@ The real part of the retarded moment is retained throughout the finite-radius
 calculation. No asymptotic boundary condition on a second-kind solution is needed. -/
 theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
-    Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+    Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2.2.2 q.2.2.1 ℏ q.2.1 q.1
           (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property)
@@ -649,17 +652,17 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
   have hlarge : Tendsto (fun q : ℝ × ℝ => F q.1 q.2) (atTop.curry atTop) (𝓝 0) := by
     have h := (tendsto_integral_mixedBesselKernel_pv.comp hrescale).const_mul C
     rwa [mul_zero] at h
-  have hinner (R P : ℝ) (hR : 0 ≤ R) (hP : p < P) (hcut : 2 ≤ P / p) :
+  have hinner (R : ℝ) (P : ℝ≥0) (hR : 0 ≤ R) (hP : p < (P : ℝ)) (hcut : 2 ≤ (P : ℝ) / p) :
       Tendsto (fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
         finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         .psi e v m E q.2 q.1 ℏ P R
-          (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le (hp.trans hP).le)
+          (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property)
         (atBot.curry atBot) (𝓝 (F R P)) := by
-    have hinside : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2 := by
+    have hinside : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2 := by
       rw [← hpsq]
       exact mul_lt_mul_of_pos_left (by nlinarith) (sq_pos_of_ne_zero hv)
-    obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ ⟨P, (hp.trans hP).le⟩ R hR hmetal hinside
-    have hcutEq (s : ℝ) : f P s = radialPV (P / p) (mixedBesselKernel s)
+    obtain ⟨hiTrace, h⟩ := tendsto_crossed_radial .psi e v m E ℏ P R hR hmetal hinside
+    have hcutEq (s : ℝ) : f P s = radialPV ((P : ℝ) / p) (mixedBesselKernel s)
         ((one_lt_div hp).mpr hP) (intervalIntegrable_shellMixed s ((one_lt_div hp).mpr hP)) := by
       have he (a b : ℝ) (ha : 1 < a) (hb : 1 < b) (hab : a = b) :
           radialPV a (mixedBesselKernel s) ha (intervalIntegrable_shellMixed s ha) =
@@ -689,10 +692,8 @@ theorem tendsto_gaussianCrossedPsi_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv 
   rw [mem_curry_iff]
   filter_upwards [h, eventually_ge_atTop (0 : ℝ)] with R hr hR
   rw [eventually_curry_iff]
-  have hc : Tendsto (Subtype.val : Ici (0 : ℝ) → ℝ) atTop atTop :=
-    tendsto_Ici_atTop.mp tendsto_id
-  filter_upwards [hc.eventually hr, hc.eventually (eventually_gt_atTop p),
-    (hP'.comp hc).eventually (eventually_ge_atTop (2 : ℝ))] with P hf hP hcut
+  filter_upwards [tendsto_momentumCutoff.eventually hr, tendsto_momentumCutoff.eventually_gt_atTop p,
+    (hP'.comp tendsto_momentumCutoff).eventually (eventually_ge_atTop (2 : ℝ))] with P hf hP hcut
   exact (hinner R P hR hP hcut).eventually (mem_of_superset (hu.mem_nhds hf) hUS)
 
 end
