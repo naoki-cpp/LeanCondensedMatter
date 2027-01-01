@@ -281,8 +281,8 @@ theorem tendsto_finiteWeightedSum_quadraticConductivity_sub_bastin
     vol (one s).hbar
     lower upper radius basis (one s).hamiltonian.1 (A s) (B s) (ε s) f
     (one s).hamiltonian.2 (he s) (hblock s) hf hr (hgap s) (hl s) (hu s)
-  have hη' : Tendsto (fun x => (⟨η x, hpos x⟩ : Set.Ioi (0 : ℝ))) L
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) := tendsto_comap_iff.mpr hη
+  have hη' : Tendsto (fun x => (⟨η x, hpos x⟩ : Set.Ioi (0 : ℝ))) L atBot :=
+    (tendsto_Ioi_atBot (a := (0 : ℝ))).mpr hη
   have hlim := ((htable.comp hη').sub hb).const_mul (w s)
   change Tendsto _ L (nhds (w s * (finiteLehmannDCSpectralCoefficient vol (one s).hbar T -
     finiteLehmannDCSpectralCoefficient vol (one s).hbar T))) at hlim
@@ -344,8 +344,8 @@ theorem tendsto_quadraticConductivity_sub_swap_sub_bastin
   have hlim (X Y : OneBody →L[ℂ] OneBody) := tendsto_finiteConductivityTableValue_re_zero_rate
     vol one.hbar ⟨T X Y, -S X Y⟩ one.hbar_pos ((T X Y).residueAt_zero_of_equalEnergy (fun _ _ h => congrArg f h))
     (add_neg_cancel _)
-  have hη' : Tendsto (fun x => (⟨η x, hpos x⟩ : Set.Ioi (0 : ℝ))) L
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) := tendsto_comap_iff.mpr hη
+  have hη' : Tendsto (fun x => (⟨η x, hpos x⟩ : Set.Ioi (0 : ℝ))) L atBot :=
+    (tendsto_Ioi_atBot (a := (0 : ℝ))).mpr hη
   have hs := ((hlim A B).sub (hlim B A)).comp hη'
   have hb := tendsto_regularizedTracedBastinEnergyIntegral_sub_swap L Γ hΓpos hΓ
     vol one.hbar lower upper radius basis one.hamiltonian.1 A B ε f one.hamiltonian.2 he

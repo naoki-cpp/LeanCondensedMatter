@@ -129,7 +129,7 @@ theorem tendsto_zero_frequency_conductivity :
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       Transport.finiteConductivityTableValue ⟨1, by norm_num⟩ 1 0 η.1 (Or.inr (ne_of_gt η.2))
         ⟨table, 0⟩)
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds (-1 / 4 : ℂ)) := by
+      Filter.atBot (nhds (-1 / 4 : ℂ)) := by
   have h := CollinearGrid.tendsto_conductivity_zero_frequency ⟨1, by norm_num⟩
     1 1 1 1 1 py occupation one_pos
   have hg₀ : 2 * (1 : ℝ) * py 0 = 0 := by norm_num [py]
