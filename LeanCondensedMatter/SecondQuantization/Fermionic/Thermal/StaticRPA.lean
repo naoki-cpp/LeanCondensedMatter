@@ -1,4 +1,5 @@
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -42,5 +43,39 @@ theorem staticRPA_screening {M : Type*} [Fintype M] (ε : M → ℝ) (β μ : �
     fun w => rpa_screening_iff v χ w hp.ne'⟩
   apply (div_le_iff₀ hp).mpr
   simpa only [mul_one] using mul_le_mul_of_nonneg_left hd hv
+
+/-- Thomas–Fermi approximation in three dimensions (Gaussian units).
+Keep the Coulomb kernel at nonzero momentum q but evaluate the polarization
+at zero transfer. D is the chemical-potential derivative of the number density,
+so the squared screening wave number is g * D. No continuum limit is taken. -/
+theorem thomasFermi_screening {M : Type*} [Fintype M] (ε : M → ℝ) (β μ : ℝ)
+    (e q V : ℝ) (hβ : 0 ≤ β) (hq : q ≠ 0) (hV : 0 < V) :
+    let g := 4 * Real.pi * e ^ 2
+    let v := g / q ^ 2
+    let χ := staticLindhard ε β μ (Equiv.refl M) / V
+    ∃ D : ℝ, 0 ≤ D ∧
+      HasDerivAt (fun x => (∑ i, Common.thermalOccupation .fermion (fun j => ε j - x) β i) / V)
+        D μ ∧
+      ∃ _ : 0 < q ^ 2 + g * D,
+        ∀ w : ℝ, w = v + v * χ * w ↔ w = g / (q ^ 2 + g * D) := by
+  intro g v χ
+  have hg : 0 ≤ g := by unfold g; positivity
+  have hq2 : 0 < q ^ 2 := sq_pos_of_ne_zero hq
+  have hv : 0 ≤ v := div_nonneg hg hq2.le
+  have hD : 0 ≤ -χ := neg_nonneg.mpr (div_nonpos_of_nonpos_of_nonneg
+    (staticLindhard_nonpos ε β μ (Equiv.refl M) hβ) hV.le)
+  refine ⟨-χ, hD, ?_, ?_⟩
+  · simpa only [neg_div, χ] using
+      (hasDerivAt_sum_occupation_eq_neg_staticLindhard ε β μ).div_const V
+  have hp : 0 < rpaDielectric v χ := zero_lt_one.trans_le
+    (staticRPA_screening ε β μ (Equiv.refl M) v V hβ hv hV).1
+  have hd : 0 < q ^ 2 + g * -χ := add_pos_of_pos_of_nonneg hq2 (mul_nonneg hg hD)
+  refine ⟨hd, ?_⟩
+  intro w
+  have he : q ^ 2 + g * -χ = rpaDielectric v χ * q ^ 2 := by
+    rw [rpaDielectric, sub_mul, one_mul, mul_right_comm v χ, show v * q ^ 2 = g from
+      div_mul_cancel₀ g hq2.ne', mul_neg, sub_eq_add_neg]
+  rw [rpa_screening_iff v χ w hp.ne', eq_div_iff hd.ne', he, ← mul_assoc,
+    ← eq_div_iff hq2.ne', ← eq_div_iff hp.ne']
 
 end SecondQuantization.Fermionic
