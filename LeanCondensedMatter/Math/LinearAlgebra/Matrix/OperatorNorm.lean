@@ -23,7 +23,8 @@ private theorem linfty_opNorm_le_of_row_sum_le {A : Matrix m n α} {c : ℝ}
   change ((↑(Finset.univ.sup fun i : m => ∑ j, ‖A i j‖₊) : ℝ)) ≤ (d : ℝ)
   exact NNReal.coe_le_coe.mpr (Finset.sup_le fun i _ => by
     apply NNReal.coe_le_coe.mp
-    simpa [NNReal.coe_sum, d] using h i)
+    rw [NNReal.coe_sum]
+    exact h i)
 
 /-- A uniform entry bound controls the maximum row sum. -/
 theorem linfty_opNorm_le_card_mul_of_entry_le {A : Matrix m n α} {c : ℝ}
@@ -37,7 +38,9 @@ squared entry norms times the number of columns. -/
 theorem linfty_opNorm_sq_le_card_mul_sum_sq (A : Matrix m n α) :
     ‖A‖ ^ 2 ≤ Fintype.card n * ∑ i, ∑ j, ‖A i j‖ ^ 2 := by
   let S := (Fintype.card n : ℝ) * ∑ i, ∑ j, ‖A i j‖ ^ 2
-  have hS : 0 ≤ S := by unfold S; positivity
+  have hrow (i : m) : 0 ≤ ∑ j, ‖A i j‖ ^ 2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hS : 0 ≤ S := mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun i _ => hrow i)
   apply (Real.le_sqrt (norm_nonneg A) hS).mp
   apply linfty_opNorm_le_of_row_sum_le (Real.sqrt_nonneg _)
   intro i
@@ -48,6 +51,6 @@ theorem linfty_opNorm_sq_le_card_mul_sum_sq (A : Matrix m n α) :
         (fun j => ‖A i j‖)
     _ ≤ S := mul_le_mul_of_nonneg_left
       (Finset.single_le_sum (f := fun k => ∑ j, ‖A k j‖ ^ 2)
-        (fun _ _ => by positivity) (Finset.mem_univ i)) (by positivity)
+        (fun k _ => hrow k) (Finset.mem_univ i)) (Nat.cast_nonneg _)
 
 end Matrix
