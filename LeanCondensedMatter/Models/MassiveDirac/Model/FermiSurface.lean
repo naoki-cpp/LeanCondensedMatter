@@ -134,7 +134,9 @@ theorem isotropicFermiSurfaceMeanSquareVelocityX_pos
 
 open QuantumTheory.TwoBand
 
-private theorem upperBandProjectorOverlap_eq
+/-- Upper-band overlap for arbitrary nondegenerate momenta, without a common
+energy or a choice of polar axis. -/
+theorem upperBandProjectorOverlap_eq
     (v m px py qx qy : ℝ)
     (hp : energy v m px py ≠ 0) (hq : energy v m qx qy ≠ 0) :
     Matrix.trace
@@ -174,12 +176,8 @@ theorem coe_diracFactor_eq_projectorTrace
             (metallicFermiRadius v m fermiEnergy hv hmF * Real.cos θ)
             (metallicFermiRadius v m fermiEnergy hv hmF * Real.sin θ)) := by
   have hE := energy_metallicFermiRadius v m fermiEnergy hv hmF
-  have hp : energy v m (metallicFermiRadius v m fermiEnergy hv hmF) 0 ≠ 0 :=
-    fun h => hfermiEnergy (hE.symm.trans h)
-  have hq : energy v m (metallicFermiRadius v m fermiEnergy hv hmF * Real.cos θ)
-      (metallicFermiRadius v m fermiEnergy hv hmF * Real.sin θ) ≠ 0 := by
-    rw [energy_polar_eq_radial]
-    exact hp
+  have hp := ne_of_eq_of_ne hE hfermiEnergy
+  have hq := ne_of_eq_of_ne (energy_polar_eq_radial v m (metallicFermiRadius v m fermiEnergy hv hmF) θ) hp
   rw [upperBandProjectorOverlap_eq _ _ _ _ _ _ hp hq,
     energy_polar_eq_radial, hE, zero_mul, add_zero,
     ← mul_assoc (metallicFermiRadius v m fermiEnergy hv hmF), ← sq (metallicFermiRadius v m fermiEnergy hv hmF),

@@ -1066,34 +1066,40 @@ def finiteCutoffBornDysonZeroMomentumNumerator (s : SpectralSide) (v m E η W hb
   finiteCutoffContinuumBornEffectiveEnergy s v m E η W hbar P • (1 : InternalSpace.PauliMatrix) +
     finiteCutoffContinuumBornEffectiveMass s v m E η W hbar P • InternalSpace.pauliZ
 
-private def momentumSpinorPart (v p θ : ℝ) : InternalSpace.PauliMatrix :=
-  ((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY
+/-- The momentum-dependent numerator is the massless Dirac Hamiltonian. -/
+private theorem massless_components (v x y : ℝ) :
+    hamiltonian v 0 x y =
+      ((v * x : ℝ) : ℂ) • InternalSpace.pauliX + ((v * y : ℝ) : ℂ) • InternalSpace.pauliY := by
+  simp [hamiltonian, InternalSpace.pauliCombination_eq_components, diracPauliCoefficients,
+    InternalSpace.pauliAxisComponent]
 
 private theorem greenMatrix_eq_split_numerator (s : SpectralSide) (v m E η W hbar P p θ : ℝ) [NeZero hbar]
     (_hd : finiteCutoffContinuumBornDysonDenominator s v m p 0 E η W hbar P ≠ 0) :
     finiteCutoffContinuumBornDysonGreenMatrix s v m (p * Real.cos θ) (p * Real.sin θ) E η W hbar P =
       (finiteCutoffContinuumBornDysonDenominator s v m p 0 E η W hbar P)⁻¹ •
-        (finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P + momentumSpinorPart v p θ) := by
+        (finiteCutoffBornDysonZeroMomentumNumerator s v m E η W hbar P +
+          hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)) := by
   rw [finiteCutoffContinuumBornDysonGreenMatrix_polar_eq]
-  simp only [InternalSpace.polarPauliMatrix, finiteCutoffBornDysonZeroMomentumNumerator, momentumSpinorPart,
+  simp only [InternalSpace.polarPauliMatrix, finiteCutoffBornDysonZeroMomentumNumerator, massless_components,
     bornDysonRadialCoefficients, diracGreenPauliCoefficients,
     diracGreenReciprocal_of_ne_zero _hd, InternalSpace.pauliAxisComponent, smul_add, smul_smul, Complex.ofReal_mul]
   module
 
-private theorem momentumSpinorPart_norm_le (v p θ P : ℝ) (hp : p ∈ Set.Icc 0 P) :
-    ‖momentumSpinorPart v p θ‖ ≤ |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖) := by
-  have h0 := abs_nonneg v
-  have hp0 := hp.1
-  have hb (x : ℝ) (hx : |x| ≤ 1) : |v * p * x| ≤ |v| * P := by
-    rw [abs_mul, abs_mul, abs_of_nonneg hp0]
-    exact (mul_le_mul_of_nonneg_left hx (mul_nonneg h0 hp0)).trans
-      (by simpa using mul_le_mul_of_nonneg_left hp.2 h0)
-  unfold momentumSpinorPart
+/-- A Cartesian bound on any momentum set with bounded coordinates. -/
+theorem norm_massless_hamiltonian_le (v x y P : ℝ) (hx : |x| ≤ P) (hy : |y| ≤ P) :
+    ‖hamiltonian v 0 x y‖ ≤ |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖) := by
+  rw [massless_components]
   apply (norm_add_le _ _).trans
-  simp only [norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_add]
+  simp only [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_mul, mul_add]
   gcongr
-  · exact hb _ (Real.abs_cos_le_one _)
-  · exact hb _ (Real.abs_sin_le_one _)
+
+private theorem norm_massless_polar_le (v p θ P : ℝ) (hp : p ∈ Set.Icc 0 P) :
+    ‖hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)‖ ≤
+      |v| * P * (‖InternalSpace.pauliX‖ + ‖InternalSpace.pauliY‖) := by
+  have hb (x : ℝ) (hx : |x| ≤ 1) : |p * x| ≤ P := by
+    rw [abs_mul, abs_of_nonneg hp.1]
+    exact (mul_le_of_le_one_right hp.1 hx).trans hp.2
+  exact norm_massless_hamiltonian_le _ _ _ _ (hb _ (Real.abs_cos_le_one θ)) (hb _ (Real.abs_sin_le_one θ))
 
 private theorem norm_greenEntry_le_retarded_shell
     (s : SpectralSide) (v m E η W hbar P p θ : ℝ) [NeZero hbar] (i j : Fin 2) (hη : η ≠ 0)
@@ -1118,11 +1124,11 @@ private theorem norm_greenEntry_le_retarded_shell
   apply (Matrix.norm_apply_le_linfty_opNorm G i j).trans
   have hds : D s ≠ 0 := finiteCutoffContinuumBornDysonDenominator_ne_zero
     s v m p 0 E η W hbar P hη hW hP
-  have hG : G = (D s)⁻¹ • (N + momentumSpinorPart v p θ) :=
+  have hG : G = (D s)⁻¹ • (N + hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)) :=
     greenMatrix_eq_split_numerator s v m E η W hbar P p θ hds
   rw [hG, norm_smul, norm_inv, hd, div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left
-    (norm_add_le_of_le le_rfl (momentumSpinorPart_norm_le v p θ P hp))
+    (norm_add_le_of_le le_rfl (norm_massless_polar_le v p θ P hp))
     (inv_nonneg.mpr (norm_nonneg _))
 
 
@@ -1222,18 +1228,6 @@ theorem isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered
     (disorder_mul_integral_norm_sq_realSpaceGreen_le_shellMass s v m E q.2 q.1 hbar P i j
       hq.2.2.ne' hq.2.1.le P.property).trans hq.1
 
-private theorem continuous_bornDyson_polar_entry (s : SpectralSide)
-    (v m E η W hbar P : ℝ) [NeZero hbar] (i j : Fin 2)
-    (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
-    Continuous (Function.uncurry fun p θ => finiteCutoffContinuumBornDysonGreenMatrix s v m
-      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P i j) := by
-  have hc := (continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E η W hbar P
-    hη hW hP).matrix_elem i j
-  change Continuous (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonGreenMatrix s v m
-    (q.1 * Real.cos q.2) (q.1 * Real.sin q.2) E η W hbar P i j)
-  simpa only [Function.comp_def, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    hc.comp (continuous_polarPoint2D continuous_fst continuous_snd)
-
 /-- At fixed metallic momentum cutoff, the disorder-square-root-normalized *single*
 Born-Dyson propagator vanishes uniformly over all Fourier displacements, on either
 spectral side. The external width tends to zero first. The proof uses the finite
@@ -1294,7 +1288,13 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
     (continuous_id.mul (continuous_const.div hd.norm (fun p => norm_ne_zero_iff.mpr (hn p)))).intervalIntegrable _ _
   have hf := norm_finiteCutoffMomentumPolarInverseFourier_le_radialIntegral hbar P
     (fun p θ => G q p θ i j) (fun p => C q / ‖D q p‖) r P.property
-    (continuous_bornDyson_polar_entry s v m E q.2 q.1 hbar P i j hq.2.ne' hq.1.le P.property)
+    (by
+      have hc := (continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E q.2 q.1 hbar P
+        hq.2.ne' hq.1.le P.property).matrix_elem i j
+      change Continuous (fun z : ℝ × ℝ => finiteCutoffContinuumBornDysonGreenMatrix s v m
+        (z.1 * Real.cos z.2) (z.1 * Real.sin z.2) E q.2 q.1 hbar P i j)
+      simpa only [Function.comp_def, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one] using
+        hc.comp (continuous_polarPoint2D continuous_fst continuous_snd))
     hint henv
   apply lt_of_le_of_lt (mul_le_mul_of_nonneg_left hf (Real.sqrt_nonneg _))
   apply lt_of_eq_of_lt _ heps
@@ -1311,7 +1311,7 @@ private theorem green_current_eq_normSq_inv_smul
       (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
     let N := fun t => finiteCutoffBornDysonZeroMomentumNumerator t v m E η W hbar P
     let D := fun t => finiteCutoffContinuumBornDysonDenominator t v m p 0 E η W hbar P
-    let S := momentumSpinorPart v p θ
+    let S := hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)
     G s * V * G s.opposite =
       ((Complex.normSq (D .retarded) : ℂ))⁻¹ • ((N s + S) * V * (N s.opposite + S)) := by
   intro G N D S
@@ -1358,7 +1358,7 @@ theorem norm_weightedFourier_orientation_le_shellMass
       continuous_bornDyson_polar_sandwich s t V v m E η W hbar P i j hη hW hP
     exact (hc .retarded .advanced).sub (hc .advanced .retarded)
   intro p hp θ
-  let S := momentumSpinorPart v p θ
+  let S := hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)
   let D := fun s => finiteCutoffContinuumBornDysonDenominator s v m p 0 E η W hbar P
   have _hn : (Complex.normSq (D .retarded) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
@@ -1372,22 +1372,8 @@ theorem norm_weightedFourier_orientation_le_shellMass
   rw [div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left
     ((Matrix.norm_apply_le_linfty_opNorm _ i j).trans
-      (orientation_numerator_bound R A V S _ (momentumSpinorPart_norm_le v p θ P hp)))
+      (orientation_numerator_bound R A V S _ (norm_massless_polar_le v p θ P hp)))
     (inv_nonneg.mpr (Complex.normSq_nonneg _))
-
-private theorem signedFourier_current_eq_sub (v m E η W hbar P : ℝ) [NeZero hbar]
-    (V : InternalSpace.PauliMatrix) (r : Fin 2 → ℝ) (i j : Fin 2) (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
-    let G := fun s p θ => finiteCutoffContinuumBornDysonGreenMatrix s v m
-      (p * Real.cos θ) (p * Real.sin θ) E η W hbar P
-    let k := fun s t p θ => (G s p θ * V * G t p θ) i j
-    finiteCutoffMomentumPolarInverseFourier hbar P (fun p θ => k .retarded .advanced p θ -
-        k .advanced .retarded p θ) r =
-      finiteCutoffMomentumPolarInverseFourier hbar P (k .retarded .advanced) r -
-        finiteCutoffMomentumPolarInverseFourier hbar P (k .advanced .retarded) r := by
-  intro G k
-  have hc (s t : SpectralSide) : Continuous (Function.uncurry (k s t)) :=
-    continuous_bornDyson_polar_sandwich s t V v m E η W hbar P i j hη hW hP
-  exact finiteCutoffMomentumPolarInverseFourier_sub hbar P r _ _ (hc _ _) (hc _ _)
 
 /-- The zero-momentum numerator jump is genuinely linear in disorder after taking the
 external-width boundary at fixed positive disorder. The coefficient is independent of the
@@ -1502,8 +1488,9 @@ theorem eventually_uniformly_bounded_subshell_fourier_current
     have hDr' : δ ≤ D.re := by rw [hDr]; change v^2 * a^2 + δ < (z q).re at hq; linarith
     have hd : δ^2 ≤ Complex.normSq D := by rw [Complex.normSq_apply]; nlinarith [sq_nonneg D.im, sq_le_sq' (by linarith : -D.re ≤ δ) hDr']
     have hdpos := (sq_pos_of_pos hδ).trans_le hd
-    have hN := norm_scaled_current_entry (fun t => N t q) s V (momentumSpinorPart v p θ) (Complex.normSq D)
-      c i j hdpos (momentumSpinorPart_norm_le v p θ a hp)
+    have hN := norm_scaled_current_entry (fun t => N t q) s V
+      (hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)) (Complex.normSq D)
+      c i j hdpos (norm_massless_polar_le v p θ a hp)
     rw [show G q s p θ * V * G q s.opposite p θ = _ from
       green_current_eq_normSq_inv_smul v m E q.2 q.1 hbar P p θ s V hpq.2.ne' hpq.1.le P.property]
     refine hN.trans ?_
@@ -1539,8 +1526,8 @@ private theorem norm_weightedFourier_current_le_shellMass
   have _hn := Complex.ofReal_ne_zero.mpr hD.ne'
   rw [show G s p θ * V * G s.opposite p θ = _ from
     green_current_eq_normSq_inv_smul v m E η W hbar P p θ s V hη hW hP]
-  exact norm_scaled_current_entry N s V (momentumSpinorPart v p θ) _ c i j
-    hD (momentumSpinorPart_norm_le v p θ P hp)
+  exact norm_scaled_current_entry N s V (hamiltonian v 0 (p * Real.cos θ) (p * Real.sin θ)) _ c i j
+    hD (norm_massless_polar_le v p θ P hp)
 
 /-- The finite-cutoff two-propagator Fourier map, multiplied by the disorder
 strength, is eventually bounded uniformly in displacement and in the input vertex.
@@ -1653,10 +1640,13 @@ theorem eventually_uniformly_bounded_fourier_current_and_orientation
   · intro t
     exact (norm_weightedFourier_current_le_shellMass v m E q.2 q.1 hbar P t (V q) r i j
       hposq.2.ne' hposq.1.le P.property).trans (max_le_iff.mp hq).1
-  · have ht := signedFourier_current_eq_sub v m E q.2 q.1 hbar P (V q) r i j hposq.2.ne' hposq.1.le P.property
+  · have hc (s t : SpectralSide) := continuous_bornDyson_polar_sandwich s t (V q)
+      v m E q.2 q.1 hbar P i j hposq.2.ne' hposq.1.le P.property
+    have ht := finiteCutoffMomentumPolarInverseFourier_sub hbar P r _ _
+      (hc .retarded .advanced) (hc .advanced .retarded)
     have h := norm_weightedFourier_orientation_le_shellMass v m E q.2 q.1 hbar P (V q)
       r i j hposq.2.ne' hposq.1.le P.property
-    dsimp only at h ht
+    dsimp only at h
     simp only [Matrix.sub_apply] at h
     rw [ht, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposq.1] at h
     apply le_trans _ (max_le_iff.mp hq).2
@@ -1763,9 +1753,10 @@ private theorem eventually_weighted_annulus_fourier_current_le
     have hp' : p ∈ Set.Icc 0 P := ⟨ha.le.trans hp.1.le, hp.2⟩
     dsimp only [f, G]
     rw [green_current_eq_normSq_inv_smul _ _ _ _ _ _ _ _ _ _ _ hη hW hP]
-    exact norm_scaled_current_entry (N η W) t V (momentumSpinorPart v p φ) (Complex.normSq (D p))
+    exact norm_scaled_current_entry (N η W) t V
+      (hamiltonian v 0 (p * Real.cos φ) (p * Real.sin φ)) (Complex.normSq (D p))
       c i j (Complex.normSq_pos.mpr (finiteCutoffContinuumBornDysonDenominator_ne_zero
-        .retarded v m p 0 E η W ℏ P hη hW hP)) (momentumSpinorPart_norm_le v p φ P hp'))
+        .retarded v m p 0 E η W ℏ P hη hW hP)) (norm_massless_polar_le v p φ P hp'))
   rw [hkd, intervalIntegral.integral_const_mul] at hF
   have hka : 0 ≤ ∫ p in (0 : ℝ)..a, k p := intervalIntegral.integral_nonneg ha.le
     (fun p hp => div_nonneg hp.1 (Complex.normSq_nonneg _))
@@ -2041,9 +2032,10 @@ theorem tendsto_weightedFourier_current_onShell_ordered
       (mul_assoc _ _ _)).trans hsq.le
   let phase (p θ : ℝ) := Complex.exp (Complex.I * (((dotProduct (polarPoint2D p θ) r / ℏ : ℝ) : ℂ)))
   let g (z : (InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix) × ℝ) (θ : ℝ) :=
-    phase z.2 θ * ((z.1.1 + momentumSpinorPart v z.2 θ) * z.1.2.1 * (z.1.2.2 + momentumSpinorPart v z.2 θ)) i j
+    phase z.2 θ * ((z.1.1 + hamiltonian v 0 (z.2 * Real.cos θ) (z.2 * Real.sin θ)) *
+      z.1.2.1 * (z.1.2.2 + hamiltonian v 0 (z.2 * Real.cos θ) (z.2 * Real.sin θ))) i j
   have hg : Continuous (Function.uncurry g) := by
-    simp only [g, phase, momentumSpinorPart, dotProduct, Fin.sum_univ_two,
+    simp only [g, phase, massless_components, dotProduct, Fin.sum_univ_two,
       polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
     fun_prop
   have _hint (z : (InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix) × ℝ) :
@@ -2052,11 +2044,12 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   let f (z : (InternalSpace.PauliMatrix × InternalSpace.PauliMatrix × InternalSpace.PauliMatrix) × ℝ) := ∫ θ in (0 : ℝ)..(2 * Real.pi), g z θ
   have hf : Continuous f :=
     intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hg 0 (2 * Real.pi)
-  have hS (θ : ℝ) : S θ = S₀ + momentumSpinorPart v p₀ θ := by
-    simp only [S, S₀, InternalSpace.polarPauliMatrix, momentumSpinorPart, Complex.ofReal_mul]
+  have hS (θ : ℝ) : S θ = S₀ + hamiltonian v 0 (p₀ * Real.cos θ) (p₀ * Real.sin θ) := by
+    simp only [S, S₀, InternalSpace.polarPauliMatrix, massless_components, Complex.ofReal_mul]
     module
   have hi₀ : IntervalIntegrable (fun θ => phase p₀ θ *
-      ((S₀ + momentumSpinorPart v p₀ θ) * V₀ * (S₀ + momentumSpinorPart v p₀ θ)) i j)
+      ((S₀ + hamiltonian v 0 (p₀ * Real.cos θ) (p₀ * Real.sin θ)) * V₀ *
+        (S₀ + hamiltonian v 0 (p₀ * Real.cos θ) (p₀ * Real.sin θ))) i j)
       volume 0 (2 * Real.pi) := _hint (u₀, p₀)
   have _hi : IntervalIntegrable (fun θ => phase p₀ θ * (S θ * V₀ * S θ) i j) volume 0 (2 * Real.pi) := by
     simp_rw [hS]
