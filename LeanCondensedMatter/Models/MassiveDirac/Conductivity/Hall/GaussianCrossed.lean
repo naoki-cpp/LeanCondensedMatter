@@ -320,9 +320,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_e
   exact intervalIntegral.integral_congr fun r _ => heq r
 
 /-- The physically normalized regulated Psi crossed Hall conductivity is
-the radial integral of a *real-valued* minor kernel. In contrast to the
-conjugate-symmetrized amplitude representation, the integrand uses only
-the real and imaginary parts of two independent scalar products.
+the radial integral of a real kernel proportional to the imaginary part
+of the product of the retarded Green coefficient and the current minor.
 No cancellation, radial integration, or cutoff/broadening limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_eq_real_minor_radial_integral
     (e v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax rMax : ℝ)
@@ -344,7 +343,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_e
          let w := InternalSpace.pauliVectorCoefficient Jy
          let minor := gx * (a * w .y - c * u .y) -
            b * ((u .y) ^ 2 + u .x * w .y)
-         ((-8 * (gz.re * minor.im + gz.im * minor.re) : ℝ) : ℂ))
+         ((-8 * (gz * minor).im : ℝ) : ℂ))
     have heq (radius : ℝ) : (radius : ℂ) *
         ((finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor
             .psi v m probeEnergy broadening disorderStrength hbar pMax radius 0 1 -
