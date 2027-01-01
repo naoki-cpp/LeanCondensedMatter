@@ -94,7 +94,9 @@ theorem node_of_simple_mass_zero {M : ℝ → ℝ} {a d ax ay : ℝ}
   constructor
   · simp [n, Node.coefficients, pauliAxisComponent, ha]
   · change HasDerivAt (fun z => M z - d * (z - a)) 0 a
-    simpa using hM.sub (((hasDerivAt_id' a).sub_const a).const_mul d)
+    have h := hM.sub (((hasDerivAt_id' a).sub_const a).const_mul d)
+    rw [mul_one, sub_self] at h
+    exact h
 
 /-- The continuum mass (z − a)(z − b) has precisely two zeros, with opposite
 local chiralities for any common nonzero signed transverse slopes. -/
