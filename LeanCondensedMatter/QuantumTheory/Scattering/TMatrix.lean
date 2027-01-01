@@ -8,6 +8,7 @@ import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Topology.Instances.Matrix
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -172,6 +173,23 @@ theorem norm_scalarImpurityTMatrix_sub_bare_le
   refine (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg _)).trans_eq ?_
   rw [scalarImpurityTMatrix, norm_smul]
   ring
+
+/-- On the half-radius of the Neumann disk, the scattering amplitude is
+bounded by twice the bare strength, uniformly in the inverse shift. -/
+theorem norm_scalarImpurityTMatrix_le_two_mul [NormOneClass R]
+    (v : ℂ) (G : R) (h : IsUnit (1 - v • G)) (hsmall : ‖v‖ * ‖G‖ ≤ 1 / 2) :
+    ‖scalarImpurityTMatrix v G h‖ ≤ 2 * ‖v‖ := by
+  let T := scalarImpurityTMatrix v G h
+  have ht : ‖T‖ ≤ ‖v‖ + 1 / 2 * ‖T‖ := by
+    calc
+      ‖T‖ = ‖v • (1 : R) + v • (G * T)‖ := congrArg norm (scalarImpurityTMatrix_fixedPoint v G h)
+      _ ≤ ‖v • (1 : R)‖ + ‖v • (G * T)‖ := norm_add_le _ _
+      _ ≤ _ := by
+        rw [norm_smul, norm_one, mul_one, norm_smul]
+        exact add_le_add le_rfl ((mul_le_mul_of_nonneg_left (norm_mul_le G T) (norm_nonneg v)).trans
+          (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hsmall (norm_nonneg T)))
+  change ‖T‖ ≤ _
+  linarith only [ht]
 
 /-- Weak-scattering expansion of the single-impurity T-matrix (Špička, Lipavský and
 Morawetz, Eq. (41)) for a fixed Green loop. Keeping `n` powers of the strength gives a
