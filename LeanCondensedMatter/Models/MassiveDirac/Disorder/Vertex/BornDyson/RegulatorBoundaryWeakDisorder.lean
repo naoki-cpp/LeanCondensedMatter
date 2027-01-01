@@ -25,6 +25,8 @@ broadening/disorder limit.
 
 namespace QuantumTheory.Models.MassiveDirac
 
+open scoped NNReal
+
 noncomputable section
 
 open Filter MeasureTheory QuantumTheory.Transport
@@ -460,8 +462,8 @@ numerator have concrete metallic limits in the order `η→0⁺` at fixed `W`, t
 In particular the retarded and advanced numerators become equal; this is not a hypothesis
 on either dressed current. -/
 theorem finiteCutoffBornDyson_ordered_fourierData
-    (v m E hbar P : ℝ) [NeZero hbar] (hP : 0 ≤ P)
-    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    (v m E hbar : ℝ) (P : ℝ≥0) [NeZero hbar]
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonCurrentRungVector
       v m E q.2 q.1 hbar P 0) (l.curry l)
@@ -480,7 +482,7 @@ theorem finiteCutoffBornDyson_ordered_fourierData
     apply tendsto_ordered_of_boundaries (l := l) (b := Rb)
       (f := fun W η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0)
     · filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hrenW
-      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, hP, (NeZero.ne hbar), hW, hmetal, hcut⟩
+      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, P.nonneg, (NeZero.ne hbar), hW, hmetal, hcut⟩
       exact tendsto_pi_nhds.mp
         (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
           regime hrenW) 0
@@ -509,8 +511,8 @@ first and then `W→0⁺`; the curried filter does **not** permit diagonal paths
 The limit is `κ/(E²−m²)` with `κ=(E²−m²)/(2(E²+m²))`, hence controls
 the total variation of the normalized Fourier weight even at the moving pole. -/
 theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
-    (v m E hbar P : ℝ) [NeZero hbar] (hP : 0 ≤ P)
-    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+    (v m E hbar : ℝ) (P : ℝ≥0) [NeZero hbar]
+    (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => finiteCutoffBornDysonWeightedShellMass v m E q.2 q.1 hbar P)
       (l.curry l) (nhds ((2 * (E ^ 2 + m ^ 2))⁻¹)) := by
@@ -522,7 +524,7 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
   have hgap : 0 < E ^ 2 - m ^ 2 := by
     rw [← sq_abs m]; nlinarith [abs_nonneg m]
   have hsum : 0 < E ^ 2 + m ^ 2 := by positivity
-  obtain ⟨hr, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hP hmetal hcut
+  obtain ⟨hr, hd⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hmetal hcut
   have hn : Tendsto (fun q : ℝ × ℝ => N q.2 q.1) (l.curry l) (nhds ((E ^ 2 - m ^ 2 : ℝ) : ℂ)) := by
     have h := ((hd .retarded).1.mul (hd .advanced).1).sub ((hd .retarded).2.mul (hd .advanced).2)
     simpa only [N, finiteCutoffContinuumBornDysonRetardedAdvancedAngularNumerator,
@@ -540,7 +542,7 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
     filter_upwards [hη, hn.eventually_ne hg, hw] with q hηq hnq hwq
     exact (div_eq_iff hnq).mpr (by
       rw [mul_comm]; exact finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
-        v m E q.2 q.1 hbar P hηq.ne' hwq.le hP)
+        v m E q.2 q.1 hbar P hηq.ne' hwq.le P.nonneg)
   have he : κ / ((E ^ 2 - m ^ 2 : ℝ) : ℂ) = (((2 * (E ^ 2 + m ^ 2))⁻¹ : ℝ) : ℂ) := by
     have hreal : continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal) /
         (E ^ 2 - m ^ 2) = (2 * (E ^ 2 + m ^ 2))⁻¹ := by

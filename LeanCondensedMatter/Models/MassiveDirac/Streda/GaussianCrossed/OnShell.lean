@@ -13,6 +13,8 @@ The longitudinal and transverse Pauli coefficients see opposite second harmonics
 -/
 
 namespace QuantumTheory.Models.MassiveDirac
+
+open scoped NNReal
 noncomputable section
 open Filter MeasureTheory InternalSpace PolarRadialKernels
 open scoped Matrix.Norms.Operator Topology
@@ -69,9 +71,9 @@ private theorem shell_sandwich (m E b s : ℝ) (i j k : Fin 2) (hb : b ^ 2 = E ^
 
 /-- Both Cartesian source currents at fixed signed radius, including their first and
 second angular harmonics. The two limits are ordered at fixed metallic cutoff. -/
-theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
-    (hh : ℏ ≠ 0) (hP : 0 ≤ P) (hmetal : |m| < E)
-    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * P ^ 2) :
+theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r : ℝ) (i : Fin 2)
+    (hh : ℏ ≠ 0) (hmetal : |m| < E)
+    (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let p := metallicFermiRadius v m E hv hmetal.le
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
@@ -142,7 +144,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ P r : ℝ) (i : Fin 2)
     simp_rw [hph, hn]
     exact _hκ
   have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
-    (polarPoint2D r 0) hP hmetal hcut
+    (polarPoint2D r 0) hmetal hcut
   dsimp only at ht
   change Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
     finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock i v m E q.2 q.1 ℏ P r j k)
