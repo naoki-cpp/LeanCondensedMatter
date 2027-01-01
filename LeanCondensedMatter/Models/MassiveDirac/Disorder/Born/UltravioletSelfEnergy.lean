@@ -108,12 +108,10 @@ theorem tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot
       hv henergy hbroadening hfactor)
 
 private theorem bornScalarNormalization_ne_zero
-    (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) (hhbar : 0 < hbar) :
-    letI : NeZero hbar := ⟨hhbar.ne'⟩
+    (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening ≠ 0 := by
-  letI : NeZero hbar := ⟨hhbar.ne'⟩
   refine mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
     (fullAngleMomentumMeasurePrefactor_pos hbar)).ne') ?_
   simpa only [bornSelfEnergyChannelWeight, bornSelfEnergyChannelWeightOfRegulator,
@@ -127,11 +125,9 @@ normalized real projection without any additional prefactor hypothesis.
 The nonzero broadening guarantees its scalar spectral numerator is nonzero. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized_re_atBot
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (henergy : probeEnergy ≠ 0)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength)
-    (hhbar : 0 < hbar) :
-    letI : NeZero hbar := ⟨hhbar.ne'⟩
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
     Tendsto
       (fun pMax : ℝ =>
         ((finiteCutoffContinuumBornSelfEnergyCoefficient .scalar side
@@ -139,19 +135,16 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_scalar_normalized
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight .scalar side m probeEnergy broadening)).re))
       atTop atBot := by
-  letI : NeZero hbar := ⟨hhbar.ne'⟩
   apply tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
     .scalar side v m probeEnergy broadening disorderStrength hbar hv henergy hbroadening
   exact bornScalarNormalization_ne_zero side m probeEnergy broadening disorderStrength hbar
-    hbroadening hdisorder hhbar
+    hbroadening hdisorder
 
 private theorem bornMassNormalization_ne_zero
-    (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ)
-    (hm : m ≠ 0) (hdisorder : 0 < disorderStrength) (hhbar : 0 < hbar) :
-    letI : NeZero hbar := ⟨hhbar.ne'⟩
+    (side : SpectralSide) (m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
+    (hm : m ≠ 0) (hdisorder : 0 < disorderStrength) :
     ((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
       bornSelfEnergyChannelWeight .z side m probeEnergy broadening ≠ 0 := by
-  letI : NeZero hbar := ⟨hhbar.ne'⟩
   exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (mul_pos hdisorder
     (fullAngleMomentumMeasurePrefactor_pos hbar)).ne') (Complex.ofReal_ne_zero.mpr hm)
 
@@ -159,11 +152,9 @@ private theorem bornMassNormalization_ne_zero
 projection when the bare mass is nonzero. -/
 theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_z_normalized_re_atBot
     (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar : ℝ)
+    (v m probeEnergy broadening disorderStrength hbar : ℝ) [NeZero hbar]
     (hv : v ≠ 0) (hm : m ≠ 0) (henergy : probeEnergy ≠ 0)
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength)
-    (hhbar : 0 < hbar) :
-    letI : NeZero hbar := ⟨hhbar.ne'⟩
+    (hbroadening : broadening ≠ 0) (hdisorder : 0 < disorderStrength) :
     Tendsto
       (fun pMax : ℝ =>
         ((finiteCutoffContinuumBornSelfEnergyCoefficient .z side
@@ -171,11 +162,10 @@ theorem tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_z_normalized_re_a
           (((disorderStrength * fullAngleMomentumMeasurePrefactor hbar : ℝ) : ℂ) *
             bornSelfEnergyChannelWeight .z side m probeEnergy broadening)).re))
       atTop atBot := by
-  letI : NeZero hbar := ⟨hhbar.ne'⟩
   apply tendsto_finiteCutoffContinuumBornSelfEnergyCoefficient_normalized_re_atBot
     .z side v m probeEnergy broadening disorderStrength hbar hv henergy hbroadening
   exact bornMassNormalization_ne_zero side m probeEnergy broadening disorderStrength hbar
-    hm hdisorder hhbar
+    hm hdisorder
 
 /-- At fixed nonzero normalization, no complex finite ultraviolet limit
 exists for a channel's continuum Born self-energy coefficient. The proof

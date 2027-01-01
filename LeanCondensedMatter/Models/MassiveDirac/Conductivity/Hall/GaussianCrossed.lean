@@ -200,12 +200,10 @@ This exact massless statement is not an evaluation of the massive-metal
 X integral or its ultraviolet/broadening limits. -/
 @[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_zero_mass
     (e v probeEnergy broadening disorderStrength hbar pMax rMax : ℝ) [NeZero hbar]
-    (hhbar : hbar ≠ 0)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
       .x e v 0 probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax = 0 := by
-  letI : NeZero hbar := ⟨hhbar⟩
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v 0 probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]

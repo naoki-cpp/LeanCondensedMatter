@@ -73,7 +73,7 @@ closed X target reverses the sign of the non-crossing skew benchmark
 (Ado et al., Fig. 4 and Eqs. (12c), (17)). This statement concerns skew
 scattering, not the total Hall conductivity or a regulated integral. -/
 theorem nonCrossingSkew_mul_whiteNoiseSkew_neg
-    (e hbar m probeEnergy : ℝ) (he : e ≠ 0) (hhbar : 0 < hbar)
+    (e hbar m probeEnergy : ℝ) (he : e ≠ 0) (hhbar : hbar ≠ 0)
     (hm : m ≠ 0) (hmetal : |m| < probeEnergy) :
     let nonCrossing := -(e ^ 2 / planckConstantFromReduced hbar) *
       (3 * m * (probeEnergy ^ 2 - m ^ 2) ^ 2 /
@@ -86,7 +86,7 @@ theorem nonCrossingSkew_mul_whiteNoiseSkew_neg
   have hgap : 0 < probeEnergy ^ 2 - m ^ 2 := by nlinarith [sq_abs m, abs_nonneg m]
   dsimp only
   rw [← whiteNoiseSkewBenchmark_eq_nonCrossingSkew_add_crossedTarget
-    e hbar m probeEnergy hhbar.ne' hp.ne']
+    e hbar m probeEnergy hhbar hp.ne']
   unfold planckConstantFromReduced
   field_simp
   rw [mul_zero, neg_lt_zero]
@@ -267,7 +267,7 @@ the Ψ result additionally needs the Neumann recurrences and independent endpoin
 data, not an assumed integral value. The auxiliary Bessel cutoffs are not the
 physical momentum cutoff or a proof of replacing the regulated crossed trace. -/
 theorem tendsto_bornLadder_add_adoBesselReferences
-    (e v m μ hbar pMax : ℝ) (hh : 0 < hbar) (hm : |m| < μ)
+    (e v m μ hbar pMax : ℝ) [NeZero hbar] (hm : |m| < μ)
     (hp : μ ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2)
     (Y₀ Y₁ : ℝ → ℂ)
     (hW : ∀ r : ℝ, 0 < r → Complex.besselJ 1 (r : ℂ) * Y₀ r -
@@ -278,7 +278,6 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     (hw : Tendsto w atTop (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))))
     (hl : Tendsto lo atTop (nhdsWithin 0 (Set.Ioi 0)))
     (hu : Tendsto hi atTop atTop) :
-    letI : NeZero hbar := ⟨hh.ne'⟩
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)
     let A := fun s : ℝ => (s : ℂ) * ((J 0 s) ^ 2 + (J 1 s) ^ 2) - J 0 s * J 1 s
     let B := fun s : ℝ => (s : ℂ) * (J 0 s * Y₀ s + J 1 s * Y₁ s) - J 1 s * Y₀ s
@@ -295,7 +294,6 @@ theorem tendsto_bornLadder_add_adoBesselReferences
         ((Real.pi : ℂ) * X / 2) * (∫ s in lo n..hi n, adoPsiBesselIntegrand Y₀ Y₁ s))
         atTop (𝓝 ((-(8 * e ^ 2 / planckConstantFromReduced hbar) *
           (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) := by
-  letI : NeZero hbar := ⟨hh.ne'⟩
   intro J A B X c d hA hB hB₀
   have _hX := intervalIntegrable_adoXReference Y₀ Y₁ hW
   have _hΨ (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :=
@@ -326,15 +324,15 @@ theorem tendsto_bornLadder_add_adoBesselReferences
       Complex.ofReal_one, one_mul]
   rw [hs] at hx
   have hN := (FiniteCutoffBornDyson.Hall.ZeroBroadeningWeakDisorder.tendsto_hallComponent_nonCrossing
-    e v m μ hbar pMax hh hm hp).comp hw
+    e v m μ hbar pMax hm hp).comp hw
   have H := (hN.add hx).add (hΨ.const_mul ((Real.pi : ℂ) * X / 2))
-  have ht : (nonCrossingHallConductivity e hbar m μ hh.ne' (hallDenominator_ne_zero hm) : ℂ) + X =
+  have ht : (nonCrossingHallConductivity e hbar m μ (NeZero.ne hbar) (hallDenominator_ne_zero hm) : ℂ) + X =
       ((-(8 * e ^ 2 / planckConstantFromReduced hbar) * (μ * m ^ 3 / (μ ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ) := by
     dsimp only [X]
     rw [← Complex.ofReal_add]
     have hμ := (abs_nonneg m).trans_lt hm
     exact congrArg Complex.ofReal
-      (nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m μ hh.ne' (by positivity))
+      (nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e hbar m μ (NeZero.ne hbar) (by positivity))
   simpa only [Function.comp_apply, mul_zero, add_zero, ht] using H
 
 end

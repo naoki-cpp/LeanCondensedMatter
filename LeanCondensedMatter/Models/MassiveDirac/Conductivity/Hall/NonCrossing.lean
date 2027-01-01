@@ -70,30 +70,27 @@ open QuantumTheory.Transport
 /-- The sequential zero-broadening then weak-disorder Hall projection reproduces the Ado
 non-crossing conductivity formula. -/
 theorem tendsto_hallComponent_nonCrossing
-    (e v m probeEnergy hbar pMax : ℝ)
-    (hhbar : 0 < hbar)
+    (e v m probeEnergy hbar pMax : ℝ) [NeZero hbar]
     (hmetal : |m| < probeEnergy)
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
-    letI : NeZero hbar := ⟨hhbar.ne'⟩
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) =>
         (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').hallComponent 0 1)
       (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds (((nonCrossingHallConductivity e hbar m probeEnergy hhbar.ne' (hallDenominator_ne_zero hmetal) : ℝ) : ℂ))) := by
-  letI : NeZero hbar := ⟨hhbar.ne'⟩
+      (nhds (((nonCrossingHallConductivity e hbar m probeEnergy (NeZero.ne hbar) (hallDenominator_ne_zero hmetal) : ℝ) : ℂ))) := by
   have h :=
     tendsto_hallComponent
-      e v m probeEnergy hbar pMax hhbar hmetal hcutoff
+      e v m probeEnergy hbar pMax hmetal hcutoff
   have hprobe : 0 < probeEnergy := lt_of_le_of_lt (abs_nonneg m) hmetal
   have hden : probeEnergy ^ 2 + 3 * m ^ 2 ≠ 0 := by
     nlinarith [sq_pos_of_ne_zero (ne_of_gt hprobe), sq_nonneg m]
   have htarget :
       (((-2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
         (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ)) =
-      (((nonCrossingHallConductivity e hbar m probeEnergy hhbar.ne' (hallDenominator_ne_zero hmetal) : ℝ) : ℂ)) := by
+      (((nonCrossingHallConductivity e hbar m probeEnergy (NeZero.ne hbar) (hallDenominator_ne_zero hmetal) : ℝ) : ℂ)) := by
     norm_cast
     unfold nonCrossingHallConductivity planckConstantFromReduced
-    field_simp [ne_of_gt hhbar, hden, Real.pi_ne_zero]
+    field_simp [NeZero.ne hbar, hden, Real.pi_ne_zero]
     norm_num
     ring
   rw [htarget] at h

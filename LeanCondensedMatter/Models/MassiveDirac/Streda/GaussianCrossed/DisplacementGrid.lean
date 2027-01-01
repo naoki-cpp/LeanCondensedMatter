@@ -134,8 +134,7 @@ The dimensionless coordinate `q` runs over the integer mesh in the disk of radiu
 `rMax/(2πℏ)`, so the physical displacement is `(2πℏ) q`. Integer offsets are lifted to this window and
 evaluated periodically; this is not a sum over all distinct torus displacements. -/
 def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix)
-    (v m μ η g ℏ P rMax : ℝ) (hℏ : 0 < ℏ) (M n : ℕ) : ℂ :=
-  letI : NeZero ℏ := ⟨hℏ.ne'⟩
+    (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ] (M n : ℕ) : ℂ :=
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
   let G (s : SpectralSide) (p : Fin 2 → ℝ) :=
@@ -147,16 +146,14 @@ def finiteSiteMixedCrossedDisplacementSum (d : GaussianCrossedDiagram) (Vx Vy : 
       (displacementIndex (M+1) q)
 
 private theorem inner_finiteSiteMixedCrossedDisplacementSum
-    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ)
-    (hη : η ≠ 0) (hg : 0 ≤ g) (hℏ : 0 < ℏ) (hP : 0 ≤ P)
+    (d : GaussianCrossedDiagram) (Vx Vy : InternalSpace.PauliMatrix) (v m μ η g ℏ P rMax : ℝ) [NeZero ℏ]
+    (hη : η ≠ 0) (hg : 0 ≤ g) (hP : 0 ≤ P)
     (M : ℕ) (hM : 2 * P < ((M + 1 : ℕ) : ℝ)) :
-    letI : NeZero ℏ := ⟨hℏ.ne'⟩
     let c : ℝ := 2 * Real.pi * ℏ
     let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
-    Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ M) atTop
+    Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax M) atTop
       (𝓝 (((g ^ 2 : ℝ) : ℂ) * (a : ℂ)^2 * ∑' q : cutoffMomentumGrid (rMax/c) (M+1),
         mixedBornDysonTrace d Vx Vy v m μ η g ℏ P (c • q.val))) := by
-  letI : NeZero ℏ := ⟨hℏ.ne'⟩
   classical
   let c : ℝ := 2 * Real.pi * ℏ
   let a : ℝ := c / ((M + 1 : ℕ) : ℝ)
@@ -209,7 +206,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
       (fun axis => finiteCutoffContinuumBornDysonFourierVertex
         (if axis = 0 then .advanced else .retarded) (if axis = 0 then Vx else Vy) v m μ η g ℏ P)
     ∃ S : ℕ → ℂ, (∀ᶠ M in atTop,
-      Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hℏ M)
+      Tendsto (finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax M)
         atTop (𝓝 (S M))) ∧
       Tendsto S atTop (𝓝 (((g ^ 2 : ℝ) : ℂ) * ∫ ρ in (0 : ℝ)..rMax, ∫ θ in (0 : ℝ)..(2 * Real.pi),
         (ρ : ℂ) * T (polarPoint2D ρ θ))) := by
@@ -236,7 +233,7 @@ theorem tendsto_finiteSiteMixedCrossedDisplacementSum_iterated
   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop (2 * P)] with M hM
   have hNy : 2 * P < ((M + 1 : ℕ) : ℝ) := by push_cast; linarith
   simpa only [S, Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc, T, G, mixedBornDysonTrace, c] using
-    inner_finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hη hg hℏ hP M hNy
+    inner_finiteSiteMixedCrossedDisplacementSum d Vx Vy v m μ η g ℏ P rMax hη hg hP M hNy
 
 end
 
