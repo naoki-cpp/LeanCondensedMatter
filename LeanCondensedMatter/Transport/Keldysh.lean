@@ -197,16 +197,6 @@ def lesserII (j : ι) (p : P) (E : ℝ)
     (deriv (D.green .retarded p) E) (deriv (D.green .advanced p) E)
     (D.current j p) (D.fieldSelfEnergy .retarded j E) (D.fieldSelfEnergy .advanced j E)
 
-/-- Eqs. (18) and (20) with a supplied occupation and its energy derivative.
-The zero-temperature step is handled separately by cutting the energy window. -/
-theorem lesser_eq (j : ι) (p : P) (E : ℝ) {f : ℝ → ℂ} {slope : ℂ}
-    (hf : HasDerivAt f slope E) (hd : ∀ s, DifferentiableAt ℝ (D.green s p) E) :
-    deriv f E • D.lesserI j p E + f E • D.lesserII j p E hd =
-      slope • D.lesserI j p E +
-        f E • (D.field .advanced j p E (hd .advanced) - D.field .retarded j p E (hd .retarded)) := by
-  rw [hf.deriv, lesserII, seaGreen_eq]
-  rfl
-
 section Trace
 
 variable [FiniteDimensional ℂ V]

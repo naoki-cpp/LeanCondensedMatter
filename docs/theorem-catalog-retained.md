@@ -36,6 +36,17 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `QuantumTheory.harmonicAngularMomentum_eq_physicalGenerator` — The spatial rotation generator identifies orbital angular momentum on solid harmonics of every degree.
+
+- `QuantumTheory.LinearResponse.eigenbasisTransitionData_energyGap` — The documented simp rule exposes the ordered energy difference without expanding matrix elements.
+- `QuantumTheory.LinearResponse.eigenbasisTransitionData_weight_diag` — Diagonal response terms simplify to zero before the eigenbasis matrix elements are evaluated.
+- `QuantumTheory.LinearResponse.finiteLehmannTableTransitionData_energyGap` — Scalar tables simplify to the same ordered energy gap as eigenbasis transitions.
+- `QuantumTheory.LinearResponse.finiteLehmannTableTransitionData_ofEigenbasis` — The conversion from operator data to a scalar table preserves each ordered transition, including its weight.
+- `QuantumTheory.LinearResponse.ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse` — Upper half-plane analyticity holds for the full channel including its contact term.
+- `QuantumTheory.LinearResponse.hasDerivAt_finiteLehmannTableComplexEnergyResponse` — Cancellation of the total residue allows differentiation even at a shared resonance.
+- `QuantumTheory.LinearResponse.im_mul_finiteLehmannTableComplexEnergyResponse_nonneg_of_passive` — Passivity needs population ordering only for transitions with nonzero probe matrix elements.
+- `QuantumTheory.LinearResponse.integral_gibbs_connectedCorrelation_imaginaryTime_eq_susceptibility` — Positive Matsubara modes of the connected Gibbs correlation give the fixed-rate retarded susceptibility.
+
 - `QuantumTheory.ConservationLaw.sum_map_localized_dipoleDerivative_origin_invariant_iff` — Vanishing measured total torque characterizes origin independence of the summed response even when individual layers depend on the origin.
 - `QuantumTheory.DensityOperator.expectation_eq_tsum_diagonal` — The diagonal ensemble formula rewrites expectations directly as weighted matrix elements in any Hilbert basis diagonalizing the state.
 - `QuantumTheory.DensityOperator.normalizePositive_op` — Simplification recovers real trace normalization from the complex scalar used to construct the state.
