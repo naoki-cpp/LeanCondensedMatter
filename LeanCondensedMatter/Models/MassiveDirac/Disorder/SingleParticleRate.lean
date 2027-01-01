@@ -44,20 +44,19 @@ theorem continuumBornUpperBandSingleParticleScatteringRate_eq
   simp only [div_eq_mul_inv, mul_inv]
   ring
 
-/-- The Born single-particle scattering rate is positive for positive `ℏ` and positive disorder
-strength in the strict metallic regime `|m| < εF`. -/
+/-- The single-particle rate formula is positive for positive `ℏ`, disorder strength and Fermi energy. -/
 theorem continuumBornUpperBandSingleParticleScatteringRate_pos
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v]
     (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
-    (hmF : |m| < fermiEnergy) :
+    (hF : 0 < fermiEnergy) :
     letI : NeZero hbar := ⟨hhbar.ne'⟩
     0 < continuumBornUpperBandSingleParticleScatteringRate
-      v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne' := by
+      v m fermiEnergy disorderStrength hbar hF.ne' := by
   letI : NeZero hbar := ⟨hhbar.ne'⟩
   exact (scatteringRateOfDamping_pos_iff hhbar).mpr
     (continuumBornUpperBandDampingEnergy_pos
       v m fermiEnergy disorderStrength hbar
-      hdisorder hmF)
+      hdisorder hF)
 
 end
 
