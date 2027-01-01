@@ -215,10 +215,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_generator_radial_integral
     e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  have hi := intervalIntegrable_crossedXGeneratorRadialAmplitude
-    v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax
-  simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax] at hi ⊢
+  have heq (radius : ℝ) :=
+    finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  have _hi : IntervalIntegrable (fun radius : ℝ => (radius : ℂ) *
+      finiteCutoffContinuumBornDysonGaussianCrossedXRetardedGeneratorRadialAmplitude
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax) MeasureTheory.volume 0 rMax :=
+    (intervalIntegrable_crossedXGeneratorRadialAmplitude
+      v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax).congr
+      (fun r _ => congrArg (fun z : ℂ => (r : ℂ) * z) (heq r))
+  simp_rw [heq]
 
 /-- The regulated physical X Hall radial integrand is expressed solely in the
 canonical K0/K1/K2 momentum moments, with the remaining retarded/advanced
@@ -241,10 +247,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .x e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  have hi := intervalIntegrable_gaussianCrossed_antisymmetric .x
-    v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax
-  simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax] at hi ⊢
+  have heq (radius : ℝ) :=
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  have _hi : IntervalIntegrable (fun radius : ℝ => (radius : ℂ) *
+      finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKernel
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax) MeasureTheory.volume 0 rMax :=
+    (intervalIntegrable_gaussianCrossed_antisymmetric .x
+      v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax).congr
+      (fun r _ => congrArg (fun z : ℂ => (r : ℂ) * z) (heq r))
+  simp_rw [heq]
 
 /-- The regulated physical Psi Hall contribution is the finite-radius integral
 of its transverse-current-reduced antisymmetric Pauli amplitude and its
@@ -364,10 +376,16 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_e
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
     .psi e v m probeEnergy broadening disorderStrength hbar pMax rMax
     hbroadening hdisorder hpMax]
-  have hi := intervalIntegrable_gaussianCrossed_antisymmetric .psi
-    v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax
-  simp_rw [fun radius => finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax] at hi ⊢
+  have heq (radius : ℝ) :=
+    finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  have _hi : IntervalIntegrable (fun radius : ℝ => (radius : ℂ) *
+      finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentKernel
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax) MeasureTheory.volume 0 rMax :=
+    (intervalIntegrable_gaussianCrossed_antisymmetric .psi
+      v m probeEnergy broadening disorderStrength hbar pMax rMax hbroadening hdisorder hpMax).congr
+      (fun r _ => congrArg (fun z : ℂ => (r : ℂ) * z) (heq r))
+  simp_rw [heq]
 
 /-- The physically normalized finite-cutoff finite-broadening Gaussian crossed correction.
 
