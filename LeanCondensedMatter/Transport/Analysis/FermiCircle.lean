@@ -63,11 +63,6 @@ theorem circleCollision_eq_neg_source_iff_gain_fixedPoint
   rw [mul_comm (f φ) ((⨍ θ in (0 : ℝ)..(2 * Real.pi), W θ))]
   constructor <;> intro h <;> linarith
 
-/-- Constants are in the kernel, including at nonzero total scattering rate. -/
-theorem circleCollision_const (W : ℝ → ℝ) (c φ : ℝ) :
-    circleCollision W (fun _ => c) φ = 0 := by
-  simp [circleCollision]
-
 /-- The mean of the angular collision output vanishes. This uses translation
 invariance of the full-circle measure, not evenness of the kernel. -/
 theorem intervalAverage_circleCollision_eq_zero

@@ -28,9 +28,13 @@ theorem directionalPosition_eq_smul_deriv
     SiteGeometry.directionalPosition geometry d ψ x =
       (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ =>
         Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) *
-          (d (geometry x) : ℂ))) * ψ x) 0 :=
-  (QuantumTheory.smul_deriv_eq_of_schrodingerDerivative ℏ hℏ
-    (QuantumTheory.hasDerivAt_phase ℏ hℏ (d (geometry x)) (ψ x))).symm
+          (d (geometry x) : ℂ))) * ψ x) 0 := by
+  symm
+  apply QuantumTheory.smul_deriv_eq_of_schrodingerDerivative ℏ hℏ
+    (q := (d (geometry x) : ℂ) • ψ x)
+  simpa only [Complex.exp_eq_exp_ℂ, smul_eq_mul, mul_assoc] using
+    (QuantumTheory.hasDerivAt_exp_orbit_zero
+      (-(Complex.I / (ℏ : ℂ)) * (d (geometry x) : ℂ))).mul_const (ψ x)
 
 end SiteGeometry
 
