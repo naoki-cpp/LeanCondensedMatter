@@ -139,20 +139,6 @@ theorem toggleOccupation_involutive (i : Mode) :
     Function.Involutive (toggleOccupation i) := by
   exact symmDiff_symmDiff_cancel_right ({i} : Occupation Mode)
 
-/-- Toggling one mode is an equivalence of the full occupation basis. -/
-def toggleOccupationEquiv (i : Mode) : Occupation Mode ≃ Occupation Mode :=
-  (toggleOccupation_involutive i).toPerm (toggleOccupation i)
-
-@[simp]
-theorem toggleOccupationEquiv_apply (i : Mode) (n : Occupation Mode) :
-    toggleOccupationEquiv i n = toggleOccupation i n :=
-  rfl
-
-@[simp]
-theorem toggleOccupationEquiv_symm (i : Mode) :
-    (toggleOccupationEquiv i).symm = toggleOccupationEquiv i :=
-  rfl
-
 theorem particleNumber_insertOccupation_of_not_mem {i : Mode} {n : Occupation Mode}
     (h : i ∉ n) :
     particleNumber (insertOccupation i n) = particleNumber n + 1 := by

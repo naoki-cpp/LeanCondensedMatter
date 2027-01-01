@@ -8,7 +8,6 @@ set_option linter.style.header false
 /-!
 # Coordinate isometries on completed Fock space
 
-Configuration equivalences act on the generic completed Fock space by reindexing coordinates.
 Injective configuration maps give isometric zero-extension embeddings, whose bounded adjoints are
 the corresponding coordinate pullbacks. Unit-modulus scalar functions act through bounded diagonal
 multiplication. The norm-preserving constructions are bundled as linear isometries.
@@ -73,22 +72,6 @@ theorem completedCoordinateEmbedding_basisState
       completedBasisState (f c) := by
   classical
   exact Subtype.ext (hf.extend_single c (1 : ℂ))
-
-/-- Reindex amplitudes by `e`. Basis states move along its inverse. -/
-noncomputable def completedReindex (e : Config ≃ Config) :
-    CompletedFock Config →ₗᵢ[ℂ] CompletedFock Config :=
-  completedCoordinateEmbedding e.symm e.symm.injective
-
-@[simp]
-theorem completedReindex_apply (e : Config ≃ Config) (ψ : CompletedFock Config)
-    (c : Config) :
-    completedReindex e ψ c = ψ (e c) :=
-  Equiv.extend_apply (f := e.symm) ψ 0 c
-
-@[simp]
-theorem completedReindex_basisState (e : Config ≃ Config) (c : Config) :
-    completedReindex e (completedBasisState c) = completedBasisState (e.symm c) :=
-  completedCoordinateEmbedding_basisState e.symm e.symm.injective c
 
 /-- Pull completed amplitudes back along an injective configuration map.
 
