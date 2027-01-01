@@ -448,12 +448,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficie
     v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have hw := Complex.continuous_ofReal.const_mul (2 : ℂ)
   have hmoment (n : ℕ) (u : ℝ → ℂ) (hu : Continuous u) :=
-    And.intro
-      (hw.fun_mul ((hkernel n).fun_mul ((hprod.fun_mul hu).mul_const factor)))
-      (((hw.fun_mul (hkernel n)).fun_mul (hu.mul_const factor)).intervalIntegrable
-        (μ := volume) 0 pMax)
-  obtain ⟨_hm0, hw0⟩ := hmoment 0 (fun _ => energyA * energyR - massA * massR) continuous_const
-  obtain ⟨_hm2, hw2⟩ := hmoment 2 (fun p => (((v * p : ℝ) : ℂ) ^ 2)) (by fun_prop)
+    hw.fun_mul ((hkernel n).fun_mul ((hprod.fun_mul hu).mul_const factor))
+  have _hm0 := hmoment 0 (fun _ => energyA * energyR - massA * massR) continuous_const
+  have _hm2 := hmoment 2 (fun p => (((v * p : ℝ) : ℂ) ^ 2)) (by fun_prop)
+  have hweight (n : ℕ) (u : ℝ → ℂ) (hu : Continuous u) :=
+    ((hw.fun_mul (hkernel n)).fun_mul (hu.mul_const factor)).intervalIntegrable
+      (μ := volume) 0 pMax
+  have hw0 := hweight 0 (fun _ => energyA * energyR - massA * massR) continuous_const
+  have hw2 := hweight 2 (fun p => (((v * p : ℝ) : ℂ) ^ 2)) (by fun_prop)
   dsimp only at hdiag
   have hmul (x y d z f : ℂ) : x * (y * (d * z * f)) = x * y * (z * f) * d := by ring
   simp_rw [hmul] at hdiag
