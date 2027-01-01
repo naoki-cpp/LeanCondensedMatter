@@ -1164,7 +1164,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 2
     },
     {
       "name": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
@@ -1460,7 +1460,7 @@
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/Binary.lean",
       "imports": [
         "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic"
+        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle"
       ],
       "externalImportCount": 8
     },
