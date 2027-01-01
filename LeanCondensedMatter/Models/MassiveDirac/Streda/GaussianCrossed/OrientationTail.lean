@@ -298,6 +298,7 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     intro q hq
     have hc := hK q hq.2 hq.1.le
     have _hf := continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property
+    have _hi := intervalIntegrable_polar_radius _hf (n : ℝ)
     have eq : weightedCrossedOrientationError d v m E q.2 q.1 ℏ P = K q :=
       funext (eqK q hq.1.le)
     change (∫ ρ in (0 : ℝ)..(n : ℝ), ∫ θ in (0 : ℝ)..2 * Real.pi,
@@ -393,6 +394,7 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
     refine crossed_eventually_pos.mono ?_
     intro q hq
     have hc := hK q hq.2 hq.1.le
+    have _hi := intervalIntegrable_polar_radius hc (n : ℝ)
     exact (integral_momentumDisk_eq_polar n (Nat.cast_nonneg _) (K q) hc).symm
   · intro ε hε
     let c := ε / (16 * (M + 1))

@@ -421,6 +421,8 @@ theorem tendsto_gaussianCrossedX_ordered (e v m E ℏ : ℝ) [NeZero ℏ] (hv : 
   let G s := finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P
       ⟨radialShell_metallic hmetal, hinside⟩
   let J r := onShellRadialCurrent m E (v * p) (p * r / ℏ) ((abs_nonneg m).trans_lt hmetal)
+  have _hi : IntervalIntegrable (fun r => radialTrace .x r (G .retarded r) (G .advanced r)
+      (J r 0) (J r 1)) volume 0 R := hiTrace
   have heq : ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * (∫ r in (0 : ℝ)..R,
         radialTrace .x r (G .retarded r) (G .advanced r) (J r 0) (J r 1)) =
       C * (∫ s in (0 : ℝ)..k * R, f s) := by
