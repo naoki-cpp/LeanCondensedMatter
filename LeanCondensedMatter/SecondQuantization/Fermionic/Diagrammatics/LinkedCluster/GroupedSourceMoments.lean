@@ -48,6 +48,7 @@ theorem sum_signedConnectedRefinements_eq_partitionProduct_moments
       Finpartition.partitionProduct (externalSubsetConnectedDiagramSeries ε β g labels times) π) =
       Finpartition.partitionProduct (externalSubsetMomentSeries ε β g labels times) σ := by
   classical
+  let κ := externalSubsetConnectedDiagramSeries ε β g labels times
   let b := Pi.basisFun (PowerSeries ℂ) (Fin (2 * E))
   have hodd (T : Finset (Fin (2 * E))) (h : ¬ Even T.card) : κ T = 0 :=
     (externalSubsetSeries_eq_zero_of_odd (E := E) ε β g labels times T h).2
