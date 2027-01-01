@@ -91,6 +91,18 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `QuantumTheory.Models.MassiveDirac.berryCurvature_neg_mass` — Reversal of the massive-Dirac algebraic Berry curvature under reversal of the time-reversal-breaking mass; this is a model symmetry, not curvature geometry at a degeneracy.
 - `QuantumTheory.Models.MassiveDirac.pointwiseBerryCurvature_xy_eq_berryCurvature` — Nondegenerate-band identification of the physical x-y eigenbasis Berry curvature with the closed massive-Dirac formula; retain the geometric model endpoint.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.density_posSemidef` — The rank-one sector density is positive semidefinite, as required for a physical mixed-state component.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.density_trace` — The factor of one half normalizes each of the two sector densities to unit trace.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.hamiltonian_isHermitian` — The strip Hamiltonian is Hermitian at every Bloch momentum, including the reversed transverse bond.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.hamiltonian_mul_density` — The two opposite-momentum densities are supported at the same energy in their respective sectors.
+- `QuantumTheory.Models.RashbaExchange.EdgeSpinDensity.localSpin_weighted` — The spin on each edge is proportional to the sector occupation imbalance and vanishes for equal weights.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.chargeSourceX_amplitude_eq` — The signed horizontal displacement fixes the charge source matrix entries from the hopping amplitudes.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.spinDisplacementY_amplitude_eq` — The site-spin entries fix the transverse origin and spin normalization used in the benchmark.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.twice_hopping_amplitude_eq` — The reference hopping matrix includes both bond orientations with an explicit factor of two.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.occupied_energy_min` — The selected occupied level minimizes the energy without requiring uniqueness.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_conventional_add_torqueDipole` — The benchmark resolves the proper response into conventional spin current and torque dipole contributions.
+- `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_occupied_resolvent_sum` — The occupied resolvent formula gives an alternative evaluation of the finite Lehmann response.
+
 - `QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature` — Nondegenerate Rashba-exchange interband force-matrix curvature equals the closed model Berry curvature, with nonzero spin-orbit splitting explicitly required.
 - `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero` — Scalar current exchange eliminates the Hall projection at finite cutoff, independently of angular cancellation.
 - `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator` — Scalar Kubo trace normalization for nonzero width: the pole lifetime times η/π gives ℏ/(2π). It does not identify a regulator with physical damping or determine a transport time.
