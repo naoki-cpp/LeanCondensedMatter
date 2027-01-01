@@ -92,7 +92,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
     (π : Finpartition (Finset.univ : Finset (Fin (2 * E))))
     (heven : ∀ B : π.parts, Even (B : Finset (Fin (2 * E))).card)
     {size : π.parts → ℕ}
-    (σ : Combinatorics.FamilySlotShuffleTo size n)
+    (hsum : ∑ B, size B = n)
     (labels : Fin (2 * E) → Common.LadderLabel Mode)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
@@ -118,15 +118,7 @@ private theorem ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial
                 (B : Finset (Fin (2 * E))) (heven B))
             else 0) := by
   classical
-  have hcard : Fintype.card (Combinatorics.FamilySlotShuffleTo size n) *
-      ∏ B : π.parts, (size B).factorial = n.factorial := by
-    have h := Fintype.card_congr
-      (Combinatorics.familyOrderDecompositionEquiv (total := n)
-        (fun B : π.parts => Fin (size B)) size (fun _ => Fintype.card_fin _)
-        σ.slotEquiv.symm)
-    simp only [Combinatorics.FamilyOrders, Fintype.card_prod, Fintype.card_pi,
-      Fintype.card_perm, Fintype.card_fin] at h
-    exact (mul_comm _ _).trans h.symm
+  have hcard := Combinatorics.FamilySlotShuffleTo.card_mul_prod_factorial hsum
   -- The source sign is independent of the owner assignment. After removing
   -- it, each shuffle contributes the same product of local labelled sums.
   rw [← Finset.mul_sum, mul_left_comm, ← hcard, Nat.cast_mul, Nat.cast_prod, mul_assoc,
@@ -346,12 +338,9 @@ private theorem sum_fixedExternalPartitionDysonFiber_eq_sum_realizableSizes_sign
       conv_rhs => rw [← Finset.sum_coe_sort]
       apply Finset.sum_congr rfl
       intro s _
-      obtain ⟨σ⟩ :=
-        Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum.mpr
-          (Finset.mem_piAntidiag.mp s.2).1
       simpa only [localWeight, Finset.mul_sum] using
         (ComponentAssembly.sum_componentFamiliesOrderedDyson_eq_factorial_mul_signedProduct
-          π heven σ labels ε β hβ g times)
+          π heven (size := s.1) (Finset.mem_piAntidiag.mp s.2).1 labels ε β hβ g times)
 
 /-- Fully external-connected, vacuum-free Dyson coefficient using the actual
 integrated signed Wick diagram amplitude, with all labels and times fixed. -/
