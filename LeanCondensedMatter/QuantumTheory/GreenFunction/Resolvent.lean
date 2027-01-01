@@ -89,6 +89,24 @@ theorem regulator_opposite (side : SpectralSide) (broadening : ℝ) :
     side.opposite.regulator broadening = -side.regulator broadening := by
   simp [regulator]
 
+/-- In either RA or AR order, conjugate scalar denominators combine into
+the squared modulus of the retarded denominator without commuting the vertex. -/
+theorem sandwich_eq_inv_normSq_smul {A : Type*} [Ring A] [Algebra ℂ A]
+    (s : SpectralSide) (D : SpectralSide → ℂ) (L V R : A)
+    (hd : ∀ t, D t ≠ 0) (hstar : star (D .retarded) = D .advanced) :
+    ((D s)⁻¹ • L) * V * ((D s.opposite)⁻¹ • R) =
+      ((Complex.normSq (D .retarded) : ℂ))⁻¹ • (L * V * R) := by
+  have _hn : (Complex.normSq (D .retarded) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Complex.normSq_pos.mpr (hd .retarded)).ne'
+  have h : D .retarded * D .advanced = (Complex.normSq (D .retarded) : ℂ) := by
+    rw [← hstar]
+    exact Complex.mul_conj _
+  have hp : D s * D s.opposite = (Complex.normSq (D .retarded) : ℂ) := by
+    cases s with
+    | retarded => exact h
+    | advanced => exact (mul_comm _ _).trans h
+  rw [smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul, ← mul_inv, hp]
+
 end SpectralSide
 
 /-- Scalar resolvent coefficient associated with a real spectral value. This is the

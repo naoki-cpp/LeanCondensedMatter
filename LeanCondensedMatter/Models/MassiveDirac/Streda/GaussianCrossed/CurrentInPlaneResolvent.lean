@@ -1308,23 +1308,11 @@ private theorem green_current_eq_normSq_inv_smul
   intro G N D S
   have hd (t : SpectralSide) : D t ≠ 0 :=
     finiteCutoffContinuumBornDysonDenominator_ne_zero t v m p 0 E η W hbar P hη hW hP
-  have _hn : (Complex.normSq (D .retarded) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Complex.normSq_pos.mpr (hd .retarded)).ne'
-  have hstar : star (D .retarded) = D .advanced :=
-    star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη
-  have hw : (D .retarded)⁻¹ * (D .advanced)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
-    rw [← hstar, ← mul_inv]
-    exact congrArg Inv.inv (Complex.mul_conj _)
-  have hs : (D s.opposite)⁻¹ * (D s)⁻¹ = ((Complex.normSq (D .retarded) : ℂ))⁻¹ := by
-    cases s with
-    | retarded => exact (mul_comm _ _).trans hw
-    | advanced => exact hw
   dsimp only [G]
   rw [greenMatrix_eq_split_numerator s v m E η W hbar P p θ (hd s),
     greenMatrix_eq_split_numerator s.opposite v m E η W hbar P p θ (hd s.opposite)]
-  simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
-  change ((D s.opposite)⁻¹ * (D s)⁻¹) • ((N s + S) * V * (N s.opposite + S)) = _
-  rw [hs]
+  exact s.sandwich_eq_inv_normSq_smul D (N s + S) V (N s.opposite + S) hd
+    (star_finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E η W hbar P hη)
 
 /-- The finite-width, disorder-weighted Fourier transform of the actual orientation
 difference, with any supplied constant vertex. Its absolute bound holds at **every**
