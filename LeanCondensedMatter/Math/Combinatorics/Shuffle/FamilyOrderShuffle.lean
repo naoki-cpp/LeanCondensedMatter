@@ -247,6 +247,17 @@ theorem FamilySlotShuffleTo.nonempty_iff_sum
     exact ⟨(familyOrderDecompositionEquiv (fun i => Fin (size i)) size
       (fun i => Fintype.card_fin _) (Equiv.refl _) (Fintype.equivOfCardEq hc)).2⟩
 
+/-- The multinomial count of shuffles, including families with empty blocks. -/
+theorem FamilySlotShuffleTo.card_mul_prod_factorial
+    {ι : Type*} [Fintype ι] {size : ι → ℕ} {n : ℕ} (hsum : ∑ i, size i = n) :
+    Fintype.card (FamilySlotShuffleTo size n) * ∏ i, (size i).factorial = n.factorial := by
+  classical
+  obtain ⟨σ⟩ := FamilySlotShuffleTo.nonempty_iff_sum.mpr hsum
+  rw [mul_comm]
+  simpa only [FamilyOrders, Fintype.card_prod, Fintype.card_pi, Fintype.card_perm,
+    Fintype.card_fin] using (Fintype.card_congr (familyOrderDecompositionEquiv (total := n)
+      (fun i => Fin (size i)) size (fun _ => Fintype.card_fin _) σ.slotEquiv.symm)).symm
+
 /-- Sum over all orders of an arbitrary finite family by first summing over
 interleavings, then over the individual fiber orders. Empty fibers are retained,
 so the ordered support need not contain every vertex of a diagram. -/
