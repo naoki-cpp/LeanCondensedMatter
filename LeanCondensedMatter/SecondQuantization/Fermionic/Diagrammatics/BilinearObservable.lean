@@ -236,20 +236,16 @@ private theorem fibers_pairedExternalOwner_parts :
     change j ∈ (Finpartition.fibers Common.pairedExternalOwner).part i ↔ _
     rw [Finpartition.mem_fibers_part]
     fin_cases i <;> fin_cases j <;> decide
-  ext B
-  constructor
-  · intro hB
-    obtain ⟨i, _, rfl⟩ := π.part_surjOn hB
-    rw [hpart]
-    split <;> simp
-  · simp only [Finset.mem_insert, Finset.mem_singleton]
-    rintro (rfl | rfl)
-    · have h : π.part 0 = {0, 1} := (hpart 0).trans (by decide)
-      rw [← h]
-      exact π.part_mem.2 (Finset.mem_univ _)
-    · have h : π.part 2 = {2, 3} := (hpart 2).trans (by decide)
-      rw [← h]
-      exact π.part_mem.2 (Finset.mem_univ _)
+  have h : π.parts = Finset.univ.image π.part := by
+    ext B
+    rw [Finset.mem_image]
+    exact ⟨fun hB => π.part_surjOn hB, by
+      rintro ⟨i, hi, rfl⟩
+      exact π.part_mem.mpr hi⟩
+  refine h.trans ((congrArg (Finset.image π.part)
+    (show (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} by decide)).trans ?_)
+  simp only [Finset.image_insert, Finset.image_singleton, hpart]
+  decide
 
 open Classical in
 /-- In the two-bilinear response, the coefficient of the kernel-weighted
@@ -273,30 +269,14 @@ theorem coeff_weightedGroupedSourceCumulantSeries_pair_eq_sum_preconnected
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [PowerSeries.coeff_C_mul, observablePairPartition]
   have hs : Function.Surjective Common.pairedExternalOwner := by
-    intro b
-    fin_cases b
-    · exact ⟨0, rfl⟩
-    · exact ⟨2, rfl⟩
+    unfold Function.Surjective
+    decide
   rw [coeff_groupedSourceCumulant_eq_sum_preconnected (E := 2) Common.pairedExternalOwner hs ε β hβ g
     (pairedObservableExternalLabels p) (Common.pairedExternalTimes τ τ') (by decide) n]
-  · intro A
-    have ha : A.1 = {0, 1} ∨ A.1 = {2, 3} := by
-      simpa [fibers_pairedExternalOwner_parts] using A.2
-    rcases ha with ha | ha <;> rw [ha] <;> decide
-  · intro A B hAB
-    have ha : A.1 = {0, 1} ∨ A.1 = {2, 3} := by
-      simpa [fibers_pairedExternalOwner_parts] using A.2
-    have hb : B.1 = {0, 1} ∨ B.1 = {2, 3} := by
-      simpa [fibers_pairedExternalOwner_parts] using B.2
-    rcases ha with ha | ha <;> rcases hb with hb | hb
-    · exact False.elim (hAB (Subtype.ext (ha.trans hb.symm)))
-    · rw [ha, hb]
-      left
-      decide
-    · rw [ha, hb]
-      right
-      decide
-    · exact False.elim (hAB (Subtype.ext (ha.trans hb.symm)))
+  · rw [fibers_pairedExternalOwner_parts]
+    decide
+  · rw [fibers_pairedExternalOwner_parts]
+    decide
 
 /-- The grouped covariance uses the full four-point moment and its two
 two-operator restrictions. The ordinary two-element cumulant is their covariance. -/
