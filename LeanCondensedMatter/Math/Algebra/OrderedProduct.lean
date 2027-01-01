@@ -31,4 +31,4 @@ theorem List.norm_map_prod_le_of_bound {A E : Type*} [SeminormedRing A]
   | nil => simp
   | cons b l ih =>
     rw [prod_cons, map_cons, prod_cons]
-    exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (ih b) (norm_nonneg _))
+    exact norm_mul_le_of_le le_rfl (ih b)

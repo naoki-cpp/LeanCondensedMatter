@@ -260,10 +260,10 @@ theorem norm_connectedTwoGreen_sub_resummedFreeLadder_le
       q ^ 2 / (1 - q) * ‖vertex‖ :=
     ContinuousLinearMap.norm_iterate_affine_sub_inverse_one_sub_le ladder hinvertible vertex q hq hsmall 2
   rw [← sub_add_sub_cancel connected firstRung (freeLeft * (dressed - vertex) * freeRight)]
-  refine (norm_add_le _ _).trans (add_le_add
+  refine norm_add_le_of_le
     (ensemble.norm_connectedTwoGreen_sub_firstBornRung_le_cubic
       energyLeft regulatorLeft energyRight regulatorRight
-      hregLeft hregRight hcentered vertex potentialBound hpotential) ?_)
+      hregLeft hregRight hcentered vertex potentialBound hpotential) ?_
   have hdiff :
       firstRung - freeLeft * (dressed - vertex) * freeRight =
         freeLeft * (truncated - dressed) * freeRight := by

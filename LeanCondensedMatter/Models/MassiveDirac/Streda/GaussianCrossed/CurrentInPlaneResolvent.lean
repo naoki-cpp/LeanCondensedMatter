@@ -1021,14 +1021,12 @@ private theorem orientation_numerator_bound {B : Type*} [NormedRing B]
   have hd : (L + S) * V * (A + S) - (A + S) * V * (L + S) =
       (L - A) * V * (A + S) - (A + S) * V * (L - A) := by
     simp only [add_mul, mul_add, sub_mul, mul_sub]; abel
-  have ha : ‖A + S‖ ≤ ‖A‖ + P := (norm_add_le _ _).trans (add_le_add_right hS _)
-  have h3 (X Y Z : B) : ‖X * Y * Z‖ ≤ ‖X‖ * ‖Y‖ * ‖Z‖ :=
-    (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+  have ha : ‖A + S‖ ≤ ‖A‖ + P := norm_add_le_of_le le_rfl hS
   rw [hd]
   calc
     _ ≤ ‖(L - A) * V * (A + S)‖ + ‖(A + S) * V * (L - A)‖ := norm_sub_le _ _
     _ ≤ ‖L - A‖ * ‖V‖ * ‖A + S‖ + ‖A + S‖ * ‖V‖ * ‖L - A‖ :=
-      add_le_add (h3 _ _ _) (h3 _ _ _)
+      add_le_add norm_mul₃_le norm_mul₃_le
     _ = (2 * ‖L - A‖ * ‖V‖) * ‖A + S‖ := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left ha (by positivity)
 
@@ -1124,7 +1122,7 @@ private theorem norm_greenEntry_le_retarded_shell
     greenMatrix_eq_split_numerator s v m E η W hbar P p θ hds
   rw [hG, norm_smul, norm_inv, hd, div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left
-    ((norm_add_le _ _).trans (add_le_add le_rfl (momentumSpinorPart_norm_le v p θ P hp)))
+    (norm_add_le_of_le le_rfl (momentumSpinorPart_norm_le v p θ P hp))
     (inv_nonneg.mpr (norm_nonneg _))
 
 
@@ -1444,13 +1442,10 @@ private theorem norm_scaled_current_entry
   rw [div_eq_inv_mul]
   apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr hd.le)
   have hn (t : SpectralSide) : ‖N t + S‖ ≤ ‖N t‖ + c :=
-    (norm_add_le (N t) S).trans (add_le_add (le_refl ‖N t‖) hS)
+    norm_add_le_of_le le_rfl hS
   have h : ‖(N s + S) * V * (N s.opposite + S)‖ ≤
-      (‖N s‖ + c) * ‖V‖ * (‖N s.opposite‖ + c) := calc
-    _ ≤ ‖N s + S‖ * ‖V‖ * ‖N s.opposite + S‖ :=
-      (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-    _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right (hn s) (norm_nonneg _)) (hn s.opposite)
-      (norm_nonneg _) (mul_nonneg ((norm_nonneg _).trans (hn s)) (norm_nonneg _))
+      (‖N s‖ + c) * ‖V‖ * (‖N s.opposite‖ + c) :=
+    norm_mul_le_of_le (norm_mul_le_of_le (hn s) le_rfl) (hn s.opposite)
   apply (Matrix.norm_apply_le_linfty_opNorm _ i j).trans
   cases s with
   | retarded => exact h
@@ -1864,7 +1859,7 @@ theorem eventually_small_exterior_weightedFourier_current_ordered
       _ = τ * B q := mul_assoc _ _ _
   calc
     ‖(q.1 : ℂ) * F P‖ = ‖(q.1 : ℂ) * (F P - F a) + (q.1 : ℂ) * F a‖ := by congr 1; ring
-    _ ≤ _ := (norm_add_le _ _).trans (add_le_add h₂ h₁)
+    _ ≤ _ := norm_add_le_of_le h₂ h₁
     _ ≤ τ * K + ε/2 := add_le_add (mul_le_mul_of_nonneg_left (hB.trans (le_max_left b 1)) hτ.le) le_rfl
     _ = ε := by dsimp only [τ]; rw [div_mul_cancel₀ _ hK.ne']; ring
 
