@@ -128,7 +128,7 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
     Tendsto (fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity
         d e v m E q.2 q.1 ℏ P R
-          (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.nonneg) (atBot.curry atBot)
+          (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property) (atBot.curry atBot)
       (𝓝 (((ℏ * (e * v) ^ 2 : ℝ) : ℂ) * ∫ r in (0 : ℝ)..R,
         radialTrace d r (G .retarded r) (G .advanced r) (J r 0) (J r 1))) := by
   intro hv
@@ -168,14 +168,14 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
         Fin.zero_eta, Fin.mk_one] <;> fun_prop
     have hg (s : SpectralSide) : Continuous (g q s) := by
       simpa only [Function.comp_def, finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_radialAxis_eq]
-        using (continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.nonneg).comp hx
+        using (continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property).comp hx
     have hj (i : Fin 2) : Continuous (j q i) := by
       let A := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E q.2 q.1 ℏ P •
         InternalSpace.inPlanePauli i
       have h : Continuous (finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock
           i v m E q.2 q.1 ℏ P) :=
         continuous_finiteCutoffContinuumBornDysonFourierVertex .advanced A v m E q.2 q.1 ℏ P
-          hq.2.ne' hq.1.le P.nonneg
+          hq.2.ne' hq.1.le P.property
       unfold j
       simp_rw [← finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq]
       exact (h.comp hx).const_smul (q.1 : ℂ)
@@ -239,9 +239,9 @@ private theorem tendsto_crossed_radial (d : GaussianCrossedDiagram) (e v m E ℏ
   change ((ℏ * (e * v) ^ 2 : ℝ) : ℂ) *
     (∫ r in Set.Ioc (0 : ℝ) R, T (U (q.1.val, q.2.val) r)) = _
   rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_eq_radial_antisymmetric_trace
-    d e v m E q.2 q.1 ℏ P R hq.2.ne' hq.1.le P.nonneg]
+    d e v m E q.2 q.1 ℏ P R hq.2.ne' hq.1.le P.property]
   have _htrace := intervalIntegrable_gaussianCrossed_antisymmetric d v m E q.2 q.1 ℏ P R
-    hq.2.ne' hq.1.le P.nonneg
+    hq.2.ne' hq.1.le P.property
   rw [← intervalIntegral.integral_of_le hR]
   have he (r : ℝ) : T (U (q.1.val, q.2.val) r) = _ := (weighted_trace_eq_radialTrace d v m E q.2 q.1 ℏ P r).symm
   simp_rw [he, intervalIntegral.integral_const_mul]

@@ -29,7 +29,7 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0) [NeZero �
     (hh : 0 < ℏ) (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     Tendsto (fun q : Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2 q.1 ℏ P
-        (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.nonneg).hallComponent 0 1)
+        (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property).hallComponent 0 1)
       (atBot.curry atBot) (𝓝 (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)) := by
   have hv := velocity_ne_zero_of_cutoff hmetal hcut
   letI : NeZero v := ⟨hv⟩
@@ -49,7 +49,7 @@ private theorem tendsto_surface_hall (e v m E ℏ : ℝ) (P : ℝ≥0) [NeZero �
   filter_upwards [(hr.comp ht).eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1)),
       ht.eventually (eventually_finiteCutoffContinuumBornDysonLadderDeterminantZeroBroadeningBoundary_ne_zero_disorder_zero
         v m E ℏ P hv hmetal hcut), hboundary] with W hren hdet hb
-  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, P.nonneg, hh.ne', W.property, hmetal, hcut⟩
+  let r : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, P.property, hh.ne', W.property, hmetal, hcut⟩
   have hη := ((tendsto_surfaceTensor_component 0 1 e r hren hdet).sub
     (tendsto_surfaceTensor_component 1 0 e r hren hdet)).div_const 2
   exact hη.eventually_mem hb

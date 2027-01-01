@@ -482,7 +482,7 @@ theorem finiteCutoffBornDyson_ordered_fourierData
     apply tendsto_ordered_of_boundaries (l := l) (b := Rb)
       (f := fun W η => finiteCutoffContinuumBornDysonCurrentRungVector v m E η W hbar P 0)
     · filter_upwards [self_mem_nhdsWithin, hren.eventually (Iio_mem_nhds zero_lt_one)] with W hW hrenW
-      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, P.nonneg, (NeZero.ne hbar), hW, hmetal, hcut⟩
+      let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, hbar, P, P.property, (NeZero.ne hbar), hW, hmetal, hcut⟩
       exact tendsto_pi_nhds.mp
         (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
           regime hrenW) 0
@@ -542,7 +542,7 @@ theorem tendsto_finiteCutoffBornDysonWeightedShellMass_ordered
     filter_upwards [hη, hn.eventually_ne hg, hw] with q hηq hnq hwq
     exact (div_eq_iff hnq).mpr (by
       rw [mul_comm]; exact finiteCutoffBornDyson_longitudinalRung_eq_numerator_mul_shellMass
-        v m E q.2 q.1 hbar P hηq.ne' hwq.le P.nonneg)
+        v m E q.2 q.1 hbar P hηq.ne' hwq.le P.property)
   have he : κ / ((E ^ 2 - m ^ 2 : ℝ) : ℂ) = (((2 * (E ^ 2 + m ^ 2))⁻¹ : ℝ) : ℂ) := by
     have hreal : continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient m E (sq_add_sq_ne_zero_of_metallic hmetal) /
         (E ^ 2 - m ^ 2) = (2 * (E ^ 2 + m ^ 2))⁻¹ := by

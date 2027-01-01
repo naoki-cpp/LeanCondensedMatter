@@ -305,7 +305,7 @@ theorem tendsto_bornDysonDressedCurrent_diagonalCorrection_ordered
     have hW := hdata.1
     have hrenW := hdata.2
     intro hbW
-    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, P.nonneg, (NeZero.ne ℏ), hW, hmetal, hcut⟩
+    let regime : FixedCutoffMetallicBornRegime := ⟨v, m, E, W, ℏ, P, P.property, (NeZero.ne ℏ), hW, hmetal, hcut⟩
     have h := tendsto_pi_nhds.mp
       (tendsto_finiteCutoffContinuumBornDysonCurrentRungVector_broadening_zero_of_boundary_realRenormalization_lt_one
         regime hrenW) 1

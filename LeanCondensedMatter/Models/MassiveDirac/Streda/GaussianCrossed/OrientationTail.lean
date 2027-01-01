@@ -114,10 +114,10 @@ private theorem crossed_weighted_green_mass (v m E ℏ : ℝ) (P : ℝ≥0) [NeZ
   have _hiDisk (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) (i j : Fin 2) :=
     integrableOn_momentumDisk
       (((continuous_finiteCutoffContinuumBornDysonGreenMatrix s v m E q.2 q.1 ℏ P
-        hη.ne' hW.le P.nonneg).matrix_elem i j).norm.pow 2) P
+        hη.ne' hW.le P.property).matrix_elem i j).norm.pow 2) P
   have hU (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) (i j : Fin 2) :=
     (finiteCutoffBornDyson_realSpaceGreen_plancherel s v m E q.2 q.1 ℏ P i j
-      hη.ne' hW.le P.nonneg).1
+      hη.ne' hW.le P.property).1
   have h (i j : Fin 2) : ∃ C : ℝ, ∀ᶠ q in l.curry l, q.1 * ∫ x, ‖U q x i j‖ ^ 2 ≤ C :=
     isBoundedUnder_disorder_mul_integral_norm_sq_realSpaceGreen_ordered v m E ℏ P s i j hmetal hcut
   choose C hC using h
@@ -133,7 +133,7 @@ private theorem crossed_weighted_green_mass (v m E ℏ : ℝ) (P : ℝ≥0) [NeZ
   have hUq := hU q hq.1 hq.2
   have hG : Continuous (G q) := by
     change Continuous (fun x => ((√(max 0 q.1) : ℝ) : ℂ) • U q x)
-    exact (continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.nonneg).const_smul
+    exact (continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property).const_smul
       ((√(max 0 q.1) : ℝ) : ℂ)
   have eq (i j : Fin 2) (x : Fin 2 → ℝ) : ‖G q x i j‖ ^ 2 = q.1 * ‖U q x i j‖ ^ 2 := by
     simp only [G, U, max_eq_right hq.1.le, Matrix.smul_apply, smul_eq_mul, norm_mul, Complex.norm_real,
@@ -243,10 +243,10 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
   have hK (q : ℝ × ℝ) (hη : 0 < q.2) (hW : 0 ≤ q.1) : Continuous (K q) := by
     have hG (s : SpectralSide) : Continuous (G q s) := by
       change Continuous (fun x => ((√(max 0 q.1) : ℝ) : ℂ) • U q s x)
-      exact (continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hη.ne' hW P.nonneg).const_smul
+      exact (continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hη.ne' hW P.property).const_smul
         ((√(max 0 q.1) : ℝ) : ℂ)
     have hJ (s : SpectralSide) (i : Fin 2) : Continuous (J q s i) :=
-      continuous_finiteCutoffContinuumBornDysonFourierVertex s (V q i) v m E q.2 q.1 ℏ P hη.ne' hW P.nonneg
+      continuous_finiteCutoffContinuumBornDysonFourierVertex s (V q i) v m E q.2 q.1 ℏ P hη.ne' hW P.property
     refine continuous_crossedTrace d (G q) (H q) hG (fun i => ?_)
     fin_cases i
     · exact (hJ .advanced 0).const_smul (q.1 : ℂ)
@@ -297,7 +297,7 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     refine crossed_eventually_pos.mono ?_
     intro q hq
     have hc := hK q hq.2 hq.1.le
-    have _hf := continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.nonneg
+    have _hf := continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property
     have eq : weightedCrossedOrientationError d v m E q.2 q.1 ℏ P = K q :=
       funext (eqK q hq.1.le)
     change (∫ ρ in (0 : ℝ)..(n : ℝ), ∫ θ in (0 : ℝ)..2 * Real.pi,
@@ -369,7 +369,7 @@ theorem tendsto_integral_univ_weightedCrossedDressingError
     exact gaussianCrossedTraceKernel_weighted_sub d (U q .retarded) (U q .advanced)
       (F q 0) (F q 1) (D q 0) (D q 1) x q.1 hq
   have hK (q : ℝ × ℝ) (hη : 0 < q.2) (hW : 0 ≤ q.1) : Continuous (K q) :=
-    continuous_weightedCrossedDressingError d side v m E q.2 q.1 ℏ P hη.ne' hW P.nonneg
+    continuous_weightedCrossedDressingError d side v m E q.2 q.1 ℏ P hη.ne' hW P.property
   obtain ⟨B, hB, hMass⟩ := crossed_weighted_green_pair_mass d v m E ℏ P hmetal hcut
   obtain ⟨b, hb⟩ := eventually_bounded_bornDysonDressedFourierCurrent_sub side v m E ℏ P hmetal hcut
   let M := 2 * max 0 b
@@ -792,11 +792,11 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
   have hF : ∀ᶠ q in l.curry l, Measurable (F q) ∧
       ∀ᵐ x ∂μ, ‖F q x‖ ≤ 4 * (L * L) * (B * B) := by
     filter_upwards [hbG, hbJ, crossed_eventually_pos] with q hqG hqJ hq
-    have hGc (s : SpectralSide) := continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.nonneg
+    have hGc (s : SpectralSide) := continuous_bornDysonRealSpaceGreen s v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property
     have hJc (i : Fin 2) : Continuous (J q i) := by
       dsimp only [J, bornDysonFullDressedFourierCurrent]
       exact (continuous_finiteCutoffContinuumBornDysonFourierVertex
-        (side i) _ v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.nonneg).const_smul (q.1 : ℂ)
+        (side i) _ v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property).const_smul (q.1 : ℂ)
     refine ⟨(continuous_crossedTrace d (G q) (J q) hGc hJc).measurable, ?_⟩
     filter_upwards [ae_restrict_mem hcompact.measurableSet] with x hx
     have hneg := crossed_neg_mem_disk hx
@@ -851,7 +851,7 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
     have _hi : ∀ᶠ q in l.curry l, IntegrableOn
         (gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q)) (momentumDisk R) := by
       simpa only [one_smul] using
-        eventually_integrableOn_scaledCrossed_disk d side v m E ℏ P R P.nonneg (fun _ => 1)
+        eventually_integrableOn_scaledCrossed_disk d side v m E ℏ P R P.property (fun _ => 1)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) ^ 2 * (∫ x in momentumDisk R,
       gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)) (l.curry l)
       (nhds (∫ x in momentumDisk R, gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K x)) := by
@@ -860,7 +860,7 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
   intro l G J C K _hlim _hi
   have hreg : ∀ᶠ q in l.curry l, IntegrableOn (gaussianCrossedTraceKernel d
       (G q .retarded) (G q .advanced) (fun i x => (q.1 : ℂ) • J q i x)) (momentumDisk R) :=
-    eventually_integrableOn_scaledCrossed_disk d side v m E ℏ P R P.nonneg (fun w => (w : ℂ))
+    eventually_integrableOn_scaledCrossed_disk d side v m E ℏ P R P.property (fun w => (w : ℂ))
   apply (tendsto_integral_disk_weightedBornDysonCrossed_ordered d side v m E ℏ P R hR hmetal hcut).2.2.congr'
   refine (hreg.and _hi).mono ?_
   intro q hq

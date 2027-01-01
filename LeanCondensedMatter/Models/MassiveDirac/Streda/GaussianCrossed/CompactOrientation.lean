@@ -242,7 +242,7 @@ theorem tendsto_integral_weightedCrossedOrientationError (d : GaussianCrossedDia
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l
   have hc (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
-    continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hη.ne' hW.le P.nonneg
+    continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hη.ne' hW.le P.property
   have _ha (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
     intervalIntegrable_polar_angle (hc q hW hη)
   have _hr (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
@@ -392,10 +392,10 @@ theorem eventually_bounded_bornDysonDressedFourierCurrent_sub
     rw [show U q i r - D q i r = J q i (inPlaneLadderPauliSource (S q) i -
         F q • InternalSpace.inPlanePauli i) r from
       (finiteCutoffContinuumBornDysonFourierVertex_sub (side i) _ _ v m E q.2 q.1 ℏ P r
-        hp.2.ne' hp.1.le P.nonneg).symm, show _ = (q.1 : ℂ) • A from h]
+        hp.2.ne' hp.1.le P.property).symm, show _ = (q.1 : ℂ) • A from h]
     exact congrArg (fun M : InternalSpace.PauliMatrix => M j k)
       (finiteCutoffContinuumBornDysonFourierVertex_smul (side i) (q.1 : ℂ) A v m E q.2 q.1 ℏ P r
-        hp.2.ne' hp.1.le P.nonneg)
+        hp.2.ne' hp.1.le P.property)
   rw [he]
   exact (hqc (side i) A r j k).trans (mul_le_mul (le_max_right _ _)
     ((norm_inPlaneLadderPauliSource_le x y i).trans (hqb.trans (le_max_right _ _)))
@@ -490,7 +490,7 @@ theorem tendsto_integral_weightedCrossedDressingError (d : GaussianCrossedDiagra
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l
   have hc (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
-    continuous_weightedCrossedDressingError d side v m E q.2 q.1 ℏ P hη.ne' hW.le P.nonneg
+    continuous_weightedCrossedDressingError d side v m E q.2 q.1 ℏ P hη.ne' hW.le P.property
   have _ha (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
     intervalIntegrable_polar_angle (hc q hW hη)
   have _hr (q : ℝ × ℝ) (hW : 0 < q.1) (hη : 0 < q.2) :=
