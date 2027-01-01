@@ -125,8 +125,7 @@ theorem tendsto_blochCurrentTable_dc
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       (finiteConductivityTableValue ⟨1, one_pos⟩ hbar (hscale := ⟨hhbar.ne'⟩) 0 η.1
         (Or.inr (ne_of_gt η.2)) ⟨T, -T.regularStatic⟩).re)
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds ((e ^ 2 / hbar) * S.interbandHallWeight k u v)) := by
+      Filter.atBot (nhds ((e ^ 2 / hbar) * S.interbandHallWeight k u v)) := by
   intro T
   apply (tendsto_finiteConductivityTableValue_re_zero_rate_iff
     ⟨1, one_pos⟩ hbar ⟨T, -T.regularStatic⟩ hhbar _).mpr
@@ -158,13 +157,11 @@ theorem tendsto_blochConductivityTensor_hall (k u v : K) (e hbar : ℝ)
     (hhbar : 0 < hbar) :
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       ((S.blochConductivityTensor k e hbar hhbar η).hallComponent u v).re)
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds ((e ^ 2 / hbar) * S.interbandHallWeight k u v)) := by
+      Filter.atBot (nhds ((e ^ 2 / hbar) * S.interbandHallWeight k u v)) := by
   let hT := (S.blochHamiltonian.selfAdjoint k).isSymmetric
   have h (a b : K) : Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       ((S.blochConductivityTensor k e hbar hhbar η).component a b).re)
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds ((e ^ 2 / hbar) * S.interbandHallWeight k a b)) :=
+      Filter.atBot (nhds ((e ^ 2 / hbar) * S.interbandHallWeight k a b)) :=
     S.tendsto_blochCurrentTable_dc k a b (hT.eigenvectorBasis rfl) (hT.eigenvalues rfl)
       (hT.apply_eigenvectorBasis rfl) e hbar hhbar
   have hs : S.interbandHallWeight k v u = -S.interbandHallWeight k u v := by
@@ -196,7 +193,7 @@ theorem exists_tknn_dc_limit {L : Submodule ℤ (ℝ × ℝ)}
       B.occupiedProjector.chernIntegral F hi = (C : ℝ) ∧
       (∀ k, Tendsto (fun η : Set.Ioi (0 : ℝ) =>
         ((B.blochConductivityTensor k e hbar hhbar η).hallComponent (1, 0) (0, 1)).re)
-        (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds (σ k))) ∧
+        Filter.atBot (nhds (σ k))) ∧
       IntegrableOn σ F ∧
       (∫ k in F, σ k) / (2 * Real.pi) ^ 2 =
         (e ^ 2 / planckConstantFromReduced hbar) * (C : ℝ) := by

@@ -150,12 +150,6 @@ noncomputable def eigenbasisPVM (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
 noncomputable def spectralValue (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) : Fin (Module.finrank ℂ H) → ℝ :=
   A.2.isSymmetric.eigenvalues rfl
 
-/-- The spectral measurement recovers the original self-adjoint operator. -/
-theorem eigenbasisPVM_firstMoment (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) :
-    (eigenbasisPVM A).toPOVM.firstMoment (spectralValue A) = A :=
-  PVM.firstMoment_ofOrthonormalBasis_eq _ _ A
-    (fun m => A.2.isSymmetric.apply_eigenvectorBasis rfl m)
-
 /-- Each eigenvalue, regarded as a point of the real spectrum. -/
 def spectralPoint (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
     (m : Fin (Module.finrank ℂ H)) : spectrum ℝ A.1 :=

@@ -58,7 +58,8 @@ private theorem ComponentAssembly.assembleConnectedBlocks_orderedSum_eq_subsetTi
   classical
   let S : Finset (Fin n) := Finset.univ
   let d : WickDiagram Mode r E n := (ComponentAssembly.assembleDiagram π heven σ) S F
-  have hfull := ComponentAssembly.componentPartition_assembleDiagram π heven σ S F hconnected
+  have hfull := (ComponentAssembly.preconnected_iff_componentPartition_assembleDiagram
+    π heven σ S F).mp hconnected
   have hVac := surjective_componentMk_inl_of_extendPart π _ d.vertexGraph hfull
   have hpart : d.vertexGraph.componentPartitionAlong Sum.inl = π :=
     ((π.fibers_eq_extendPart_iff _ d.vertexGraph.connectedComponentMk).mp hfull).1

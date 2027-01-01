@@ -123,12 +123,9 @@ private theorem componentLeg_mem_iff (d : VertexDiagram Leg S) {B : Finset α}
     (hB : B ∈ d.vertexGraph.componentPartitionOn.parts)
     (p : Σ v : ↥S, Leg (d.1 v)) :
     p.1.1 ∈ B ↔ (d.2.val p).1.1 ∈ B := by
-  rw [← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB,
-    ← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB]
-  rw [d.vertexGraph.componentPartitionOn_part p.1,
-    d.vertexGraph.componentPartitionOn_part (d.2.val p).1,
-    (d.vertexGraph.componentPartition_part_eq_iff_reachable _ _).2
-      (d.2.vertexGraph_reachable_partner Sigma.fst p).symm]
+  simp only [← d.vertexGraph.componentPartitionOn.part_eq_iff_mem hB,
+    d.vertexGraph.componentPartitionOn_part, d.2.componentPart_partner Sigma.fst
+      (G := d.vertexGraph) rfl p]
 
 /-- Restrict a diagram to a component of its vertex graph, using the invariant
 subtype of intrinsic legs above the component vertices. -/
@@ -403,9 +400,9 @@ theorem componentPartition_reassemble
     (hF : ∀ B, (F B).vertexGraph.Connected) :
     (reassemble π F).vertexGraph.componentPartitionOn = π := by
   apply SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part
-  exact PairingOn.vertexGraph_sigmaCongrRight_transport_reachable_iff
+  exact (PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected_iff
     (fun B => (F B).2) (assemblyLegEquiv π F) π.equivSigmaParts
-    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl) (fun B => (hF B).preconnected)
+    Sigma.fst (fun _ => Sigma.fst) (fun _ => rfl)).mp (fun B => (hF B).preconnected)
 
 omit [DecidableEq α] in
 private theorem eq_of_label_partner {d e : VertexDiagram Leg S}

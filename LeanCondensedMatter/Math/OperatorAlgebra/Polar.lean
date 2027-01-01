@@ -252,7 +252,7 @@ theorem exists_local_squareRoot :
     have hle : ‖c‖ ≤ ‖r a‖ * ‖c‖ + ‖c‖ * ‖r a‖ := by
       calc
         _ = ‖r a * c + c * r a‖ := (congrArg norm hc).trans (norm_neg _)
-        _ ≤ _ := (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+        _ ≤ _ := norm_add_le_of_le (norm_mul_le _ _) (norm_mul_le _ _)
     have hc0 : c = 0 := by
       by_contra hne
       nlinarith [mul_lt_mul_of_pos_right hn (norm_pos_iff.mpr hne)]

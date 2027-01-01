@@ -505,7 +505,7 @@ theorem two_band_hall (e hbar : ℝ) (hhbar : 0 < hbar) :
       (σ : ℝ × ℝ → ℝ),
       (∀ k, Tendsto (fun η : Set.Ioi (0 : ℝ) =>
         ((B.blochConductivityTensor k e hbar hhbar η).hallComponent (1, 0) (0, 1)).re)
-        (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds (σ k))) ∧
+        Filter.atBot (nhds (σ k))) ∧
       IntegrableOn σ (Icc (0, 0) (1, 1)) ∧
       (∫ k in Icc (0, 0) (1, 1), σ k) / (2 * π) ^ 2 =
         e ^ 2 / planckConstantFromReduced hbar := by

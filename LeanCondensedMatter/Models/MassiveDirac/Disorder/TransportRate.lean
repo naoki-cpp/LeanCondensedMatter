@@ -109,17 +109,15 @@ theorem continuumBornUpperBandTransportScatteringRate_eq
   simp only [div_eq_mul_inv, mul_inv]
   field_simp [hfermiEnergy]
 
-/-- The Born transport scattering rate is positive for positive disorder strength and positive
-`ℏ` in the strict metallic regime `|m| < εF`. -/
+/-- The transport rate formula is positive for positive `ℏ`, disorder strength and Fermi energy. -/
 theorem continuumBornUpperBandTransportScatteringRate_pos
     (v m fermiEnergy disorderStrength hbar : ℝ)
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
-    (hmF : |m| < fermiEnergy) :
+    (hF : 0 < fermiEnergy) :
     0 < continuumBornUpperBandTransportScatteringRate
-      v m fermiEnergy disorderStrength hbar hvelocity hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne' := by
-  have hfermiPos : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
+      v m fermiEnergy disorderStrength hbar hvelocity hhbar.ne' hF.ne' := by
   rw [continuumBornUpperBandTransportScatteringRate_eq
-    v m fermiEnergy disorderStrength hbar hvelocity hhbar.ne' hfermiPos.ne']
+    v m fermiEnergy disorderStrength hbar hvelocity hhbar.ne' hF.ne']
   positivity
 
 /-- The ratio of the two dimensionless collision weights, independent of the common
@@ -173,15 +171,15 @@ def continuumBornUpperBandTransportLifetime
   (continuumBornUpperBandTransportScatteringRate
     v m fermiEnergy disorderStrength hbar hv hhbar hF)⁻¹
 
-/-- The microscopic Born transport lifetime is positive in the physical metallic regime. -/
+/-- The reciprocal transport rate is positive under the same sign assumptions. -/
 theorem continuumBornUpperBandTransportLifetime_pos
     (v m fermiEnergy disorderStrength hbar : ℝ)
     (hvelocity : v ≠ 0) (hhbar : 0 < hbar) (hdisorder : 0 < disorderStrength)
-    (hmF : |m| < fermiEnergy) :
+    (hF : 0 < fermiEnergy) :
     0 < continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar
-      hvelocity hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne' hdisorder.ne' :=
+      hvelocity hhbar.ne' hF.ne' hdisorder.ne' :=
   inv_pos.mpr (continuumBornUpperBandTransportScatteringRate_pos
-    v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF)
+    v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hF)
 
 /-- Transport lifetime as a vertex factor times the single-particle lifetime. -/
 theorem continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime
@@ -215,7 +213,7 @@ def continuumBornUpperBandPositiveTransportLifetime
   lifetime := continuumBornUpperBandTransportLifetime v m fermiEnergy disorderStrength hbar
     hvelocity hhbar.ne' ((abs_nonneg m).trans_lt hmF).ne' hdisorder.ne'
   lifetime_pos := continuumBornUpperBandTransportLifetime_pos
-    v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder hmF
+    v m fermiEnergy disorderStrength hbar hvelocity hhbar hdisorder ((abs_nonneg m).trans_lt hmF)
 
 end
 

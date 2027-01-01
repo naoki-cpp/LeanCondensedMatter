@@ -474,86 +474,6 @@ def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ)
     finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P hshell ‖z‖ *
     InternalSpace.inPlaneSpinRotation (-z.arg)
 
-private def onShellSpinor (v m E : ℝ) [NeZero v] (hmetal : |m| < E) (θ : ℝ) : InternalSpace.PauliMatrix :=
-  let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
-  (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-    (((v * p₀ * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)
-
-private def onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [_hbar_ne : NeZero ℏ]
-    (hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
-  let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
-  Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ)))
-
-private theorem continuous_onShellSpinor (v m E : ℝ) [NeZero v] (hmetal : |m| < E) :
-    Continuous (onShellSpinor v m E hmetal) := by
-  unfold onShellSpinor
-  dsimp only
-  exact continuous_const.add (((Complex.continuous_ofReal.comp
-    (Real.continuous_cos.const_mul _)).smul continuous_const).add
-    ((Complex.continuous_ofReal.comp (Real.continuous_sin.const_mul _)).smul continuous_const))
-
-private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [NeZero ℏ]
-    (hmetal : |m| < E) :
-    Continuous (Function.uncurry (onShellFourierPhase v m E ℏ hmetal)) := by
-  change Continuous (fun x : (Fin 2 → ℝ) × ℝ => onShellFourierPhase v m E ℏ hmetal x.1 x.2)
-  unfold onShellFourierPhase
-  simp only [dotProduct, Fin.sum_univ_two, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
-  fun_prop
-
-private theorem continuous_onShellCurrentEntry (v m E ℏ : ℝ)
-    [NeZero v] [NeZero ℏ] (hmetal : |m| < E) (V : InternalSpace.PauliMatrix) (i j : Fin 2) :
-    let N := onShellSpinor v m E hmetal
-    Continuous (fun x : (Fin 2 → ℝ) × ℝ =>
-      onShellFourierPhase v m E ℏ hmetal x.1 x.2 * (N x.2 * V * N x.2) i j) := by
-  intro N
-  have hn : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2) :=
-    (continuous_onShellSpinor v m E hmetal).comp continuous_snd
-  have hm : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2 * V * N x.2) :=
-    (hn.matrix_mul continuous_const).matrix_mul hn
-  exact (continuous_onShellFourierPhase v m E ℏ hmetal).mul (hm.matrix_elem i j)
-
-/-- The common RA and AR angular mean of the on-shell weighted current. The shell mass
-and the clean diagonal ladder factor are already included. -/
-def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) [NeZero v] [NeZero ℏ]
-    (hmetal : |m| < E) (s : Fin 2) (r : Fin 2 → ℝ) : InternalSpace.PauliMatrix :=
-  let N := onShellSpinor v m E hmetal
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-    m E (sq_add_sq_ne_zero_of_metallic hmetal)
-  have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
-  have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
-  let V : InternalSpace.PauliMatrix := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
-  fun i j =>
-    have hc := continuous_onShellCurrentEntry v m E ℏ hmetal V i j
-    have _hi : IntervalIntegrable (fun θ =>
-        onShellFourierPhase v m E ℏ hmetal r θ * (N θ * V * N θ) i j)
-        volume 0 (2 * Real.pi) :=
-      (hc.comp ((continuous_const (y := r)).prodMk continuous_id)).intervalIntegrable _ _
-    ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
-      ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        onShellFourierPhase v m E ℏ hmetal r θ * (N θ * V * N θ) i j)
-
-private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ)
-    [NeZero v] [NeZero ℏ] (hmetal : |m| < E) (s : Fin 2) :
-    Continuous (bornDysonOnShellFourierCurrent v m E ℏ hmetal s) := by
-  apply continuous_matrix
-  intro i j
-  let N := onShellSpinor v m E hmetal
-  let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
-    m E (sq_add_sq_ne_zero_of_metallic hmetal)
-  have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
-  have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
-  let V : InternalSpace.PauliMatrix := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
-  let A (r : Fin 2 → ℝ) (θ : ℝ) :=
-    onShellFourierPhase v m E ℏ hmetal r θ * (N θ * V * N θ) i j
-  have hA : Continuous (Function.uncurry A) :=
-    continuous_onShellCurrentEntry v m E ℏ hmetal V i j
-  have _hi (r : Fin 2 → ℝ) : IntervalIntegrable (A r) volume 0 (2 * Real.pi) :=
-    (hA.comp ((continuous_const (y := r)).prodMk continuous_id)).intervalIntegrable _ _
-  change Continuous (fun r : Fin 2 → ℝ => ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
-    ∫ θ in (0 : ℝ)..(2 * Real.pi), A r θ))
-  exact (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (μ := volume) hA 0 (2 * Real.pi)).const_mul _
-
 local instance : SecondCountableTopology InternalSpace.PauliMatrix :=
   (inferInstance : SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
 /-- Borel measurability for the local matrix norm used in the crossed integrals. -/
@@ -654,7 +574,7 @@ private theorem eventually_norm_realSpaceGreen_disk (v m E ℏ : ℝ) (P : ℝ�
       (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix_polarPoint2D_eq_radial_spinRotation
         s v m E q.2 q.1 ℏ P ‖z‖ z.arg)
   rw [show finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P x = _ from hpol]
-  refine (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)).trans ?_)
+  refine norm_mul₃_le.trans ?_
   rw [norm_spin_rotation, norm_spin_rotation, one_mul, mul_one]
   exact (hq s ‖z‖ hr).trans (le_max_right _ _)
 
@@ -691,7 +611,7 @@ private theorem eventually_norm_weightedFullCurrent_onPlane
   change ‖(q.1 : ℂ) * F j k‖ ≤ _
   rw [show (q.1 : ℂ) * F j k = (q.1 : ℂ) * (F - A) j k + (q.1 : ℂ) * A j k by
     rw [Matrix.sub_apply]; ring]
-  refine (norm_add_le _ _).trans (add_le_add ?_ hdiag)
+  refine norm_add_le_of_le ?_ hdiag
   rw [norm_mul, Complex.norm_real]
   exact (mul_le_mul hqW ((hq i x j k).trans (le_max_right _ _)) (norm_nonneg _) (by positivity))
     |>.trans_eq (one_mul _)

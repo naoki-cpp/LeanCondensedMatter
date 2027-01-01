@@ -4,6 +4,8 @@ import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Analytic.Linear
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Normed.Field.Lemmas
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -90,6 +92,64 @@ noncomputable def finiteLehmannTableComplexEnergyResponse
     {ι : Type*} [Fintype ι] (table : FiniteLehmannTable ι) (z : ℂ) : ℂ :=
   ∑ mn : ι × ι, Complex.simplePoleFinitePart (table.transitionNumerator mn.1 mn.2)
     (((table.energy mn.1 - table.energy mn.2 : ℝ) : ℂ) + z)
+
+open Bornology in
+/-- After subtracting the leading spectral weight, the next coefficient
+is the signed first moment. The limit allows every complex direction. -/
+theorem tendsto_finiteLehmannTable_firstMoment {ι : Type*} [Fintype ι]
+    (t : FiniteLehmannTable ι) :
+    Tendsto (fun z : ℂ => z * ((∑ mn : ι × ι, t.transitionNumerator mn.1 mn.2) -
+      z * finiteLehmannTableComplexEnergyResponse t z)) (cobounded ℂ)
+      (𝓝 (∑ mn : ι × ι, ((t.energy mn.1 - t.energy mn.2 : ℝ) : ℂ) *
+        t.transitionNumerator mn.1 mn.2)) := by
+  simp only [finiteLehmannTableComplexEnergyResponse, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine tendsto_finsetSum _ fun mn _ => ?_
+  let a := t.transitionNumerator mn.1 mn.2
+  let d : ℂ := ↑(t.energy mn.1 - t.energy mn.2)
+  apply Metric.tendsto_nhds.mpr
+  intro δ hδ
+  filter_upwards [(tendsto_norm_cobounded_atTop (E := ℂ)).eventually
+    (eventually_gt_atTop (‖-(d ^ 2 * a)‖ / δ + ‖d‖))] with z hz
+  have h : ‖-(d ^ 2 * a)‖ / δ < ‖d + z‖ := by
+    apply (lt_sub_iff_add_lt.mpr hz).trans_le
+    simpa only [sub_neg_eq_add, norm_neg, add_comm] using norm_sub_norm_le z (-d)
+  have hd := (div_nonneg (norm_nonneg _) hδ.le).trans_lt h
+  change dist (z * (a - z * Complex.simplePoleFinitePart a (d + z))) (d * a) < δ
+  have hn := norm_pos_iff.mp hd
+  rw [dist_eq_norm, Complex.simplePoleFinitePart_eq_div _ _ hn,
+    show z * (a - z * (a / (d + z))) - d * a = -(d ^ 2 * a) / (d + z) by
+      field_simp
+      ring, norm_div, div_lt_iff₀ hd, mul_comm δ]
+  exact (div_lt_iff₀ hδ).mp h
+
+/-- Opposite momentum shifts turn the spectral moment into a band second
+difference for arbitrary weights, including unnormalized occupations. -/
+theorem FiniteLehmannTable.firstMoment_densityShift {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (t : FiniteLehmannTable ι) (σ : Equiv.Perm ι)
+    (hA : ∀ i j, t.matrixA i j = if i = σ j then 1 else 0)
+    (hB : ∀ j, t.matrixB j (σ j) = 1) :
+    (∑ mn : ι × ι, ((t.energy mn.1 - t.energy mn.2 : ℝ) : ℂ) *
+      t.transitionNumerator mn.1 mn.2) =
+      ((∑ j, t.probability j *
+        (t.energy (σ j) + t.energy (σ.symm j) - 2 * t.energy j) : ℝ) : ℂ) := by
+  rw [Fintype.sum_prod_type, Finset.sum_comm]
+  let E := t.energy
+  let p := t.probability
+  trans ((∑ j, (E (σ j) - E j) * (p j - p (σ j)) : ℝ) : ℂ)
+  · rw [Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_eq_single (σ j)]
+    · simp [FiniteLehmannTable.transitionNumerator, hA, hB, E, p]
+    · intro i _ hi
+      simp [FiniteLehmannTable.transitionNumerator, hA, hi]
+    · simp
+  apply congrArg Complex.ofReal
+  simp only [mul_sub, Finset.sum_sub_distrib]
+  rw [← Equiv.sum_comp σ.symm (fun j => (E (σ j) - E j) * p (σ j))]
+  simp only [Equiv.apply_symm_apply, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  dsimp [E, p]
+  ring
 
 /-- The ordinary fraction expansion holds off the transition spectrum. -/
 theorem finiteLehmannTableComplexEnergyResponse_eq_sum

@@ -731,7 +731,7 @@ theorem tendsto_freePeierlsConductivity_re_zero
           (freePropagatorGroup many) many.hbar
           (finiteGrandCanonicalGibbsDensityOperator ε β μ).expectation 0 η.1
           (adiabaticIntegrable_of_bounded_pos many _ _ _ 0 η.1 η.2).lag)).re)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds 0) := by
+      Filter.atBot (nhds 0) := by
   classical
   let T := freePeierlsConductivityTable b geometry measured source K ε β μ q one.hbar
   have hres := T.lehmann.residueAt_zero_of_equalEnergy (fun _ _ h =>

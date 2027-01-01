@@ -148,15 +148,13 @@ theorem continuumBornUpperBandDampingEnergy_ne_zero
   div_ne_zero (continuumBornRADenominatorWidth_ne_zero hdisorder (by positivity))
     (mul_ne_zero two_ne_zero hF)
 
-/-- The upper-band Born damping energy is strictly positive for positive disorder strength in the
-strict metallic regime `|m| < εF`. -/
+/-- The Born damping formula is positive for positive disorder strength and Fermi energy. -/
 theorem continuumBornUpperBandDampingEnergy_pos
     (v m fermiEnergy disorderStrength hbar : ℝ) [NeZero v] [NeZero hbar]
     (hdisorder : 0 < disorderStrength)
-    (hmF : |m| < fermiEnergy) :
+    (hF : 0 < fermiEnergy) :
     0 < continuumBornUpperBandDampingEnergy
-      v m fermiEnergy disorderStrength hbar ((abs_nonneg m).trans_lt hmF).ne' := by
-  have hfermi : 0 < fermiEnergy := lt_of_le_of_lt (abs_nonneg m) hmF
+      v m fermiEnergy disorderStrength hbar hF.ne' := by
   have hhbarSq : 0 < hbar ^ 2 := sq_pos_of_ne_zero (NeZero.ne hbar)
   have hvelocitySq : 0 < v ^ 2 := sq_pos_of_ne_zero (NeZero.ne v)
   unfold continuumBornUpperBandDampingEnergy continuumBornRADenominatorWidth continuumBornDampingScale

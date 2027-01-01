@@ -1,4 +1,3 @@
-import Mathlib.Tactic.Ring
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.FiniteTable
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Data
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Dynamics
@@ -110,27 +109,13 @@ theorem densityMode_double_commutator_eq_sum_secondDifference
       ((∑ j, data.probability j *
         (data.energy (σ j) + data.energy (σ.symm j) - 2 * data.energy j) : ℝ) : ℂ) := by
   classical
-  rw [← sum_energyGap_mul_transitionNumerator_eq_double_commutator,
-    Fintype.sum_prod_type, Finset.sum_comm]
-  let E := data.energy
-  let p := data.probability
-  trans ((∑ j, (E (σ j) - E j) * (p j - p (σ j)) : ℝ) : ℂ)
-  · rw [Complex.ofReal_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_eq_single (σ j)]
-    · simp [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
-        hA, hB, orthonormal_iff_ite.mp data.basis.orthonormal, E, p]
-    · intro i _ hi
-      simp [FiniteLehmannTable.transitionNumerator, finiteLehmannTableOfEigenbasis,
-        hA, orthonormal_iff_ite.mp data.basis.orthonormal, hi]
-    · simp
-  apply congrArg Complex.ofReal
-  simp only [mul_sub, Finset.sum_sub_distrib]
-  rw [← Equiv.sum_comp σ.symm (fun j => (E (σ j) - E j) * p (σ j))]
-  simp only [Equiv.apply_symm_apply, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  dsimp [E, p]
-  ring
+  rw [← sum_energyGap_mul_transitionNumerator_eq_double_commutator]
+  refine FiniteLehmannTable.firstMoment_densityShift
+    (finiteLehmannTableOfEigenbasis system data A B) σ ?_ ?_
+  · intro i j
+    simp [finiteLehmannTableOfEigenbasis, hA, orthonormal_iff_ite.mp data.basis.orthonormal]
+  · intro j
+    simp [finiteLehmannTableOfEigenbasis, hB, orthonormal_iff_ite.mp data.basis.orthonormal]
 
 /-- The contact term preserves holomorphy in the open upper half-plane. -/
 theorem ResponseChannel.analyticOnNhd_finiteComplexEnergyResponse

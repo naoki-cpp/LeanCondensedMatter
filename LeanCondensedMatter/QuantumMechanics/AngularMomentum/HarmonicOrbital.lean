@@ -115,17 +115,4 @@ theorem harmonicAngularMomentum_eq_physicalGenerator (ℏ : ℝ) (axis : Fin 3)
   rw [(hasDerivAt_harmonicRotation axis p x).deriv, dotProduct_transpose_mulVec,
     harmonicAngularMomentum_eq]
 
-theorem harmonicAngularMomentum_eq_deriv (ℏ : ℝ) (axis : Fin 3)
-    (p : harmonicHomogeneous (Fin 3) ℂ l) (x : Fin 3 → ℂ) :
-    eval x (harmonicAngularMomentum l ℏ axis p).val = (Complex.I * (ℏ : ℂ)) •
-      deriv (fun t => eval ((cartesianRotation axis (-t)) *ᵥ x) p.val) 0 := by
-  have hd : HasDerivAt (fun t => eval ((cartesianRotation axis (-t)) *ᵥ x) p.val)
-      ((fun i => eval x (pderiv i p.val)) ⬝ᵥ
-        (cartesianRotationGenerator (R := ℂ) axis)ᵀ *ᵥ x) 0 := by
-    have h := hasDerivAt_harmonicRotation axis p x
-    change HasDerivAt (fun t : ℝ => eval x (harmonicRepresentation (Fin 3) l
-      (spatialRotation axis (Multiplicative.ofAdd t)) p).val) _ _ at h
-    simpa only [eval_harmonicRepresentation, complexify_spatialRotation, cartesianRotation_transpose] using h
-  rw [hd.deriv, dotProduct_transpose_mulVec, harmonicAngularMomentum_eq]
-
 end QuantumTheory
