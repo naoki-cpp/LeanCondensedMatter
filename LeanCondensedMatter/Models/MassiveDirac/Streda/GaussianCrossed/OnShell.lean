@@ -115,11 +115,6 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r
   intro j
   apply tendsto_pi_nhds.mpr
   intro k
-  have hn (θ : ℝ) : (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-      (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY) =
-      N θ := by
-    simp only [N, polarPauliMatrix, b, Complex.ofReal_mul]
-    module
   have hph (θ : ℝ) : Complex.exp (Complex.I *
       ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) =
       polarFourierRadialPhase s θ := by
@@ -134,13 +129,9 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r
   have _hscaled := _hi.const_mul (1 - κ)⁻¹
   let A (θ : ℝ) :=
       Complex.exp (Complex.I * ((dotProduct (polarPoint2D p θ) (polarPoint2D r 0) / ℏ : ℝ) : ℂ)) *
-      (((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)) *
-        ((1 - κ)⁻¹ • inPlanePauli i) *
-        ((E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
-          (((v * p * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY))) j k
+      (N θ * ((1 - κ)⁻¹ • inPlanePauli i) * N θ) j k
   have _hshell : IntervalIntegrable A volume 0 (2 * Real.pi) := by
-    simp_rw [A, hph, hn]
+    simp_rw [A, hph]
     exact _hκ
   have ht := tendsto_weightedFourier_current_onShell_ordered v m E ℏ P i j k .advanced
     (polarPoint2D r 0) hmetal hcut
@@ -158,7 +149,7 @@ theorem tendsto_weightedRadialCurrent_ordered (v m E ℏ : ℝ) (P : ℝ≥0) (r
   have entry (θ : ℝ) : A θ =
       (1 - κ)⁻¹ * (polarFourierRadialPhase s θ * (N θ * inPlanePauli i * N θ) j k) := by
     unfold A
-    rw [hph, hn, heq]
+    rw [hph, heq]
   simp_rw [entry] at ht
   rw [intervalIntegral.integral_const_mul, shell_sandwich m E b s i j k hb,
     ← mul_assoc, ← mul_assoc, hc] at ht
