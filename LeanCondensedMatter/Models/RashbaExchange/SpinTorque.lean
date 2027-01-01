@@ -211,12 +211,17 @@ theorem spinHallResponse_eq_inPlaneSpinResponse
     simp only [Pi.mul_apply, V, A, velocityOperator, spinMatrix_cartesianBasisVector]
     fin_cases direction <;> fin_cases source <;>
       simp [inPlanePauliAxis, pauliBasis, sub_mul, mul_sub, add_mul, mul_add,
-        smul_mul_assoc, mul_smul_comm] at hne ⊢
+        smul_sub] at hne ⊢ <;>
+      rw [smul_comm ((system.hbar : ℂ) / 2), smul_comm ((system.hbar : ℂ) / 2)]
   have hcomm : ⁅C.source, S⁆ = 0 := by
-    change ⁅boundedOneBodyOperator ((charge : ℂ) • D V), boundedOneBodyOperator (D A)⁆ = 0
-    rw [← LieHom.map_lie, smul_lie, LieRing.of_associative_ring_bracket,
-      ← Finsupp.blockDiagonalLinear_mul, ← Finsupp.blockDiagonalLinear_mul, hVA,
-      sub_self, smul_zero, map_zero]
+    have h : ⁅(charge : ℂ) • D V, D A⁆ = 0 := by
+      rw [smul_lie, LieRing.of_associative_ring_bracket]
+      have he : D V * D A = D A * D V := by
+        simpa only [D, Finsupp.blockDiagonalLinear_mul] using congrArg D hVA
+      rw [he, sub_self, smul_zero]
+    have hh := congrArg (boundedOneBodyOperator (Site := SpinfulMode Grid)) h
+    rw [LieHom.map_lie, map_zero] at hh
+    exact hh
   have hv : heisenbergDerivation system.hbar (-C.source) S = 0 := by
     rw [heisenbergDerivation_apply, neg_lie, hcomm, neg_zero, smul_zero]
   let L := ResponseChannel.infiniteTimeAdiabaticResponseMeasuredLinearMap
