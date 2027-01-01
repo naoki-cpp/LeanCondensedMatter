@@ -149,7 +149,9 @@ theorem hall_of_slice_plateau {a b G : ℝ} (hab : a < b) (σ : ℝ → ℝ)
     have _hint : Integrable σ := (slice_plateau_ae σ hs).2
     (∫ z, σ z) / (2 * Real.pi) = G * (b - a) / (2 * Real.pi) := by
   intro _hint
-  rw [integral_congr_ae (slice_plateau_ae σ hs).1, integral_indicator measurableSet_Ioo, setIntegral_const,
+  have he := (slice_plateau_ae σ hs).1
+  have _hi : Integrable ((Set.Ioo a b).indicator (fun _ => G)) := _hint.congr he
+  rw [integral_congr_ae he, integral_indicator measurableSet_Ioo, setIntegral_const,
     Real.volume_real_Ioo_of_le hab.le, smul_eq_mul, mul_comm (b - a)]
 
 open MassiveDirac in
