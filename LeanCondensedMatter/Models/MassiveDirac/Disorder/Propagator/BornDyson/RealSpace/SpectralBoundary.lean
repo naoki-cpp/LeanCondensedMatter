@@ -246,7 +246,7 @@ private theorem retarded_radial_uniform_shell_data (v m E hbar : ℝ) (P : ℝ�
     have _hi' : IntervalIntegrable (fun p : ℝ => p / Complex.normSq
         (finiteCutoffContinuumBornDysonDenominator .retarded v m p 0 E q.2 q.1 hbar P)) volume 0 P := by
       simpa only [heq] using _hi
-    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left P.property]
+    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
     unfold weightedMomentumMeasurePrefactor
     simp_rw [heq]
     apply (div_eq_iff hμ.ne').mpr
@@ -373,7 +373,7 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     .retarded v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property).intervalIntegrable (μ := volume) 0 P
   simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
     bornDysonRadialGenerator, radialGreenGenerator,
-    dite_eq_left hq.1.ne', dite_eq_left hq.2, dite_eq_left P.property]
+    dite_eq_left hq.1.ne', dite_eq_left hq.2, dite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
   intro p hp
@@ -856,7 +856,7 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar : ℝ) (
     have _hgen := (continuous_bornDysonRadialGeneratorIntegrand
       .retarded v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property).intervalIntegrable (μ := volume) 0 P
     simp only [G, finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
-      dite_eq_left hpos.1.ne', dite_eq_left hpos.2, dite_eq_left P.property]
+      dite_eq_left hpos.1.ne', dite_eq_left hpos.2, dite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
     rfl
   · refine (((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₁).congr ?_
     refine eventually_ordered_regulators_pos.mono ?_

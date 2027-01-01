@@ -1292,7 +1292,7 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
       exact _hi
     have _hd (p : ℝ) : Complex.normSq (finiteCutoffContinuumBornDysonDenominator
         .retarded v m p 0 E q.2 q.1 hbar P) ≠ 0 := by rw [heq]; exact _hn p
-    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left P.property]
+    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
     unfold weightedMomentumMeasurePrefactor
     simp_rw [heq]
     apply (div_eq_iff hμ.ne').mpr
@@ -1323,7 +1323,7 @@ theorem tendstoUniformly_sqrtDisorder_fourierGreen_ordered
   intro heps r
   rw [dist_comm, dist_zero_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
   have hd : Continuous (D q) := by unfold D; fun_prop
-  have henv (p : ℝ) (hp : p ∈ Set.Icc 0 P) (θ : ℝ) : ‖G q p θ i j‖ ≤ C q / ‖D q p‖ := by
+  have henv (p : ℝ) (hp : p ∈ Set.Icc 0 (P : ℝ)) (θ : ℝ) : ‖G q p θ i j‖ ≤ C q / ‖D q p‖ := by
     have _hden : ‖finiteCutoffContinuumBornDysonDenominator
         .retarded v m p 0 E q.2 q.1 hbar P‖ ≠ 0 := by
       rw [heq]
@@ -1975,7 +1975,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     simp only [ρ, hreg, ite_false]
     have hd : Continuous (D q) := by unfold D finiteCutoffContinuumBornDysonDenominator massiveDiracDenominator; fun_prop
     exact (continuous_id.div (Complex.continuous_normSq.comp hd) (hdensity q ⟨hW, hη⟩)).const_mul _
-  have hρ : ∀ᶠ q in l.curry l, Continuous (ρ q) ∧ ∀ p ∈ Set.Icc 0 P, 0 ≤ ρ q p := by
+  have hρ : ∀ᶠ q in l.curry l, Continuous (ρ q) ∧ ∀ p ∈ Set.Icc 0 (P : ℝ), 0 ≤ ρ q p := by
     filter_upwards [hpos] with q hq
     refine ⟨hcρ q hq.1 hq.2, ?_⟩
     have hreg (p : ℝ) := hdensity q hq p
@@ -1990,7 +1990,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
     have _hiD : IntervalIntegrable (fun p => p / Complex.normSq (D q p)) volume 0 P :=
       (continuous_id.div (Complex.continuous_normSq.comp hd) (hdensity q hq)).intervalIntegrable _ _
     have _hiMul := _hiD.const_mul (q.1 * μ)
-    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left P.property]
+    rw [finiteCutoffBornDysonWeightedShellMass, ite_eq_left hq.2.ne', ite_eq_left hq.1.le, ite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
     simp only [weightedMomentumMeasurePrefactor, ρ, hdensity q hq, ite_false]
     rw [intervalIntegral.integral_const_mul]
     dsimp only [D, μ]
@@ -2002,7 +2002,7 @@ theorem tendsto_weightedFourier_current_onShell_ordered
   have hw : Tendsto (fun q : ℝ × ℝ => q.1) (l.curry l) (nhds 0) :=
     (Filter.tendsto_fst.mono_left Filter.curry_le_prod).mono_right (show l ≤ nhds 0 from inf_le_left)
   have hoff (δ : ℝ) (hδ : 0 < δ) (ε : ℝ) (hε : 0 < ε) :
-      ∀ᶠ q in l.curry l, ∀ p ∈ Set.Icc 0 P, δ ≤ dist p p₀ → ρ q p ≤ ε := by
+      ∀ᶠ q in l.curry l, ∀ p ∈ Set.Icc 0 (P : ℝ), δ ≤ dist p p₀ → ρ q p ≤ ε := by
     let c := (v ^ 2 * p₀ * δ) / 2
     have hc : 0 < c := by dsimp [c]; positivity
     have hcenter := hA.eventually (Metric.ball_mem_nhds _ hc)
