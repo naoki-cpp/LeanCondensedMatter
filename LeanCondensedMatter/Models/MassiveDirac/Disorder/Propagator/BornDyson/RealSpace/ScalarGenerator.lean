@@ -203,7 +203,7 @@ The physical finite-cutoff matrix uses the Born cutoff as Fourier endpoint. -/
 theorem bornDysonRadialGreenCoefficients_eq_generator
     (side : SpectralSide) (v m E η W hbar P r : ℝ) [NeZero hbar]
     (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
-    let F := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m E η W hbar P
+    let F := fun x => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m E η W hbar P x
     have _hd := differentiableAt_bornDysonRadialGenerator side v m E η W hbar P r hη hW hP
     finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient side v m E η W hbar P r =
         finiteCutoffContinuumBornEffectiveEnergy side v m E η W hbar P * F r ∧
