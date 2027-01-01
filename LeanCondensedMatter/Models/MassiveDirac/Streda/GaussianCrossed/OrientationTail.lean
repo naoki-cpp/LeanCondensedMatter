@@ -308,10 +308,12 @@ theorem tendsto_integral_univ_weightedCrossedOrientationError (d : GaussianCross
     have hc : ∀ᶠ q in l.curry l, Continuous (F q) :=
       crossed_eventually_pos.mono fun q hq =>
         continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property
+    have hiF : ∀ᶠ q in l.curry l, IntegrableOn (F q) (D n) :=
+      hc.mono fun q hq => hq.continuousOn.integrableOn_compact (hD n)
     refine (tendsto_disk_of_polar (Nat.cast_nonneg n) hc
       (tendsto_integral_weightedCrossedOrientationError d v m E ℏ P n
         (Nat.cast_nonneg _) hmetal hcut)).congr' ?_
-    filter_upwards [crossed_eventually_pos] with q hq
+    filter_upwards [crossed_eventually_pos, hiF, hi] with q hq _hf _hk
     have eq : F q = K q := funext (eqK q hq.1.le)
     rw [eq]
   · intro δ hδ
