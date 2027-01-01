@@ -100483,6 +100483,67 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {R : Type u_1} [inst : Field R] (A : PowerSeries R) {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z ≠ 0),\n  PowerSeries.constantCoeff (A * (PowerSeries.normalizeByConstantCoeff hZ)⁻¹) = PowerSeries.constantCoeff A",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "PowerSeries.constantCoeff_mul_inv_normalizeByConstantCoeff",
+    "module": "LeanCondensedMatter.Math.RingTheory.PowerSeries.Normalization",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hZ",
+        "index": 4,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Dividing by a normalized series preserves the constant coefficient.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Fermionic.constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs",
+      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs"
+    ],
+    "dependencies": [
+      "PowerSeries.constantCoeff_normalizeByConstantCoeff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Fermionic.constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs",
+      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {R : Type u_1} [inst : Field R] {Z : PowerSeries R} (hZ : PowerSeries.constantCoeff Z ≠ 0),\n  PowerSeries.constantCoeff (PowerSeries.normalizeByConstantCoeff hZ) = 1",
     "standardAxioms": [
       "Classical.choice",
@@ -100516,6 +100577,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "PowerSeries.constantCoeff_mul_inv_normalizeByConstantCoeff",
       "PowerSeries.mul_inv_normalizeByConstantCoeff",
       "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries"
     ],
@@ -100523,10 +100585,11 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "PowerSeries.constantCoeff_mul_inv_normalizeByConstantCoeff",
       "PowerSeries.mul_inv_normalizeByConstantCoeff",
       "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -266054,10 +266117,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
+      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero",
+      "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_vacuumFree"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain",
       "replacement"
     ],
     "retainedRationale": null,
@@ -266089,9 +266160,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero",
-      "SecondQuantization.Fermionic.constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs",
-      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs"
+      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero"
     ],
     "dependencies": [
       "PowerSeries.constantCoeff_normalizeByConstantCoeff",
@@ -266100,11 +266169,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero",
-      "SecondQuantization.Fermionic.constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs",
-      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs"
+      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -266139,9 +266206,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -266171,9 +266241,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
-      "SecondQuantization.Fermionic.constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs",
-      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs"
+      "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff"
     ],
     "dependencies": [
       "SecondQuantization.Common.constantCoeff_dysonTraceSeries_ne_zero",
@@ -266182,11 +266250,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff",
-      "SecondQuantization.Fermionic.constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs",
-      "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs"
+      "SecondQuantization.Common.mul_inv_normalizedDysonTraceSeries_eq_iff"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -293854,9 +293920,8 @@
       "SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs"
     ],
     "dependencies": [
+      "PowerSeries.constantCoeff_mul_inv_normalizeByConstantCoeff",
       "SecondQuantization.Common.constantCoeff_dysonTraceSeries_ne_zero",
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero",
       "SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.constantCoeff_sourceVertexDysonSeries_observablePair"
     ],
@@ -293920,9 +293985,8 @@
       "SecondQuantization.Fermionic.Transport.peierlsThermalResponse_zero_eq_finiteTable_add_zeroMode"
     ],
     "dependencies": [
+      "PowerSeries.constantCoeff_mul_inv_normalizeByConstantCoeff",
       "SecondQuantization.Common.constantCoeff_dysonTraceSeries_ne_zero",
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries",
-      "SecondQuantization.Common.constantCoeff_normalizeByConstantCoeff_dysonTraceSeries_ne_zero",
       "SecondQuantization.Fermionic.constantCoeff_normalizedWeightedSourceDysonSeries_single_eq_gibbs",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.constantCoeff_weightedSourceDysonSeries",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_pair_eq_covariance"
@@ -295311,16 +295375,18 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries"
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.externalSubsetMomentSeries_eq_signedConnected",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries"
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -299817,7 +299883,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} {ι : Type u_2} [inst_2 : Fintype ι],\n  0 < E →\n    ∀ (ε : Mode → ℝ) (β μ : ℝ),\n      0 ≤ β →\n        ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n          (labels : ι → Fin (2 * E) → SecondQuantization.Common.LadderLabel Mode) (times : Fin (2 * E) → ℝ) (w : ι → ℂ),\n          SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries ε β μ g labels times w =\n            ∑ p,\n              PowerSeries.C (w p) *\n                SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g (labels p) times\n                  Finset.univ",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} {ι : Type u_2} [inst_2 : Fintype ι]\n  (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : ι → Fin (2 * E) → SecondQuantization.Common.LadderLabel Mode) (times : Fin (2 * E) → ℝ) (w : ι → ℂ),\n      SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries ε β μ g labels times w =\n        ∑ p,\n          PowerSeries.C (w p) *\n            SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries ε β μ g (labels p) times Finset.univ",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -299843,27 +299909,21 @@
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hE",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
         "name": "hβ",
-        "index": 11,
+        "index": 10,
         "implicit": false
       }
     ],
     "externalAxioms": [],
-    "docString": "The weighted physical normalization agrees with the existing full-subset\ngrand-canonical moments on every nonempty even external sector.",
+    "docString": "Weighted physical normalization agrees with the full-subset grand-canonical moments\nfor every even external sector, including the empty sector.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [
+      "SecondQuantization.Fermionic.externalSubsetMomentSeries_empty",
       "SecondQuantization.Fermionic.grandCanonicalExternalSubsetSeries_univ",
-      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_vacuumFree"
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_vacuumFree",
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -299884,7 +299944,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} {ι : Type u_2} [inst_2 : Fintype ι]\n  (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : ι → Fin (2 * E) → SecondQuantization.Common.LadderLabel Mode) (times : Fin (2 * E) → ℝ) (w v : ι → ℂ),\n      (∀ (p : ι), w p * SecondQuantization.Common.insertionChemicalPotentialFactor μ (labels p) times = v p) →\n        SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries ε β μ g labels times w =\n          ∑ p,\n            PowerSeries.C (v p) *\n              SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g (labels p) times",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] [inst_1 : Fintype Mode] {r E : ℕ} {ι : Type u_2} [inst_2 : Fintype ι]\n  (ε : Mode → ℝ) (β μ : ℝ),\n  0 ≤ β →\n    ∀ (g : SecondQuantization.Common.NumberConservingVertexLabel Mode r → ℂ)\n      (labels : ι → Fin (2 * E) → SecondQuantization.Common.LadderLabel Mode) (times : Fin (2 * E) → ℝ) (w : ι → ℂ),\n      SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries ε β μ g labels times w =\n        ∑ p,\n          PowerSeries.C (w p * SecondQuantization.Common.insertionChemicalPotentialFactor μ (labels p) times) *\n            SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries (fun k => ε k - μ) β g (labels p) times",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -299909,14 +299969,6 @@
         "physicalAnnotation": null,
         "name": "hβ",
         "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hweight",
-        "index": 16,
         "implicit": false
       }
     ],
@@ -371623,17 +371675,10 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants.0.SecondQuantization.Fermionic.vacuumFreeSourceDysonSeries_no_slots",
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries",
-      "SecondQuantization.Fermionic.coeff_selectedEvenSourceMoment_mul_partition"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -371663,7 +371708,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries"
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments"
     ],
     "dependencies": [
       "Finpartition.koszulSign_top",
@@ -371672,9 +371718,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries"
+      "SecondQuantization.Fermionic.grandCanonicalExternalSubsetMomentSeries_mul_normalizedPartition_eq_vertexDysonSeries",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
