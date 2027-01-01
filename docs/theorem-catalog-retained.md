@@ -113,11 +113,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — If the transported observable commutes with every localizer of an exact differential, the localization correction drops out on those differentials. This is an exact identity, not a limit or a commutation requirement on all one-forms.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — On exact differentials where the measured flux agrees with the nested symmetrization, a scalar transported quantity eliminates the localization correction to the retarded response. No equality is asserted for an independently specified flux.
 
-- `Combinatorics.SlotShuffle.consRight_slotEquiv_inl` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `Combinatorics.SlotShuffle.consRight_slotEquiv_inr_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
-- `Combinatorics.SlotShuffle.consRight_slotEquiv_inr_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `QuantumTheory.coe_bornProbability` — identifies the complex embedding of a measurable event's Born probability with the canonical density expectation of its effect.
-- `SecondQuantization.Common.analyticDysonPartitionFunction_zero` — canonical `@[simp]` zero-coupling specialization of the interacting analytic partition function to the finite pure-point Gibbs partition function.
 - `SecondQuantization.Common.completedPhaseMultiplier_apply` — canonical `@[simp]` coordinate-action rule for the isometric phase multiplier, exposing the public completed-Fock API.
 - `SecondQuantization.Common.completedPhaseMultiplier_basisState` — canonical `@[simp]` basis-state evaluation of the isometric phase multiplier, even though it specializes the bounded diagonal-operator rule.
 - `SecondQuantization.Common.completedReindex_basisState` — canonical `@[simp]` basis-state transport under the completed-Fock reindexing isometry, including the inverse equivalence.
@@ -127,16 +124,13 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumMechanics.SingleParticle.Continuum.ContinuumSchrodingerEvolution1D.totalProbability1D_l2_propagator` — conservation of Born probability directly on the physical Hilbert space, without a Schwartz representative assumption.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalDipoleDerivative_eq` — with the position projector on site zero, the two-site orbital dipole derivative equals the onsite crystal-field torque minus the outgoing conventional orbital current.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.orbitalChargeForceResponse_eq_neg_reverse` — the two-site Gibbs model gives the signed orbital/charge force-response exchange with actual coordinate-conjugation time reversal; not a transverse Hall or nonzero-coefficient claim.
-- `QuantumTheory.LinearResponse.KuboTimeReversalData.displacementForceResponse_reverse` — signed fixed-positive-rate reciprocity of intensive current responses to conjugate displacement forces, including the derived contact without a separate covariance assumption.
 - `QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_component_eq_finiteTimeAdiabaticResponse` — For stationary data at T ≥ 0, the lag-based conductivity component equals the causal finite-time response of the same ordered observables and contact, with the same positive volume and electric-field normalization. This makes no claim at negative time or about a DC limit.
 - `QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_reverse_iff` — At nonzero electric-field amplitude, signed exchange of the finite-time coefficients holds exactly when the contact means transform with the same parity product.
 - `QuantumTheory.LinearResponse.KuboTimeReversalData.conductivityFamily_isOnsagerReciprocal_iff` — finite-time unsigned Onsager reciprocity iff every nonzero coefficient connects equal parities, given stationary density and signed covariance of the contact means.
 - `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_eq_sum_pairing_concrete` — explicit-chemical-potential free-boson Wick/Bloch–de Dominicis factorization for the named grand-canonical Gibbs expectation; retain the physically meaningful pairing endpoint.
-- `SecondQuantization.Common.grandCanonicalPartitionFunction_pos` — grand-canonical partition-function positivity for an occupation basis with a vacuum; this is the normalization boundary for full-Fock Gibbs states and sector probabilities.
 
 - `Dyson.hasSum_intervalIntegral_integrand_of_continuousOn` — generic dominated-convergence result exchanging an interacting Dyson/Volterra series with the Bochner interval integral under explicit continuous bounded-interaction hypotheses; this is an independent analytic endpoint, not a disposable one-consumer proof wrapper.
 - `Real.mul_pow_div_factorial_le_pow_mul` — Controls each exponential-series tail term under scaling by a factor in [0,1].
-- `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_timeReversed` — Pointwise sign reversal at opposite momenta for an antiunitary partner, without a symmetry assumption on the original system.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.chernIntegral_timeReversed` — Opposite projector Chern integrals on any reciprocal fundamental domain; momentum inversion may change the domain, and no integrality is claimed.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_eq_pointwiseBerryCurvature_of_rankOne` — Local rank-one projector/eigenvector Berry-curvature identification under explicit projector and derivative equalities, without assuming a global eigenvector gauge.
 - `QuantumTheory.Models.MassiveDirac.intervalAverage_diracFactor` — The full-angle overlap average (1 + m²/ε_F²)/2 supplies the loss weight used to normalize transport rates and the weak-disorder vertex.
@@ -156,22 +150,17 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_conventional_add_torqueDipole` — The benchmark resolves the proper response into conventional spin current and torque dipole contributions.
 - `QuantumTheory.Models.RashbaExchange.RectangleBenchmark.conductivityYX_eq_occupied_resolvent_sum` — The occupied resolvent formula gives an alternative evaluation of the finite Lehmann response.
 
-- `QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature` — Nondegenerate Rashba-exchange interband force-matrix curvature equals the closed model Berry curvature, with nonzero spin-orbit splitting explicitly required.
 - `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_hallComponent_eq_zero` — Scalar current exchange eliminates the Hall projection at finite cutoff, independently of angular cancellation.
 - `QuantumTheory.Transport.lifetimeOfDamping_mul_lorentzianNumerator` — Scalar Kubo trace normalization for nonzero width: the pole lifetime times η/π gives ℏ/(2π). It does not identify a regulator with physical damping or determine a transport time.
 - `QuantumTheory.Models.MassiveDirac.berryCurvature_massless` — Massless limit of the model's algebraic Berry-curvature formula is zero; a useful band-symmetry benchmark, not a claim that the degeneracy itself has a regular eigenvector gauge.
 - `QuantumTheory.Models.MassiveDirac.tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop` — The occupation-derived finite-cutoff Berry weight tends to the metallic continuum value as the UV cutoff increases under |m| ≤ εF; this is a physical weight limit, not an unrestricted lattice/Chern theorem.
 - `QuantumTheory.Transport.hbar_mul_fullAngleMomentumMeasurePrefactor` — For nonzero ℏ, multiplying the full-angle momentum measure by ℏ gives 1/(2πℏ), independently of any Hall or Berry convention.
 - `QuantumTheory.Models.MassiveDirac.tendsto_intrinsicHallConductivityCutoff_atTop` — The occupation-derived clean intrinsic Hall conductivity converges as the positive-energy cutoff is removed under |m| ≤ εF, including the massless endpoint; do not infer a disorder or thermodynamic limit.
-- `QuantumTheory.Models.MassiveDirac.cleanBandFockHallDensity_eq_neg_chargeSq_berryCurvature` — Gauge-free identification of a clean occupied-band full-Fock Hall current block with minus charge squared times massive-Dirac Berry curvature; retains the Kubo-to-geometric physical meaning.
-- `QuantumTheory.Models.MassiveDirac.tendsto_pointwiseDiagonalFockHallResponse_re` — Positive-broadening pointwise Hall response of an arbitrary normalized diagonal two-mode Fock state tends to its band-occupation-weighted clean limit; the weights are many-body occupation marginals.
-- `QuantumTheory.Models.MassiveDirac.tendsto_pointwiseGrandCanonicalFockHallResponse_re` — Grand-canonical pointwise full-Fock Hall response tends to the Fermi–Dirac-weighted clean band result with explicit β and μ under positive ℏ and a nonzero band gap; not an infinite-volume Gibbs theorem.
 - `QuantumTheory.Models.MassiveDirac.tendsto_pointwiseFockHallResponse_re` — Positive-broadening pointwise two-band Fock Hall response for a fixed occupied configuration tends to the sum of clean occupied-band contributions under nondegeneracy; a finite-mode Kubo endpoint.
 - `QuantumTheory.Models.MassiveDirac.tendsto_disorderStrength_mul_bornRtaLongitudinalConductivityClosedForm` — Weak-disorder finite closed-form Born/RTA scaling: disorder strength times metallic longitudinal conductivity tends to a finite coefficient as positive disorder strength vanishes; not an exact ladder or DC Kubo limit.
 - `QuantumTheory.Models.Parabolic2DEG.currentOperator_isSelfAdjoint` — Hermiticity of the signed-charge-times-velocity current operator for the specified parabolic 2DEG, a direct finite-model observable property rather than a proof-routing lemma.
 - `QuantumTheory.Models.Parabolic2DEG.finiteBroadeningRadialKernel_eq_integral` — Exact reduction of the one-band operator trace to the radial kernel with polar Jacobian, rather than a general claim about isotropy in multiband models.
 - `QuantumTheory.Models.RashbaExchange.two_mul_currentBandBlockTrace_interband_im_div_gap_sq_eq_chargeSq_berryCurvature` — At nonzero splitting, twice the imaginary part of the ordered x–y opposite-band current block, divided by the squared gap, equals charge squared times this band's Berry curvature. The swapped-order difference is a separate identity.
-- `QuantumTheory.Models.RashbaExchange.interbandBlockDifference_im_div_gap_sq_eq_neg_chargeSq_berryCurvature` — Antisymmetric interband current-block difference reproduces minus charge-squared Rashba–exchange Berry curvature away from the two-band degeneracy; a finite-model Bastin/Berry bridge.
 - `AngularKernel.sum_mul_finiteCollision_le_of_lower_bound` — A uniform lower bound on a symmetric kernel bounds the collision quadratic form on mean-zero functions with an explicit cardinality factor.
 - `AngularKernel.AngularKernelMoments.collision_coordinate` — The first angular moment fixes the eigenvalue of each coordinate mode on a finite grid.
 - `AngularKernel.AngularKernelMoments.sum_collision_quadrupole` — Symmetry transfers the quadrupole eigenvalue to the moment of an arbitrary distribution.
@@ -208,7 +197,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_op_canonical` — The canonical mixture converges to the grand-canonical density in operator norm, with empty sectors zero; no trace-norm convergence is claimed.
 - `SecondQuantization.Common.hasSum_grandCanonicalGibbsDensityOperator_expectation_canonical` — The probability-weighted canonical series converges to the grand-canonical expectation for any bounded operator, including operators that mix sectors.
 - `QuantumTheory.SpectralSide.sign_opposite` — canonical `[simp]` law for the retarded/advanced spectral-side involution; retaining the sign reversal provides a stable normalization rule independently of its current regulator consumer.
-- `QuantumTheory.spectralParameter_im` — canonical `[simp]` evaluation of the imaginary part of a side-indexed complex spectral parameter as its signed regulator; this is the physical-to-analytic boundary even with a single compiled private consumer.
 - `Combinatorics.PairingOn.isSplit_of_vertex_reachable_closed` — A union of vertex components induces a closed pairing split without a valence or finiteness assumption.
 - `Combinatorics.PairingOn.transport_symm_transport` — retain public `[simp]`: canonical inverse law for transporting a pairing along an equivalence and then back along its inverse.
 - `Combinatorics.SumEquiv.leftSubtypeEquiv_val` — retain public `[simp]`: canonical evaluation rule for the equivalence from the left summand to its image subtype.
@@ -216,29 +204,20 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Pairing.partner_sideMatching` — canonical `[simp]` characterization of the permutation extracted from a bipartite pairing: its image is exactly the right-side partner of each left position.
 - `Combinatorics.Pairing.prod_pairs_eq_firstPair_mul` — general multiplicative decomposition of a product over normalized pairs into the first-pair factor and the erased-pairing product.
 - `Combinatorics.Pairing.sum_eq_sum_sum_insertFirstPair` — general additive reindexing theorem decomposing a sum over larger pairings by the partner of zero and the erased smaller pairing.
-- `Combinatorics.Pairing.eraseZeroPair_insertFirstPair` — canonical inverse law showing that erasing a freshly inserted first pair recovers the original pairing.
-- `Combinatorics.PairingOn.mem_pairs_map_iff` — canonical membership equivalence for normalized pairs under a partner-intertwining order embedding.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq` — reusable transport theorem lifting pairwise modular agreement of block inversion counts to the total ordered inversion count.
 - `Combinatorics.FamilySlotShuffle.cons_slotEquiv_zero` — canonical `[simp]` computation rule for the head-block coordinates of the recursive family-shuffle constructor.
 - `Combinatorics.FamilySlotShuffleTo.continuous_ambientIntegrand` — general closure theorem that a finite product of continuous local integrands remains continuous after embedding into an arbitrary ambient total; this is a reusable ordered-simplex analysis API.
-- `Combinatorics.FamilySlotShuffleTo.measurableLocallyBounded_ambientIntegrand` — general closure theorem that measurable locally bounded local integrands remain so after embedding into an arbitrary ambient total; it supplies the regularity input for finite-family shuffle factorization.
 - `Combinatorics.FamilySlotShuffle.orderedSimplexIntegral_cons` — public recursion law identifying the ordered-simplex integral of a constructed family shuffle with the corresponding binary head-versus-tail shuffled integral.
 - `intervalIntegral.orderedSimplexIntegral_const` — canonical closed-form evaluation of the ordered-simplex integral on constant integrands, giving the oriented simplex factor `β^n / n!`; retain as a mathematical endpoint even without a current code consumer.
 - `intervalIntegral.hasDerivAt_orderedSimplexIntegral_succ` — fundamental-theorem-of-calculus endpoint for ordered-simplex integrals: differentiation in the upper bound exposes the outermost time coordinate; retain as core analytic API even without a current code consumer.
 - `Combinatorics.SlotShuffle.sum_succ_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `Combinatorics.FamilySlotShuffle.cons_slotEquiv_succ` — canonical `[simp]` computation rule for tail-block coordinates under the recursive family-shuffle constructor.
-- `Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
-- `Combinatorics.SlotShuffle.consLeft_slotEquiv_inl_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
-- `Combinatorics.SlotShuffle.consLeft_slotEquiv_inr` — canonical outer-slot decomposition rule on the ambient shuffle representation.
 - `BerryGeometry.PointwiseEigenbasisData.berryConnection_diagonal_im_eq_zero` — canonical gauge-local Berry-connection fact that each diagonal connection element is real; this is a physically meaningful endpoint derived from Hermiticity, not proof routing.
 - `BerryGeometry.PointwiseEigenbasisData.berryCurvature_swap` — canonical antisymmetry of pointwise Berry curvature under exchange of parameter directions.
 - `BerryGeometry.PointwiseEigenbasisData.berryConnection_offDiagonal_eq` — At a point with supplied differentiated eigenpairs, the off-diagonal Berry connection is i times the Hamiltonian-derivative matrix element divided by Eₙ−Eₘ, assuming these eigenenergies differ. Different band labels alone are insufficient.
 - `BerryGeometry.PointwiseEigenbasisData.hellmannFeynman` — canonical Hellmann–Feynman theorem for the pointwise eigenbasis data.
 - `BerryGeometry.PointwiseEigenbasisData.star_berryConnection` — the full band-index Berry-connection matrix is Hermitian by differentiated orthonormality; retain this physically meaningful off-diagonal statement rather than treating its single diagonal-reality consumer as proof-routing evidence.
 - `BerryGeometry.PointwiseEigenbasisData.berryCurvature_eq_sum_hamiltonianDerivativeMatrixElements` — canonical pointwise force-matrix representation of Berry curvature for a nondegenerate band, with force-matrix Hermiticity derived from the pointwise data; the clean massive-Dirac consumer uses this general spectral identity.
-- `Combinatorics.SlotShuffle.leftSlots_orderEmbOfFin` — canonical identification of the increasing enumeration of ambient left slots with the slot-shuffle embedding; it identifies the canonical support-slot enumeration in binary shuffle constructions.
-- `Combinatorics.SlotShuffle.card_eq_choose` — canonical binomial-cardinality theorem for ambient order-preserving slot shuffles; it follows from the direct left-slot-set correspondence and supplies the recursive binary-shuffle equivalence.
-- `LinearPMap.boundedSelfAdjointApproximation_commute` — reusable resolvent-approximation commutation theorem for arbitrary positive scales; its present private error-estimate consumer does not make the operator-theoretic statement implementation-only.
 - `LinearPMap.boundedEvolution_add_generator_of_commute` — reusable factorization law for bounded evolutions generated by commuting operators; retain the general operator theorem rather than inline it into one private estimate.
 - `QuantumTheory.LinearResponse.hasStaticLimit_lehmannTerm` — reusable scalar Lehmann-term continuity result at fixed nonzero switching rate.
 - `QuantumTheory.LinearResponse.analyticAt_finiteLehmannTableComplexEnergyResponse_iff_residueAt_eq_zero` — A finite Lehmann response is analytic at a complex energy exactly when the aggregate resonant numerator vanishes there. Equal-gap transitions can cancel without each numerator vanishing; this is a scalar finite-table statement.
@@ -260,9 +239,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Lorentzian.tendsto_spectralTailMass_zero` — model-independent analytic
   approximate-identity result for the vanishing difference of Lorentzian masses
   on any two fixed positive symmetric windows, without a nesting assumption.
-- `SecondQuantization.Common.sum_vertexDysonAmplitude_eq_factorial_mul_sum_dependentOrderedData`
-  — statistics-independent reindexing into dependent ordered leg data, with the factorial
-  multiplicity of vertex orders.
 - `Combinatorics.smul_permutationConnectedCycleSeries_eq_neg_traceLog` — canonical
   division-free statistics-independent trace-log identity for a finite kernel at arbitrary exchange
   weight, including `ζ = 0`; the nonzero diagonal endpoint is derived from this reusable
@@ -273,9 +249,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.regularizedBastinOperatorIntegrand_neg_neg` — canonical
   bilinearity/sign symmetry of the generic finite-broadening Bastin operator kernel under
   simultaneous reversal of both current vertices.
-- `QuantumTheory.Transport.retardedAdvancedLadderCLM_apply` — canonical
-  evaluation rule identifying the bundled retarded-advanced ladder action with the physical
-  covariance insertion `C₂(Gᴿ Γ Gᴬ)`; it is the stable simplification boundary for the ladder API.
 - `ConservationLaw.exists_current_eq_symmetrized_add_correction_add_invisible` —
   physics-facing representation theorem `J = J_sym + J_corr + K` with `K` invisible on exact
   differentials; it is the explicit extension-ambiguity endpoint of the corrected-current API,
@@ -285,23 +258,11 @@ using a zero-consumer signal as grounds for changing its retention.
   generic complex-multiplier proof does not make the real-potential endpoint redundant.
 - `SecondQuantization.Bosonic.annihilate_fockVacuum` — canonical `[simp]` vacuum identity stating that
   every bosonic annihilation operator kills the Fock vacuum.
-- `SecondQuantization.Common.particleNumber_vacuum` — statistics-independent canonical `[simp]`
-  statement that the occupation vacuum has zero total particle number.
 - `SecondQuantization.Fermionic.annihilate_fockVacuum` — canonical `[simp]` CAR vacuum identity that
   every fermionic annihilation operator kills the Fock vacuum.
 - `ContinuousLinearMap.adjointConjugate_rankOne` — canonical rank-one covariance identity under
   bounded adjoint conjugation. The current single consumer is a density-operator specialization,
   while the statement itself is general operator infrastructure.
-- `Module.End.eigenspace_conj` — canonical eigenspace transport theorem under
-  linear equivalence. It identifies the full eigenspace submodule, not merely the finite-dimensional
-  rank consequence used downstream.
-- `ContinuousLinearMap.IsTraceClass.adjointConjugate` — canonical closure of general
-  trace-class membership under bounded adjoint conjugation `T ↦ U T U†`.
-- `ContinuousLinearMap.IsTraceClass.trace_adjointConjugate` — canonical complex-trace invariance
-  endpoint `Tr(U T U†) = Tr(T)` under `U†U = 1`, derived directly from general trace cyclicity.
-- `Combinatorics.PairingOn.pairEndpoint_ne_of_normalizedPair_ne` — canonical indexed endpoint-separation
-  theorem: distinct normalized pairs have distinct endpoints for arbitrary `Fin 2` endpoint choices.
-  Crossing and first-pair arguments specialize the indexed theorem directly.
 
 - `Combinatorics.permutationSum_eq_momentFromCumulant` — semantic connected-decomposition endpoint
   identifying the project-local permutation sum with the moment transform of the single-cycle
@@ -324,8 +285,6 @@ using a zero-consumer signal as grounds for changing its retention.
   resolvent commutation; downstream proofs use the `Commute` combinator API directly.
 - `LinearPMap.resolventApproximationEvolution_zero` — standard zero-time normalization of the named
   bounded resolvent-approximation evolution and part of its one-parameter evolution API.
-- `SecondQuantization.Fermionic.evolvedLadderOperator_eq_smul` — canonical normal form expressing a
-  time-labelled external field as its scalar imaginary-time factor times the bare field operator.
 - `POVM.hasSum_inner_apply` — For countable outcomes with measurable singletons, the diagonal singleton effects sum to the squared norm of the supplied vector. The vector need not be normalized.
 - `QuantumTheory.Models.MassiveDirac.pauliGreenOperatorOfRegulator_eq_closedForm` —
   canonical closed numerator/denominator form of the arbitrary-regulator Massive Dirac Green
@@ -333,11 +292,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.VertexDiagram.restrictComponent_reassemble` — When an input block is a connected component after reassembly,
   restriction recovers its labelled diagram. This is the right-inverse step of `componentDecompositionEquiv`
   for arbitrary label-dependent legs.
-- `SecondQuantization.Common.support_dysonCoeff_basisState_subset_reachableSupport` — finite-order
-  support/reachability theorem for Dyson coefficients, independently useful beyond the continuity
-  proof that currently retains it.
-- `SecondQuantization.Common.continuous_matrixCoeff_interactionPicture_mul_dysonCoeff` — continuity of
-  the coefficientwise Dyson integrand on arbitrary configuration types via finite reachable support.
 - `Combinatorics.Pairing.insertFirstPair_eraseZeroPair` — canonical erase/insert round-trip law:
   erasing the pair containing position zero and reinserting it recovers the original pairing. It is
   the left-inverse law underlying `Pairing.firstPairEquiv`, not merely one-use proof routing.
@@ -357,21 +311,13 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.sum_singleCycleContribution_assignments_eq_factorial_mul_trace` — canonical trace
   bridge identifying the assignment sum of connected single-cycle contributions with
   `ζ^(m-1) (m-1)! tr(K^m)` for positive label count.
-- `Equiv.Perm.isCycleOn_univ_iff_cycleType_eq_singleton_card` — On a nontrivial finite type, a
-  permutation is a single orbit on the whole type exactly when its cycle type is the singleton
-  containing the ambient cardinality.
 - `QuantumMechanics.SingleParticle.Continuum.minimallyCoupledSchrodingerRhsValue1D_eq_expanded` —
   Explicit physical expansion of the minimally coupled Schrödinger right-hand side.
-- `QuantumMechanics.SingleParticle.Continuum.hasDerivAt_probabilityDensityValue` —
-  Chain rule for probability density along a real-parameter curve, used for both time and space;
-  its directional value is already in real coordinates in `Probability.Basic1D`.
 - `QuantumTheory.finiteDimensional_of_gibbsOp_isCompact` — For a bounded Hamiltonian, the Gibbs exponential exists in arbitrary Hilbert-space dimension. Its invertibility forces finite dimension if it is compact, so in infinite dimension it cannot be trace-normalized to a Gibbs state.
 - `QuantumTheory.FiniteDisorderEnsemble.star_averagedGreenOfRegulator` — Adjointing the
   exact finite disorder-averaged Green operator reverses the signed regulator.
 - `QuantumTheory.Models.MassiveDirac.bandProjectorOperator_ne_zero` — Every band projector
   is a nonzero bounded operator.
-- `QuantumTheory.Models.MassiveDirac.continuumBornPauliGreenDenominator_retarded_mul_advanced_radial_eq` —
-  The radial Cartesian Born denominators multiply to the canonical real weak-Born RA product.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.sameSide_integrable_and_integral_eq_endpoint` —
   The finite-broadening bare-source same-side radial integrand is integrable and evaluates to the
   canonical endpoint.
@@ -396,8 +342,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Real.tendsto_integral_radialQuadraticLorentzian_atTop` — For nonzero radial
   scale and positive width, the radial quadratic Lorentzian integral converges as the upper cutoff
   tends to `+∞`.
-- `Combinatorics.VertexDiagram.EvenBlocks.pairingInMixedOrder_partner_componentMixedPositionShuffle` —
-  The component-local and ambient mixed partner maps intertwine for arbitrary external arity.
 - `SecondQuantization.Common.continuousDiagonalEvolution_comp_neg` — canonical right-inverse law for the transported finite-dimensional free evolution; it complements the used left-inverse rule and preserves the symmetric evolution API.
 - `SecondQuantization.Common.operatorIntervalIntegral_add` — additive linearity of coefficientwise finite-dimensional operator integration under the explicit matrix-coefficient integrability hypotheses; retain as a reusable integration law.
 - `SecondQuantization.Common.operatorIntervalIntegral_smul` — scalar-linearity of coefficientwise finite-dimensional operator integration, independent of the current call sites; retain as part of the integration API.
@@ -425,26 +369,16 @@ using a zero-consumer signal as grounds for changing its retention.
 - `ContinuousLinearMap.IsTraceClass.traceNorm_nonneg` — Canonical nonnegativity of the trace norm of a general trace-class operator. Although its proof reuses Hilbert–Schmidt norm-square, the trace-norm invariant deserves its own operator-facing API.
 - `ContinuousLinearMap.innerHS_eq_of_isHilbertSchmidt` — The Hilbert–Schmidt inner product of two Hilbert–Schmidt operators is independent of the Hilbert basis. The public trace-class diagonal-sum theorem uses this equality for arbitrary bases.
 - `LinearPMap.mem_graph_compOnNaturalDomain` — Two partial operator graph pairs with a matching intermediate value compose to a graph pair on the natural product domain. This supports the ordered two-annihilator/two-creator graph construction without requiring the entire domain of the first operator to map into the second domain.
-- `LinearPMap.mem_compOnNaturalDomain_domain_iff` — Canonical operator-product domain-membership statement. It exposes the standard product domain directly through the composition, without an independent domain definition.
 - `ContinuousLinearMap.IsTraceClass.norm_trace_le_traceNorm` — Fundamental trace-ideal inequality `‖Tr T‖ ≤ ‖T‖₁`, valid for general trace-class bounded operators; retain as an independently useful analytic bound.
-- `ContinuousLinearMap.IsTraceClass.traceNorm_comp_right_le` — The trace norm is bounded under composition with an arbitrary bounded right factor; this is the trace-ideal inequality rather than a consumer-specific estimate.
 - `LinearPMap.compOnNaturalDomain_apply` — Canonical evaluation rule for partial-map composition on its natural domain. The equation expresses the public composition API even when its proof is definitional.
 - `SecondQuantization.Bosonic.completedAnnihilate_comp_algebraicCore` — Compatibility of completed bosonic annihilation with the finite-support algebraic core, an independent domain-and-operator bridge.
 - `SecondQuantization.Bosonic.completedCreate_comp_algebraicCore` — On the finite-support core, completed creation agrees with algebraic creation through the embedding with weight √(nᵢ+1). Annihilation uses √nᵢ; the two maximal single-mode domains nevertheless coincide.
-- `SecondQuantization.Common.continuousInteractionPicture_eq_conj` — Canonical conjugation formula connecting the interaction picture to transported continuous free evolution; it states the operator-level semantics of the construction.
 - `SecondQuantization.Common.continuousOperatorIntervalIntegral_eq` — Identifies the coefficientwise algebraic interval integral with the Bochner interval integral of its continuous-operator realization; this is a reusable analytic bridge.
-- `SecondQuantization.Common.hasFPowerSeriesAt_analyticDysonPartitionFunction` — The actual finite-configuration interacting Dyson partition function has the prescribed Taylor expansion at zero coupling, serving as a stable analytic endpoint for logarithmic derivatives.
 - `intervalIntegral.measurableSet_preimage_of_finite_comparisons` — Measurability of selections determined by finitely many measurable real-coordinate comparisons, including fibers containing equal-coordinate ties.
-- `SecondQuantization.Fermionic.matrixCoeff_annihilate` — Occupation-basis matrix-element formula, including the fermionic sign and the removal-support condition; the matrix-coefficient presentation is a physical operator API.
-- `SecondQuantization.Fermionic.matrixCoeff_create` — Occupation-basis matrix-element formula for fermionic creation, including its Pauli-exclusion branch and sign; retain alongside the annihilation formula.
-- `QuantumTheory.continuous_spectralResolvent_energy` — Continuity of either self-adjoint spectral resolvent along the real-energy axis at fixed nonzero signed broadening.
 - `SecondQuantization.Fermionic.WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components` — Fermionic pairing-level factorization of the relative shuffle sign and mixed contraction values into the external-component sign and component products, without conflating it with the full amplitude.
 - `Combinatorics.VertexDiagram.EvenBlocks.relativeComponentShuffle_sign_eq_mixedAtomic_mul_prod_components` — Permutation-sign factorization relating the relative shuffle, global mixed-time order, and component-local orders; retain as the independent sign bridge.
 - `PowerSeries.coeff_one_logOf` — For a formal power series with constant coefficient one over a commutative ℚ-algebra, the coefficients of degree one in the series and its formal logarithm agree. No analytic convergence or complex coefficient field is required.
-- `Combinatorics.PairingOn.isSplit_inr` — intrinsic closure of the right part of a split pairing, derived from the left-closure definition and the involutive partner map; retain this symmetric mathematical consequence as an independently usable split-pairing fact.
 - `Combinatorics.singleCycleContribution_univ_eq_sum_isCycleOn` — For a nonempty finite index set, expands the full-support contribution over single-cycle permutations with a common exchange weight. The public assignment-sum trace formula uses this expansion.
-- `BerryGeometry.projectorCurvatureComplex_isSelfAdjoint` — pointwise reality of the projector-curvature trace for self-adjoint arguments, independent of periodicity or idempotence; the periodic Bloch curvature specializes this identity.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProductZeroBroadeningBoundary_ne_zero` — reusable fixed-cutoff RA boundary nonvanishing criterion under explicit metallic, disorder, cutoff, and renormalization assumptions. Its current private limit-proof consumer needs precisely this denominator condition.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonDenominatorZeroBroadeningBoundary` — canonical complex-conjugation symmetry exchanging retarded and advanced Born–Dyson denominator boundaries; this model-level spectral-side identity is meaningful independently of its single private algebraic consumer.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungCoefficient_broadening_zero_of_boundary_denominator_nonzero` — general fixed-cutoff current-rung integral convergence theorem assuming only boundary denominator nonvanishing along the radial interval, without the stronger model-specific renormalization bound. Retain the reusable weaker-hypothesis limit boundary.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand_broadening_zero` — pointwise positive-broadening limit of the radial current-rung integrand, with denominator nonvanishing supplied explicitly; it is a meaningful analytic premise for dominated-convergence arguments rather than a private proof alias.
@@ -459,12 +393,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Finpartition.cumulantFromMoment_eq_zero_of_isIndependentAcross` — canonical vanishing of mixed connected cumulants for a union of two nonempty independent regions; the physically meaningful independence endpoint specializes the more general straddling-set result.
 - `Combinatorics.pairingSum_eq_permutationSum_of_inl_vanishing` — the central exchange-statistics bridge from crossing-weighted perfect pairings to a cycle-weighted permutation sum under the left-pair selection rule and `ζ² = 1`. The module explicitly identifies this as its canonical public theorem.
 - `ConservationLaw.FluxBalanceLaw.evolution_eq_source_of_differential_eq_zero` — A localized quantity whose differential test vanishes evolves only through the explicit source term; this general balance-law criterion includes nonconserved quantities without assuming a local source-free current.
-- `Finsupp.blockDiagonalLinear_mul` — Composition of finite internal blocks is pointwise multiplication even on an infinite index set. This is independent of any spin interpretation.
-- `Finsupp.blockDiagonalLinear_commute_swap` — Independent actions on the two finite factors commute after arbitrary mode relabeling.
 - `Finsupp.lie_diagonalOperator_eq_bondSum` — The commutator with an arbitrary diagonal test is the half-sum of test differences times oriented bond operators; the geometric current follows by evaluating the source-free charge balance on position tests.
 - `QuantumTheory.LinearResponse.evolveDensityOperator_eq_self_of_commute_hamiltonian` — A density operator commuting with the bounded free Hamiltonian is stationary under its Schrödinger evolution, without requiring a Gibbs state.
 - `QuantumTheory.LinearResponse.expectation_evolveDensityOperator_eq_of_commute_hamiltonian` — Conservation of the complex density-state expectation of any bounded operator commuting with the bounded free Hamiltonian, not just its energy.
-- `QuantumTheory.Transport.displacementConductivity_eq` — The normalized derivative response of any bounded displacement equals minus the displacement/source susceptibility per volume at positive switching rate in a stationary state.
 - `QuantumTheory.Transport.displacementConductivity_eq_finiteLehmannTable` — At positive switching rate, the stationary displacement-channel conductivity equals minus the displacement/source Lehmann table response divided by the positive volume. No separate contact table is needed.
 - `SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance` — Geometric charge-current covariance under an affine site permutation preserving hopping amplitudes and a supplied matrix-unit relabeling map; the measured direction transforms by pullback.
 - `SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance` — Mixed geometric Peierls contact covariance under the same hopping-preserving affine site permutation and matrix-unit relabeling, with pullback in both directions.
@@ -518,12 +449,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.RashbaExchange.trace_bandProjector` — The two-band Pauli expression has trace one even at zero splitting, where it need not be an idempotent spectral projector. Nonzero splitting is required to use this pair as the two orthogonal band projectors.
 - `QuantumTheory.Models.RashbaExchange.bandEnergy_injective` — nondegeneracy of the two Rashba-exchange bands when the spin-orbit energy is nonzero; this physical spectral endpoint is meaningful without an in-repository consumer.
 - `QuantumTheory.Models.RashbaExchange.hamiltonian_mul_bandProjector` — the band projector is an eigenspace projector for the model Hamiltonian away from degeneracy; keep this matrix-level spectral relation.
-- `QuantumTheory.Models.RashbaExchange.bandProjector_completeOrthogonalIdempotents` — completeness and orthogonal idempotency of the two band projectors under nonzero splitting; retain the model's algebraic spectral decomposition.
 
-- `Combinatorics.PairingOn.even_card` — canonical cardinality property of the public perfect-pairing abstraction. Inline expansion at its current consumer would expose the underlying involutive permutation and fixed-point-freeness assumptions instead of stating the result at the pairing boundary.
 - `Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage` — For a sum equivalence with finite target, the right image is the full target minus the left image. This finite-set complement identity is independent of slot shuffles.
-- `Combinatorics.finset_sum_offDiag_modEq_of_pair_add_modEq_of_order` — generic oriented-pair modular-congruence theorem over arbitrary finite sets and injective order keys; its geometric-crossing consumer is a specialization, not a reason to inline the order-selection argument into pairing geometry.
-- `Combinatorics.finset_sum_sum_eq_sum_diag_add_sum_offDiag` — exact diagonal/off-diagonal decomposition of a finite double sum in any additive commutative monoid; modular cancellation follows by combining this identity with the generic off-diagonal congruence theorem.
 
 - `List.eraseIdx_ofFn_eq_ofFn_succAbove` — general list/finite-index identity equating erasure from `List.ofFn` with restriction through `Fin.succAbove`. The first-pair recurrence uses this coordinate law after reindexing its sum; the law itself does not require an additive structure.
 - `Finpartition.pow_card_eq_prod_parts` — general cardinality-exponent factorization across finite-partition blocks in a commutative monoid. Keep it independent of the current diagram vertex-product specialization.
@@ -533,11 +460,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.FiniteIndex.blockMap_strictMono` — A strictly increasing reindexing of fixed-width blocks preserves the flattened order when the slot within each block is unchanged.
 - `Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_snd_lt_of_fst_eq` — canonical same-block order characterization under the flattened block equivalence; exposing the local-index order directly avoids reopening the general lexicographic proof at the sole consumer.
 - `Combinatorics.sign_relative_binarySplittings_eq_inversionCounts` — explicit binary-splitting sign formula specialized from the general family-shuffle sign theorem; retain the mathematical two-sector inversion-count interface without publishing its private Bool-indexed construction.
-- `Finpartition.card_partitions_with_card_parts_eq_stirlingSecond` — canonical enumerative endpoint counting finite set partitions with exactly `k` blocks by the second-kind Stirling number; its lack of additional external consumers does not make the enumeration a proof helper.
 - `Finpartition.card_coarsenings_with_card_parts_eq_stirlingSecond` — count of `k`-block coarsenings of an existing finite partition, obtained by transporting to a partition of its block set; retain this distinct relative-enumeration theorem.
 - `SimpleGraph.reachable_sum_inr_iff` — general reflection and preservation of reachability in the right summand of a graph disjoint union. The no-cross-summand walk proof is substantive generic graph infrastructure, not diagram-specific.
 
-- `Finpartition.card_parts_coarseningsOrderIsoBlockPartitions` — cardinality preservation under the equivalence from coarsenings to partitions of the original block set; it is the reusable enumeration boundary used by the Stirling count of coarsenings.
 - `Finpartition.mu_to_top_eq_mu_bot_top_parts` — partition-lattice Möbius value from a partition to the top expressed as the bottom-to-top Möbius value on its blocks. Retain this canonical reduction, independently of the explicit factorial formula that consumes it.
 - `Finpartition.sum_partitionProduct_momentFromCumulant_partsCard_eq` — reindexing theorem for products of moments across partitions with exactly `k` outer blocks, with the coarsening multiplicity given by Stirling numbers; it links finite-set cumulants to replica coefficients.
 - `Finpartition.replicaPolynomial_eq_sum_descPochhammer_stirling` — canonical falling-factorial expansion of the replica polynomial grouped by block count. Retain the final coefficient identity consumed by the formal power-series replica bridge, without committing to public status for its internal intermediate expansion.
@@ -545,9 +470,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Finpartition.partitionProduct_inf_eq_iff_cumulant_support` — Moment products are unchanged by meeting every partition with a fixed partition exactly when cumulant products vanish outside its refinements. The mixed-cumulant vanishing theorem uses this algebraic criterion under a separate factorization hypothesis.
 - `Finpartition.cumulantFromMoment_eq_zero_of_straddles` — general independence endpoint: mixed cumulants vanish for any subset straddling both regions, not only their total union; retain the stronger domain theorem despite its current single special-case consumer.
 
-- `Finpartition.momentFromCumulant_eq_sum` — standard partition-sum formula for the ordinary moment, defined as the unit-weight specialization of the common weighted transform.
 - `Finpartition.restrict_bind_eq` — reconstruction law showing that restricting a blockwise refinement to an original block recovers its chosen partition; a core inverse property of the finite-partition bind/restrict interface.
-- `Finpartition.restrict_self_part_eq_top` — canonical identity that restricting a partition to one of its own blocks yields the indiscrete partition of that block; retain the general refinement and Möbius boundary rather than duplicate the restriction proof downstream.
 - `Finpartition.replicaPolynomial_coeff_one` — canonical replica-method coefficient theorem: on nonempty support, the coefficient linear in the replica count is exactly the one-block weight. It is independently used by formal-series and diagrammatic replica endpoints.
 - `SimpleGraph.reachable_sum_inl_iff` — reflection and preservation of reachability inside the left summand of a disjoint graph union, dual to the retained right-summand result and independent of diagrammatic connectivity.
 - `IncidenceAlgebra.map_mu_apply` — naturality of the Möbius function under a ring homomorphism, independent of any specific coefficient ring or combinatorial lattice.
@@ -556,11 +479,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `IncidenceAlgebra.mu_pi_apply` — finite dependent-product factorization of the Möbius function, providing the reusable product decomposition behind partition-lattice Möbius factorization.
 - `Finpartition.mu_bot_top_eq_factorial_ite` — total signed-factorial Möbius formula including the exceptional empty finite set, avoiding an implicit nonemptiness side condition.
 - `Finpartition.mu_to_top_eq_factorial` — explicit signed-factorial formula from an arbitrary finite partition to top, indexed by its block count.
-- `Finpartition.mu_eq_prod_factorial` — closed integer-valued Möbius formula for any interval of the finite-partition lattice, as a product over coarser blocks.
-- `Finpartition.cumulantFromMoment_empty` — canonical zero empty-set evaluation of the Möbius-defined cumulant transform; it agrees with formal logarithms and weighted cumulants.
 - `Finpartition.sum_Iic_mu_partitionProduct_eq` — incidence-algebra convolution identity over a refinement interval, factoring its Möbius-weighted sum into blockwise cumulants.
 - `Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions` — parity identification of inter-component crossings with ordered position inversions for arbitrary finite position fibers and injective block order.
-- `Combinatorics.PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter` — additive crossing decomposition over local normalized-pair fibers into local crossing counts and an inter-component residual, under strict local position monotonicity.
 - `Combinatorics.PairingOn.prod_pairs_eq_prod_components` — generic product factorization over normalized pairing components, assuming kernel compatibility; independent of scalar evaluation weights.
 - `Combinatorics.sum_order_eq_mul_prod_sum_familyOrders` — finite-order sum factorization into a scalar and fiber-local order sums under shuffle-weight factorization, including empty fibers.
 - `Combinatorics.PairingOn.crossingCount_mod_two_eq_local_add_positionInversions` — crossing parity for two local families presenting the ambient normalized pairs, combining local counts and position inversions without requiring a specific pairing assembly.
@@ -570,20 +490,17 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `Combinatorics.ConnectedDecomposition.cumulantFromMoment_sum_eq_sum_connected` — Möbius inversion extracts the connected sum from componentwise factorization over a commutative ring.
 - `SecondQuantization.Common.occupationEnergy_add_const` — energy-shift identity relating a uniform one-particle offset to total occupation number; the existing subtraction theorem supplies its proof but not its directly usable physical statement.
-- `SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff` — finite-configuration bridge between algebraic Fock Dyson coefficients and the generic continuous-operator Dyson coefficients; retain the comparison rather than conflating the two constructions.
 - `SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_create` — orthonormal-basis adjointness of the finite-Hilbert realizations of creation and annihilation, a substantive operator-theoretic endpoint used by the isometry construction.
 
 - `Combinatorics.VertexDiagram.EvenBlocks.componentMixedPairEquiv_apply` — Canonical evaluation of the general component-local normalized-pair equivalence into the ambient mixed pairing.
 
 - `Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_vertexWeight` — Statistics-independent, commutative-monoid factorization of interaction-vertex weights across the external and vacuum sectors; the Dyson-sign identity builds on this more general result.
-- `Combinatorics.VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing` — Canonical `@[simp]` computation rule exposing the binary pairing assembled from the external and vacuum sectors, rather than a disposable proof-only forwarding lemma.
 
 - `AddAction.exists_finite_orbit_representatives` — Finite orbit quotient implies a finite orbit-covering set without assuming a free action; the existence statement is strictly more general than the unique normal-form result.
 - `AddAction.exists_finite_orbit_normal_form` — Free additive actions with finite orbit quotient admit unique group-element/representative decompositions; this is the general mathematical endpoint for lattice/motif normal forms.
 - `CartesianProjectors.outer_add_transverse` — Canonical longitudinal/transverse numerator decomposition, valid over a commutative ring including at the zero vector; used in the orbital-relaxation spectral decomposition.
 - `CartesianProjectors.outer_mul_transverse` — Canonical annihilation of the transverse numerator by the longitudinal rank-one matrix; independent of division or a nonzero norm.
 - `CartesianProjectors.transverse_mul_outer` — The reverse annihilation identity is the other order of the longitudinal/transverse orthogonality law.
-- `CartesianProjectors.transverse_mul_self` — Canonical squared-norm-scaled idempotence of the transverse numerator, without a nonzero-norm hypothesis.
 - `Combinatorics.SumEquiv.card_rightImage` — Canonical `@[simp]` cardinality rule for the right image of a sum equivalence; users need not exchange the two summands to normalize this expression.
 - `Combinatorics.SumEquiv.mem_rightImage_iff` — Canonical `@[simp]` membership characterization of the right image, paired with the left-image rule.
 - `BesselSecondKind.besselY0Y1Series_wronskian` — The concrete second-kind series satisfy J₁(z)Y₀(z) − J₀(z)Y₁(z) = 2/(πz) for every nonzero complex z. This fixes the sign and normalization before restriction to real arguments.
@@ -591,39 +508,31 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PVM.ofEffects_E` — Canonical `@[simp]` singleton-effect computation rule for a discrete PVM constructed from effects, even though its proof uses the underlying POVM rule.
 - `QuantumTheory.bornPMF_apply` — Canonical `@[simp]` bridge from evaluation of the discrete Born PMF to the measurable-event probability at a singleton.
 
-- `HilbertBasis.hasSum_weighted_norm_sq_inner` — Weighted Parseval identity for an arbitrary vector family, preserving the total squared-norm sum; shared by weighted coefficient summability and Hilbert–Schmidt estimates.
 - `InternalSpace.inPlaneSpinRotation_conjugate_diagonal` — Diagonal matrix entries are invariant under the concrete spinor conjugation, independently of the off-diagonal phase factors.
 - `AngularKernel.signedAxis_total_moment` — Dimension-independent total angular gain moment for a signed-axis kernel; the octahedral model is only its three-dimensional specialization.
 - `SecondQuantization.Fermionic.completedFreeModeTruncatedGibbsDensityOperator_apply_basis` — Spectral action of the finite-mode truncated Gibbs density operator in the occupation basis, with the normalized truncated probability as eigenvalue.
 - `Finpartition.weightedPartitionSum_mul_elementWeights` — Covariance of the weighted partition sum under multiplicative element weights, with arbitrary partition weights and no nonvanishing assumption.
 - `Finsupp.tsumTrace_diagonalOperator_comp_eq_zero_of_carriesShift` — Grading selection rule: a nonzero homogeneous shift has zero diagonal trace after any diagonal weighting.
 - `SecondQuantization.Bosonic.hasSum_modeOccupation_boltzmannWeight` — Exact unnormalized first moment of a specified mode for finitely many modes with positive scaled energies; distinct from the total particle number.
-- `SecondQuantization.Common.BlochDeDominicis.indexedPeel_sum_eq_firstPair` — Statistics-independent reindexing of the exchange recurrence to the first-pair sum under the explicit scalar exchange-to-pair hypothesis.
 
 - `Combinatorics.Pairing.sign_eq_of_partner_blockPair` — Permutation sign for any presentation of a normalized pairing, including arbitrary endpoint reversals; separates the within-pair orientation contribution from the crossing parity.
 - `Combinatorics.PairingOn.symmetrizedComponentCrossingCount_mod_two_eq_zero_of_even_fiber` — Representation-independent crossing-parity theorem for distinct components with uniform relative order on even-sized fibers; the quartic diagram is one specialization.
 - `ContinuousLinearMap.IsTraceClass.sum_diagonalExpectationValue_le_traceNorm` — For a positive trace-class operator the diagonal expectations along any orthonormal family are summable, with sum at most the trace norm. Completeness of the family is not required.
 - `ContinuousLinearMap.IsTraceClass.orthogonal_span_eq_bot_of_sum_diagonalExpectationValue_eq_traceNorm` — Completeness criterion for an orthonormal family saturating the trace norm of a positive trace-class operator with strictly positive unit-vector diagonal values, independent of the Gibbs application.
 - `ContinuousLinearMap.vectorSpectralMeasure_univ` — Normalization of the scalar spectral measure of a bounded self-adjoint operator at an arbitrary vector; no eigenbasis or unit-vector assumption is needed.
-- `MidpointRule.node_mem_Ioo` — The nodes of the composite midpoint rule avoid both endpoints on any nondegenerate increasing interval.
 - `PolarRadialKernels.integral_polarFourierFirstCosineAngularKernel_two_mul_eq_zeroth_sub_second` — Integrated first-harmonic recurrence for arbitrary radial weights, retaining the zero-argument case and finite cutoff without dividing by the Fourier argument.
 - `QuantumTheory.Models.MassiveDirac.tendsto_targetCenteredInterbandBastinPairIntegral_re_berryCurvature` — Isolated target-pole limit for a continuous occupation and a positive radius below the absolute gap, which implies nondegeneracy; not a full conductivity limit.
-- `QuantumTheory.im_inner_self_resolvent_apply` — Imaginary-part identity for the resolvent quadratic form of a bounded self-adjoint operator at any nonreal spectral parameter; the signed regulator and finite disorder ensemble are downstream applications.
 
 - `Algebra.mul_sum_inv_smul_eq_one_of_diagonal_action` — Constructs a right inverse from a complete diagonal action in a semiring without requiring subtraction or spectral theory.
 - `Algebra.resolvent_eq_sum_inv_smul_of_diagonal_action` — Provides a finite algebraic resolvent expansion for transport without orthogonality or topology.
 - `Algebra.sum_smul_mul_of_orthogonalIdempotents` — Extracts a coefficient by right multiplication with an idempotent, independently of PVM structure.
 - `Algebra.sum_smul_sq_of_orthogonalIdempotents` — Reduces the square of a weighted orthogonal family to coefficient squares for band trace calculations.
-- `BesselRadialMoments.besselJ_zero_sq_add_one_sq_tendsto_zero` — Decay of the radial Bessel energy, independent of any integrated moment.
-- `BesselRadialMoments.tendsto_integral_besselJ_one_sq_div` — The order-one radial moment limit 1/2 without a Wronskian-pair hypothesis.
 - `BesselRadialMoments.integral_wronskianBesselIntegrand_eq_endpoints` — Finite-radius endpoint identity for a weight normalized on the punctured integration interval.
-- `BesselRadialMoments.tendsto_integral_wronskianBesselIntegrand_one_div_pi` — The universal limit 1/π for a weight normalized on the positive axis.
 - `Combinatorics.Pairing.crossingCount_eraseZeroPair` — Exact crossing-number decomposition under first-pair deletion, retaining information beyond parity.
 - `Combinatorics.Pairing.crossingsWithFirstPair_mod_two` — Boundary crossing parity for the first pair, independent of the pairing weights.
 - `Combinatorics.Pairing.pow_crossingCount_eraseZeroPair` — Multiplicative first-pair deletion formula over arbitrary monoids, not just commutative scalar weights.
 - `Combinatorics.moment_eq_pairing_sum_of_first_pair_recursion` — The abstract passage from admissible first-pair recursion to a moment pairing sum, independent of thermal specialization.
 - `Finpartition.reindexUniv_orderedBlockInversionCount` — Invariance of ordered-block inversions under monotone reindexing to a subset, needed for external-subset signs.
-- `Finpartition.weightedCumulantFromMoment_eq_sub_properPartitions` — Exposes the nonempty support recursion without unfolding the well-founded fixpoint or dependent block products.
 - `Finpartition.weightedCumulantFromMoment_mul_elementWeights` — Elementwise rescaling commutes with the cumulant recursion for arbitrary partition weights, including zero top coefficients.
 - `Finpartition.weightedPartitionSum_eq_of_proper_zero` — Only the weighted top term remains when all nonempty proper subset values vanish.
 - `Finsupp.hasAlgebraicDerivAt_of_matrixEntries` — Reconstructs the algebraic derivative from finite matrix entries without choosing an operator norm.
@@ -646,13 +555,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_bounded_stationary_pos` — Infinite observation-time limit in a bounded free system, deriving measurability instead of assuming it.
 - `QuantumTheory.LinearResponse.ResponseChannel.hasInfiniteObservationTimeLimit_finiteTimeAdiabaticResponse_of_stationary_pos` — Measurability-based limit for a general unitary group without a bounded generator hypothesis.
 - `QuantumTheory.LinearResponse.ResponseChannel.infiniteTimeAdiabaticResponse_eq_of_displacement_boundary` — Abstract conversion from a finite-time displacement boundary identity to the infinite-time response.
-- `QuantumTheory.LinearResponse.commutatorSusceptibility_eq_timeDifference_of_stationary` — Reduces the ungated two-time commutator to relative time without imposing causal support.
-- `QuantumTheory.LinearResponse.retardedSusceptibility_eq_zero_of_lt` — Provides the causal-support simp rule for strictly pre-source times, leaving equal time intact.
 - `QuantumTheory.LinearResponse.retardedSusceptibility_sameTime_eq_commutatorVariation` — Identifies the equal-time response with the signed source commutator used in finite-time response.
 - `QuantumTheory.LinearResponse.sourceCoupledInteractionPropagator_eq_positiveSourceDyson` — Exact all-order transfer between the Hamiltonian source sign and the positive-source Dyson convention.
 - `QuantumTheory.LinearResponse.sourceCoupled_responseIntegral_eq_retardedSusceptibility` — Standalone integral sign conversion at nonnegative time, without the channel-derivative hypotheses.
 - `QuantumTheory.LinearResponse.tendsto_adiabaticFrequencyPhase_mul_of_bounded` — Vanishing boundary term for an arbitrary bounded complex function times a positively damped phase.
-- `QuantumTheory.Models.MassiveDirac.bastinXYBandBlockTrace_opposite_source_radial` — Explicit purely imaginary radial interband current trace.
 - `QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonRadialGreenEntryKernel` — Entrywise momentum continuity on the real line at finite regulator, stronger than integrability on a fixed cutoff interval.
 - `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandSingleParticleScatteringRate_eq_prefactor_mul_angularWeight` — Normalization bridge between the single-particle rate and its Fermi-circle angular weight.
 - `QuantumTheory.Models.MassiveDirac.continuumBornUpperBandTransportLifetime_eq_factor_mul_singleParticleLifetime` — Explicit lifetime ratio independently of a ladder approximation, used to identify the weak-disorder vertex coefficient.
@@ -663,37 +569,30 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel_z_zero_mass` — Pointwise massless vanishing in the z channel before integration.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass` — Integrated y/z vanishing at zero mass and finite positive width under the physical cutoff and disorder assumptions.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0_sub_k2` — Isolates a common first-harmonic factor of a radial-current minor in the crossed trace.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_generator_amplitude` — Identifies the pointwise antisymmetric X trace with twice the generator amplitude before Hall integration.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq` — Equates the two-dimensional X/Psi trace with the signed-radius axis representation.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded` — Reduces the regulated X amplitude to the retarded generator alone under nonzero broadening, without the stronger hypotheses for the trace reduction.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass` — Massless finite-radius X amplitude vanishing, used by the Hall response.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators` — Expresses all three independent X Green minors in scalar generators and radial derivatives before contraction with the current block.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary_snd_eq_rungSolvedProvenance` — Algebraic identification of the surface boundary momentum integral with the two rung-solved contributions, independent of a weak-disorder limit.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue` — UV limit of the frozen-self-energy kernel, including nonzero disorder.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue` — The order-zero Fourier–Bessel integral converges to the frozen Born UV value with the physical momentum measure.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliScalarCoefficient` — Pointwise scalar projection onto the zeroth angular harmonic before any regularity hypotheses for integration.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenEntryKernel_pauliVectorCoefficient` — Pointwise decomposition into the first cosine x channel, vanishing y channel, and zeroth z channel before integration.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop` — Joint convergence of the physical scalar and Pauli-z channels from the common generating function.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2` — Fixes the sign and factor of the advanced–retarded scalar/x minor at negative radius.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments` — Resolves the positive-radius advanced–retarded x/z minor into its radial harmonic moments.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_neg_radius` — Full-matrix σ_z conjugation under signed-radius reversal, independent of a crossed trace contraction.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop` — Zero-disorder diagonal limit when both cutoffs increase together.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix` — Matrix-level right inverse assuming only that the denominator is nonzero.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftOperator_mul_greenOperator` — Bounded-operator right inverse for the physical shift including self-energy.
 - `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound at nonzero energy.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator` — Finite-width adjoint relation between the retarded and advanced Green operators.
-- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.tendsto_hallMomentumTerms` — Joint one-sided limit of the two rung-solved components, consumed by the noncrossing conductivity classification.
 - `QuantumTheory.Observable.eigenbasisPVM_bornMeasure_map` — Identifies the full Born distribution after merging degenerate eigenvalue labels, not just its mean.
 - `QuantumTheory.Observable.integral_spectralMeasure` — Identifies the scalar spectral integral of a continuous test function with the density-state expectation of its continuous functional calculus.
 - `QuantumTheory.Observable.measurementExpectation_eq_discrete` — Connects the general spectral mean to the finite eigenbasis measurement via integration against the pushed-forward distribution.
 - `QuantumTheory.Observable.measurementExpectation_spectralOperatorIntegral` — A measurable real function on the observable's spectrum with a uniform pointwise bound has a Born mean equal to the density state's real expectation of its spectral operator integral. Continuity and finite dimension are not required.
 - `QuantumTheory.Transport.norm_retardedAdvancedLadderCLM_le` — Bounds the supplied-Green ladder by the actual second-moment norm and the two propagator norms.
 - `QuantumTheory.FiniteDisorderEnsemble.norm_secondMoment_le` — Bounds the raw second-moment map by the probability-weighted mean squared potential norm.
-- `QuantumTheory.Transport.inPlaneLadderSolvedVector_zero_transverse` — Reduces the unmixed rung to a scalar longitudinal factor and zero transverse response at the weak-disorder boundary.
 - `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_spectral` — Identifies the occupation-weighted traced Bastin energy integral with its finite eigenbasis integral at any fixed signed width; evaluation at zero is not a DC limit.
 - `ContinuousLinearMap.tendsto_iterate_affine_of_norm_lt_one` — Convergence of finite affine iterates to the inverse-defined solution under invertibility and a contraction bound without imposing completeness.
 - `QuantumTheory.bandEnergyMeasure_Iic` — For an almost-everywhere measurable dispersion, the energy count at or below the threshold is the strict occupied-region measure plus the Fermi-level point mass. Flat bands and finite spectra need not have zero point mass.
-- `QuantumTheory.bandEnergyMeasure_Iio` — The strict cumulative count identifies the pushforward below μ with the occupied-region measure, excluding Fermi-level atoms.
 - `QuantumTheory.bandEnergyMeasure_restrict_Iio_of_strictMonoOn` — On an arbitrary strictly increasing branch s with dispersion almost everywhere measurable for the restricted state measure, the strict energy count at ε(kF) equals the original state measure of Iio kF ∩ s. The branch need not itself be an interval.
 - `QuantumTheory.bandEnergyMeasure_singleton` — The mass at a single energy counts its Fermi-surface states even when no density of states exists.
 - `QuantumTheory.povm_eq_of_bornMeasure_pure_eq` — Distributions on normalized pure inputs determine the POVM without requiring measurements of mixed inputs.
@@ -702,7 +601,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.damping_eq_hbar_div_two_lifetime` — Recovers the pole half-width from the single-particle lifetime under the total reciprocal convention, without a nonzero damping hypothesis.
 - `QuantumTheory.eigenbasisGibbsProbability_add_const` — For a summable Boltzmann family, a common energy shift preserves summability and leaves the normalized probabilities unchanged.
 - `QuantumTheory.gibbsState_minimizes_helmholtzFreeEnergy` — For β > 0 on a nonzero finite-dimensional Hilbert space, the Gibbs state minimizes Helmholtz free energy over all density operators, not just states diagonal in the energy basis.
-- `QuantumTheory.hasSum_negMulLog_eigenbasisGibbsProbability` — The scalar Gibbs entropy identity separates finite mean energy from partition summability without assuming a Hilbert basis.
 - `QuantumTheory.helmholtzFreeEnergy_eq_iff_eq_gibbsState` — The equality criterion identifies the unique saturating state for every nonzero inverse temperature, independently of the positive-temperature bound.
 - `QuantumTheory.integral_bandEnergyMeasure` — The test-function identity transfers energy averages to momentum space without assuming an absolutely continuous spectrum.
 - `QuantumTheory.measurementExpectation_map` — Transports a real measurement mean across outcome relabeling by composing the readout with the measurable map.
@@ -712,9 +610,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.vonNeumannEntropy_gibbsState` — The entropy identity includes finiteness and covers zero inverse temperature, where division by inverse temperature is unavailable.
 - `SecondQuantization.Bosonic.norm_matrixCoeff_orderedProduct_le` — The bound on all coefficients of a finite word depends only on its length and the input particle number, not on the mode count or Gibbs summability.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_freeEigenvalue_iff_of_finite` — For finite modes and positive inverse temperature, every energy must be strictly positive, and this suffices.
-- `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff` — For arbitrary modes this characterizes convergence by strict scaled gaps and shifted one-particle summability.
 - `SecondQuantization.Bosonic.eigenbasisGibbsSummable_grandCanonicalEnergy_iff_of_finite` — For finite modes and positive inverse temperature, convergence is equivalent to the chemical potential lying below every energy.
-- `SecondQuantization.Bosonic.hasSum_diagonalEvolution_grandCanonicalPartitionFunction` — For summable Boltzmann weights, the free-boson heat diagonal sums to the real grand partition function.
 - `SecondQuantization.Bosonic.hasSum_diagonal_annihilate_comp` — When the diagonal sum with the annihilation operator on the right converges, reindexing occupations gives the same sum with the operator on the left.
 - `SecondQuantization.Bosonic.hasSum_diagonal_create_comp` — When the diagonal sum with the creation operator on the right converges, reindexing occupations gives the same sum with the operator on the left.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_boson` — Normalizes every bosonic pairing weight to one without counting crossings.
@@ -722,11 +618,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq` — Reduces statistics phases modulo two in Gibbs recursion, in particular from 2m + 1 to 1.
 - `Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and even-width interaction legs, not just the sources.
 - `Combinatorics.ComponentAssembly.preconnected_iff_componentPartition_assembleDiagram` — Characterizes local preconnectedness by equality of the assembled component partition and the assigned vertex partition.
-- `Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_singletonIndex` — The source equivalence sends each singleton leg to its prescribed block and local index.
-- `Combinatorics.FiniteIndex.singletonBlockFamilyEquiv_blockIndex` — Relabeling a vertex preserves the incident leg’s slot for any block width 2r, including quartic interactions.
 - `SecondQuantization.Common.grandCanonicalEnergy_vacuum` — The vacuum simp rule normalizes the grand-canonical generator without unfolding particle number.
 - `SecondQuantization.Common.grandCanonicalGibbsDensityOperator_shift_invariant` — The normalized full-Fock state is independent of a common energy and chemical-potential shift under explicit summability.
-- `SecondQuantization.Common.grandCanonicalGibbsSummable_shift_iff` — The equivalence transports the existence hypothesis required to construct the shifted Gibbs state.
 - `SecondQuantization.Common.grandCanonicalPartitionFunction_shift_invariant` — The grand partition function is independent of the common energy origin without a summability premise.
 - `SecondQuantization.Common.continuousDiagonalEvolution_neg_mul_dysonEvolution_eq_exp` — On a finite configuration space at β ≥ 0, the inverse free propagator times the interaction-picture Dyson evolution is the interacting imaginary-time exponential for arbitrary complex coupling. The inverse factor must multiply on the left; no interchange of operator order is used.
 - `SecondQuantization.Common.hasSum_grandCanonicalParticleNumber_sector` — Regroups the finite mean particle number of a normalizable grand-canonical Gibbs law into the number-weighted sector series.
@@ -736,14 +629,12 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Transport.tendsto_twoModeFockHallKuboResponse_re` — The one-sided clean limit for a normalized diagonal Fock state supplies the gapped two-mode input to the massive Dirac pointwise Hall result.
 - `SecondQuantization.Fermionic.Transport.twoModeFockHallKuboResponse_re` — The exact finite-broadening Hall coefficient holds even at a closed gap, unlike the clean limit.
 - `SecondQuantization.Fermionic.completedAnnihilate_mem_completedFreeHamiltonianDomain` — Annihilation preserves the maximal weighted domain, so the unbounded free Hamiltonian can act after lowering occupation.
-- `SecondQuantization.Fermionic.completedAnticomm_createField_createField` — Establishes the creation-creation CAR for arbitrary square-summable coefficients, used to prove nilpotence in the exterior lift.
 - `SecondQuantization.Fermionic.completedCreateField_basisState` — Normalizes a smeared creation field on a basis vector to the original mode operator, as needed for exterior-lift density.
 - `SecondQuantization.Fermionic.completedCreate_mem_completedFreeHamiltonianDomain` — Creation preserves the maximal weighted domain, so the unbounded free Hamiltonian can act after raising occupation.
 - `SecondQuantization.Fermionic.completedFreeHamiltonian_annihilate_commutator` — On the invariant free-Hamiltonian domain, the commutator with the Hamiltonian first is the restricted annihilation operator multiplied by −εᵢ. The mode energy εᵢ itself need not be nonnegative.
 - `SecondQuantization.Fermionic.completedFreeHamiltonian_create_commutator` — On the invariant free-Hamiltonian domain, the commutator with the Hamiltonian first is the restricted creation operator multiplied by εᵢ. The mode energy εᵢ itself need not be nonnegative.
 - `SecondQuantization.Fermionic.completedModeTruncation_apply` — Normalizes finite-mode truncation coefficients by testing whether every occupied mode lies in the cutoff.
 - `SecondQuantization.Fermionic.completedNumberOperator_apply` — Reduces a number-operator coefficient on an arbitrary completed Fock vector to the occupation membership test.
-- `SecondQuantization.Fermionic.completedNumberOperator_basisState` — Gives the zero-or-one action on occupation basis vectors without expanding coordinates.
 - `SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs` — Identifies the connected series at zero perturbative order with the free grand-canonical Gibbs cumulant, including the stable equal-time ordering and disconnected subtraction.
 - `SecondQuantization.Fermionic.create_comp_self` — Exposes Pauli exclusion as creation nilpotence in the occupation representation without requiring a CAR expansion.
 - `SecondQuantization.Fermionic.inner_completedCreateField_vacuum` — Identifies the vacuum-created one-particle sector isometrically by recovering the full complex inner product.
@@ -754,29 +645,22 @@ using a zero-consumer signal as grounds for changing its retention.
 
 - `Combinatorics.FamilySlotShuffleTo.owner_ambientRelabel` — Identifies the owner of an ambient slot after passing between two family shuffles.
 - `Combinatorics.FamilySlotShuffleTo.strictMono_legEquiv` — Lifts blockwise slot and fiber order to lexicographic order on dependent legs.
-- `Combinatorics.FamilySlotShuffleTo.ofBlockOrder_lt_iff` — Distinct contiguous blocks compare by their order alone, independent of local slot indices and allowing empty blocks.
 - `Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne` — Compares distinct blocks independently of the local coordinates when counting sign inversions.
-- `Combinatorics.FiniteIndex.local_add_block_mul_lt_iff` — Characterizes row-major order using raw coordinates, including the within-block case needed in external diagram comparison.
 - `Combinatorics.FiniteIndex.ofFn_blockEquiv` — Identifies fixed-width row-major enumeration with concatenation without assuming a commutative reduction.
-- `Combinatorics.FiniteIndex.prod_ofFn_dependentBlockOrderIso` — Regroups an ordered product across variable-width blocks for arbitrary monoids, preserving noncommutative order.
 - `Combinatorics.Pairing.cast_eq_transport` — Reconciles equality transport of a pair count with relabeling its flattened finite positions in external diagram assembly.
 - `Combinatorics.Pairing.eraseZeroOrderIso_partner` — Transports the residual partner through the increasing embedding to the original partner, the canonical simplification for comparing normalized pairs after erasure.
 - `Combinatorics.Pairing.insertFirstPair_partner_zero` — Computes the partner of zero after inserting the first pair without exposing the underlying sum equivalence or Boolean pairing.
 - `Combinatorics.PairingOn.crossingCount_eq_sum_orientedComponentCrossingCount` — Decomposes the exact crossing count into ordered component contributions before any assumption about order preservation or parity.
 - `Combinatorics.PairingOn.crossingCount_mod_two_eq_sum_localCrossingCount_of_even_fiber` — Even leg fibers with uniform relative order cancel all intercomponent crossing parity, permitting varying local arities.
 - `Combinatorics.PairingOn.eq_facingLeg_of_mem` — Uniqueness of the selected endpoint of a crossing pair, independent of any graph or choice of component.
-- `Combinatorics.PairingOn.evaluation_eq_mul_prod_components` — Factors both the global weight and the local pair kernels over components, keeping a residual scalar for crossing signs.
 - `Combinatorics.PairingOn.evaluation_ofSplit_pow_crossingCount_eq_positionInversions_mul` — Factorizes a split pairing evaluation with the exact shuffle weight without imposing symmetry on the two local kernels.
 - `Combinatorics.PairingOn.facingLeg_mem_and_partner_not_mem` — Characterizes the facing endpoint as inside the selected domain with its partner outside, independently of any graph.
 - `Combinatorics.PairingOn.ne_pair_of_mem_of_boundary` — Separates the endpoints of a pair internal to a domain from a crossing cut even without a vertex incidence map.
 - `Combinatorics.PairingOn.ofSplitNormalizedPairEquiv_pair_eq_of_lt` — An increasing image of a local pair preserves its endpoint order under normalization, allowing nonsymmetric contraction kernels.
-- `Combinatorics.PairingOn.ofSplit_partner_inr` — Canonical simplification of the assembled partner at a right injection, symmetric to the left-injection computation rule.
 - `Combinatorics.PairingOn.ofSplit_reindex` — Assembling two pairings is invariant under independent local changes of coordinates, including order-reversing changes.
 - `Combinatorics.PairingOn.partner_splitLeft` — Explicit conditional bridge from the ambient partner to left restriction coordinates, not an unconditional simplification rule.
 - `Combinatorics.PairingOn.sigmaCongrRight_transport` — Independent fiber relabelings commute with assembling a dependent sum of perfect pairings, without a global ordering assumption.
-- `Combinatorics.PairingOn.sigmaCongrRight_transport_partner_fst` — After transport of independent fiber pairings to the ambient type, a leg and its partner have the same specified fiber index. This does not assert that each fiber is connected.
 - `Combinatorics.PairingOn.sum_Ioi_pairEndpointInversionCount_mod_two_eq_crossingCount` — Relates the triangular sum over a linearly ordered family of endpoint pairs to crossing parity, independently of endpoint orientation.
-- `Combinatorics.SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded` — The binary shuffle product formula for measurable locally bounded integrands factors ordered-simplex integrals without requiring continuous time dependence.
 - `Combinatorics.VertexDiagram.componentPartition_reassemble` — Reassembling connected diagrams recovers their prescribed vertex partition, not just the underlying family of pairings.
 - `Combinatorics.VertexDiagram.orderedData_crossingCount_mod_two_eq_sum_components` — For even vertex arities, the parity of the ordered crossing count factors through the connected components independently of their shuffle.
 - `Combinatorics.VertexDiagram.pow_card_mul_vertexWeight_eq_prod_components` — This multiplicative decomposition splits both the per-vertex scalar power and the label weights over connected components.
@@ -786,8 +670,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.standardSlotEquiv_symm_coe` — Canonical simp rule computing the ambient index of an inverse standardized slot by increasing enumeration.
 - `ContinuousLinearMap.exists_diagonal_hilbertBasis` — Provides a full Hilbert basis diagonalizing a compact self-adjoint operator with real weights, including the zero eigenspace.
 - `ContinuousLinearMap.hilbertBasis_apply_eq_zero_of_not_mem_eigenvector_range` — Any Hilbert basis extending the nonzero eigenvector family has all remaining vectors in the kernel, independently of how the extension was chosen.
-- `ContinuousLinearMap.orthogonal_closure_span_eigenvectorFamily` — Identifies the kernel as the orthogonal complement of the closed nonzero spectral span without choosing a basis of the kernel.
-- `ContinuousLinearMap.spectralEvent_diagonal` — Identifies diagonal matrix elements of a spectral projection with scalar spectral masses without a pure-point assumption.
 - `ContinuousLinearMap.spectralEvent_mul` — Intersection of measurable events becomes multiplication of spectral projections, giving idempotence and commutativity without a discrete spectrum.
 - `Finset.restrictEvenOrder_eq_of_eq` — Identifies increasing restrictions after transporting the pair-count index along equality of even subsets.
 - `InternalSpace.pauliBasis_linearIndependent` — Provides independence of the three Pauli matrices and hence of restricted axis families.
@@ -800,8 +682,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `InternalSpace.trace_parity_antisymmetric_xz_eq_transverse_minors` — Reduces the parity-conjugated trace for a symmetric middle matrix without imposing Hermiticity or a model-specific Green function.
 - `LinearPMap.adjoint_denseDomain_of_isClosed` — The adjoint of a closed densely defined partial operator between complete real or complex Hilbert spaces is densely defined. This is the domain result used to identify the double adjoint, not merely symmetry of the original operator.
 - `LinearPMap.IsFormalAdjoint.im_inner_self_apply_eq_zero` — Reality of the quadratic form follows from symmetry alone without maximality or completeness.
-- `LinearPMap.boundedEvolution_continuous` — Operator-norm continuity holds for every bounded generator, without a self-adjointness hypothesis or restriction to individual vectors.
-- `LinearPMap.boundedEvolution_mem_unitary` — Self-adjointness certifies unitarity in the operator algebra and supplies the bundled unitary group together with its norm-preservation law.
 - `LinearPMap.cayleyTransform_adjoint` — Conjugating the spectral parameter identifies the adjoint of the Cayley transform.
 - `LinearPMap.cayleyTransform_shift_apply` — The action on shifted domain vectors characterizes the Cayley transform without expanding a bounded inverse.
 - `LinearPMap.inner_stoneEvolution_eigenvector` — Stationarity of bounded-observable expectations in an energy eigenvector requires no additional observable domain assumption.
@@ -813,8 +693,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.resolvent_eq_integral_boundedEvolution_neg_time` — The lower-half-plane resolvent uses reversed evolution and positive imaginary prefactor, fixing the advanced transport sign convention.
 - `LinearPMap.smul_sub_apply_nonrealResolvent` — The ambient-space right-inverse law carries domain membership for the unbounded operator and is used directly in resolvent evolution.
 - `LinearPMap.stoneEvolution_apply_domain` — The generator intertwines with the unitary evolution on its domain, beyond mere invariance of the domain.
-- `PolarRadialKernels.dotProduct_polarPoint2D` — Relates the Cartesian inner product of two arbitrary polar points to the relative angle used in Fourier inversion.
-- `PolarRadialKernels.integral_polarFourierRadialPhase_fourierSum` — Each signed Fourier mode acquires its radial multiplier and the phase of the observation angle.
 - `PolarRadialKernels.integral_fourierSum_eq_sum_besselJ` — The finite Fourier–Bessel formula for arbitrary signed frequencies, including the full support of a trigonometric polynomial.
 - `PolarRadialKernels.polarFourierHarmonicEnergy_hasDerivAt` — The finite-radius derivative of the quadratic harmonic combination isolates the zeroth-minus-second channel, including at the origin.
 - `PolarRadialKernels.polarFourierRadialPhase_hasDerivAt` — The angular derivative of the phase fixes the integration-by-parts sign for the division-free harmonic recurrence.
@@ -831,21 +709,14 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.ConservationLaw.dipoleDerivative_eq_current` — Requires a differential current representation to identify the dipole derivative with the current on an exact differential.
 - `QuantumTheory.ConservationLaw.dipoleDerivative_eq_transport_add_sourceMoment` — Names the conventional transport and the source moment of the dipole derivative separately, without assuming local conservation or origin invariance.
 - `QuantumTheory.ConservationLaw.bondTransport_swap` — Expresses bond reversal antisymmetry independently of any completeness or orthogonality assumptions on sites.
-- `QuantumTheory.ConservationLaw.heisenbergDerivation_apply` — Normalizes the Heisenberg generator on an observable to the scaled commutator with the Hamiltonian.
 - `QuantumTheory.ConservationLaw.heisenbergDerivation_localized_add_sum_bondTransport` — Gives the finite-site continuity equation with a localized source, including torque from hopping.
 - `QuantumTheory.ConservationLaw.map_heisenbergDerivation` — Intertwines the Heisenberg generators under Lie homomorphisms without requiring preservation of associative products.
-- `QuantumTheory.ConservationLaw.sum_bondTransport_eq_neg_influx` — Fixes the outgoing sign relative to current influx using only a resolution of the identity.
 - `QuantumTheory.LinearResponse.adiabaticCosineSource_at_observation` — The cosine quadrature is normalized to unit drive at the observation time.
 - `QuantumTheory.LinearResponse.adiabaticFrequencyDomainSusceptibility_zero_frequency` — The zero-frequency transform identifies the damped causal integral without assuming a limit as the switching rate vanishes.
 - `QuantumTheory.LinearResponse.adiabaticFrequencyPhase_zero_frequency` — The zero-frequency phase normalizes to pure exponential damping, not a zero-rate phase.
-- `QuantumTheory.LinearResponse.adiabaticFrequencyPhase_zero_time` — At zero lag the phase is one independently of damping, fixing the initial term in the derivative transform.
-- `QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand_eq_zero_of_neg` — Negative lag annihilates the entire switched integrand for all frequencies and rates by causality.
-- `QuantumTheory.LinearResponse.adiabaticFrequencySusceptibilityIntegrand_zero_frequency` — The zero-frequency integrand retains the damping factor and the causal kernel before integration.
 - `QuantumTheory.LinearResponse.adiabaticSineSource_at_observation` — The sine quadrature vanishes at the observation time independently of frequency and damping.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.abs_discriminant_eq_one` — Stationarity at nonzero period forces saturation of the allowed-band discriminant bound.
 - `QuantumTheory.Models.KronigPenney.BandEdgeData.curvature_eq` — Expresses band curvature directly in terms of the discriminant slope and Bloch phase, independently of effective mass.
-- `QuantumTheory.Models.KronigPenney.BandEdgeData.curvature_ne_zero` — Rules out a flat smooth stationary edge under the local Bloch relation and nonzero period.
-- `QuantumTheory.Models.KronigPenney.BandEdgeData.discriminantSlope_ne_zero` — The supplied stationary Bloch branch, differentiability data and nonzero period force a nonzero discriminant slope. The slope itself is not assumed nonzero.
 - `QuantumTheory.Models.KronigPenney.oneCellTransfer_det` — The specified real well–barrier transfer matrix has determinant one for all formal parameters, including threshold. The real wave numbers do not describe evanescent propagation below a barrier.
 - `QuantumTheory.Models.KronigPenney.regionTransfer_det` — Gives the determinant invariant of a single constant-potential segment, independent of cell geometry.
 - `QuantumTheory.Transport.ConductivityTensor.dimensionlessPair_eq_of_isPlanarIsotropic` — Planar isotropy identifies the normalized longitudinal and Hall pair with the normalized first row.
@@ -853,7 +724,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.FixedCutoffMetallicBornRegime.tendsto_zeroBroadening` — Both normalized coordinates converge at fixed positive disorder under the same Born regularity hypotheses.
 - `QuantumTheory.Models.MassiveDirac.continuumBornRetardedAdvancedPauliXRadialIntegrand_y_massless` — The massless transverse kernel vanishes before radial integration, fixing the pointwise simplification boundary.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian` — Identifies the finite-broadening traceless in-plane current with its real Lorentzian radial integral before any change of variables or on-shell limit.
-- `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.angularTraceIntegral_eq_radialCoefficient` — Reduces the finite-broadening angular trace at arbitrary measured and source directions, retaining both bare same-side terms in addition to the dressed mixed rung.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yx_eq_neg_xy` — Fixes the Hall sign of the full momentum integral under exchange of measured and source axes before conductivity normalization.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumIntegral_yy_eq_xx` — Establishes equality of the two longitudinal momentum integrals at finite cutoff and broadening without imposing a clean limit.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornPolarGreenIntegralOfRegulator_eq` — The full polar integral fixes the radial Jacobian and angular factor 2π before the disorder and momentum-measure prefactors are applied.
@@ -865,12 +735,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.radialCleanInterbandBastinPairLimitDensity_eq_energyDensity_mul_deriv` — Identifies the pointwise momentum Jacobian with the positive-energy density times the radial dispersion derivative for nonzero mass, before integration.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornSelfEnergy` — The finite-cutoff self-energy adjoint exchanges the two physical spectral sides for nonzero broadening without assuming a zero-width limit.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornDysonGaussianCrossedK2_offShell_width_integral_zero` — Controls the undressed second-harmonic tail for arbitrary regulator trajectories with vanishing width and uniform separation from the moving shell.
-- `QuantumTheory.FiniteDisorderEnsemble.average_const` — Canonical simp rule for a constant disorder family: the ensemble supplies the normalization proof required by the generic weighted average.
-- `QuantumTheory.FiniteDisorderEnsemble.averagedOperatorInsertion_eq_mean_add_connected` — Decomposes an arbitrary ordered operator insertion into mean and covariance terms without a Green-function specialization.
 - `QuantumTheory.FiniteDisorderEnsemble.norm_connectedTwoGreenInsertion_le_uniformPotential_sq` — The exact quadratic covariance bound at independent nonzero signed regulators retains its unit coefficient via vectorwise variance. It is stronger than applying pointwise fluctuation bounds to both factors and needs neither a centered potential nor ladder closure.
 - `QuantumTheory.Transport.continuous_regularizedStredaSurfacePrimitiveOperatorDerivative_energy` — Continuity of the operator derivative at fixed positive broadening is the regularity input for the traced surface primitive, without any zero-width limit.
 - `QuantumTheory.Transport.hasDerivAt_regularizedStredaSurfacePrimitiveOperator` — The scaled surface primitive has the ordered product derivative with the minus-one-half convention before any trace or finite-dimensional restriction.
-- `QuantumTheory.gibbsState_op_fixed_of_hamiltonian_fixed` — Normalized Gibbs density invariance supplies both unitary and antiunitary symmetry inputs for finite-dimensional response without assuming a nondegenerate spectrum.
 - `SecondQuantization.Bosonic.completedQuarticInteractionDomain_dense` — Establishes density of the exact common domain via a shared core, not by assuming intersections of dense domains are dense.
 - `SecondQuantization.Bosonic.completedQuarticInteractionOn_algebraicCore` — Recovers the algebraic interaction on the core for arbitrary finite support and complex coupling coefficients.
 - `SecondQuantization.Bosonic.completedQuarticInteractionOn_domain` — Normalizes the domain of a finite quartic interaction to the intersection of the supported vertex domains, independent of the couplings.
@@ -881,14 +748,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.completedExterior_map_denseRange` — A dense linear one-particle realization gives Hilbert-space density of the image of finite exterior expressions in completed Fock space. No source norm is needed, and no operator graph-norm core is asserted.
 - `SecondQuantization.Fermionic.completedFockUnitaryGroup_apply_continuous` — Norm continuity of each fixed-vector orbit of the one-particle representation implies the same for every Fock vector orbit. The representation need not be a one-parameter group, and operator-norm continuity is not assumed.
 - `SecondQuantization.Fermionic.completedFockUnitary_joint_continuous` — Gives joint continuity for arbitrary strongly continuous one-particle families without norm continuity.
-- `SecondQuantization.Fermionic.completedFockUnitary_refl` — The identity law fixes the normalization of the lift on the entire completed Fock space.
 - `SecondQuantization.Fermionic.completedFockUnitary_trans` — Functoriality fixes the order of lifted unitary composition, independently of one-parameter groups.
 - `SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder` — The physical diagram supplies even external counts for all components, including vacuum components, without an extra parity assumption.
-- `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum` — The finite positive-time transition sum separates the occupied initial mode from the unoccupied final mode before Fourier integration.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt` — The strictly ordered connected free bubble fixes the overall minus sign and the opposite orientations of the two propagators.
 - `SecondQuantization.Fermionic.connectedSourceDysonCoefficient_eq_topPartitionFiber` — Selects the top partition in the vacuum-free Wick sum, including the empty external sector without asserting a one-block cumulant.
 - `SecondQuantization.Fermionic.koszulSign_eq_componentExternalOrderSign_of_vacuumFree` — Identifies the partition source sign with the physical graph sign for vacuum-free Wick diagrams by matching occupied external slots.
-- `SecondQuantization.Fermionic.mem_toggleOccupation` — Normalizes membership of the toggled mode to the complement of its original occupancy.
 - `SecondQuantization.Fermionic.particleNumberSector_nonempty_iff_card` — The finite-mode Pauli bound is both necessary and sufficient for the sharp particle-number sector to be nonempty.
 - `SecondQuantization.Fermionic.particleNumber_insertOccupation_of_not_mem` — Creation on an empty mode raises the particle-number grade by exactly one, without an ordering assumption.
 - `SecondQuantization.Fermionic.particleNumber_removeOccupation_of_mem` — Annihilation on an occupied mode lowers the grade by one in a subtraction-free form.
@@ -907,26 +771,18 @@ using a zero-consumer signal as grounds for changing its retention.
 - `BesselFormal.besselFormalJ0H0_wronskian` — Fixes the Frobenius Wronskian invariant at one independently of the analytic Bessel functions.
 - `BesselFormal.besselFormalJ0_coeff_succ` — Gives the normalized factorial recurrence in the formal series ring without an analytic summability hypothesis.
 - `BesselFormal.besselFormalJ0_frobenius` — Identifies the factorial series as a solution of the homogeneous Frobenius equation.
-- `BesselHypergeometric.besselJ_nat_ofReal_re` — Reality on the real axis permits the natural-order complex Bessel function to be used in real radial moment estimates.
 - `BesselHypergeometric.regularizedHGFun_zero_singleton_nat_hasDerivAt` — The lower-parameter shift differentiates the regularized hypergeometric function at every complex argument, including zero.
 - `BesselSecondKind.besselY0HarmonicCorrection_zero` — The canonical zero-argument simp rule concerns only the analytic correction, not the singular second-kind function.
 - `BesselSecondKind.norm_besselY0HarmonicTerm_le_expTerm` — A pointwise factorial majorant for the order-zero harmonic term is stronger than convergence and controls individual truncation terms.
 - `BesselSecondKind.norm_besselY1HarmonicTerm_le_two_expTerm` — Bounds the nth order-one harmonic term by twice the nth exponential-series term at ‖z/2‖². This factorial majorant yields absolute summability.
-- `BesselSecondKind.summable_besselY0HarmonicTerm` — The order-zero analytic correction converges absolutely for all complex arguments independently of the logarithm branch.
-- `BesselSecondKind.summable_besselY1HarmonicTerm` — The order-one harmonic correction is absolutely summable even at the origin, separately from the singular pole.
-- `Combinatorics.FamilySlotShuffleTo.slotEquiv_eq_of_strictMono_of_owner` — Identifies the increasing local embedding of a prescribed-size owner fiber, including across equal local index sizes.
-- `Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum` — Characterizes exactly when named block sizes admit a shuffle of a prescribed total, including zero-size blocks.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton` — A subsingleton family has zero inter-block inversions irrespective of its slot count.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card` — Deleting uniformly compared fibers preserves inversion counts modulo a common divisor of their sizes.
-- `Combinatorics.FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod` — Expresses the ordered-simplex product as a sum over prescribed-size owner assignments, including zero-size blocks.
 - `Combinatorics.PairingOn.exists_marked_mem_componentBlock_withoutPair` — A component incident to one end of a cut contains a marked vertex whenever unmarked arities are even, without a bound on marked arity.
 - `Combinatorics.PairingOn.odd_card_legs_componentBlock_withoutPair` — A component containing exactly one cut endpoint has an odd original leg count, independent of vertex arities.
 - `Combinatorics.PairingOn.preconnected_withoutPair_iff_marked_connected` — Characterizes cut preconnectedness by mutual reachability of marked vertices under even unmarked arities, independently of the number of marked vertices.
-- `Combinatorics.PairingOn.preconnected_withoutPair_iff_reachable_endpoints` — Tests whether cutting a single partner orbit preserves preconnectedness by reachability of its endpoints, including parallel pairs and loops.
 - `Combinatorics.PairingOn.reachable_partner_withoutPair` — A surviving pair connects its endpoints after a cut even when both legs project to one vertex.
 - `Combinatorics.PairingOn.vertexGraph_adj_iff_of_leg_inclusion` — Under the injective vertex map, the leg inclusion induces exactly the ambient adjacency on the retained vertices when it preserves incidence, intertwines the partner involutions, and covers every ambient leg incident to those vertices.
 - `Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge` — Reconstructs the projected graph from a single partner-orbit cut by adjoining its projected edge without discarding parallel pairs.
-- `Combinatorics.SlotShuffle.sdiffLeftSlots_orderEmbOfFin` — The complement enumeration recovers right slots in increasing order, independently of the particular perturbation integrand.
 - `Combinatorics.assembleFamilyOrder_apply_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
 - `Combinatorics.familyOrder_eq_of_strictMono` — Characterizes the induced local order uniquely by increasing ambient slots, independently of the implementation of sorting.
 - `Combinatorics.permutationSum_univ_eq_sum_perm` — Identifies the full-support moment with the unrestricted permutation sum at arbitrary exchange weight, independently of its orbit decomposition.
@@ -935,7 +791,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Dyson.coeff_one` — Fixes the negative interaction integral as the first coefficient before inserting a scalar coupling.
 - `Dyson.coeff_conj` — Every Dyson coefficient transforms under a fixed two-sided similarity, including time translation in the interaction picture. This requires neither continuity of the interaction nor unitarity of the factors.
 - `Dyson.coeff_zero` — The zeroth coefficient is the algebra unit at every time for any supplied interaction. This coefficient-level simplification is distinct from evaluating the full evolution at zero coupling.
-- `Dyson.continuous_coeff` — Continuity holds at every finite order without a completeness assumption or a global interaction bound.
 - `Dyson.evolution_mem_unitary_of_isSelfAdjoint` — For a continuous bounded interaction self-adjoint on the forward time interval and a skew-adjoint scalar coupling, Dyson evolution is two-sided unitary in a C⋆-algebra. A one-sided isometry alone would not give the propagator law.
 - `Dyson.evolution_neg_neg` — Simultaneous reversal of the interaction and coupling preserves the series without a separate summability hypothesis.
 - `Dyson.hasDerivAt_evolution_linear_coupling_zero_of_bound` — Identifies the first variation at zero for real perturbation parameters and complex coupling slopes using the bounded interaction estimate.
@@ -945,7 +800,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.exists_int_trace_pointGroup_bounded` — Every point-group element of a periodic planar configuration has trace in {−2, −1, 0, 1, 2}. Integrality comes from the lattice action, not from the planar isometry bound; no determinant-one assumption is needed.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.finite_pointGroup` — The crystallographic point group is finite in any finite dimension for a full discrete translation lattice.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroupLatticeRepresentation_injective` — For a periodic configuration, the translation lattice spans the ambient space, so two point-group elements that agree on every translation vector are equal. This is faithfulness, not a claim that every lattice symmetry preserves the motif.
-- `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_crystallographic_restriction` — Restricts all planar crystal point-group orders, including orientation-reversing elements, to the crystallographic possibilities.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_rotation_power_of_det_one` — For a determinant-one symmetry of a periodic planar configuration, some exponent in {1, 2, 3, 4, 6} gives the identity. The minimal-order statement, including reflections, is the separate crystallographic restriction.
 - `LeanCondensedMatter.Crystal.AtomicConfiguration.pointGroup_trace_bounds` — Bounds the planar isometry trace without assuming periodicity or choosing a translation-lattice basis.
 - `LinearPMap.eq_of_stoneEvolution_eq` — Equality of the full Stone evolutions determines the unbounded self-adjoint generators, including their domains.
@@ -953,12 +807,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LinearPMap.integrableOn_exp_smul_stoneEvolution_neg_Ioi` — Lower half-plane damping makes the reversed Stone orbit Bochner integrable on the positive half-line.
 - `LinearPMap.stoneEvolution_joint_continuous` — Joint continuity allows simultaneous variation of time and vector on the whole Hilbert space, not merely one fixed orbit.
 - `Lorentzian.integral_weight_mul_spectralKernel_of_ae_eq_const_on` — Factors a weight constant almost everywhere on a translated window without requiring a pointwise identity.
-- `Lorentzian.inv_add_I_sub_inv_sub_I_eq_spectralKernel` — Retarded-minus-advanced subtraction fixes the negative imaginary sign and the factor of two at nonzero width.
-- `Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel` — The detuned Laplace sum yields twice the real spectral kernel, including the totalized zero-rate case.
 - `Lorentzian.norm_const_mul_integral_le_mul_pi_of_spectralKernel_bound` — Bounds a complex prefactor times a symmetric integral by the full Lorentzian mass independently of the window.
 - `Lorentzian.norm_width_mul_integral_offShell_le` — Quantifies suppression away from the resonance at arbitrary signed width without assuming integrability of the weight.
 - `Lorentzian.tendsto_arctan_neg_div_broadening` — Fixes the negative half-mass boundary when the offset lies below the center and broadening approaches zero from above.
-- `Lorentzian.tendsto_width_mul_integral_offShell_zero` — Gives off-shell vanishing for parameter-dependent weights and offsets under eventual uniform separation.
 - `Matrix.gram_companion_iff` — Characterizes congruence invariance for the full companion family without requiring a reduced lattice or metric positivity.
 - `Matrix.gram_fixedFirst_reflection_relation` — Extracts the shear coefficient of an integral reflection fixing the first vector without assuming a symmetric or reduced form.
 - `Matrix.gram_shearReflection_either_iff` — Characterizes the sign-independent Gauss edge using the two unit shear reflections.
@@ -982,13 +833,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `PowerSeries.coefficientSum_X_mul` — Shifting a convergent coefficient series by one degree scales its sum by the evaluation point.
 - `PowerSeries.coefficientSum_one` — The unit series converges to one at every field element.
 - `PowerSeries.egfCoeff_C_mul` — Extracts a left scalar from a factorial-scaled coefficient over any semiring using centrality of natural casts, without requiring the scalar to commute with the series.
-- `PowerSeries.hasSum_coefficientSum_X_mul` — The successor shift supplies a convergence witness for multiplication by X.
 - `PowerSeries.hasSum_coefficientSum_mul` — Transfers formal multiplication to the Cauchy product under explicit norm summability and sum witnesses, without completeness of the coefficient field.
 - `QuantumMechanics.SingleParticle.Continuum.symmetrizedPositionMomentumWedge_eq_rotationDerivative` — Under the Cartesian position and momentum realization hypotheses, the symmetrized local orbital operator is the pointwise derivative of the half-density-weighted inverse rotation, with factor iℏ. This is not a global unitary flow.
 - `PlanarRotation.hasDerivAt_halfDensityPullback_zero` — The half-density pullback has the symmetrized derivative at zero for functions valued in a real normed space.
 - `PlanarRotation.inverse_add` — The inverse-rotation addition law fixes pullback composition independently of the differential representation.
 - `QuantumMechanics.SingleParticle.lie_positionMomentumWedge` — Expands the orbital commutator on a common algebraic domain without imposing commutation with position.
-- `QuantumMechanics.SingleParticle.lie_positionMomentumWedge_of_commutes_position` — Isolates the two momentum commutators under position commutation, without requiring canonical momentum relations.
 - `PlanarRotation.localJacobian_eq` — Computes the exact signed Jacobian for a planar rotation with a spatially varying angle.
 - `QuantumMechanics.SingleParticle.positionMomentumWedge_apply` — Evaluates the alternating orbital observable on two arbitrary directions without choosing a metric or axial-vector identification.
 - `QuantumTheory.Transport.orbitalTransport_eq_symmetrizedCurrentFlux_comp_iff` — For nonzero ℏ and the specified derivative-localizer and velocity representation, conventional symmetrized orbital flux agrees with weak transport on exact differentials exactly when the outer velocity commutator vanishes there. It does not select a current on arbitrary one-forms.
@@ -1006,13 +855,9 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_psi_im` — The imaginary part of the normalized Psi contribution vanishes without asserting cancellation of its real part.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_x_eq_explicit_k0_k1_k2_moments_integral` — Expresses the regulated X contribution in K0, K1 and K2 Fourier moments with the signed Green radius and physical measure.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivity_zero_disorder` — Normalizes the regulated conductivity of either crossed topology to zero when the two explicit disorder correlators vanish.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentEntryKernel_pauliScalarCoefficient` — Identifies the scalar first-cosine coefficient of each source directly from the pointwise current matrix before radial integration.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialRealSpaceCurrentBlock_neg_radius` — Reversing signed radius conjugates by the mass Pauli matrix with the additional minus sign from the current insertion.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_polarPoint2D_sourceRotation` — Rotating the spatial argument mixes the two source directions and conjugates the spinor block under explicit regulator hypotheses.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceCurrentBlock_radialAxis_eq` — The radial-axis specialization identifies the real-space block with its axial form without imposing invertibility of the regulator.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_eq_radial_antisymmetric_trace_of_regulated` — Derives the finite-regulator angular reduction from Green and current covariance without assuming model rotation as an extra hypothesis.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRealSpaceIntegral_psi_im` — The finite-radius Psi integral has zero imaginary part independently of any regulator limits or radial reduction.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_polarPoint2D_eq_radial_tensor` — Expresses the full angular dependence of the crossed kernel via the radial tensor, before any angular integration.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergyMass_cutoff_invariant` — Identifies the cutoff-independent energy–mass combination without claiming a renormalized Green function.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornRetardedUpperBandFermiProjection_eq` — The upper-band trace fixes the scalar and mass-channel projection weights at nonzero broadening, including the band edge.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornSelfEnergyCoefficient_no_finite_uv_limit` — Rules out a finite complex ultraviolet limit for a physical Born coefficient with nonzero normalization.
@@ -1021,7 +866,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.whiteNoiseHallBenchmark_neg_mass` — Expresses oddness under mass reversal of the white-noise Hall benchmark, independently of the skew component.
 - `QuantumTheory.Models.MassiveDirac.intrinsic_add_sideJump_add_skew_eq_whiteNoiseHallBenchmark` — Reconstructs the Hall benchmark from intrinsic, side-jump and full skew terms rather than the non-crossing split.
 - `QuantumTheory.Models.MassiveDirac.matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq` — Identifies the clean zero-disorder impurity loop with the finite-cutoff radial operator integral, including exactly one angular measure factor.
-- `QuantumTheory.Models.MassiveDirac.nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark` — Specifies the aggregate crossed correction required by the full Hall benchmark without resolving its individual regulated diagrams.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveEnergy_shift_normalized_re_atBot` — Transfers the normalized ultraviolet divergence to the bare minus effective spectral energy, fixing the Dyson sign.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornEffectiveMass_shift_normalized_re_atBot` — Transfers the normalized ultraviolet divergence to the effective minus bare mass under nonzero channel normalization.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornRetardedUpperBandFermiProjection_im_broadening_zero` — The unsimplified imaginary limit keeps the continuum measure explicit and does not require nonzero hbar.
@@ -1042,11 +886,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.localOrbitalRotation_generator` — Derives the local angular momentum from the active full-angle spatial rotation while leaving the inactive block fixed.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_eq` — For onsite energies +Δ and −Δ, the two off-diagonal entries of the site-zero torque operator are 2Δ. Their magnitude equals the level spacing 2|Δ|, but their sign follows Δ.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.localTorque_zero_ne_zero` — Nonzero orbital splitting produces a nonzero local torque even without spin–orbit coupling.
-- `QuantumTheory.Models.OrbitalTransport.TwoSite.outgoingBondFlux_zero_eq_conventionalCurrent` — At site zero the outgoing orbital flux equals the symmetrized product of the unit-charge bond flux and the total internal orbital moment. For this orbital-preserving hopping and site-zero position convention, the orbital dipole derivative is the onsite torque minus this outgoing flux.
 - `QuantumTheory.Models.OrbitalTransport.TwoSite.totalOrbitalEvolution` — The two bond fluxes cancel in total orbital evolution, leaving the sum of onsite torques.
 - `QuantumTheory.Models.Parabolic2DEG.UsesCanonicalMomentumMeasure.mul_two_pi_eq_fullAngleMomentumMeasurePrefactor` — Under the explicit canonical measure hypothesis, full angular integration converts the stored normalization into the radial measure prefactor.
-- `QuantumTheory.Models.Parabolic2DEG.angularIntegratedCurrentProduct_eq` — The angular contraction fixes the unnormalized factor π and diagonal selection rule for the two physical current vertices.
-- `QuantumTheory.Models.Parabolic2DEG.currentComponent_polar` — The polar decomposition connects each Cartesian current to its first angular harmonic before any integration.
 - `QuantumTheory.Models.Parabolic2DEG.currentOperator_eq_charge_smul_velocityOperator` — Canonical normalization of the bounded current vertex to the signed charge acting on the velocity operator.
 - `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_component_eq_ite` — The physical conductivity is a scalar multiple of the planar identity after applying the Kubo trace prefactor.
 - `QuantumTheory.Models.Parabolic2DEG.finiteCutoffConductivityTensor_component` — Canonical projection onto the Kubo trace prefactor times the raw finite-cutoff response.
@@ -1068,7 +909,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.SpinHalf.oneDown_injective` — Distinct reversed sites give distinct configurations without requiring the site set to be finite.
 - `QuantumTheory.SpinHalf.spinDot_eq_exchange` — The exchange identity fixes the dimensionful Cartesian spin product for distinct sites and arbitrary Planck scale.
 - `QuantumTheory.FiniteDisorderEnsemble.exactSelfEnergyOfRegulator_isSelfEnergy` — Supplies the two-sided Dyson witness for the exact ensemble average without assuming a Born or self-consistent approximation.
-- `QuantumTheory.FiniteDisorderEnsemble.im_inner_self_averagedGreenOfRegulator_apply` — Relates the averaged Green quadratic form to configuration norm squares, with the half-plane sign fixed by the signed regulator.
 - `QuantumTheory.FiniteDisorderEnsemble.isSelfEnergy_iff_eq_exactSelfEnergyOfRegulator` — Characterizes the unique exact self-energy by the two-sided Dyson relation in arbitrary Hilbert-space dimension.
 - `QuantumTheory.cartesianAngularMomentum_eq_rotationGenerator` — The physical Cartesian angular momentum equals iℏ times the entrywise rotation derivative at angle zero. The bare derivative is the skew generator, not the Hermitian observable.
 - `Matrix.cartesianRotation_mulVec_axis` — The axial component is invariant for each coordinate rotation, so the plane perpendicular to the axis is invariant as well.
@@ -1080,33 +920,22 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.trace_mul_cartesianAngularMomentum` — The imaginary part of transverse coherence determines the orbital moment for a Hermitian density matrix.
 - `QuantumTheory.cartesianOrbitalFunction_pullback` — Transports a linear orbital coefficient by the transpose of an arbitrary finite-dimensional matrix under radial invariance.
 - `Matrix.cartesianRotationGenerator_commutator` — Fixes the cyclic Cartesian bracket orientation over arbitrary commutative rings.
-- `Matrix.cartesianRotation_transpose` — Relates the transpose of the finite vector rotation to the opposite angle, independently of a wavefunction model.
-- `Matrix.crossProduct_matrix_commutator` — Expresses the Lie action of two arbitrary axes by their cross product over a commutative ring.
 - `Matrix.crossProduct_matrix_cube` — Derives the cubic generator identity from unit-axis normalization without assuming a coordinate axis.
-- `Matrix.crossProduct_matrix_transpose` — Establishes skewness for any cross-product generator without a unit-axis hypothesis.
 - `RadialODE.energy_tendsto_zero_of_firstOrderSystem` — Radial energy decay follows from the two-component differential system without Bessel asymptotics.
 - `SecondQuantization.Bosonic.grandCanonicalGibbsExpectation_cons_eq_kmsRatio_mul_sum` — Gives the indexed CCR contraction sum with the head-first factor q/(q − 1), assuming q ≠ 1 and Gibbs-domain membership for the wrapped and erased words, without a positive-gap hypothesis.
 - `SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create` — The diagonal two-field coefficient isolates the bosonic occupation enhancement and the off-mode zero before thermal averaging.
-- `SecondQuantization.Bosonic.freeEigenvalue_add` — Finitely supported occupational addition gives additive bosonic energy without a sign assumption on the dispersion.
 - `SecondQuantization.Bosonic.freeEigenvalue_removeOccupation_of_pos` — Removing one occupied boson subtracts its mode energy, with nonzero occupation excluding truncated subtraction at the vacuum.
-- `SecondQuantization.Bosonic.freeEigenvalue_singleOccupation` — A single occupation recovers its one-particle mode energy for arbitrary dispersion.
 - `SecondQuantization.Bosonic.matrixCoeff_annihilate` — The algebraic annihilation coefficient is √nᵢ at the removed-occupation target and zero elsewhere. In particular an empty input mode has zero amplitude even if the remove map fixes the configuration; the coordinate-action formula uses this selection rule.
 - `SecondQuantization.Bosonic.matrixCoeff_create` — The occupation-basis selection rule fixes the creation amplitude at the raised configuration and forces every other matrix coefficient to vanish.
 - `SecondQuantization.Common.diagonalEvolution_comp_neg` — Right-inverse simp rule for diagonal imaginary-time evolution: E(τ) E(−τ) = 1 for every real τ, with E(−τ) acting first.
-- `SecondQuantization.Common.diagonalEvolution_neg_comp` — Left-inverse simp rule for diagonal imaginary-time evolution: E(−τ) E(τ) = 1 for every real τ, with E(τ) acting first.
 - `SecondQuantization.Common.finiteGibbsExpectation_eq_completed_of_algebraicCore` — For finite nonempty configurations and arbitrary real β, the algebraic Gibbs expectation equals the completed bounded-operator expectation when the latter operator extends the former on the algebraic finite-support core. This is not an infinite-mode truncation result.
-- `SecondQuantization.Common.finiteGibbsExpectation_peel_indexed` — The indexed Gibbs peel applies to arbitrary tail lengths without assuming exchange relations among the tail operators or a statistics-specific sign.
 - `SecondQuantization.Common.heisenbergEvolve_diagonalOperator` — Every basis-diagonal observable is fixed by imaginary-time conjugation independently of energy degeneracies.
 - `SecondQuantization.Common.heisenbergEvolve_add` — Successive algebraic imaginary-time conjugations of any operator add their real times, including negative times. This is the time-translation law used by the continuous Dyson interaction picture, not a claim about bounded evolution on completed Fock space.
 - `SecondQuantization.Common.diagonalEvolution_comp_of_carriesShift` — An algebraic operator supported on a fixed real energy increase q obeys E(τ)A = exp(τq) A E(τ) for the diagonal evolution E. The bosonic Gibbs peel uses τ = −β; the identity itself imposes no temperature or boundedness condition.
 - `SecondQuantization.Common.heisenbergEvolve_eq_comp` — Explicit composition formula fixes the left and right signs of imaginary-time conjugation.
 - `SecondQuantization.Common.heisenbergEvolve_prod_ofFn_eq_smul` — The energy shifts in an ordered product add without requiring operator commutativity.
 - `SecondQuantization.Common.sequenceInteractionPicture_eq_smul` — Separates label-dependent time factors from an ordered product, also when insertion times coincide.
-- `SecondQuantization.Common.support_interactionPicture_basisState` — Diagonal interaction-picture evolution preserves each basis column’s exact support because each matrix entry is rescaled by a nonzero factor.
 - `SimpleGraph.Iso.componentPartitionAlong_eq` — Shows invariance of the pulled-back component partition under a graph isomorphism transporting the marked family.
-- `SimpleGraph.subsingleton_range_componentMk_iff` — Relates mutual reachability to the quotient image having at most one element, even for an empty family.
-- `SimpleGraph.preconnected_iff_surjective_and_subsingleton_range` — Separates ambient connectivity into coverage of all connected components and mutual reachability of the marked vertices.
-- `SimpleGraph.componentPartition_part_eq_iff_reachable` — Equates equality of finite component blocks with reachability, allowing rewriting in either direction.
 - `SimpleGraph.componentPartitionOn_eq_of_reachable_iff_same_part` — Characterizes the ambient partition of a subtype graph by equality of the prescribed part indices.
 - `SimpleGraph.connected_induce_componentPartition_part` — Establishes connectivity of the graph induced on a finite component block, not just ambient reachability.
 - `SimpleGraph.mem_componentPartition_part_iff_of_reachable` — Transports membership in an arbitrary rooted block along a reachable pair without assuming a distinguished root.
@@ -1114,17 +943,13 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SimpleGraph.reachable_iff_same_fiber` — Identifies reachability with equality of dependent fiber indices under edge preservation and within-fiber reachability.
 - `SimpleGraph.reachable_sup_edge_of_reachable` — Adding an edge inside a component preserves reachability even for infinite graphs.
 - `SphericalMoments.sphericalAverage_coordinate_four` — Identifies the normalized continuous fourth moment of any Cartesian axis as r⁴/5, independently of finite cubature.
-- `SphericalMoments.sphericalAverage_coordinate_sq_mul_coordinate_sq` — Separates the distinct-axis mixed moment r⁴/15 from the diagonal fourth moment under the normalized spherical chart.
 - `intervalIntegral.MeasurableLocallyBounded.add` — Pointwise addition preserves measurable local boundedness without any continuity assumption on either summand.
-- `intervalIntegral.MeasurableLocallyBounded.finCons` — Fixing an outer time is a continuous change of variables and preserves boundedness on compact sets.
 - `intervalIntegral.MeasurableLocallyBounded.finsetProd` — Finite products of chamberwise integrands remain measurably locally bounded, including the empty product.
-- `intervalIntegral.MeasurableLocallyBounded.finsetSum` — Finite sums preserve measurable local boundedness before integration, including discontinuous branches.
 
 - `SecondQuantization.Fermionic.AlgebraicFock.annihilateDual_map` — Exterior transport intertwines algebraic annihilation after pulling the covector back along an arbitrary one-particle linear map; no inner product or invertibility is required.
 - `SecondQuantization.Fermionic.AlgebraicFock.annihilate_comp_add_swap` — Canonical annihilation-annihilation CAR for arbitrary smeared vectors on the algebraic exterior Fock space, not merely ordered basis labels.
 - `SecondQuantization.Fermionic.AlgebraicFock.annihilate_comp_create_add_swap` — Canonical mixed smeared CAR pairs the two smearing vectors by the inner product on the algebraic exterior Fock space, without Hilbert completion.
 - `SecondQuantization.Fermionic.AlgebraicFock.eigenspace_totalNumberOperator_eq_exteriorPower` — Identifies the whole algebraic number eigenspace with its homogeneous exterior power without choosing a mode basis or assuming finite dimensionality.
-- `SecondQuantization.Fermionic.AlgebraicFock.occupationConjugate_totalNumberOperator` — Under any ordered occupation/exterior basis identification, the basis-independent number operator dΓ(I) becomes the occupation number operator; the mode set can be infinite.
 - `SecondQuantization.Fermionic.AlgebraicFock.finiteHilbertMap_conj_dGamma_of_basis` — If a given one-particle unitary is represented by a map f in algebraic basis coordinates and fT = Sf, its exterior lift conjugates dΓ(T) to dΓ(S). No inner product is required on the coordinate space; site permutations apply this to matrix units.
 - `SecondQuantization.Fermionic.AlgebraicFock.finiteSecondQuantization_exp_conjugate` — The additive one-body lift intertwines ordered exponential conjugation of an observable, as used in Heisenberg evolution. This uses preservation of commutators, not of arbitrary products or exponentials.
 - `SecondQuantization.Fermionic.AlgebraicFock.star_finiteHilbertOperator_dGamma` — On finite Fock space, realization in orthonormal one-particle coordinates intertwines second quantization with the Hilbert adjoint.
@@ -1136,14 +961,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.Lattice.hasAlgebraicDerivAt_boundedPeierlsBondHamiltonian_zero` — Identifies the negative source derivative on a single link with the continuity-derived bounded Fock current at zero source, before spatial summation or frequency response.
 - `SecondQuantization.Fermionic.Transport.tendsto_integral_neg_deriv_fermiDiracOccupation_RA` — At fixed positive broadening in finite dimension, an integrable retarded–advanced trace kernel localizes to its chemical-potential value as β tends to infinity; no simultaneous zero-width or Fermi-sea truncation is asserted.
 - `SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate` — The field sum is odd for the mod-two particle-number grading although its two terms shift integer particle number in opposite directions.
-- `SecondQuantization.Fermionic.completedFock_stoneEvolution_hasDerivAt_zero` — For a self-adjoint one-particle generator and a supplied invariant subspace in its domain, the lifted Stone orbit of an embedded finite exterior expression has derivative −i dΓ(T) at zero. This determines the restricted generator action without asserting a maximal domain or an operator core.
 - `SecondQuantization.Fermionic.completedFockHamiltonianOn_apply` — The actual restricted Stone generator acts by the existing algebraic dΓ on any realized finite exterior expression, not merely on number-basis states.
 - `SecondQuantization.Fermionic.completedFockHamiltonianOn_dense_domain` — A dense invariant one-particle subspace gives a dense domain for the restricted Fock Hamiltonian without identifying its closure with a maximal domain.
 - `SecondQuantization.Fermionic.completedFockHamiltonianOn_isFormalAdjoint` — The restricted Fock Hamiltonian satisfies the formal symmetry pairing even without density of the chosen core; this is not a claim of self-adjointness.
 - `SecondQuantization.Fermionic.densityDensityInteractionHamiltonian_basisState` — Canonical occupation-basis action fixes the ordered-pair density interaction including the equal-mode one-body term; no finiteness of the mode set or general quartic interaction is assumed.
 - `SecondQuantization.Fermionic.hasSum_grandCanonicalGibbsDensityOperator_totalNumber_diagonal` — The diagonal matrix elements of the Gibbs density composed with the unbounded total-number operator converge to the real spectral number expectation under free Gibbs summability.
-- `SecondQuantization.Fermionic.imaginaryTimeEvolve_occupationDgamma_eq_sum` — Expands the freely evolved additive second quantization of a finite matrix into ordered creation-annihilation products without assuming a Hermitian kernel.
-- `SecondQuantization.Fermionic.integral_connectedCorrelation_bilinearObservableInsertion_eq_response_add_zeroMode` — The free bilinear Matsubara bubble at periodic frequency splits into the regular complex-energy response and a zero-frequency equal-energy covariance, retaining off-diagonal degenerate transitions.
 - `SecondQuantization.Fermionic.tendsto_completedFreeModeTruncatedGibbsDensityOperator_expectation` — Finite-mode Gibbs expectation functionals converge in dual norm on a fixed completed Fock space under Boltzmann summability, uniformly on the operator unit ball rather than merely pointwise.
 - `SecondQuantization.Fermionic.symmetricTimeOrderedProduct_occupationDgamma_eq_four_ladders` — Even bilinear vertices exchange with positive parity at distinct times and obey the symmetric tie convention at equal time, while preserving the order inside each vertex.
 - `SecondQuantization.Bosonic.carriesParticleNumberCharge_annihilate` — Bosonic annihilation has total particle-number charge −1 on nonzero matrix elements, excluding the misleading truncation of the vacuum sector.
@@ -1165,7 +987,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Bosonic.norm_matrixCoeff_quarticVertexOperator_le` — Bounds every matrix coefficient of a normal-ordered two-body vertex by the input-sector falling factorial N(N−1), including the exact vanishing for N=0 or 1.
 - `SecondQuantization.Common.exists_bounded_diagonal_extension_iff` — A diagonal algebraic Fock operator extends to a bounded Hilbert-space operator exactly when its diagonal weights are uniformly bounded.
 - `SecondQuantization.Common.hasDerivAt_thermalOccupation` — Differentiates the shared Bose/Fermi free occupation factor away from its vanishing denominator, retaining the Bose pole and common statistics parameter.
-- `SecondQuantization.Common.NumberConservingVertexLabel.totalEnergyShift_const` — A constant one-particle dispersion gives zero total energy shift for a number-conserving vertex.
 - `Combinatorics.legOrderPerm_sign_of_even_blocks` — When the external slots are arranged in consecutive even-sized owner blocks with a common time in each block, their mixed ordering with the even internal blocks has positive permutation sign, including equal-time ties.
 - `SecondQuantization.Common.stableTimeOrderedProduct_eq_symmetric_add` — Converts stable slot order to symmetric time ordering while keeping half the signed exchange bracket at a tie, without requiring that even operators commute.
 - `SecondQuantization.Common.symmetricTimeOrderedProduct_swap` — Swapping both time-labelled operators gives the chosen exchange factor for the symmetric equal-time convention as well; a physical sign needs the matching exchange parity.
@@ -1174,7 +995,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Matrix.cartesianSpecialUnitaryDirection_decomposition` — Separates every traceless skew-Hermitian Cartesian 3×3 generator into real antisymmetric rotation and imaginary symmetric traceless quadrupole sectors without asserting irreducibility.
 - `QuantumTheory.DensityOperator.hasSum_real_expectation_common_eigenbasis` — The weighted products of real density and observable eigenvalues in a supplied common Hilbert basis sum to the actual real trace expectation, without a finite-dimensional hypothesis.
 - `QuantumTheory.DensityOperator.expectation_comp_rotate_of_intertwine` — Scalar intertwining ρC = qCρ rotates the operator across the trace expectation with factor q, independently of a Gibbs or ladder realization.
-- `QuantumTheory.DensityOperator.expectation_eq_linearMap_trace` — Identifies the canonical trace-class expectation with the ordinary finite-dimensional linear-map trace of ρA, linking general density operators to matrix calculations.
 - `QuantumTheory.pure_eq_iff_exists_phase` — Equality of pure density operators is exactly equivalence of their normalized vector representatives up to a unit-modulus phase, not equality of the vectors.
 - `QuantumTheory.DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal` — If the Shannon series of the density operator’s eigenvalues in a Hilbert basis sums to S, its von Neumann entropy is finite and equals S. The proof derives trace-classness of the entropy operator, not of the supplied density operator.
 - `QuantumTheory.bddBelow_range_helmholtzFreeEnergy_iff` — For β > 0 the real Helmholtz functional on diagonal distributions of finite absolute mean energy and finite Shannon entropy is bounded below exactly when the Boltzmann weights are summable.
@@ -1208,10 +1028,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `LeanCondensedMatter.Crystal.latticePointGroup.mem_representation_range_toLin_iff_gram_congruence` — For a full discrete lattice, an invertible integer matrix lifts to the lattice isometry group exactly when it preserves the basis Gram matrix; this is an arithmetic test for the full range, not only the forward congruence law.
 - `LeanCondensedMatter.Crystal.mem_reciprocalLattice` — Canonical `simp` boundary for testing reciprocal-lattice membership by physical pairings in 2πℤ, without exposing the normalized pairing implementation.
 - `LeanCondensedMatter.Crystal.periodicBlochMatrix_isHermitian` — Pairing the finite displacement labels with their negatives and adjoint hopping matrices gives a Hermitian basis-I Bloch Hamiltonian at every momentum.
-- `LeanCondensedMatter.Crystal.periodicBlochMatrix_periodic` — Lattice-vector phases make the basis-I finite hopping sum exactly periodic under every reciprocal shift, independently of paired hopping or Hermiticity.
 - `QuantumTheory.Transport.Topology.PeriodicBlochHamiltonian.exists_uniform_fermi_gap` — A common pointwise Fermi gap gives one open resolvent disk on a compact momentum cell, without a global eigenbasis or construction of the occupied projector.
 - `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_orthogonalSum` — For two smooth periodic projector families on the same finite-dimensional band space that are orthogonal at every momentum, the traced Berry curvature of their sum is the sum of their curvatures. This does not assert additivity of the full ordered geometric tensor or require an eigenvector gauge.
-- `QuantumTheory.Transport.Topology.PeriodicBlochProjector.berryCurvature_complement` — At fixed ambient Bloch space the complementary subspace has negative traced Berry curvature, pointwise and without a global frame, not a statement about either Chern number.
 - `QuantumTheory.Transport.TracedStredaKernelFacts.norm_regularizedTracedBastinEnergyIntegral_sub_RA_le` — Bounds an RA-only approximation by the weighted endpoint mismatch plus same-side and conventional Středa II integrals, without assuming their smallness.
 - `QuantumTheory.Transport.circleCollision_eq_neg_source_iff_gain_fixedPoint` — At nonzero total scattering weight the stationary collision equation and normalized angular gain equation are equivalent for arbitrary continuous profiles; this gives neither uniqueness nor a microscopic ladder limit.
 - `QuantumTheory.Transport.hasDerivAt_radialStateCount_of_inverseSlope` — A supplied radius derivative 1/s with s > 0 gives the derivative of the d-dimensional radial state count at μ. It does not construct an inverse dispersion, prove branch monotonicity, or sum over shells.
@@ -1220,7 +1038,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_antisymm` — The antisymmetric Bastin projection is the overlap-free sea integral for any integrable occupation at positive width, with no occupation derivative or endpoint condition.
 - `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_eq_realIntegral` — Hermitian Hamiltonian and vertices together with real occupation give a real finite-window integral via the complex embedding, not a post hoc real-part projection.
 - `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_symm` — The symmetric Bastin projection at a finite cutoff includes the average of the two ordered boundary terms, which can cancel without separate endpoint cancellation.
-- `QuantumTheory.Transport.regularizedTracedBastinEnergyIntegral_zeroTemperatureOccupation` — A strict Fermi step at μ in the integration window gives the surface primitive at μ minus its lower-cutoff value and the conventional II integral up to μ, without differentiating a step.
 - `QuantumTheory.spectralResolvent_eq_integral_boundedEvolution` — The retarded and advanced resolvents have opposite signed time arguments and a shared positive-width exponential damping in the bounded-evolution integral; no boundary-value limit is used.
 - `QuantumTheory.Transport.ConductivityTensor.hallComponent_reverse` — Given Onsager–Casimir reciprocity of the completed tensor family, the antisymmetric Hall component is odd under reversal; no microscopic reciprocity assumption is inferred from the tensor alone.
 - `QuantumTheory.FiniteDisorderEnsemble.FiniteSCBASolution.norm_averagedGreen_sub_green_le_of_centered` — Quantifies the fixed-width difference between a supplied dissipative SCBA Green operator and the exact centered finite-disorder average by a cubic Born remainder plus a fourth-order correction; neither contraction nor a zero-width limit is used.
@@ -1229,12 +1046,10 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le` — Bounds the diagonal Born collision error caused by replacing an input with a real diagonal operator by its operator-norm distance times `4 M²/(ℏ²η)`. It keeps the dependence on switching width explicit and does not assume diagonal closure.
 - `QuantumTheory.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le` — Compares the derivative of the exact disorder-averaged evolution with the clean commutator and finite-time Born collision on the instantaneous mean. The cubic disorder and memory-replacement errors remain separate at a common initial operator and finite time.
 - `QuantumTheory.FiniteDisorderEnsemble.norm_connectedTwoGreen_sub_resummedFreeLadder_le` — Bounds the exact connected two-Green insertion against the free-propagator ladder correction, with distinct spectral widths and separate first-rung and higher-rung errors under a small-potential condition. It does not identify the ladder with the exact disorder average.
-- `QuantumTheory.FiniteDisorderEnsemble.norm_averagedTwoGreenTrace_sub_dressed_le_residuals` — Controls the finite-dimensional trace comparison against supplied propagators and a dressed vertex by separate left and right Green errors and the connected-insertion residual. These error sources remain useful independently of the one model application.
 - `AddMonoidHom.map_connectedCorrelation` — States the ordered law of total covariance for an additive outer average: averaging the inner connected products differs from connecting the averaged functions by the covariance of their one-point values. Neither averaging map needs to preserve products, and the products need not commute.
 - `QuantumTheory.FiniteDisorderEnsemble.norm_configurationGreen_fluctuation_sub_firstDyson_le` — Controls the centered configuration resolvent fluctuation by its first Dyson insertion up to a uniform second-order error `2 |γ|⁻³ M²` at fixed nonzero regulator. This concerns each configuration rather than the averaged Born self-energy.
 - `QuantumTheory.FiniteDisorderEnsemble.regularizedBornTransitionRate_pos_iff` — Precisely identifies the support of the positive-width Born transition rate by a nonzero impurity matrix element in some positive-probability configuration. Nonnegativity alone does not give that support criterion.
 - `QuantumTheory.scalarImpurityTMatrix_sub_series_isBigO` — Provides a fixed-loop weak-scattering expansion through any finite order, with an asymptotic remainder one power higher. It is not a density expansion or an estimate uniform in a self-consistently varying Green loop.
-- `QuantumTheory.scalarImpurityTMatrix_sub` — Gives the ordered two-loop difference identity in a possibly noncommutative algebra with unit shifts. The algebra works for complex strength; the optical-theorem specialization separately requires real strength and conjugate spectral data.
 - `QuantumTheory.Transport.inPlaneLadderSolvedVector_sub_firstOrder` — Identifies the exact remainder after retaining the transverse rung once at fixed longitudinal coefficient. The longitudinal denominator and shifted-ladder determinant must both be nonzero; no Neumann-series convergence is asserted.
 - `ConservationLaw.FluxBalanceLaw.source_factorsThrough_iff_evolution` — Characterizes when the source is constant on the fibers of the test differential by the same property of the total evolution. It is the obstruction to absorbing a source into intrinsic flux, not a linear extension theorem on the whole flux space.
 - `ContinuousLinearMap.IsTraceClass.hasSum_abs_eigenvalues` — Identifies the trace norm of a self-adjoint trace-class operator with the absolute sum of its nonzero eigenvalues counted with multiplicity, distinct from the signed trace.
@@ -1258,7 +1073,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.averagedTwoGreenTrace_sub_surfaceTrace_eq_residuals` — Exact finite-ensemble comparison with the model's RA-dressed, bare-same-side Středa candidate: isolates both mean-propagator errors, the connected insertion minus the ladder vertex correction, and the same-side term, without asserting that any residual is small.
 - `QuantumTheory.Models.MassiveDirac.coe_diracFactor_eq_projectorTrace` — The real Dirac factor is exactly the gauge-independent upper-band projector overlap on the Fermi circle for v ≠ 0 and nonzero εF ≥ ∣m∣. This identifies the angular scattering weight rather than a particular lifetime.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced` — At fixed signed radius the first angular Pauli channel acquires a minus sign when conjugation exchanges retarded and advanced Green coefficients; a same-radius component identity is not the matrix adjoint at reflected spatial separation.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator` — Reconstructs the physical finite-cutoff radial Green matrix from one scalar Fourier generator: energy and mass multiply it, and the in-plane Pauli channel is −iℏv times its radial derivative. This does not assume a Hankel boundary value or remove a regulator.
 - `QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffContinuumBornRetardedAdvancedPauliXCurrentRungCoefficient_atTop` — Both indexed output components of the physical x-source Born current rung converge as momentum cutoff is removed at fixed positive quadratic RA width and nonzero v; no vanishing-width, renormalized Dyson, or disorder limit is entailed.
 - `QuantumTheory.Models.OrbitalRelaxation.QuasistationaryOrbitalKineticClosure.polarization_eq_exp_momentumScatteringTime` — Finite fixed-radius polarization decay with τₘ/γₒ, γₒ = I₂/I₁, follows from the supplied quasistationary quadrupole closure. The theorem does not derive that closure microscopically.
 - `QuantumTheory.Models.OrbitalRelaxation.octahedral_quadrupole_nonzero_iff` — On the six signed axes only the diagonal Cartesian quadrupole channels have a nonzero sample, making explicit why the model cannot certify off-diagonal quadrupole dynamics by the same discrete test.
@@ -1277,15 +1091,11 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.QWZ.not_exists_periodic_lowerFrame` — The inner phases obstruct a global normalized periodic lower-band frame of class C².
 - `QuantumTheory.Models.QWZ.fderiv_transverse_at_crossing` — The derivative at every transverse zero fixes the local orientation through the two cosine signs.
 - `QuantumTheory.Models.QWZ.normalized_south_iff_corner_negative` — The south-pole preimage is characterized by corner momenta with negative mass component.
-- `QuantumTheory.Models.QWZ.chernIntegral_eq_neg_southPoleDegree` — The signed corner count gives a discrete formula for the lower-band Chern integral.
 - `QuantumTheory.Models.QWZ.bhz_midpointHallComponents` — The two BHZ blocks cancel in the total Hall component already at finite mesh size.
 - `QuantumTheory.Models.QWZ.tendsto_finiteCleanHall_hallComponent_zero_of_two_lt_abs` — The outer phases have vanishing clean Hall response in the mesh refinement limit.
 - `QuantumTheory.Models.QWZ.tendsto_interbandCurrentCorrelator_sum` — At fixed mesh size the punctured zero-transfer limit of the antisymmetric current sum recovers the dc Hall component.
 - `QuantumTheory.Models.QWZ.tendsto_regularizedFiniteInterbandHall_inner` — The inner-phase Hall value is quantized with mass-dependent sign under joint mesh refinement and vanishing transfer.
-- `QuantumTheory.Models.QWZ.bhz_chernIntegrals` — At equal filling the decoupled BHZ blocks have zero total occupied Chern integral and twice the first integral as their difference; this is not a spin-current calculation.
-- `QuantumTheory.Models.QWZ.isFermiGapped_iff` — For the traceless QWZ Hamiltonian the zero Fermi level avoids the spectrum throughout the Brillouin zone exactly off m = −2, 0, 2. This is a gap criterion, not a Chern-number or Hall-quantization calculation.
 - `QuantumTheory.Models.QWZ.zero_mem_spectrum_iff` — At fixed dimensionless momentum the zero-energy node criterion is the simultaneous vanishing of all three Pauli coefficients, resolving the two nodes at m=0 rather than only the global critical masses.
-- `QuantumTheory.Models.RashbaExchange.antisymmetricBastinBandPairSum_eq_interband` — Current antisymmetrization cancels the diagonal-band sector of the finite-broadening Rashba–exchange Bastin band sum exactly. The ordered trace may still contain intraband terms, and no limiting or energy-integration argument is used.
 - `QuantumTheory.Models.RashbaExchange.finiteCutoffBastinConductivityTensor_hallComponent_rashba_zero` — The physically normalized finite-cutoff Bastin Hall component vanishes at zero Rashba velocity for the model's occupation and energy window. This is a finite-response statement distinct from the pointwise closed-form Berry expression.
 - `QuantumTheory.Models.SpinPumping.dGamma_exchangeTransport_eq_spinCurrent` — Identifies the exchange-model transport term on an exact spatial differential with the algebraic Fock lift of the conventional symmetrized spin current. The identity does not suppress the independent spin torque or prove a pumped DC signal.
 - `QuantumTheory.Models.SpinPumping.interfaceResolvent_eq_solution` — For nonzero kinetic coefficient and nonreal spectral parameter, the spin-channel interface resolvent is exactly the H² solution of the inhomogeneous step-potential equation on the full line. This does not give on-shell scattering amplitudes or a pumping limit.
@@ -1295,9 +1105,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Transport.tendsto_radial_integral_regularizedBornRate` — For ℏ > 0, a continuous weight and a gap with positive continuous slope spanning [−R,R] with R > 0, the positive-width radial Born integral tends to (2π/ℏ) times the radial density of states and weight at the zero of the gap. This is not a discrete-to-continuum limit.
 - `SecondQuantization.Common.canonicalFullGibbsDensityOperator_eq_sector_embedding` — For a nonempty sharp-number sector with summable canonical Gibbs weights, the full-space canonical density is the sector density between the coordinate embedding and its pullback: it acts as zero outside that sector.
 - `SecondQuantization.Fermionic.externalSubsetSourceCumulantPolynomial_eq_finiteLog_moments` — In the finite exterior source algebra over formal power series, the connected source polynomial is the finite nilpotent logarithm of the normalized moment polynomial, with β ≥ 0 required when at least four source slots are present. No analytic logarithm or arbitrary grouped transport observable is asserted.
-- `SecondQuantization.Fermionic.grandCanonicalGibbsSummable_iff_mode` — Grand-canonical summability over fermionic occupations is equivalent to summability of the one-particle Boltzmann weights at energies εᵢ − μ. This is used to control the mean particle number; it requires no bosonic positive-gap condition.
 
-- `MeasureTheory.setIntegral_prod_Ico_eq_boundary_snd` — For ordered sides, the area integral of the continuous second-coordinate derivative is the integral of the upper-face primitive minus the lower-face primitive. The QWZ chart uses the signed boundary term, while the periodic-frame obstruction uses its cancellation for matching faces.
 - `MidpointRule.tendsto_squareSum` — For a < b and a continuous real integrand on the plane, the square midpoint sums converge to its unnormalized area integral on [a,b) × [a,b). The finite Chern-sum limit uses the convergence, not exactness on any finite grid.
 - `SecondQuantization.Fermionic.externalSubsetMomentPolynomial_eq_exp_sourceCumulants` — Over the formal Dyson coefficient ring, the vacuum-normalized moment polynomial is the finite nilpotent exterior exponential of the connected source polynomial. Nonnegative β is required when at least four elementary slots exist. The inverse finite-log theorem uses this direction.
 - `SecondQuantization.Fermionic.groupedSourceCumulant_eq_sum_connectedOver` — For a nonempty support partitioned into separated even blocks, the ordinary cumulant of normalized subset moments selects signed elementary partitions connected over those blocks. Nonnegative β is required when at least four support slots exist. This is the unweighted identity underlying the weighted sum.
