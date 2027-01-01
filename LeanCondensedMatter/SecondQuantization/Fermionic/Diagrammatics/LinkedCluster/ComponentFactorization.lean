@@ -58,28 +58,6 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
   change fixedShuffle.orderedBlockInversionCount blockOrder % 2 =
     d.componentExternalShuffle.orderedBlockInversionCount blockOrder % 2 at hfixed
   let mixedShuffle := d.componentMixedPositionShuffle externalTime σ
-  have hmixed : (d.pairingInMixedOrder externalTime σ).interComponentCrossingCount
-      (d.componentMixedPairEquiv externalTime σ) % 2 =
-        mixedShuffle.orderedBlockInversionCount blockOrder % 2 := by
-    refine (PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions
-      (d.pairingInMixedOrder externalTime σ)
-      (d.componentMixedPairEquiv externalTime σ)
-      (fun B =>
-        ((d.componentOrderedDiagram B).pairingInMixedOrder
-          (d.componentExternalTime externalTime B)
-          (d.componentInteractionTime σ B)).pairEndpointEquiv)
-      (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
-      (fun B p => Or.inl (by
-        apply Prod.ext <;>
-          simp [mixedShuffle,
-            PairingOn.pairEndpointEquiv_apply, pairEndpointAt,
-            d.componentMixedPairEquiv_apply externalTime σ]))
-      blockOrder blockOrder.injective).trans ?_
-    congr 1
-    unfold FamilySlotShuffleTo.orderedBlockInversionCount
-    apply Finset.sum_congr rfl
-    intro BC hBC
-    rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
   have hsign :
       (((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)) =
         componentExternalOrderSign d blockOrder *
@@ -109,38 +87,32 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
       (d.componentExternalTime externalTime B)
       (d.componentOrderedDiagram B).vertexLabelSequence
       (d.componentInteractionTime σ B)
-  have hcross : pairing.crossingCount =
-      (∑ B, (localPairing B).crossingCount) +
-        pairing.interComponentCrossingCount (d.componentMixedPairEquiv externalTime σ) := by
-    refine PairingOn.crossingCount_eq_sum_localCrossingCount_add_inter
-      pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-      (fun B p => mixedShuffle.slotEquiv ⟨B, p⟩)
-      mixedShuffle.strictMono ?_
-    intro B pr
-    rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
-  have hparity : pairing.crossingCount % 2 =
-      ((∑ B, (localPairing B).crossingCount) +
-        mixedShuffle.orderedBlockInversionCount blockOrder) % 2 := by
-    rw [hcross]
-    exact (Nat.ModEq.refl _).add hmixed
-  exact PairingOn.pow_mul_evaluation_pow_crossingCount_eq_prod_components
+  refine PairingOn.evaluation_eq_prod_of_closed_blocks
     (Common.Statistics.fermion.zetaInt : ℂ) (by norm_num)
-    pairing localPairing (d.componentMixedPairEquiv externalTime σ)
-    (mixedShuffle.orderedBlockInversionCount blockOrder) pairValue localPairValue
-    hparity
-    (fun B pr => by
-      rw [d.componentMixedPairEquiv_apply externalTime σ B pr]
-      simp only [VertexDiagram.EvenBlocks.componentMixedPositionShuffle,
-        VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply]
-      let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
-        fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
-      let fInteraction := fun v =>
-        ((rightSubtypeSector
-          (B : Finset ((Fin (2 * E) ⊕ ↥(Finset.univ : Finset (Fin n)))))).orderIsoOfFin
-            rfl v).1
-      exact timeOrderedPairValue_map
-        (E₁ := d.externalPairCount B) ε β fExternal fInteraction
-        d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2)
+    pairing localPairing mixedShuffle.slotEquiv
+    (by
+      unfold pairing localPairing mixedShuffle
+      intro B p
+      exact d.pairingInMixedOrder_partner_componentMixedPositionShuffle externalTime σ B p)
+    mixedShuffle.strictMono blockOrder blockOrder.injective
+    (mixedShuffle.orderedBlockInversionCount blockOrder) pairValue localPairValue ?_ ?_
+  · congr 1
+    unfold FamilySlotShuffleTo.orderedBlockInversionCount
+    apply Finset.sum_congr rfl
+    intro BC hBC
+    rw [mixedShuffle.blockInversionCount_of_ne (Finset.mem_offDiag.mp hBC).2.2]
+  · intro B pr
+    simp only [mixedShuffle, VertexDiagram.EvenBlocks.componentMixedPositionShuffle,
+      VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply]
+    let fExternal : Fin (2 * d.externalPairCount B) → Fin (2 * E) :=
+      fun e => ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1
+    let fInteraction := fun v =>
+      ((rightSubtypeSector
+        (B : Finset ((Fin (2 * E) ⊕ ↥(Finset.univ : Finset (Fin n)))))).orderIsoOfFin
+          rfl v).1
+    exact timeOrderedPairValue_map
+      (E₁ := d.externalPairCount B) ε β fExternal fInteraction
+      d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
 
 private theorem WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components
     {r E n : ℕ}
