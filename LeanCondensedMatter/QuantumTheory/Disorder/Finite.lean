@@ -306,11 +306,8 @@ def IsCentered : Prop :=
 /-- Mean potential of the finite ensemble, self-adjoint since the weights are real. -/
 def meanPotential : Observable H :=
   ⟨ensemble.average (fun ω => (ensemble.impurityPotential ω).1), by
-    change star (ensemble.average (fun ω => (ensemble.impurityPotential ω).1)) = _
-    simp only [average, ← LinearMap.finiteWeightedAverage_star]
-    apply congrArg ensemble.average
-    funext ω
-    exact (ensemble.impurityPotential ω).2.star_eq⟩
+    simp only [isSelfAdjoint_iff, average, ← LinearMap.finiteWeightedAverage_star]
+    exact congrArg ensemble.average (funext fun ω => (ensemble.impurityPotential ω).2.star_eq)⟩
 
 /-- Absorb the mean potential into the reference Hamiltonian and subtract it
 from each impurity, preserving the law and all microscopic Hamiltonians. -/
@@ -329,9 +326,7 @@ def centered : FiniteDisorderEnsemble (H := H) (Ω := Ω) where
 @[simp] theorem centered_configurationHamiltonian (ω : Ω) :
     ensemble.centered.configurationHamiltonian ω = ensemble.configurationHamiltonian ω := by
   apply Subtype.ext
-  change ensemble.baseHamiltonian.1 + ensemble.meanPotential.1 +
-    ((ensemble.impurityPotential ω).1 - ensemble.meanPotential.1) =
-      ensemble.baseHamiltonian.1 + (ensemble.impurityPotential ω).1
+  dsimp only [configurationHamiltonian, centered]
   abel
 
 /-- Exact disorder average of a two-operator insertion with a fixed middle vertex. -/
@@ -353,21 +348,19 @@ theorem averagedOperatorInsertion_eq_mean_add_connected
     ensemble.averagedOperatorInsertion left right vertex =
       ensemble.average left * vertex * ensemble.average right +
         ensemble.connectedOperatorInsertion left right vertex := by
-  let B : (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) →ₗ[ℂ] (H →L[ℂ] H) :=
-    (LinearMap.mul ℂ (H →L[ℂ] H)).comp
-      ((LinearMap.mul ℂ (H →L[ℂ] H)).flip vertex)
+  let mul := LinearMap.mul ℂ (H →L[ℂ] H)
   exact LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
-    (fun ω => (ensemble.law.weights ω : ℂ))
-    (by exact_mod_cast ensemble.law.total_of_fintype) B left right
+    (fun ω => (ensemble.law.weights ω : ℂ)) (by exact_mod_cast ensemble.law.total_of_fintype)
+    (mul.comp (mul.flip vertex)) left right
 
 /-- The fluctuation potential contributes the covariance, with the deterministic
 mean insertion removed in the original operator order. -/
 theorem centered_secondMoment (X : H →L[ℂ] H) :
     ensemble.centered.secondMoment X =
       ensemble.secondMoment X - ensemble.meanPotential.1 * X * ensemble.meanPotential.1 := by
-  rw [secondMoment_eq_average, secondMoment_eq_average]
-  exact (sub_eq_iff_eq_add'.mpr (ensemble.averagedOperatorInsertion_eq_mean_add_connected
-    (fun ω => (ensemble.impurityPotential ω).1) (fun ω => (ensemble.impurityPotential ω).1) X)).symm
+  let V := fun ω => (ensemble.impurityPotential ω).1
+  simp only [secondMoment_eq_average]
+  exact (sub_eq_iff_eq_add'.mpr (ensemble.averagedOperatorInsertion_eq_mean_add_connected V V X)).symm
 
 /-- Normalized third absolute operator-norm moment of the finite impurity ensemble. -/
 noncomputable def impurityThirdNormMoment : ℝ :=

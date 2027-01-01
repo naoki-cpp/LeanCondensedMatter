@@ -275,15 +275,10 @@ theorem norm_averagedGreen_sub_meanShiftedSecondOrder_le
     ‖ensemble.averagedGreenOfRegulator energy regulator -
       (G + G * (ensemble.secondMoment G - μ * G * μ) * G)‖ ≤
       |regulator|⁻¹ ^ 4 * ensemble.centered.impurityThirdNormMoment := by
-  intro G μ
-  have heq : ensemble.centered.averagedGreenOfRegulator energy regulator =
-      ensemble.averagedGreenOfRegulator energy regulator := by
-    simp only [averagedGreenOfRegulator, configurationGreenOfRegulator,
-      centered_configurationHamiltonian]
-    rfl
-  rw [← heq, ← ensemble.centered_secondMoment G]
-  exact ensemble.centered.norm_averagedGreen_sub_secondOrder_le energy regulator hregulator
-    ensemble.centered_isCentered
+  simpa only [averagedGreenOfRegulator, configurationGreenOfRegulator,
+    centered_configurationHamiltonian, centered_secondMoment] using!
+    ensemble.centered.norm_averagedGreen_sub_secondOrder_le energy regulator hregulator
+      ensemble.centered_isCentered
 
 /-- The imaginary part of the averaged resolvent quadratic form is the weighted sum of the
 configuration identities in the convention `G(z) = (z - H)⁻¹`. -/
