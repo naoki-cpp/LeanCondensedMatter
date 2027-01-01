@@ -755,7 +755,7 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral"
       ],
-      "externalImportCount": 1
+      "externalImportCount": 0
     },
     {
       "name": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut",
@@ -8040,8 +8040,20 @@
       "externalImportCount": 5
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCollision/Eigenbasis.lean",
+      "name": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/CollisionIntegral/Approximation.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
+        "LeanCondensedMatter.QuantumTheory.Disorder.Dynamics",
+        "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
+        "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel"
+      ],
+      "externalImportCount": 6
+    },
+    {
+      "name": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/CollisionIntegral/Eigenbasis.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
         "LeanCondensedMatter.Math.FunctionalAnalysis.InnerProductSpace.HilbertBasis",
@@ -8054,14 +8066,14 @@
         "LeanCondensedMatter.QuantumTheory.GreenFunction.Spectral",
         "LeanCondensedMatter.Transport.Analysis.BornTransitionRate",
         "LeanCondensedMatter.Transport.Disorder.Born",
-        "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+        "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
         "LeanCondensedMatter.Transport.Disorder.Ladder"
       ],
       "externalImportCount": 5
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCollision/Kernel.lean",
+      "name": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/CollisionIntegral/Kernel.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
@@ -8071,11 +8083,12 @@
       "externalImportCount": 6
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.BornCollision",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCollision.lean",
+      "name": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
+      "sourceFile": "LeanCondensedMatter/Transport/Disorder/CollisionIntegral.lean",
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
-        "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis"
+        "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation",
+        "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis"
       ],
       "externalImportCount": 1
     },
@@ -8129,18 +8142,6 @@
       "externalImportCount": 2
     },
     {
-      "name": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
-      "sourceFile": "LeanCondensedMatter/Transport/Disorder/QuantumKinetics.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage",
-        "LeanCondensedMatter.QuantumTheory.Disorder.Dynamics",
-        "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion",
-        "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel"
-      ],
-      "externalImportCount": 6
-    },
-    {
       "name": "LeanCondensedMatter.Transport.Disorder.SCBA",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/SCBA.lean",
       "imports": [
@@ -8191,13 +8192,12 @@
         "LeanCondensedMatter.QuantumTheory.Disorder.Finite",
         "LeanCondensedMatter.QuantumTheory.Disorder.Resolvent",
         "LeanCondensedMatter.Transport.Disorder.Born",
-        "LeanCondensedMatter.Transport.Disorder.BornCollision",
+        "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteFourier",
         "LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace",
         "LeanCondensedMatter.Transport.Disorder.GaussianCrossed",
         "LeanCondensedMatter.Transport.Disorder.InPlaneLadder",
         "LeanCondensedMatter.Transport.Disorder.Ladder",
-        "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
         "LeanCondensedMatter.Transport.Disorder.SCBA",
         "LeanCondensedMatter.Transport.Disorder.Streda",
         "LeanCondensedMatter.Transport.Disorder.TMatrix",

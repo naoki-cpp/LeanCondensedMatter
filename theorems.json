@@ -24968,7 +24968,7 @@
     "dependents": [
       "Combinatorics.stableEventOrder_of_antitone",
       "Combinatorics.stableEventOrder_two_zero",
-      "intervalIntegral.stableEventOrder_two_eq_cut"
+      "intervalIntegral.insertEvents_cons"
     ],
     "dependencies": [
       "Combinatorics.eventPrecedes_iff"
@@ -24978,7 +24978,7 @@
     "compiledConsumers": [
       "Combinatorics.stableEventOrder_of_antitone",
       "Combinatorics.stableEventOrder_two_zero",
-      "intervalIntegral.stableEventOrder_two_eq_cut"
+      "intervalIntegral.insertEvents_cons"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -28301,6 +28301,7 @@
     "dependents": [
       "Combinatorics.stableEventOrder_two_zero",
       "Combinatorics.timeOrderedLegPosition_zero_strictMono_of_strictAnti",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
       "intervalIntegral.stableEventOrder_two_eq_cut"
     ],
     "dependencies": [
@@ -28311,9 +28312,10 @@
     "compiledConsumers": [
       "Combinatorics.stableEventOrder_two_zero",
       "Combinatorics.timeOrderedLegPosition_zero_strictMono_of_strictAnti",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
       "intervalIntegral.stableEventOrder_two_eq_cut"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -43465,7 +43467,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "Dyson.coeff_conj"
@@ -43474,9 +43477,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46484,7 +46488,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [inst_2 : CompleteSpace A] (V : ℝ → A),\n  Continuous V →\n    ∀ (L : A →L[ℂ] ℂ) (n k : ℕ),\n      k ≤ n →\n        ∀ (c β : ℝ) (lower : (r : ℕ) → ((Fin r → ℝ) → ℂ) → ℂ) (P : List A → A) (D : A),\n          (∀ (M : A →L[ℂ] ℂ), (lower (n - k) fun σ => M (P (List.ofFn fun i => -V (σ i)))) = M D) →\n            (intervalIntegral.orderedSimplexBlockIntegral lower n k c β fun σ =>\n                have xs := List.ofFn fun i => -V (σ i);\n                L ((List.take k xs).prod * P (List.drop k xs))) =\n              L (Dyson.coeff (fun s => V (c + s)) k (β - c) * D)",
+    "statement": "∀ {A : Type u_1} [inst : NormedRing A] [inst_1 : NormedAlgebra ℂ A] [inst_2 : CompleteSpace A] (V : ℝ → A),\n  Continuous V →\n    ∀ (L : A →L[ℂ] ℂ) (n k : ℕ),\n      k ≤ n →\n        ∀ (c β : ℝ) (lower : (r : ℕ) → ((Fin r → ℝ) → ℂ) → ℂ) (P : List A → List ℝ → A) (D : A),\n          (∀ (M : A →L[ℂ] ℂ), (lower (n - k) fun σ => M (P (List.ofFn fun i => -V (σ i)) (List.ofFn σ))) = M D) →\n            (intervalIntegral.orderedSimplexBlockIntegral lower n k c β fun σ =>\n                have xs := List.ofFn fun i => -V (σ i);\n                L ((List.take k xs).prod * P (List.drop k xs) (List.drop k (List.ofFn σ)))) =\n              L (Dyson.coeff (fun s => V (c + s)) k (β - c) * D)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46542,7 +46546,8 @@
     "directWrapperOf": null,
     "dependents": [
       "Dyson.orderedSimplexCutIntegral_map_prod",
-      "Dyson.orderedSimplexTwoCutIntegral_map_prod"
+      "Dyson.orderedSimplexTwoCutIntegral_map_prod",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "Dyson.continuous_coeff",
@@ -46552,9 +46557,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "Dyson.orderedSimplexCutIntegral_map_prod",
-      "Dyson.orderedSimplexTwoCutIntegral_map_prod"
+      "Dyson.orderedSimplexTwoCutIntegral_map_prod",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46657,12 +46663,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -46692,7 +46695,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Dyson.orderedSimplexCutIntegral_map_prod"
+      "Dyson.orderedSimplexCutIntegral_map_prod",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "Dyson.Admissible.of_continuousOn",
@@ -46703,9 +46707,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Dyson.orderedSimplexCutIntegral_map_prod"
+      "Dyson.orderedSimplexCutIntegral_map_prod",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -46729,22 +46734,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "Dyson.orderedSimplexTwoCutIntegral_map_prod",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
-      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv",
-      "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_pair_eq_traceSeries",
-      "SecondQuantization.Fermionic.hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -68093,7 +68088,7 @@
       "QuantumTheory.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le",
       "QuantumTheory.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
     ],
     "dependencies": [
       "LinearMap.tendsto_finiteWeightedAverage"
@@ -68109,7 +68104,7 @@
       "QuantumTheory.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le",
       "QuantumTheory.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
       "QuantumTheory.FiniteDisorderEnsemble.norm_fluctuation_le_of_common_initial",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
     ],
     "compiledConsumerCount": 9,
     "axioms": [
@@ -81834,7 +81829,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Lorentzian.integral_spectralKernel_symmetric_lt_pi",
-      "Lorentzian.spectralTailMass_eq_two_mul_arctan_sub",
       "Lorentzian.tendsto_integral_spectralKernel_symmetric"
     ],
     "dependencies": [
@@ -81844,10 +81838,9 @@
     "completedMention": false,
     "compiledConsumers": [
       "Lorentzian.integral_spectralKernel_symmetric_lt_pi",
-      "Lorentzian.spectralTailMass_eq_two_mul_arctan_sub",
       "Lorentzian.tendsto_integral_spectralKernel_symmetric"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -82603,12 +82596,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "At nonzero broadening, equal spectral weights characterize coincident levels or a probe energy at their midpoint.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "Lorentzian.spectralKernel_sub_eq_iff",
     "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
@@ -82628,64 +82620,6 @@
     "directWrapperOf": null,
     "dependents": [],
     "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": true,
-    "statement": "∀ (innerRadius outerRadius broadening : ℝ),\n  broadening ≠ 0 →\n    Lorentzian.spectralTailMass innerRadius outerRadius broadening =\n      2 * (Real.arctan (outerRadius / broadening) - Real.arctan (innerRadius / broadening))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Lorentzian.spectralTailMass_eq_two_mul_arctan_sub",
-    "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbroadening",
-        "index": 3,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Exact arctangent form of the symmetric Lorentzian tail mass.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [
-      "Lorentzian.integral_spectralKernel_symmetric"
-    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [],
@@ -83220,12 +83154,11 @@
     "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "retainedReaudit"
     ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
+    "retainedRationale": "A weight constant almost everywhere on the window gives limiting mass π times that constant, independently of its value at the center.",
+    "retainedNeedsReview": true,
+    "retainedMention": true,
     "projectAxioms": [],
     "name": "Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on",
     "module": "LeanCondensedMatter.Math.Analysis.Lorentzian.Kernel",
@@ -83360,7 +83293,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ (innerRadius outerRadius : ℝ),\n  0 < innerRadius →\n    0 < outerRadius →\n      Filter.Tendsto (fun broadening => Lorentzian.spectralTailMass innerRadius outerRadius broadening)\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
+    "statement": "∀ (innerRadius outerRadius : ℝ),\n  0 < innerRadius →\n    0 < outerRadius →\n      Filter.Tendsto\n        (fun broadening =>\n          (∫ (offset : ℝ) in -outerRadius..outerRadius, Lorentzian.spectralKernel offset broadening) -\n            ∫ (offset : ℝ) in -innerRadius..innerRadius, Lorentzian.spectralKernel offset broadening)\n        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -115846,7 +115779,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
     ],
     "dependencies": [
       "QuantumTheory.FiniteDisorderEnsemble.map_average",
@@ -115855,7 +115788,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -116601,13 +116534,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.447444863._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.447444863._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -116633,8 +116566,8 @@
       "QuantumTheory.LinearResponse.heisenbergEvolution_freePropagatorGroup_apply",
       "QuantumTheory.LinearResponse.heisenbergEvolution_heisenbergEvolution",
       "QuantumTheory.LinearResponse.heisenbergEvolution_zero",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -117781,13 +117714,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.3988291239._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.3988291239._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -117873,13 +117806,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.1463091924._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.1463091924._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -117972,13 +117905,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.488942709._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.488942709._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -118094,13 +118027,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.406010067._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.406010067._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -118171,7 +118104,7 @@
     "dependencies": [
       "LinearMap.finiteWeightedSum_eq_zero_of_equiv",
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -118211,13 +118144,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.1556097225._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.1556097225._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -118308,13 +118241,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_scalarOrbitalBlock",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.598903528._hygCtx._hyg.27",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.598903528._hygCtx._hyg.27",
         "index": 10,
         "implicit": true
       },
@@ -118367,8 +118300,8 @@
     "dependencies": [
       "Lorentzian.inv_rate_add_I_add_inv_rate_sub_I_eq_two_spectralKernel",
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.block_inner_commutator",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.block_outer_commutator"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.block_inner_commutator",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.block_outer_commutator"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -118543,13 +118476,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.integrable_regularizedBornCollisionKernel",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.1214471224._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.1214471224._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -118578,8 +118511,8 @@
       "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_integral_kernel"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -118797,13 +118730,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_heisenberg_impurity_commutator",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.74367814._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.74367814._hygCtx._hyg.13",
         "index": 3,
         "implicit": true
       },
@@ -119554,13 +119487,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.norm_bornScatteringTerm_sub_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.2394217686._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation.2394217686._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -120268,13 +120201,13 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.norm_deriv_average_add_collisionIntegral_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.3045726047._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation.3045726047._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -120380,13 +120313,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.norm_deriv_average_sub_born_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.QuantumKinetics",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.QuantumKinetics.916732743._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation.916732743._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -120852,13 +120785,13 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.2793588243._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.2793588243._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -121191,13 +121124,13 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.912505013._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.912505013._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -121236,8 +121169,8 @@
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_diag",
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_of_diagonal",
       "QuantumTheory.FiniteDisorderEnsemble.inner_secondMoment_rankOne",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.collision_paths_iff",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.map_diagonal_of_coherence_eq_zero"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.collision_paths_iff",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.map_diagonal_of_coherence_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -121278,13 +121211,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_integral_kernel",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.1046314284._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.1046314284._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -121312,8 +121245,8 @@
     "dependents": [],
     "dependencies": [
       "QuantumTheory.FiniteDisorderEnsemble.integrable_regularizedBornCollisionKernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -121351,13 +121284,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.406462851._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.406462851._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -121433,13 +121366,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.regularizedBornTransitionRate_nonneg",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.2456008207._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.2456008207._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -121506,13 +121439,13 @@
     "retainedMention": true,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.regularizedBornTransitionRate_pos_iff",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.736838016._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.736838016._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -121578,13 +121511,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.regularizedBornTransitionRate_symm",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.1210396368._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.1210396368._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -122144,13 +122077,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_eq_neg_im_bornSelfEnergyOfRegulator",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.1426069956._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.1426069956._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -122230,13 +122163,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.sum_regularizedBornTransitionRate_mul_eq_retardedAdvancedLadderCLM",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis.1072635223._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis.1072635223._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -122325,13 +122258,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.1742713034._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.1742713034._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -122359,8 +122292,8 @@
     "dependents": [],
     "dependencies": [
       "LinearMap.tendsto_finiteWeightedAverage",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -122401,13 +122334,13 @@
     "retainedMention": false,
     "projectAxioms": [],
     "name": "QuantumTheory.FiniteDisorderEnsemble.trace_regularizedBornCollisionIntegral_eq_zero",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.102300711._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.102300711._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -122415,7 +122348,7 @@
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.102300711._hygCtx._hyg.22",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.102300711._hygCtx._hyg.22",
         "index": 7,
         "implicit": true
       },
@@ -129640,7 +129573,7 @@
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
       "QuantumTheory.LinearResponse.norm_staticTransitionFirstVariation_sq",
       "QuantumTheory.LinearResponse.tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution_of_continuous"
@@ -129659,7 +129592,7 @@
       "QuantumTheory.LinearResponse.intervalIntegrable_finiteTimeRetardedIntegrand",
       "QuantumTheory.LinearResponse.norm_staticTransitionFirstVariation_sq",
       "QuantumTheory.LinearResponse.tendsto_staticTransitionWeight_div_sq_zero_of_eigenvectors",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel"
     ],
     "compiledConsumerCount": 12,
     "axioms": [
@@ -134477,7 +134410,7 @@
       "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.complexTimeOrbit_real_eq_heisenberg",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.star_freePropagator"
@@ -134498,7 +134431,7 @@
       "SecondQuantization.Fermionic.Transport.commutatorSusceptibility_oneParticleFock",
       "SecondQuantization.Fermionic.Transport.finiteSecondQuantization_heisenbergEvolution",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonGibbs.0.SecondQuantization.Common.complexTimeOrbit_real_eq_heisenberg",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq"
     ],
     "compiledConsumerCount": 14,
     "axioms": [
@@ -135468,7 +135401,7 @@
       "QuantumTheory.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
       "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
       "QuantumTheory.LinearResponse.inner_backwardHeisenbergLaplaceTransform_of_eigenvectors",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution",
@@ -135480,7 +135413,7 @@
       "QuantumTheory.FiniteDisorderEnsemble.norm_inner_regularizedBornCollisionIntegral_add_finiteCollision_le",
       "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_laplaceTransform",
       "QuantumTheory.LinearResponse.inner_backwardHeisenbergLaplaceTransform_of_eigenvectors",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -158024,8 +157957,8 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel",
@@ -158037,8 +157970,8 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_difference",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -158241,94 +158174,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)\n  (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax),\n  have moments :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments v m\n      probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax;\n  have jxx :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n      InternalSpace.PauliAxis.x 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n  have jyy :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n      InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius;\n  jxx = moments.1 0 0 ∧ jyy = moments.1 1 1",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "_hbar_ne",
-        "index": 6,
-        "implicit": true
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbroadening",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdisorder",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpMax",
-        "index": 11,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Reconstruct the two diagonal Pauli coefficients of the finite-cutoff crossed current\nfrom the independent isotropic `K0` and traceless `K2` radial integrals.\nBoth coefficients inherit the existing physical momentum measure exactly once.\n\nThis inverts the integrated sum/difference identity without taking a cutoff or\nbroadening limit; no `X` or `Psi` diagram has been evaluated.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics.0.QuantumTheory.Models.MassiveDirac.intervalIntegrable_gaussianCrossed_diagonal_harmonics"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (axis : InternalSpace.PauliAxis) (source : Fin 2) (v m probeEnergy broadening disorderStrength hbar : ℝ)\n  [_hbar_ne : NeZero hbar] (pMax radius : ℝ),\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n            axis source v m probeEnergy broadening disorderStrength hbar pMax radius =\n          ↑(QuantumTheory.Transport.momentumMeasurePrefactor hbar) *\n            ∫ (p : ℝ) in 0..pMax,\n              QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel\n                axis source v m probeEnergy broadening disorderStrength hbar pMax radius p",
     "standardAxioms": [
       "Classical.choice",
@@ -158393,11 +158238,9 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0_sub_k2",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "dependencies": [
       "LinearMap.prefactor_entrywise_intervalIntegral",
@@ -158416,13 +158259,11 @@
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_origin_scalar_and_z_eq_zero",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0_sub_k2",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
-    "compiledConsumerCount": 12,
+    "compiledConsumerCount": 10,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -158812,7 +158653,9 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel",
@@ -158822,9 +158665,11 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_transverse_minors",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159075,12 +158920,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -159127,7 +158977,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments"
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
@@ -159137,7 +158987,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments"
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -159224,94 +159074,6 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)\n  (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax),\n  have moments :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments v m\n      probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax;\n  have transverse :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n      InternalSpace.PauliAxis.y 0 v m probeEnergy broadening disorderStrength hbar pMax radius;\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient 0 v m\n          probeEnergy broadening disorderStrength hbar pMax radius *\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient\n          InternalSpace.PauliAxis.y 1 v m probeEnergy broadening disorderStrength hbar pMax radius -\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient 1 v\n          m probeEnergy broadening disorderStrength hbar pMax radius *\n        transverse =\n    (moments.1.updateRow 0 moments.2).det",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
-    "hypotheses": [
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "_hbar_ne",
-        "index": 6,
-        "implicit": true
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbroadening",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdisorder",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": true,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hpMax",
-        "index": 11,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "The antisymmetric source-scalar/diagonal-current minor needed in the\ncrossed X and Psi Hall amplitudes uses only the two K1 first-harmonic\nscalar-current moments, the isotropic K0 moment, the traceless K2 moment,\nand the independent transverse K0 current. The source-y diagonal channel\nis (K0 - K2)/2; there are no additional Fourier measures or regulator limits.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
-    ],
-    "dependencies": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
-      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics.0.QuantumTheory.Models.MassiveDirac.intervalIntegrable_gaussianCrossed_first_harmonics"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
-    ],
-    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -159850,13 +159612,11 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_real_minor",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_x_negRadius_eq_k0_sub_k2",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKernel_integral"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKernel_integral",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -160120,15 +159880,13 @@
       "PolarRadialKernels.intervalIntegrable_zerothSubSecondHarmonic",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial",
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0_sub_k2",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient_eq_radialKernel_integral",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -173653,6 +173411,97 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteRadialCleanInterbandBastinPairIntegral_eq_energyShell"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)\n  (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax),\n  have moments :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments v m\n      probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax;\n  have S := fun source =>\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient source\n      v m probeEnergy broadening disorderStrength hbar pMax radius;\n  have J := fun axis source =>\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient axis\n      source v m probeEnergy broadening disorderStrength hbar pMax radius;\n  moments =\n    (!![J InternalSpace.PauliAxis.x 0, J InternalSpace.PauliAxis.x 1;\n        J InternalSpace.PauliAxis.y 0, J InternalSpace.PauliAxis.y 1],\n      ![S 0, S 1])",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "_hbar_ne",
+        "index": 6,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hbroadening",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hdisorder",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hpMax",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The K0/K1/K2 moments reconstruct the planar Pauli current matrix and scalar row\nwith the physical momentum measure at finite cutoff.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics.0.QuantumTheory.Models.MassiveDirac.intervalIntegrable_gaussianCrossed_diagonal_harmonics",
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RadialHarmonics.0.QuantumTheory.Models.MassiveDirac.intervalIntegrable_gaussianCrossed_first_harmonics"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -265697,7 +265546,8 @@
       "SecondQuantization.Common.continuousDiagonalEvolution_comp_neg",
       "SecondQuantization.Common.continuousDiagonalEvolution_neg_comp",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "SecondQuantization.Common.diagonalEvolution_add"
@@ -265708,9 +265558,10 @@
       "SecondQuantization.Common.continuousDiagonalEvolution_comp_neg",
       "SecondQuantization.Common.continuousDiagonalEvolution_neg_comp",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -266027,7 +265878,8 @@
       "SecondQuantization.Common.continuousDiagonalEvolution_comp_neg",
       "SecondQuantization.Common.continuousDiagonalEvolution_neg_comp",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "SecondQuantization.Common.diagonalEvolution_zero"
@@ -266038,9 +265890,10 @@
       "SecondQuantization.Common.continuousDiagonalEvolution_comp_neg",
       "SecondQuantization.Common.continuousDiagonalEvolution_neg_comp",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -266081,7 +265934,8 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "SecondQuantization.Common.heisenbergEvolve_add",
@@ -266091,9 +265945,10 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -266135,7 +265990,10 @@
     "dependents": [
       "SecondQuantization.Common.continuousInteractionPicture_eq_expConj",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.orderedInsertionData"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -266143,9 +266001,12 @@
     "compiledConsumers": [
       "SecondQuantization.Common.continuousInteractionPicture_eq_expConj",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.orderedInsertionData"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -266384,7 +266245,8 @@
       "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
       "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "SecondQuantization.Common.continuous_finiteContinuousOperator",
@@ -266397,9 +266259,10 @@
       "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
       "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 6,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -267687,7 +267550,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "dependencies": [
@@ -267699,7 +267562,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "compiledConsumerCount": 2,
@@ -268589,7 +268452,8 @@
     "dependents": [
       "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "Dyson.Admissible.of_continuousOn",
@@ -268609,9 +268473,10 @@
     "compiledConsumers": [
       "SecondQuantization.Common.hasSum_dysonPropagatorCoeff",
       "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace"
+      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275029,6 +274894,112 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] {m n : ℕ} (energy : Config → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) (t : Fin m → ℝ)\n  (A : Fin m → Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) {β : ℝ},\n  0 ≤ β →\n    Antitone t →\n      (∀ (e : Fin m), t e ∈ Set.Icc 0 β) →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          intervalIntegral.MeasurableLocallyBounded f →\n            (∀ (σ : Fin n → ℝ),\n                StrictAnti σ →\n                  f σ =\n                    (SecondQuantization.Common.finiteGibbsExpectation energy β)\n                      (List.map\n                          (Sum.elim (fun e => SecondQuantization.Common.interactionPicture energy (A e) (t e)) fun i =>\n                            -SecondQuantization.Common.interactionPicture energy V (σ i))\n                          (Combinatorics.stableEventOrder t σ)).prod) →\n              have q := SecondQuantization.Common.dysonInsertionIntervals t A β (List.ofFn id);\n              ↑(QuantumTheory.eigenbasisPartitionFunction energy β ⋯) * intervalIntegral.orderedSimplexIntegral n β f =\n                SecondQuantization.Common.dysonInsertionTraceCoeff energy V q.1 q.2 n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.458928442._hygCtx._hyg.6",
+        "index": 2,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 12,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 14,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 15,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Stable ordering of arbitrarily many external operators gives the same\nunnormalized coefficient as the ordered thermal trace. The input times are\nweakly decreasing. Equal-time slots stay in index order before tied vertices.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff"
+    ],
+    "dependencies": [
+      "Combinatorics.stableEventOrder_of_antitone",
+      "SecondQuantization.Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.orderedInsertionData",
+      "intervalIntegral.orderedSimplexIntegral_smul"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Config : Type u_1} [inst : Fintype Config] [inst_1 : Nonempty Config] (energy : Config → ℝ)\n  (V A B : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) (n : ℕ) (t : Fin 2 → ℝ) {β : ℝ},\n  0 ≤ t 1 →\n    t 1 ≤ t 0 →\n      t 0 ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          intervalIntegral.MeasurableLocallyBounded f →\n            (∀ (σ : Fin n → ℝ),\n                StrictAnti σ →\n                  have ext := fun e =>\n                    if e = 0 then SecondQuantization.Common.interactionPicture energy A (t 0)\n                    else SecondQuantization.Common.interactionPicture energy B (t 1);\n                  have vertex := fun i => -SecondQuantization.Common.interactionPicture energy V (σ i);\n                  f σ =\n                    (SecondQuantization.Common.finiteGibbsExpectation energy β)\n                      (List.map (Sum.elim ext vertex) (Combinatorics.stableEventOrder t σ)).prod) →\n              ↑(QuantumTheory.eigenbasisPartitionFunction energy β ⋯) * intervalIntegral.orderedSimplexIntegral n β f =\n                SecondQuantization.Common.dysonInsertionTraceCoeff energy V\n                  [(β - t 0, SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A),\n                    (t 0 - t 1, SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B)]\n                  (t 1) n",
     "standardAxioms": [
       "Classical.choice",
@@ -275108,11 +275079,7 @@
       "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace"
     ],
     "dependencies": [
-      "SecondQuantization.Common.eigenbasisPartitionFunction_mul_finiteGibbsExpectation",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "intervalIntegral.orderedSimplexAboveCutCount_antitone",
-      "intervalIntegral.orderedSimplexIntegral_smul",
-      "intervalIntegral.stableEventOrder_prod_two_eq_cut"
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -275134,7 +275101,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V A : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (n k : ℕ),\n  k ≤ n →\n    ∀ (c β : ℝ),\n      (intervalIntegral.orderedSimplexCutIntegral n k c β fun σ =>\n          have xs := List.ofFn fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i);\n          ContinuousLinearMap.finiteDimensionalOperatorTrace\n            (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n              ((List.take k xs).prod * SecondQuantization.Common.continuousInteractionPicture energy A c *\n                (List.drop k xs).prod))) =\n        ContinuousLinearMap.finiteDimensionalOperatorTrace\n          (SecondQuantization.Common.dysonPropagatorCoeff energy V (β - c) k *\n              SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A *\n            SecondQuantization.Common.dysonPropagatorCoeff energy V c (n - k))",
     "standardAxioms": [
       "Classical.choice",
@@ -275143,18 +275110,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv"
-    ],
-    "singleCompiledConsumer": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -275176,9 +275137,7 @@
     "docString": "A one-insertion time-order sector of the unnormalized free-weighted\ninteraction-picture trace is the corresponding ordered product of the\ninteracting propagator coefficients. The fixed observable is transported\nto its insertion time, not evolved by the interacting Hamiltonian.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff"
-    ],
+    "dependents": [],
     "dependencies": [
       "Dyson.coeff_shift_mul",
       "Dyson.orderedSimplexCutIntegral_map_prod",
@@ -275191,8 +275150,76 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config))\n  (xs : List (ℝ × SecondQuantization.Common.FiniteContinuousOperator Config)) {b : ℝ},\n  0 ≤ b →\n    (∀ x ∈ xs, 0 ≤ x.1) →\n      ∀ (n : ℕ),\n        have β := (List.map Prod.fst xs).sum + b;\n        (intervalIntegral.orderedSimplexIntegral n β fun σ =>\n            ContinuousLinearMap.finiteDimensionalOperatorTrace\n              (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                SecondQuantization.Common.dysonOrderedProduct energy V b xs (List.ofFn σ))) =\n          SecondQuantization.Common.dysonInsertionTraceCoeff energy V xs b n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonInsertionTraceCoeff",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The ordered interaction-picture integral gives the unnormalized thermal\ntrace coefficient for every finite insertion list and perturbation order.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -275218,12 +275245,17 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -275265,10 +275297,9 @@
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "dependencies": [
-      "SecondQuantization.Common.orderedSimplexCutIntegral_interactionPicture_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
-      "intervalIntegral.Continuous.measurableLocallyBounded",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
+      "SecondQuantization.Common.continuousInteractionPicture_eq_conj",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
+      "intervalIntegral.countAbove_ofFn"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -275290,7 +275321,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V A B : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config) (n : ℕ)\n  {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          (∀ (σ : Fin n → ℝ),\n              StrictAnti σ →\n                (∀ (i : Fin n), σ i ∈ Set.Ioo 0 β \\ {c, d}) →\n                  have k := intervalIntegral.orderedSimplexAboveCutCount d σ;\n                  have m := intervalIntegral.orderedSimplexAboveCutCount c σ - k;\n                  have xs := List.ofFn fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i);\n                  f σ =\n                    ContinuousLinearMap.finiteDimensionalOperatorTrace\n                      (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                        ((List.take k xs).prod * SecondQuantization.Common.continuousInteractionPicture energy A d *\n                          ((List.take m (List.drop k xs)).prod *\n                              SecondQuantization.Common.continuousInteractionPicture energy B c *\n                            (List.drop (k + m) xs).prod)))) →\n            intervalIntegral.orderedSimplexIntegral n β f =\n              SecondQuantization.Common.dysonInsertionTraceCoeff energy V\n                [(β - d, SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A),\n                  (d - c, SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B)]\n                c n",
     "standardAxioms": [
       "Classical.choice",
@@ -275300,12 +275331,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -275350,22 +275378,18 @@
     "docString": "Agreement with the two-insertion trace away from the cuts in the open chamber suffices\nto identify the unnormalized thermal trace coefficient. Each fixed branch is continuous.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff"
-    ],
+    "dependents": [],
     "dependencies": [
-      "SecondQuantization.Common.orderedSimplexTwoCutIntegral_interactionPicture_trace",
-      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
-      "intervalIntegral.Continuous.measurableLocallyBounded",
-      "intervalIntegral.orderedSimplexAboveCutCount_antitone",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
+      "SecondQuantization.Common.continuousInteractionPicture_eq_conj",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
+      "intervalIntegral.countAbove_drop",
+      "intervalIntegral.countAbove_ofFn",
+      "intervalIntegral.orderedSimplexAboveCutCount_antitone"
     ],
     "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff"
-    ],
-    "compiledConsumerCount": 1,
+    "completedMention": true,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -275380,7 +275404,7 @@
     "reviewFindings": []
   },
   {
-    "terminal": false,
+    "terminal": true,
     "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V A B : SecondQuantization.Common.AlgebraicFock Config →ₗ[ℂ] SecondQuantization.Common.AlgebraicFock Config)\n  (n k m : ℕ),\n  k + m ≤ n →\n    ∀ (c d β : ℝ),\n      (intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β fun σ =>\n          have xs := List.ofFn fun i => -SecondQuantization.Common.continuousInteractionPicture energy V (σ i);\n          ContinuousLinearMap.finiteDimensionalOperatorTrace\n            (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n              ((List.take k xs).prod * SecondQuantization.Common.continuousInteractionPicture energy A d *\n                ((List.take m (List.drop k xs)).prod *\n                    SecondQuantization.Common.continuousInteractionPicture energy B c *\n                  (List.drop (k + m) xs).prod)))) =\n        ContinuousLinearMap.finiteDimensionalOperatorTrace\n          (SecondQuantization.Common.dysonPropagatorCoeff energy V (β - d) k *\n              SecondQuantization.Common.finiteContinuousOperatorAlgEquiv A *\n            (SecondQuantization.Common.dysonPropagatorCoeff energy V (d - c) m *\n                SecondQuantization.Common.finiteContinuousOperatorAlgEquiv B *\n              SecondQuantization.Common.dysonPropagatorCoeff energy V c (n - k - m)))",
     "standardAxioms": [
       "Classical.choice",
@@ -275390,11 +275414,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
+      "terminal",
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -275416,9 +275440,7 @@
     "docString": "A two-insertion time-order sector gives the unnormalized thermal\ntrace of three propagator coefficients separated by the fixed observables,\nin precisely the same noncommutative order.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
-    ],
+    "dependents": [],
     "dependencies": [
       "Dyson.coeff_shift_mul",
       "Dyson.orderedSimplexTwoCutIntegral_map_prod",
@@ -275431,10 +275453,8 @@
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -313445,7 +313465,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
       "intervalIntegral.lt_orderedSimplexAboveCutCount_iff",
       "intervalIntegral.orderedSimplexIntegral_cut_eq"
     ],
@@ -313453,11 +313472,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
       "intervalIntegral.lt_orderedSimplexAboveCutCount_iff",
       "intervalIntegral.orderedSimplexIntegral_cut_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -313540,10 +313558,19 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_le",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonInsertionTraceCoeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -313556,86 +313583,15 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {n : ℕ} {f : (Fin n → ℝ) → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    ∀ {p : (Fin n → ℝ) → Prop} [inst : DecidablePred p],\n      MeasurableSet {σ | p σ} → intervalIntegral.MeasurableLocallyBounded fun σ => if p σ then f σ else 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_mask",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 2,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hs",
-        "index": 5,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
-    ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -313676,117 +313632,16 @@
     "directWrapperOf": null,
     "dependents": [
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts"
     ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (n k m : ℕ) {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          intervalIntegral.MeasurableLocallyBounded f →\n            (intervalIntegral.orderedSimplexCutIntegral n k d β fun σ =>\n                if intervalIntegral.orderedSimplexAboveCutCount c σ = k + m then f σ else 0) =\n              intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
-      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
-      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv",
-      "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_pair_eq_traceSeries",
-      "SecondQuantization.Fermionic.hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hc",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcd",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdβ",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 10,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_cons",
-      "intervalIntegral.MeasurableLocallyBounded.finCons",
-      "intervalIntegral.orderedSimplexIntegral_cut_eq",
-      "intervalIntegral.orderedSimplexIntegral_zero_fun"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -313810,11 +313665,19 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
+      "intervalIntegral.orderedSimplexIntegral_cut_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonInsertionTraceCoeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "singleConsumer"
+      "singleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -343602,6 +343465,92 @@
   },
   {
     "terminal": false,
+    "statement": "∀ (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)\n  (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax),\n  have moments :=\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments v m\n      probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax;\n  have S := fun source =>\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentScalarCoefficient source\n      v m probeEnergy broadening disorderStrength hbar pMax radius;\n  have J := fun axis source =>\n    QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient axis\n      source v m probeEnergy broadening disorderStrength hbar pMax radius;\n  (moments.1.updateRow 0 moments.2).det = S 0 * J InternalSpace.PauliAxis.y 1 - S 1 * J InternalSpace.PauliAxis.y 0 ∧\n    moments.1.det = J InternalSpace.PauliAxis.x 0 * J InternalSpace.PauliAxis.y 1 + J InternalSpace.PauliAxis.y 0 ^ 2 ∧\n      moments.1 1 1 = J InternalSpace.PauliAxis.y 1 ∧ moments.1 1 0 = J InternalSpace.PauliAxis.y 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments.0.QuantumTheory.Models.MassiveDirac.radialCurrent_minors",
+    "module": "LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.ExplicitMoments",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "_hbar_ne",
+        "index": 6,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hbroadening",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hdisorder",
+        "index": 10,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hpMax",
+        "index": 11,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_y_zero_eq_neg_x_one",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_explicit_k0_k1_k2_moments"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (m E b s : ℝ) (i j k : Fin 2),\n  b ^ 2 = E ^ 2 - m ^ 2 →\n    have N := InternalSpace.polarPauliMatrix ↑E ↑b ↑m;\n    ∫ (θ : ℝ) in 0..2 * Real.pi,\n        PolarRadialKernels.polarFourierRadialPhase s θ * (N θ * InternalSpace.inPlanePauli i * N θ) j k =\n      ↑(2 * Real.pi) *\n        (if i = 0 then\n            (2 * Complex.I * ↑b * ↑E * Complex.besselJ 1 ↑s) • 1 +\n                (↑b ^ 2 * (Complex.besselJ 0 ↑s - Complex.besselJ 2 ↑s)) • InternalSpace.pauliX +\n              (2 * Complex.I * ↑b * ↑m * Complex.besselJ 1 ↑s) • InternalSpace.pauliZ\n          else (↑b ^ 2 * (Complex.besselJ 0 ↑s + Complex.besselJ 2 ↑s)) • InternalSpace.pauliY)\n          j k",
     "standardAxioms": [
       "Classical.choice",
@@ -345337,8 +345286,8 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "dependencies": [
       "PolarRadialKernels.continuous_polarFourierAngularKernel",
@@ -345350,8 +345299,8 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_origin_diagonal_eq",
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -345427,7 +345376,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments"
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.continuous_finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliKernel",
@@ -345437,7 +345386,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_first_harmonic_channels",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments"
+      "QuantumTheory.Models.MassiveDirac.radialCurrentFourierMoments_eq"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -367737,8 +367686,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct"
     ],
     "dependencies": [
       "SecondQuantization.Common.continuous_continuousInteractionPicture"
@@ -367746,8 +367695,8 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -367901,6 +367850,342 @@
       "SecondQuantization.Common.hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace"
     ],
     "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config))\n  (xs : List (ℝ × SecondQuantization.Common.FiniteContinuousOperator Config)) {b β : ℝ},\n  0 ≤ b →\n    (∀ x ∈ xs, 0 ≤ x.1) →\n      (List.map Prod.fst xs).sum + b = β →\n        ∀ (n : ℕ) (f : (Fin n → ℝ) → ℂ) {s : Set ℝ},\n          MeasureTheory.volume s = 0 →\n            (∀ (σ : Fin n → ℝ),\n                StrictAnti σ →\n                  (∀ (i : Fin n), σ i ∈ Set.Ioo 0 β \\ s) →\n                    f σ =\n                      ContinuousLinearMap.finiteDimensionalOperatorTrace\n                        (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                          SecondQuantization.Common.dysonOrderedProduct energy V b xs (List.ofFn σ))) →\n              intervalIntegral.orderedSimplexIntegral n β f =\n                SecondQuantization.Common.dysonInsertionTraceCoeff energy V xs b n",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "he",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 13,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 14,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonInsertionTraceCoeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
+      "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) (b : ℝ),\n  0 ≤ b →\n    ∀ (xs : List (ℝ × SecondQuantization.Common.FiniteContinuousOperator Config)),\n      (∀ x ∈ xs, 0 ≤ x.1) →\n        ∀ (n : ℕ) (L : SecondQuantization.Common.FiniteContinuousOperator Config →L[ℂ] ℂ),\n          have β := (List.map Prod.fst xs).sum + b;\n          (intervalIntegral.orderedSimplexIntegral n β fun σ =>\n              L\n                (SecondQuantization.Common.continuousDiagonalEvolution energy (-β) *\n                  SecondQuantization.Common.dysonOrderedProduct energy V b xs (List.ofFn σ))) =\n            L\n              (List.foldr\n                (fun x tail m =>\n                  ∑ k ∈ Finset.range (m + 1),\n                    SecondQuantization.Common.dysonPropagatorCoeff energy V x.1 k * x.2 * tail (m - k))\n                (SecondQuantization.Common.dysonPropagatorCoeff energy V b) xs n)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 7,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonInsertionTraceCoeff"
+    ],
+    "dependencies": [
+      "Dyson.coeff_shift_mul",
+      "Dyson.orderedSimplexBlockIntegral_map_prod",
+      "Dyson.orderedSimplexIntegral_map_prod",
+      "SecondQuantization.Common.continuousDiagonalEvolution_add",
+      "SecondQuantization.Common.continuousDiagonalEvolution_zero",
+      "SecondQuantization.Common.continuousInteractionPicture_add",
+      "SecondQuantization.Common.continuous_continuousInteractionPicture",
+      "SecondQuantization.Common.finiteContinuousOperator_dysonCoeff_eq_coeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
+      "intervalIntegral.countAbove_ofFn",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] (energy : Config → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) (b : ℝ)\n  (xs : List (ℝ × SecondQuantization.Common.FiniteContinuousOperator Config)) {n : ℕ}\n  (L : SecondQuantization.Common.FiniteContinuousOperator Config →L[ℂ] ℂ)\n  (F : (Fin n → ℝ) → SecondQuantization.Common.FiniteContinuousOperator Config),\n  Continuous F →\n    ∀ (l : List (Fin n)),\n      intervalIntegral.MeasurableLocallyBounded fun σ =>\n        L (F σ * SecondQuantization.Common.dysonOrderedProduct energy V b xs (List.map σ l))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hF",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.continuous_orderedInteractionProduct",
+      "intervalIntegral.Continuous.measurableLocallyBounded",
+      "intervalIntegral.MeasurableLocallyBounded.finsetSum",
+      "intervalIntegral.measurableLocallyBounded_mask"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {Config : Type u_1} [inst : Fintype Config] {m : ℕ} (energy : Config → ℝ)\n  (V : Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) (t : Fin m → ℝ),\n  Antitone t →\n    ∀ (A : Fin m → Module.End ℂ (SecondQuantization.Common.AlgebraicFock Config)) (es : List (Fin m)),\n      List.Pairwise (fun x1 x2 => x1 ≤ x2) es →\n        ∀ (β : ℝ),\n          0 ≤ β →\n            (∀ e ∈ es, t e ∈ Set.Icc 0 β) →\n              have q := SecondQuantization.Common.dysonInsertionIntervals t A β es;\n              0 ≤ q.2 ∧\n                (∀ x ∈ q.1, 0 ≤ x.1) ∧\n                  (List.map Prod.fst q.1).sum + q.2 = β ∧\n                    ∀ {n : ℕ} (σ : Fin n → ℝ),\n                      Antitone σ →\n                        ∀ (vs : List (Fin n)),\n                          List.Pairwise (fun x1 x2 => x1 ≤ x2) vs →\n                            SecondQuantization.Common.finiteContinuousOperatorAlgEquiv\n                                (List.map\n                                    (Sum.elim (fun e => SecondQuantization.Common.interactionPicture energy (A e) (t e))\n                                      fun i => -SecondQuantization.Common.interactionPicture energy V (σ i))\n                                    (intervalIntegral.insertEvents t σ es vs)).prod =\n                              SecondQuantization.Common.dysonOrderedProduct energy V q.2 q.1 (List.map σ vs)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.orderedInsertionData",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "SecondQuantization.Fermionic.weightedPairedSourceDysonCoefficient_mul_partition_eq_trace",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_pair_eq_traceSeries_mul_inv",
+      "SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_pair_eq_traceSeries",
+      "SecondQuantization.Fermionic.hasFPowerSeriesAt_weightedGroupedSourceCumulantSeries_pair"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.orderedInsertionData",
+    "module": "LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "he",
+        "index": 9,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hβ",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hb",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff"
+    ],
+    "dependencies": [
+      "SecondQuantization.Common.continuousInteractionPicture_eq_conj",
+      "intervalIntegral.insertEvents_cons"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -373441,8 +373726,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.block_inner_commutator",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.block_inner_commutator",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -373491,8 +373776,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.block_outer_commutator",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.block_outer_commutator",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [],
     "externalAxioms": [],
     "docString": null,
@@ -373541,8 +373826,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.collision_paths_iff",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.collision_paths_iff",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [
       {
         "usedByType": false,
@@ -373599,7 +373884,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines",
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase",
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation"
     ],
@@ -373613,8 +373898,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [
       {
         "usedByType": false,
@@ -373680,8 +373965,8 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.map_diagonal_of_coherence_eq_zero",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.0.QuantumTheory.FiniteDisorderEnsemble.map_diagonal_of_coherence_eq_zero",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral",
     "hypotheses": [
       {
         "usedByType": false,
@@ -373753,14 +374038,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.1244321705._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.1244321705._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -373780,8 +374065,8 @@
     "dependents": [
       "QuantumTheory.FiniteDisorderEnsemble.integrable_regularizedBornCollisionKernel",
       "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_integral_kernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
     ],
     "dependencies": [
       "QuantumTheory.FiniteDisorderEnsemble.average_doubleCommutator_eq_secondMoment",
@@ -373792,8 +374077,8 @@
     "compiledConsumers": [
       "QuantumTheory.FiniteDisorderEnsemble.integrable_regularizedBornCollisionKernel",
       "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_eq_integral_kernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -373827,14 +374112,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.891426829._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.891426829._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -373853,8 +374138,8 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
     ],
     "dependencies": [
       "QuantumTheory.LinearResponse.continuous_heisenbergEvolution"
@@ -373863,8 +374148,8 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.FiniteDisorderEnsemble.bornScatteringTerm_free_backward_eq_neg_collisionIntegral",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -373898,14 +374183,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.172891641._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.172891641._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -373927,9 +374212,9 @@
       "QuantumTheory.FiniteDisorderEnsemble.tendsto_finiteTimeRegularizedBornCollisionIntegral"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -373969,14 +374254,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.integrable_configurationBornCollisionKernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.4175832077._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.4175832077._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -374050,14 +374335,14 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel",
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.intervalIntegrable_regularizedBornCollisionKernel",
+    "module": "LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel",
     "hypotheses": [
       {
         "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.1406192460._hygCtx._hyg.13",
+        "name": "inst._@.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.1406192460._hygCtx._hyg.13",
         "index": 4,
         "implicit": true
       },
@@ -374075,17 +374360,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average"
     ],
     "dependencies": [
       "LinearMap.continuous_finiteWeightedAverage",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.average_configurationBornCollisionKernel_eq",
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.continuous_configurationBornCollisionKernel"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average"
+      "_private.LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel.0.QuantumTheory.FiniteDisorderEnsemble.finiteTimeRegularizedBornCollisionIntegral_eq_average"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -378485,11 +378770,10 @@
     "dependents": [
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_ladderInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_ladderInteraction",
       "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonSequenceCoeff_cons",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_dysonAmplitude_eq_orderedContribution",
       "intervalIntegral.orderedSimplexIntegral_finsetSum"
@@ -378500,16 +378784,15 @@
     "compiledConsumers": [
       "SecondQuantization.Bosonic.factorial_mul_coeff_logOf_grandCanonicalGibbsDysonSeries_eq_sum_connectedDysonThermalAmplitude",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_ladderInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Common.vertexDysonAmplitude_eq_prod_components",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_ladderInteraction",
       "SecondQuantization.Fermionic.wickDiagramAmplitude_eq_prod_components",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.DysonExpansion.0.SecondQuantization.Common.dysonSequenceCoeff_cons",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_dysonAmplitude_eq_orderedContribution",
       "intervalIntegral.orderedSimplexIntegral_finsetSum"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 9,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -378776,7 +379059,6 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.measurable_and_bound_orderedSimplexIntegral",
       "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary",
       "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary",
@@ -378792,7 +379074,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.SlotShuffle.sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral.0.intervalIntegral.measurable_and_bound_orderedSimplexIntegral",
       "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary",
       "intervalIntegral.exists_norm_bound_orderedSimplexIntegral_boundary",
@@ -378801,7 +379082,7 @@
       "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded",
       "intervalIntegral.orderedSimplexIntegral_smul"
     ],
-    "compiledConsumerCount": 9,
+    "compiledConsumerCount": 8,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -378913,6 +379194,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
       "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
@@ -378925,11 +379207,12 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.measurableLocallyBounded_sourceVertexDysonIntegrand",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.BilinearObservable.0.SecondQuantization.Fermionic.integral_bilinearObservableDysonIntegrand",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
       "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -379162,6 +379445,132 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {n : ℕ} (c : ℝ) (σ : Fin n → ℝ),\n  StrictAnti σ →\n    ∀ k ≤ intervalIntegral.orderedSimplexAboveCutCount c σ,\n      intervalIntegral.countAbove c (List.drop k (List.ofFn σ)) = intervalIntegral.orderedSimplexAboveCutCount c σ - k",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "intervalIntegral.countAbove_drop",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ha",
+        "index": 3,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hk",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "intervalIntegral.stableEventOrder_two_eq_cut"
+    ],
+    "dependencies": [
+      "intervalIntegral.countAbove_ofFn",
+      "intervalIntegral.lt_orderedSimplexAboveCutCount_iff"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "intervalIntegral.stableEventOrder_two_eq_cut"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {n : ℕ} (c : ℝ) (σ : Fin n → ℝ),\n  intervalIntegral.countAbove c (List.ofFn σ) = intervalIntegral.orderedSimplexAboveCutCount c σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "intervalIntegral.countAbove_ofFn",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+      "intervalIntegral.countAbove_drop",
+      "intervalIntegral.stableEventOrder_two_eq_cut"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+      "intervalIntegral.countAbove_drop",
+      "intervalIntegral.stableEventOrder_two_eq_cut"
+    ],
+    "compiledConsumerCount": 5,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {n : ℕ} {f : (Fin (n + 1) → ℝ) → ℂ} (β : ℝ),\n  intervalIntegral.MeasurableLocallyBounded f →\n    ∃ D, 0 ≤ D ∧ ∀ t ∈ Set.uIcc 0 β, ‖intervalIntegral.orderedSimplexIntegral n t fun rest => f (Fin.cons t rest)‖ ≤ D",
     "standardAxioms": [
       "Classical.choice",
@@ -379284,6 +379693,91 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {m n : ℕ} (t : Fin m → ℝ) (σ : Fin n → ℝ),\n  Antitone t →\n    Antitone σ →\n      ∀ (e : Fin m) (es : List (Fin m)),\n        (∀ a ∈ es, e ≤ a) →\n          ∀ (vs : List (Fin n)),\n            List.Pairwise (fun x1 x2 => x1 ≤ x2) vs →\n              intervalIntegral.insertEvents t σ (e :: es) vs =\n                have k := intervalIntegral.countAbove (t e) (List.map σ vs);\n                List.map Sum.inr (List.take k vs) ++ Sum.inl e :: intervalIntegral.insertEvents t σ es (List.drop k vs)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "intervalIntegral.insertEvents_cons",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.EventCut",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "ht",
+        "index": 4,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hσ",
+        "index": 5,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "he",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hv",
+        "index": 10,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "A leading insertion splits off exactly the strictly later vertices.\nThe remaining slots can be processed recursively, even at ties.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.orderedInsertionData",
+      "intervalIntegral.stableEventOrder_two_eq_cut"
+    ],
+    "dependencies": [
+      "Combinatorics.eventPrecedes_iff_of_rank"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.orderedInsertionData",
+      "intervalIntegral.stableEventOrder_two_eq_cut"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ (M τ : ℝ) (n : ℕ), ∫ (σ : ℝ) in 0..τ, M * ((M * σ) ^ n / ↑n.factorial) = (M * τ) ^ (n + 1) / ↑(n + 1).factorial",
     "standardAxioms": [
       "Classical.choice",
@@ -379342,17 +379836,12 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "intervalIntegral.lt_orderedSimplexAboveCutCount_iff",
-      "intervalIntegral.stableEventOrder_two_eq_cut",
-      "intervalIntegral.stableEventOrder_prod_two_eq_cut"
-    ],
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -379375,7 +379864,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.stableEventOrder_two_eq_cut"
+      "intervalIntegral.countAbove_drop"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_cons",
@@ -379384,7 +379873,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.stableEventOrder_two_eq_cut"
+      "intervalIntegral.countAbove_drop"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -379447,6 +379936,75 @@
       "intervalIntegral.orderedSimplexIntegral_smul"
     ],
     "compiledConsumerCount": 7,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {n : ℕ} {f : (Fin n → ℝ) → ℂ},\n  intervalIntegral.MeasurableLocallyBounded f →\n    ∀ {p : (Fin n → ℝ) → Prop} [inst : DecidablePred p],\n      MeasurableSet {σ | p σ} → intervalIntegral.MeasurableLocallyBounded fun σ => if p σ then f σ else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "intervalIntegral.measurableLocallyBounded_mask",
+    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
+      "intervalIntegral.orderedSimplexIntegral_cut_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.measurable_orderedProduct",
+      "intervalIntegral.orderedSimplexIntegral_cut_eq",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts"
+    ],
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -379823,10 +380381,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.stableEventOrder_prod_two_eq_cut",
       "intervalIntegral.stableEventOrder_two_eq_cut"
     ],
@@ -379834,14 +380390,12 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
       "intervalIntegral.stableEventOrder_prod_two_eq_cut",
       "intervalIntegral.stableEventOrder_two_eq_cut"
     ],
-    "compiledConsumerCount": 6,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -379968,8 +380522,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -379986,10 +380539,9 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_left",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinarySlotShuffle.0.Combinatorics.SlotShuffle.orderedSimplexIntegral_zero_right",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.FamilyShuffle.0.Combinatorics.FamilySlotShuffle.sum_integral_eq_prod",
-      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
+      "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
-    "compiledConsumerCount": 13,
+    "compiledConsumerCount": 12,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -380064,6 +380616,7 @@
     "dependents": [
       "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_dysonAmplitude_eq_orderedContribution",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts"
     ],
@@ -380077,10 +380630,11 @@
     "compiledConsumers": [
       "SecondQuantization.Fermionic.WickDiagram.orderedDysonAmplitude_slotCongr",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.orderedVacuum_dysonAmplitude_eq_orderedContribution",
       "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 5,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -380157,9 +380711,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -380197,28 +380754,24 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_cons",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_mask",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurable_aboveCutCount",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
       "intervalIntegral.MeasurableLocallyBounded.finCons",
       "intervalIntegral.MeasurableLocallyBounded.intervalIntegrable_orderedSimplexIntegral_boundary",
+      "intervalIntegral.measurableLocallyBounded_mask",
       "intervalIntegral.orderedSimplexIntegral_succ",
       "intervalIntegral.orderedSimplexIntegral_zero_fun"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -380241,19 +380794,13 @@
       "propext"
     ],
     "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff",
-      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
-      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv"
-    ],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer",
-      "consumerChain"
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -380300,7 +380847,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "dependencies": [
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_le",
@@ -380310,7 +380857,7 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonOneInsertionTraceCoeff"
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -380336,10 +380883,20 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_orderedProduct",
+      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonInsertionTraceCoeff",
+      "_private.LeanCondensedMatter.SecondQuantization.Common.Perturbation.AnalyticDysonInsertion.0.SecondQuantization.Common.integral_of_orderedProduct"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -380385,119 +380942,19 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_mask",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurable_aboveCutCount",
       "intervalIntegral.MeasurableLocallyBounded.finsetSum",
+      "intervalIntegral.measurableLocallyBounded_mask",
       "intervalIntegral.orderedSimplexIntegral_congr_of_strictAnti",
       "intervalIntegral.orderedSimplexIntegral_finsetSum_of_measurableLocallyBounded"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (n : ℕ) {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ) (branch : ℕ → ℕ → (Fin n → ℝ) → ℂ),\n          (∀ (k m : ℕ), k + m ≤ n → intervalIntegral.MeasurableLocallyBounded (branch k m)) →\n            (∀ (σ : Fin n → ℝ),\n                StrictAnti σ →\n                  (∀ (i : Fin n), σ i ∈ Set.Ioo 0 β \\ {c, d}) →\n                    f σ =\n                      branch (intervalIntegral.orderedSimplexAboveCutCount d σ)\n                        (intervalIntegral.orderedSimplexAboveCutCount c σ -\n                          intervalIntegral.orderedSimplexAboveCutCount d σ)\n                        σ) →\n              intervalIntegral.orderedSimplexIntegral n β f =\n                ∑ k ∈ Finset.range (n + 1),\n                  ∑ m ∈ Finset.range (n - k + 1), intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β (branch k m)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hc",
-        "index": 4,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcd",
-        "index": 5,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdβ",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hbranch",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 10,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "A two-cut piecewise integrand can be integrated using the branch\nassociated with each feasible pair of upper and middle cardinalities.\nThe branches may be coupled and need not agree at the cut boundaries.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.aboveCutCount_le",
-      "intervalIntegral.orderedSimplexAboveCutCount_antitone",
-      "intervalIntegral.orderedSimplexIntegral_congr",
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_cuts",
-      "intervalIntegral.orderedSimplexIntegral_twoCut_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Common.orderedSimplexIntegral_eq_dysonTwoInsertionTraceCoeff"
+      "intervalIntegral.orderedSimplexIntegral_eq_sum_cut_of_eq"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
@@ -380686,7 +381143,7 @@
     "dependents": [
       "Combinatorics.FamilySlotShuffleTo.sum_integral_eq_mul_prod",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_ladderInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_ladderInteraction",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
@@ -380708,7 +381165,7 @@
     "compiledConsumers": [
       "Combinatorics.FamilySlotShuffleTo.sum_integral_eq_mul_prod",
       "SecondQuantization.Bosonic.factorial_mul_grandCanonicalGibbsDysonCoeff_ladderInteraction_eq_sum_dysonThermalAmplitude",
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
+      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonInsertionTraceCoeff",
       "SecondQuantization.Fermionic.finiteGibbsExpectation_dysonCoeff_ladderInteraction",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_eq_shiftedDispersion",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
@@ -380881,95 +381338,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (n k m : ℕ) {c d β : ℝ},\n  0 ≤ c →\n    c ≤ d →\n      d ≤ β →\n        ∀ (f : (Fin n → ℝ) → ℂ),\n          intervalIntegral.MeasurableLocallyBounded f →\n            (intervalIntegral.orderedSimplexIntegral n β fun σ =>\n                if intervalIntegral.orderedSimplexAboveCutCount d σ = k then\n                  if intervalIntegral.orderedSimplexAboveCutCount c σ = k + m then f σ else 0\n                else 0) =\n              intervalIntegral.orderedSimplexTwoCutIntegral n k m c d β f",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "intervalIntegral.orderedSimplexIntegral_twoCut_eq",
-    "module": "LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hc",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hcd",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hdβ",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hf",
-        "index": 10,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Restricting the full simplex to prescribed upper and middle\ncardinalities gives the nested three-interval integral. The two count\nconditions are cumulative; the upper count is `k` and the count above\nthe lower cut is `k + m`.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
-    ],
-    "dependencies": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurableLocallyBounded_mask",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.measurable_aboveCutCount",
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
-      "intervalIntegral.orderedSimplexIntegral_cut_eq"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "intervalIntegral.orderedSimplexIntegral_eq_sum_twoCut_of_eq"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ (β : ℝ) (f : (Fin 0 → ℝ) → ℂ), intervalIntegral.orderedSimplexIntegral 0 β f = f Fin.elim0",
     "standardAxioms": [
       "Classical.choice",
@@ -381044,7 +381412,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
       "intervalIntegral.orderedSimplexIntegral_cut_eq"
     ],
@@ -381054,11 +381421,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexCutIntegral_lowerMask_eq_twoCut",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.Cut.0.intervalIntegral.orderedSimplexIntegral_cut_below",
       "intervalIntegral.orderedSimplexIntegral_cut_eq"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -381083,9 +381449,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -381115,7 +381484,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
     "dependencies": [
@@ -381125,10 +381493,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Common.orderedGibbsIntegral_eq_dysonTwoInsertionTraceCoeff",
       "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -381152,12 +381519,18 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
+    "singleConsumerChain": [
+      "intervalIntegral.stableEventOrder_two_eq_cut",
+      "intervalIntegral.stableEventOrder_prod_two_eq_cut",
+      "SecondQuantization.Fermionic.sourceVertexDysonCoefficient_mul_partition_eq_oneInsertionTrace",
+      "SecondQuantization.Fermionic.normalizedWeightedSourceDysonSeries_single_eq_traceSeries_mul_inv"
+    ],
     "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
       "singleConsumer",
-      "publicSingleConsumer"
+      "publicSingleConsumer",
+      "consumerChain"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -381191,9 +381564,10 @@
       "intervalIntegral.stableEventOrder_prod_two_eq_cut"
     ],
     "dependencies": [
-      "Combinatorics.eventPrecedes_iff_of_rank",
       "Combinatorics.stableEventOrder_of_antitone",
-      "intervalIntegral.lt_orderedSimplexAboveCutCount_iff",
+      "intervalIntegral.countAbove_drop",
+      "intervalIntegral.countAbove_ofFn",
+      "intervalIntegral.insertEvents_cons",
       "intervalIntegral.orderedSimplexAboveCutCount_antitone"
     ],
     "crossModuleDirectWrapper": false,
