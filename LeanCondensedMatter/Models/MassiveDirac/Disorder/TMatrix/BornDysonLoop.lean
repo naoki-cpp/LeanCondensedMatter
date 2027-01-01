@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Transport.Disorder.TMatrix
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
@@ -154,43 +153,6 @@ theorem quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfReg
   rw [matrixOperator_finiteCutoffContinuumBornDysonGreenLoopMatrix_zero_disorder_eq
     side v m probeEnergy broadening hbar pMax hbroadening]
   rw [finiteCutoffContinuumBornSelfEnergyOfRegulator, smul_smul, ← Complex.ofReal_mul]
-
-/-- At a fixed clean loop the density-linear T-matrix self-energy splits exactly
-into the mean potential, continuum Born self-energy and repeated scattering.
-Only the inverse shift is required, with no smallness condition. -/
-theorem cleanLoopSelfEnergy_eq_mean_add_born_add_rescattering
-    (n u : ℝ) (side : SpectralSide) (v m E η hbar : ℝ) [NeZero hbar] (pMax : ℝ) (hη : η ≠ 0) :
-    let G := Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
-      (finiteCutoffContinuumBornDysonGreenLoopMatrix side v m E η 0 hbar pMax)
-    ∀ h : IsUnit (1 - (u : ℂ) • G),
-      scalarImpuritySelfEnergy n u G h =
-        ((n * u : ℝ) : ℂ) • (1 : DiracHilbert →L[ℂ] DiracHilbert) +
-        finiteCutoffContinuumBornSelfEnergyOfRegulator v m E (side.regulator η)
-          (n * u ^ 2) hbar pMax (side.regulator_ne_zero hη) +
-        ((n * u ^ 2 : ℝ) : ℂ) • (G ^ 2 * scalarImpurityTMatrix (u : ℂ) G h) := by
-  intro G h
-  rw [← quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator
-    n u side v m E η hbar pMax hη]
-  exact scalarImpuritySelfEnergy_eq_meanPotential_add_quadratic_add_rescattering n u G h
-
-/-- For a fixed clean loop with |u| ‖G‖ ≤ 1/2 the shift is invertible and the
-error after subtracting the mean and Born terms is cubic in the strength.
-The coefficient depends on the cutoff and regulator through G. -/
-theorem norm_cleanLoopSelfEnergy_sub_mean_sub_born_le
-    (n u : ℝ) (side : SpectralSide) (v m E η hbar : ℝ) [NeZero hbar] (pMax : ℝ) (hη : η ≠ 0) :
-    let G := Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
-      (finiteCutoffContinuumBornDysonGreenLoopMatrix side v m E η 0 hbar pMax)
-    |u| * ‖G‖ ≤ 1 / 2 →
-    ∃ h : IsUnit (1 - (u : ℂ) • G),
-      ‖scalarImpuritySelfEnergy n u G h - ((n * u : ℝ) : ℂ) • (1 : DiracHilbert →L[ℂ] DiracHilbert) -
-        finiteCutoffContinuumBornSelfEnergyOfRegulator v m E (side.regulator η)
-          (n * u ^ 2) hbar pMax (side.regulator_ne_zero hη)‖ ≤
-        2 * |n| * ‖G‖ ^ 2 * |u| ^ 3 := by
-  intro G hsmall
-  rw [← quadraticCleanLoopSelfEnergy_eq_finiteCutoffContinuumBornSelfEnergyOfRegulator
-    n u side v m E η hbar pMax hη]
-  exact norm_scalarImpuritySelfEnergy_sub_mean_sub_quadratic_le n u G hsmall
-
 
 end
 
