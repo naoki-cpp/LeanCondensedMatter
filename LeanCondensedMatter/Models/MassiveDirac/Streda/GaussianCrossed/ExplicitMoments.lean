@@ -76,10 +76,8 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKer
        .retarded v m p probeEnergy broadening disorderStrength hbar pMax
   let currentMoments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  let isotropic := currentMoments.isotropic
-  let anisotropic := currentMoments.anisotropic
-  let firstX := currentMoments.firstX
-  let firstY := currentMoments.firstY
+  let J := currentMoments.1
+  let F := currentMoments.2
   let moment := gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius
   let zX := moment (fun p =>
       (((retarded p).2 .x) * ((advanced p).2 .z) + ((advanced p).2 .x) * ((retarded p).2 .z)) * factor)
@@ -99,16 +97,14 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedXFourierMomentKer
   let greenZA := greenZerothMoment _ (hp .z .advanced)
   let greenXR := greenSecondMoment _ (hp .x .retarded)
   let greenXA := greenSecondMoment _ (hp .x .advanced)
-  let transverseX := currentMoments.transverse
-  let diagonalY := (isotropic - anisotropic) / 2
   let greenXZ := greenFirst * (greenXR * greenZA - greenZR * greenXA)
   let greenScalarX := greenFirst * (greenScalarA * greenXR - greenScalarR * greenXA)
   2 * Complex.I *
-    ((firstX * diagonalY - firstY * transverseX) *
+    ((J.updateRow 0 F).det *
         greenXZ +
       (greenScalarR * greenZA - greenScalarA * greenZR) *
-        ((isotropic ^ 2 - anisotropic ^ 2) / 4 + transverseX ^ 2) +
-      greenScalarX * (first * (diagonalY * zX - transverseX * zY)))
+        J.det +
+      greenScalarX * (first * (J 1 1 * zX - J 1 0 * zY)))
 
 /-- Explicit finite-regulator Psi Fourier-moment radial amplitude. Each
 moment retains its own physical momentum-measure factor; no cutoff or
@@ -124,18 +120,13 @@ noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedPsiFourierMomentK
       axis side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   let currentMoments := finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  let isotropic := currentMoments.isotropic
-  let anisotropic := currentMoments.anisotropic
-  let firstX := currentMoments.firstX
-  let firstY := currentMoments.firstY
+  let J := currentMoments.1
+  let F := currentMoments.2
   let greenFirst := Complex.I * (((radius / hbar : ℝ) : ℂ)) / 2
   let greenSecondMoment := gaussianCrossedZerothSubSecondRadialMoment hbar pMax radius _ (hp .x .retarded)
   let greenScalar := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hs .retarded)
   let greenZ := gaussianCrossedZerothRadialMoment hbar pMax radius _ (hp .z .retarded)
-  let transverse := currentMoments.transverse
-  let minor := (greenFirst * greenSecondMoment) *
-     (firstX * ((isotropic - anisotropic) / 2) - firstY * transverse) -
-     greenScalar * (transverse ^ 2 + (isotropic ^ 2 - anisotropic ^ 2) / 4)
+  let minor := (greenFirst * greenSecondMoment) * (J.updateRow 0 F).det - greenScalar * J.det
   ((-8 * (greenZ.re * minor.im + greenZ.im * minor.re) : ℝ) : ℂ)
 
 /-- The finite-regulator X antisymmetric radial trace in explicit K0/K1/K2 moments.
@@ -196,7 +187,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius =
       (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
         v m probeEnergy broadening disorderStrength hbar pMax radius
-        hbroadening hdisorder hpMax).transverse :=
+        hbroadening hdisorder hpMax).1 1 0 :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
@@ -206,6 +197,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
   dsimp only [finiteCutoffContinuumBornDysonRadialGreenScalarKernel] at hscalar
   dsimp only [finiteCutoffContinuumBornDysonRadialGreenPauliKernel] at hz
   rw [hscalar .retarded, hscalar .advanced, hz .retarded, hz .advanced, hux]
+  let M := (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentFourierMoments
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax).1
+  rw [show M.det = M 0 0 * M 1 1 - M 0 1 * M 1 0 from Matrix.det_fin_two M,
+    show M 0 1 = -M 1 0 from rfl]
   ring
 
 
@@ -257,18 +252,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
 private def psiRealMinorChannels (z q : ℂ) : ℂ :=
   ((-8 * (z.re * q.im + z.im * q.re) : ℝ) : ℂ)
 
-/-- Substitute the scalar and diagonal current moments before evaluating the real minor. -/
-private theorem psi_minor_eq_of_moments
-    (B X S T U W b x f g i a t : ℂ)
-    (hb : B = b) (hx : X = x)
-    (hs : S = f * ((i - a) / 2) - g * T)
-    (hu : U = (i + a) / 2) (hw : W = (i - a) / 2) (ht : T = t) :
-    X * S - B * (T ^ 2 + U * W) =
-      x * (f * ((i - a) / 2) - g * t) -
-        b * (t ^ 2 + (i ^ 2 - a ^ 2) / 4) := by
-  rw [hb, hx, hs, hu, hw, ht]
-  ring
-
 /-- The finite-regulator Psi antisymmetric radial trace in explicit K0/K1/K2 moments.
 No radial integration or regulator limit is asserted. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antisymmetric_eq_explicit_k0_k1_k2_moments
@@ -309,7 +292,7 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
     finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_eq_radialKernel_integral
       .z .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have ht : J .y 0 = moments.transverse := by
+  have ht : J .y 0 = moments.1 1 0 := by
     exact finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
       .y 0 v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
@@ -319,13 +302,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
         .retarded v m probeEnergy broadening disorderStrength hbar pMax (-radius)
         hbroadening hdisorder hpMax)
   have hminor : S 0 * J .y 1 - S 1 * J .y 0 =
-      moments.firstX * ((moments.isotropic - moments.anisotropic) / 2) -
-        moments.firstY * J .y 0 :=
+      (moments.1.updateRow 0 moments.2).det :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_scalar_diagonal_minor_eq_harmonic_moments
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  have hd : (J .x 0 = (moments.isotropic + moments.anisotropic) / 2) ∧
-      (J .y 1 = (moments.isotropic - moments.anisotropic) / 2) :=
+  have hd : (J .x 0 = moments.1 0 0) ∧ (J .y 1 = moments.1 1 1) :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_diagonal_harmonic_integrals
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
@@ -336,13 +317,11 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_psi_antis
       (G .x * (S 0 * J .y 1 - S 1 * J .y 0) -
         B * ((J .y 0) ^ 2 + J .x 0 * J .y 1)) =
     psiRealMinorChannels z
-      (x * (moments.firstX * ((moments.isotropic - moments.anisotropic) / 2) -
-        moments.firstY * moments.transverse) -
-        b * (moments.transverse ^ 2 + (moments.isotropic ^ 2 - moments.anisotropic ^ 2) / 4))
-  exact congrArg₂ psiRealMinorChannels hz
-    (psi_minor_eq_of_moments B (G .x) (S 0 * J .y 1 - S 1 * J .y 0)
-      (J .y 0) (J .x 0) (J .y 1) b x moments.firstX moments.firstY
-      moments.isotropic moments.anisotropic moments.transverse hb hx hminor hd.1 hd.2 ht)
+      (x * (moments.1.updateRow 0 moments.2).det - b * moments.1.det)
+  refine congrArg₂ psiRealMinorChannels hz ?_
+  rw [hx, hb, hminor, hd.1, hd.2, ht, Matrix.det_fin_two moments.1,
+    show moments.1 0 1 = -moments.1 1 0 from rfl]
+  ring
 
 
 end
