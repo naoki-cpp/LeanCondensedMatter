@@ -375,10 +375,6 @@ using a zero-consumer signal as grounds for changing its retention.
   commutes with `operatorIntervalIntegral`: `L ∘ (∫ F) = ∫ (L ∘ F)`, given interval-integrability of
   every matrix coefficient `F` contributes.
 - `SecondQuantization.Common.finiteGibbsExpectation_operatorIntervalIntegral` — Finite Gibbs expectation commutes with the coefficientwise operator integral on an oriented interval when each diagonal coefficient is interval integrable; integrability of all off-diagonal coefficients is not required.
-- `SecondQuantization.Fermionic.WickDiagram.dysonFixedTimeAmplitude_eq_external_mul_prod_vacuum` —
-  At arbitrary time assignments, if all external vertices are in one component, the signed
-  amplitude factors into the standalone external component amplitude and the standalone vacuum
-  component amplitudes. Includes the two-external case without a strict-time assumption.
 - `SecondQuantization.Fermionic.annihilate_comp_self` — `cᵢ cᵢ = 0`: the same-mode consequence of
   `{cᵢ, cᵢ} = 0`.
 - `Combinatorics.VertexDiagram.EvenBlocks.sum_leftSlotSet_standardizedSupportFiber` — Fixed-cardinality external-support fibers can be reindexed by standardized external and vacuum data.
@@ -858,9 +854,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.completedFockUnitary_refl` — The identity law fixes the normalization of the lift on the entire completed Fock space.
 - `SecondQuantization.Fermionic.completedFockUnitary_trans` — Functoriality fixes the order of lifted unitary composition, independently of one-parameter groups.
 - `SecondQuantization.Fermionic.componentExternalOrderSign_eq_of_blockOrder` — The physical diagram supplies even external counts for all components, including vacuum components, without an extra parity assumption.
-- `SecondQuantization.Fermionic.componentExternalOrderSign_eq_one_of_allExternalVerticesConnected` — A single component containing all external vertices has trivial fermionic regrouping sign even with disconnected vacuum pieces.
-- `SecondQuantization.Fermionic.componentExternalOrderSign_eq_supportedParts` — The inversion sum may use any finite family containing every component that meets the external sector.
-- `SecondQuantization.Fermionic.weightedGroupedSourceCumulantSeries_eq_sum_connectedOver` — For a nonempty support partitioned into separated even blocks, a finite weighted sum of grouped source cumulants keeps the signed elementary partitions connected over that grouping. The inverse temperature must be nonnegative when the support contains at least four slots.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_fermiDirac_sum` — The finite positive-time transition sum separates the occupied initial mode from the unoccupied final mode before Fourier integration.
 - `SecondQuantization.Fermionic.connectedCorrelation_bilinearObservableInsertion_eq_green_product_of_gt` — The strictly ordered connected free bubble fixes the overall minus sign and the opposite orientations of the two propagators.
 - `SecondQuantization.Fermionic.connectedSourceDysonCoefficient_eq_topPartitionFiber` — Selects the top partition in the vacuum-free Wick sum, including the empty external sector without asserting a one-block cumulant.
@@ -891,10 +884,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `BesselSecondKind.norm_besselY1HarmonicTerm_le_two_expTerm` — Bounds the nth order-one harmonic term by twice the nth exponential-series term at ‖z/2‖². This factorial majorant yields absolute summability.
 - `BesselSecondKind.summable_besselY0HarmonicTerm` — The order-zero analytic correction converges absolutely for all complex arguments independently of the logarithm branch.
 - `BesselSecondKind.summable_besselY1HarmonicTerm` — The order-one harmonic correction is absolutely summable even at the origin, separately from the singular pole.
-- `Combinatorics.FamilySlotShuffleTo.blockInversionCount_eq_zero_of_size_zero` — An empty block contributes zero in either orientation, independently of the chosen support.
 - `Combinatorics.FamilySlotShuffleTo.slotEquiv_eq_of_strictMono_of_owner` — Identifies the increasing local embedding of a prescribed-size owner fiber, including across equal local index sizes.
 - `Combinatorics.FamilySlotShuffleTo.nonempty_iff_sum` — Characterizes exactly when named block sizes admit a shuffle of a prescribed total, including zero-size blocks.
-- `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_sum_offDiag` — Reduces the ordered sum to a supplied support while permitting zero-sized blocks inside it.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton` — A subsingleton family has zero inter-block inversions irrespective of its slot count.
 - `Combinatorics.FamilySlotShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card` — Deleting uniformly compared fibers preserves inversion counts modulo a common divisor of their sizes.
 - `Combinatorics.FamilySlotShuffleTo.sum_fixedSizeOwner_integral_eq_prod` — Expresses the ordered-simplex product as a sum over prescribed-size owner assignments, including zero-size blocks.
