@@ -137,18 +137,9 @@ theorem norm_deriv_average_sub_born_le
       _ ≤ 6 * ‖c‖ * M * B * |s| := by simpa only [c, norm_neg] using h
       _ ≤ _ := mul_le_mul_of_nonneg_left hsAbs (by positivity)
   have hrem (ω : Ω) : ‖remainder ω‖ ≤ (4 * ‖c‖ * M * D) * |t| := by
-    let F : ℝ → Op := fun s => c • (⁅(ensemble.impurityPotential ω).1, g ω s⁆ -
-      ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
-    have hsource (s : ℝ) (hs : s ∈ Set.uIoc 0 t) :
-        ‖E s (F s)‖ ≤ 4 * ‖c‖ * M * D := by
-      simp only [E, norm_heisenbergEvolution]
-      exact (ensemble.norm_impurity_source_le ω (g ω s) (fun ξ => g ξ s) c
-        M D D hpotential (hg ω s hs) (fun ξ => hg ξ s hs)).trans_eq (by ring)
-    change ‖E (-t) (∫ s in (0 : ℝ)..t, E s (F s))‖ ≤ _
-    simp only [E, norm_heisenbergEvolution]
-    simpa only [sub_zero] using intervalIntegral.norm_integral_le_of_norm_le_const
-      (a := (0 : ℝ)) (b := t) (C := 4 * ‖c‖ * M * D)
-      (f := fun s => E s (F s)) hsource
+    simp only [remainder, E, norm_heisenbergEvolution]
+    exact (ensemble.norm_integral_evolved_impurity_source_le system c ω (g ω) g
+      (hgc ω) hgc 0 t M D D hpotential (hg ω) hg).trans_eq (by rw [sub_zero]; ring)
   have havg := ensemble.norm_average_impurity_lie_le remainder M _ hpotential hrem
   rw [norm_smul]
   calc

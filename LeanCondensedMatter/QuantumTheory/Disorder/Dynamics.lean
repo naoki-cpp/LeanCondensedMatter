@@ -3,7 +3,6 @@ import LeanCondensedMatter.QuantumTheory.Dynamics.Free
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Tactic.Abel
@@ -214,33 +213,27 @@ theorem fluctuation_interactionPicture_eq_born_add_remainder
   have hg (ξ : Ω) : Continuous (g ξ) := (hcont ξ).sub hm
   have hA : Continuous A :=
     ((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp hm).const_smul c
-  have hB : Continuous B :=
-    (((commutator ℂ Op (ensemble.impurityPotential ω).1).continuous.comp (hg ω)).sub
-      (LinearMap.continuous_finiteWeightedAverage ensemble.law.weights
-        (fun ξ s => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)
-        (fun ξ => (commutator ℂ Op (ensemble.impurityPotential ξ).1).continuous.comp (hg ξ)))).const_smul c
+  let E := heisenbergEvolution (freePropagatorGroup system)
   have hsplit (s : ℝ) :
-      c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
-        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)) =
-        A s + B s := by
-    dsimp only [A, B, g]
-    simp only [lie_sub, smul_sub]
+      E s (c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) =
+        E s (A s) + E s (B s) := by
+    rw [← map_add]
+    congr 1
+    simp only [A, B, g, lie_sub, smul_sub]
     abel
   have _hF := ensemble.intervalIntegrable_evolved_impurity_source system c ω (X ω) g
     (hcont ω) hg t₀ t
-  have _hAB := (continuous_heisenbergEvolution_of_continuous system (fun s => A s + B s)
-    (hA.add hB)).intervalIntegrable (μ := volume) t₀ t
   have hEA := (continuous_heisenbergEvolution_of_continuous system A hA).intervalIntegrable (μ := volume) t₀ t
-  have hEB := (continuous_heisenbergEvolution_of_continuous system B hB).intervalIntegrable (μ := volume) t₀ t
+  have hEB : IntervalIntegrable (fun s => E s (B s)) volume t₀ t :=
+    ensemble.intervalIntegrable_evolved_impurity_source system c ω (g ω) g (hg ω) hg t₀ t
   have _hsum := hEA.add hEB
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
     hcentered hbar hbar_pos X hX ω t₀ t
-  change heisenbergEvolution (freePropagatorGroup system) t (g ω t) =
-    heisenbergEvolution (freePropagatorGroup system) t₀ (g ω t₀) +
-      ∫ s in t₀..t, heisenbergEvolution (freePropagatorGroup system) s
-        (c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
-          ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) at h
-  simp_rw [hsplit, map_add] at h
+  change E t (g ω t) = E t₀ (g ω t₀) + ∫ s in t₀..t, E s
+    (c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
+      ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))) at h
+  simp_rw [hsplit] at h
   rw [intervalIntegral.integral_add hEA hEB] at h
   simpa only [← add_assoc] using h
 
@@ -331,6 +324,25 @@ theorem norm_impurity_source_le
     ((norm_sub_le _ _).trans (add_le_add (norm_lie_le_of_le _ _ (hV ω) hX)
       (ensemble.norm_average_impurity_lie_le Y M D hV hY))) (norm_nonneg _)
 
+/-- A uniform source bound controls its interaction-picture integral on either
+orientation of a finite interval. No equation of motion or centering is needed. -/
+theorem norm_integral_evolved_impurity_source_le
+    (system : BoundedFreeSystem H) (c : ℂ) (ω : Ω) (A : ℝ → Op) (g : Ω → ℝ → Op)
+    (hA : Continuous A) (hg : ∀ ξ, Continuous (g ξ)) (a b M B D : ℝ)
+    (hV : ∀ ξ, ‖(ensemble.impurityPotential ξ).1‖ ≤ M)
+    (hX : ∀ s ∈ Set.uIoc a b, ‖A s‖ ≤ B)
+    (hY : ∀ ξ, ∀ s ∈ Set.uIoc a b, ‖g ξ s‖ ≤ D) :
+    ‖∫ s in a..b, heisenbergEvolution (freePropagatorGroup system) s
+      (c • (⁅(ensemble.impurityPotential ω).1, A s⁆ -
+        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)))‖ ≤
+      ‖c‖ * (2 * M * B + 2 * M * D) * |b - a| := by
+  have _hi := ensemble.intervalIntegrable_evolved_impurity_source system c ω A g hA hg a b
+  apply intervalIntegral.norm_integral_le_of_norm_le_const
+  intro s hs
+  rw [norm_heisenbergEvolution]
+  exact ensemble.norm_impurity_source_le ω (A s) (fun ξ => g ξ s) c M B D hV
+    (hX s hs) (fun ξ => hY ξ s hs)
+
 /-- For a configuration-independent initial operator, unitary evolution bounds
 the microscopic trajectories. The exact disorder fluctuation is first order in
 the uniform impurity norm on every fixed finite time interval. -/
@@ -365,21 +377,17 @@ theorem norm_fluctuation_le_of_common_initial
     exact ensemble.law.norm_sub_finiteWeightedAverage_le_of_forall
       (fun ζ => X ζ s) 0 B
       (fun ζ => by simpa only [sub_zero] using htrajectory s ζ) ξ
-  have hsource (s : ℝ) : ‖E s (F s)‖ ≤ 6 * ‖c‖ * M * B := by
-    simp only [E, norm_heisenbergEvolution]
-    exact (ensemble.norm_impurity_source_le ω (X ω s) (fun ξ => g ξ s) c
-      M B (2 * B) hpotential (htrajectory s ω) (fun ξ => hg ξ s)).trans_eq (by ring)
   have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
     hcentered hbar hbar_pos X hX ω 0 t
   change E t (g ω t) = E 0 (g ω 0) + ∫ s in (0 : ℝ)..t, E s (F s) at h
   have hz : g ω 0 = 0 := by simp only [g, hinit, ensemble.average_const, sub_self]
   rw [hz, map_zero, zero_add] at h
-  have hint := intervalIntegral.norm_integral_le_of_norm_le_const
-    (a := (0 : ℝ)) (b := t) (C := 6 * ‖c‖ * M * B)
-    (f := fun s => E s (F s)) (fun s _ => hsource s)
-  rw [← h] at hint
-  simp only [E, norm_heisenbergEvolution, sub_zero] at hint
-  simpa only [g, c, norm_neg] using hint
+  have hint := ensemble.norm_integral_evolved_impurity_source_le system c ω (X ω) g
+    (hcont ω) (fun ξ => (hcont ξ).sub hm) 0 t M B (2 * B) hpotential
+    (fun s _ => htrajectory s ω) (fun ξ s _ => hg ξ s)
+  change ‖∫ s in (0 : ℝ)..t, E s (F s)‖ ≤ _ at hint
+  rw [← h, norm_heisenbergEvolution, sub_zero] at hint
+  exact hint.trans_eq (by simp only [c, norm_neg, B]; ring)
 
 /-- The exact mean history differs from free backward propagation of its
 present value only at second order in the impurity norm. The estimate uses
@@ -440,13 +448,9 @@ theorem norm_average_sub_free_backward_le
   have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const
     (a := s) (b := t) (C := C) (f := fun u => E u (F u)) hbound
   rw [hFTC, abs_of_nonneg (sub_nonneg.mpr hst)] at hnorm
-  have heq : E s (E (t - s) (m t)) = E t (m t) := by
-    simp only [E, heisenbergEvolution_heisenbergEvolution, sub_add_cancel]
-  change ‖m s - E (t - s) (m t)‖ ≤ _
-  calc
-    _ = ‖E s (m s - E (t - s) (m t))‖ := (norm_heisenbergEvolution _ _ _).symm
-    _ = ‖E t (m t) - E s (m s)‖ := by rw [map_sub, heq, norm_sub_rev]
-    _ ≤ _ := by simpa only [C, c, norm_neg] using hnorm
+  rw [← norm_heisenbergEvolution (freePropagatorGroup system) (m s - E (t - s) (m t)) s,
+    map_sub, norm_sub_rev]
+  simpa only [C, c, norm_neg, E, heisenbergEvolution_heisenbergEvolution, sub_add_cancel] using hnorm
 
 end
 
