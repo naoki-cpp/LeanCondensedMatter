@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Disorder.Dynamics
-import LeanCondensedMatter.Transport.Disorder.BornCollision.Kernel
+import LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Kernel
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.QuantumTheory.Dynamics.EquationsOfMotion

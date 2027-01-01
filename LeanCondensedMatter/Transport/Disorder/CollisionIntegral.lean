@@ -1,11 +1,12 @@
 import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
-import LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis
+import LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Approximation
+import LeanCondensedMatter.Transport.Disorder.CollisionIntegral.Eigenbasis
 import Mathlib.Algebra.Group.AddChar
 
 set_option linter.style.header false
 
 /-!
-# Finite-basis restrictions of the regularized Born collision
+# Collision integrals for finite disorder ensembles
 
 The switched Born collision integral admits two different
 finite-basis restrictions. For scalar orbital-identity impurity blocks, its
