@@ -101,8 +101,11 @@ theorem green_dissipative_iff_selfEnergy_dissipative (side : SpectralSide) :
   constructor
   · intro h ψ
     exact ensemble.secondMoment_dissipative _ _ h ψ
-  · exact fun h => green_dissipative_of_inverseGreen_mul_eq_one ensemble.baseHamiltonian h
-      (solution.shift_inverse_pair side).1
+  · intro h
+    simpa only [spectralParameter_im] using
+      signed_im_inner_rightInverse_nonpos _ (solution.selfEnergy side) (solution.green side)
+        ensemble.baseHamiltonian.2 (spectralParameter side energy broadening)
+        (by simpa only [spectralParameter_im] using h) (solution.shift_inverse_pair side).1
 
 /-- The SCBA self-energy satisfies both abstract Dyson orientations on either spectral side. -/
 theorem isSelfEnergy (side : SpectralSide) :
@@ -157,10 +160,14 @@ theorem norm_averagedGreen_sub_green_le_of_centered (side : SpectralSide)
   let P := G₀ + G₀ * C G₀ * G₀
   have hfree : ‖G₀‖ ≤ B :=
     ensemble.norm_freeGreenOfRegulator_le energy γ hγ
-  have hG : ‖G‖ ≤ B :=
-    norm_green_le_of_inverseGreen_mul_eq_one ensemble.baseHamiltonian hγ
-      ((solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
-      ((solution.shift_inverse_pair side).1)
+  have hG : ‖G‖ ≤ B := by
+    simpa only [spectralParameter_im] using
+      norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one _ (solution.selfEnergy side) G
+        ensemble.baseHamiltonian.2 (spectralParameter side energy broadening)
+        (by simpa only [spectralParameter_im] using hγ)
+        (by simpa only [spectralParameter_im] using
+          (solution.green_dissipative_iff_selfEnergy_dissipative side).mp hdiss)
+        (solution.shift_inverse_pair side).1
   have hdiff : G - G₀ = G₀ * C G * G := (solution.isSelfEnergy side).leftDyson_sub
   have hinsert {X Y : H →L[ℂ] H} {x y : ℝ} (hx : ‖X‖ ≤ x) (hy : ‖Y‖ ≤ y) :
       ‖G₀ * C X * Y‖ ≤ B * (‖C‖ * x) * y :=
@@ -206,9 +213,11 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
     simp only [D, Set.ofPred_forall]
     exact isClosed_iInter fun ψ => isClosed_le (by fun_prop) continuous_const
   let _ : CompleteSpace D := hclosed.isComplete.completeSpace_coe
-  have hu (sigma : D) : IsUnit (inverseGreen ensemble.baseHamiltonian .retarded energy broadening sigma.1) :=
-    inverseGreen_isUnit_of_dissipative ensemble.baseHamiltonian
-      (SpectralSide.retarded.regulator_ne_zero hη.ne') sigma.2
+  let z := spectralParameter .retarded energy broadening
+  have him : z.im = γ := spectralParameter_im .retarded energy broadening
+  have hz : z.im ≠ 0 := by rw [him]; exact SpectralSide.retarded.regulator_ne_zero hη.ne'
+  have hs (σ : D) : ∀ v, z.im * (inner ℂ v (σ.1 v)).im ≤ 0 := by rw [him]; exact σ.2
+  have hu (σ : D) := dissipativeSpectralShift_isUnit _ σ.1 ensemble.baseHamiltonian.2 z hz (hs σ)
   let G (sigma : D) : H →L[ℂ] H := ↑((hu sigma).unit⁻¹)
   have hleft (sigma : D) : inverseGreen ensemble.baseHamiltonian .retarded energy broadening sigma.1 * G sigma = 1 :=
     (hu sigma).mul_val_inv
@@ -216,7 +225,9 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
     (hu sigma).val_inv_mul
   let step (sigma : D) : D := ⟨ensemble.secondMoment (G sigma),
     ensemble.secondMoment_dissipative γ (G sigma)
-      (green_dissipative_of_inverseGreen_mul_eq_one ensemble.baseHamiltonian sigma.2 (hleft sigma))⟩
+      (by
+        simpa only [him] using signed_im_inner_rightInverse_nonpos _ sigma.1 (G sigma)
+          ensemble.baseHamiltonian.2 z (hs sigma) (hleft sigma))⟩
   let q : NNReal := ⟨‖ensemble.secondMoment‖ * |γ|⁻¹ ^ 2, by positivity⟩
   have hc : ContractingWith q step := by
     constructor
@@ -227,11 +238,11 @@ theorem existsUnique_dissipative_scbaSolution_of_contracting
         (q : ℝ) * dist sigma.1 tau.1
       simp only [dist_eq_norm]
       rw [← ensemble.secondMoment.map_sub]
-      refine (ensemble.secondMoment.le_opNorm_of_le
-        (norm_green_sub_le_of_dissipative ensemble.baseHamiltonian .retarded energy broadening
-          (ne_of_gt hη) sigma.1 tau.1 (G sigma) (G tau) sigma.2 tau.2
-          (hleft sigma) (hleft tau))).trans_eq ?_
-      exact (mul_assoc _ _ _).symm
+      have h := norm_sub_le_of_dissipativeSpectralShift_mul_eq_one
+        (S₁ := sigma.1) (S₂ := tau.1) (G₁ := G sigma) (G₂ := G tau)
+        ensemble.baseHamiltonian.2 z hz (hs sigma) (hs tau) (hleft sigma) (hleft tau)
+      rw [him] at h
+      exact (ensemble.secondMoment.le_opNorm_of_le h).trans_eq (mul_assoc _ _ _).symm
   let sigma := ContractingWith.fixedPoint step hc
   have heq : sigma.1 = ensemble.secondMoment (G sigma) :=
     (congrArg Subtype.val hc.fixedPoint_isFixedPt.eq).symm

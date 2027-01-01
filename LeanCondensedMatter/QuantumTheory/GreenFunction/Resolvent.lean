@@ -1,5 +1,4 @@
 import LeanCondensedMatter.QuantumTheory.Postulates
-import Mathlib.Tactic.Ring
 import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
@@ -371,73 +370,6 @@ noncomputable def inverseGreen
     (side : SpectralSide) (energy broadening : ℝ) (selfEnergy : H →L[ℂ] H) : H →L[ℂ] H :=
   algebraMap ℂ (H →L[ℂ] H) (spectralParameter side energy broadening) -
     H₀.1 - selfEnergy
-
-/-- A dissipative self-energy gives the Green operator the same signed imaginary-part bound. -/
-theorem green_dissipative_of_inverseGreen_mul_eq_one
-    (H₀ : Observable H)
-    {side : SpectralSide} {energy broadening : ℝ} {selfEnergy G : H →L[ℂ] H}
-    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
-    (hG : inverseGreen H₀ side energy broadening selfEnergy * G = 1) :
-    ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (G ψ)).im ≤ 0 := by
-  simpa only [spectralParameter_im] using
-    (QuantumTheory.signed_im_inner_rightInverse_nonpos
-      H₀.1 selfEnergy G H₀.2
-      (spectralParameter side energy broadening)
-      (by simpa only [spectralParameter_im] using hdiss) hG)
-
-/-- The regulator controls the norm of any right inverse of the dissipative shift. -/
-theorem norm_green_le_of_inverseGreen_mul_eq_one
-    (H₀ : Observable H)
-    {side : SpectralSide} {energy broadening : ℝ} (hγ : side.regulator broadening ≠ 0)
-    {selfEnergy G : H →L[ℂ] H}
-    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0)
-    (hG : inverseGreen H₀ side energy broadening selfEnergy * G = 1) :
-    ‖G‖ ≤ |side.regulator broadening|⁻¹ := by
-  have _habs : |(spectralParameter side energy broadening).im| ≠ 0 :=
-    abs_ne_zero.mpr (by simpa only [spectralParameter_im] using hγ)
-  simpa only [spectralParameter_im] using
-    (QuantumTheory.norm_le_inv_abs_im_of_dissipativeSpectralShift_mul_eq_one
-      H₀.1 selfEnergy G H₀.2
-      (spectralParameter side energy broadening)
-      (by simpa only [spectralParameter_im] using hγ)
-      (by simpa only [spectralParameter_im] using hdiss) hG)
-
-/-- A nonzero regulator and the dissipative sign ensure invertibility. -/
-theorem inverseGreen_isUnit_of_dissipative
-    (H₀ : Observable H)
-    {side : SpectralSide} {energy broadening : ℝ} (hγ : side.regulator broadening ≠ 0)
-    {selfEnergy : H →L[ℂ] H}
-    (hdiss : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy ψ)).im ≤ 0) :
-    IsUnit (inverseGreen H₀ side energy broadening selfEnergy) :=
-  QuantumTheory.dissipativeSpectralShift_isUnit
-    H₀.1 selfEnergy H₀.2
-    (spectralParameter side energy broadening)
-    (by simpa only [spectralParameter_im] using hγ)
-    (by simpa only [spectralParameter_im] using hdiss)
-
-/-- Stability of the Green operator under changes in a dissipative self-energy at fixed
-spectral parameter. Right inverses suffice since the shifts are units. -/
-theorem norm_green_sub_le_of_dissipative
-    (H₀ : Observable H)
-    (side : SpectralSide) (energy broadening : ℝ) (hbroadening : broadening ≠ 0)
-    (selfEnergy₁ selfEnergy₂ G₁ G₂ : H →L[ℂ] H)
-    (hdiss₁ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy₁ ψ)).im ≤ 0)
-    (hdiss₂ : ∀ ψ : H, side.regulator broadening * (inner ℂ ψ (selfEnergy₂ ψ)).im ≤ 0)
-    (h₁ : inverseGreen H₀ side energy broadening selfEnergy₁ * G₁ = 1)
-    (h₂ : inverseGreen H₀ side energy broadening selfEnergy₂ * G₂ = 1) :
-    ‖G₁ - G₂‖ ≤ |side.regulator broadening|⁻¹ ^ 2 * ‖selfEnergy₁ - selfEnergy₂‖ := by
-  have hγ := side.regulator_ne_zero hbroadening
-  have hG₁ := norm_green_le_of_inverseGreen_mul_eq_one H₀ hγ hdiss₁ h₁
-  have hG₂ := norm_green_le_of_inverseGreen_mul_eq_one H₀ hγ hdiss₂ h₂
-  have hu₁ := inverseGreen_isUnit_of_dissipative H₀ (energy := energy) hγ hdiss₁
-  have hleft : G₁ * inverseGreen H₀ side energy broadening selfEnergy₁ = 1 :=
-    hu₁.mul_left_cancel (by rw [← mul_assoc, h₁, one_mul, mul_one])
-  have hdiff : G₁ - G₂ = G₁ * (selfEnergy₁ - selfEnergy₂) * G₂ := by
-    simpa only [one_mul, mul_one, inverseGreen, sub_sub_sub_cancel_left] using
-      (resolvent_intertwining_defect_eq (1 : H →L[ℂ] H) hleft h₂).symm
-  rw [hdiff]
-  exact (norm_mul_le_of_le (norm_mul_le_of_le hG₁ (le_refl ‖selfEnergy₁ - selfEnergy₂‖))
-    hG₂).trans_eq (by ring)
 
 /-- Taking adjoints exchanges the retarded and advanced shifts. -/
 theorem star_inverseGreen_retarded

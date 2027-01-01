@@ -192,7 +192,7 @@ The exact configuration propagator `Gω` inside the remainder prevents
 discarding it on the basis of a vanishing signed third moment.
 
 For dissipative self-energies at a common nonreal spectral parameter, the
-[Green operator stability bound](../../LeanCondensedMatter/QuantumTheory/GreenFunction/Resolvent.lean)
+[Green operator stability bound](../../LeanCondensedMatter/Math/OperatorTheory/Spectral/Resolvent.lean)
 gives `‖G₁ − G₂‖ ≤ |γ|⁻² ‖Σ₁ − Σ₂‖`. Applying the second moment map
 gives the Lipschitz estimate for the SCBA iteration.
 
