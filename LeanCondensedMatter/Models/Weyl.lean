@@ -72,6 +72,56 @@ theorem berryCurvature_z_eq_diracSlice (k : {k // k ≠ n.position}) (b : TwoBan
 
 end Node
 
+/-- A simple zero of the longitudinal mass gives a Weyl cone. The transverse
+coefficients are exact. The remaining mass error vanishes to first order.
+This is the local step in the slice construction of
+[Burkov and Balents](https://arxiv.org/abs/1105.5138). -/
+theorem node_of_simple_mass_zero {M : ℝ → ℝ} {a d ax ay : ℝ}
+    (hx : ax ≠ 0) (hy : ay ≠ 0) (ha : M a = 0)
+    (hM : HasDerivAt M d a) (hd : d ≠ 0) :
+    ∃ n : Node, n.position = (fun i => pauliAxisComponent i 0 0 a) ∧
+      n.slope = (fun i => pauliAxisComponent i ax ay d) ∧
+      (let r := fun z => M z - n.coefficients (fun i => pauliAxisComponent i 0 0 z) .z
+       r a = 0 ∧ HasDerivAt r 0 a) ∧
+      n.chirality = SignType.sign (ax * ay * d) := by
+  let n : Node :=
+    { position := fun i => pauliAxisComponent i 0 0 a
+      slope := fun i => pauliAxisComponent i ax ay d
+      slope_ne_zero := by
+        intro i
+        cases i <;> simp [pauliAxisComponent, hx, hy, hd] }
+  refine ⟨n, rfl, rfl, ?_, rfl⟩
+  constructor
+  · simp [n, Node.coefficients, pauliAxisComponent, ha]
+  · change HasDerivAt (fun z => M z - d * (z - a)) 0 a
+    have h := hM.sub (((hasDerivAt_id' a).sub_const a).const_mul d)
+    rw [mul_one, sub_self] at h
+    exact h
+
+/-- The continuum mass (z − a)(z − b) has precisely two zeros, with opposite
+local chiralities for any common nonzero signed transverse slopes. -/
+theorem quadratic_mass_node_pair {a b ax ay : ℝ} (hab : a < b)
+    (hx : ax ≠ 0) (hy : ay ≠ 0) :
+    let M := fun z : ℝ => (z - a) * (z - b)
+    (∀ z, M z = 0 ↔ z = a ∨ z = b) ∧
+    ∃ l r : Node,
+      l.position = (fun i => pauliAxisComponent i 0 0 a) ∧
+      r.position = (fun i => pauliAxisComponent i 0 0 b) ∧
+      l.slope = (fun i => pauliAxisComponent i ax ay (a - b)) ∧
+      r.slope = (fun i => pauliAxisComponent i ax ay (b - a)) ∧
+      l.chirality = -r.chirality := by
+  intro M
+  have h (z : ℝ) : HasDerivAt M (1 * (z - b) + (z - a) * 1) z :=
+    ((hasDerivAt_id' z).sub_const a).mul ((hasDerivAt_id' z).sub_const b)
+  have hl : HasDerivAt M (a - b) a := by simpa using h a
+  have hr : HasDerivAt M (b - a) b := by simpa using h b
+  obtain ⟨l, pl, sl, _, cl⟩ := node_of_simple_mass_zero hx hy (show M a = 0 by simp [M]) hl
+    (sub_ne_zero.mpr hab.ne)
+  obtain ⟨r, pr, sr, _, cr⟩ := node_of_simple_mass_zero hx hy (show M b = 0 by simp [M]) hr
+    (sub_ne_zero.mpr hab.ne.symm)
+  refine ⟨by simp [M, sub_eq_zero], l, r, pl, pr, sl, sr, ?_⟩
+  rw [cl, cr, ← neg_sub b a, mul_neg, Left.sign_neg]
+
 /-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where
   /-- Local cone at the centre of the integration cube. -/
