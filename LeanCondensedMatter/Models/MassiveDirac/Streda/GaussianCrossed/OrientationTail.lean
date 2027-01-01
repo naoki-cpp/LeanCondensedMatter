@@ -474,79 +474,79 @@ def bornDysonCleanFourierGreen (s : SpectralSide) (v m E ℏ : ℝ)
     finiteCutoffBornDysonRadialGreenCleanBoundary s v m E ℏ P hshell ‖z‖ *
     InternalSpace.inPlaneSpinRotation (-z.arg)
 
-private def onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) (θ : ℝ) : InternalSpace.PauliMatrix :=
-  let p₀ := metallicFermiRadius v m E hv hmetal.le
+private def onShellSpinor (v m E : ℝ) [NeZero v] (hmetal : |m| < E) (θ : ℝ) : InternalSpace.PauliMatrix :=
+  let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
   (E : ℂ) • (1 : InternalSpace.PauliMatrix) + (m : ℂ) • InternalSpace.pauliZ +
     (((v * p₀ * Real.cos θ : ℝ) : ℂ) • InternalSpace.pauliX + ((v * p₀ * Real.sin θ : ℝ) : ℂ) • InternalSpace.pauliY)
 
-private def onShellFourierPhase (v m E ℏ : ℝ) (hv : v ≠ 0) (_hh : ℏ ≠ 0)
+private def onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [_hbar_ne : NeZero ℏ]
     (hmetal : |m| < E) (r : Fin 2 → ℝ) (θ : ℝ) : ℂ :=
-  let p₀ := metallicFermiRadius v m E hv hmetal.le
+  let p₀ := metallicFermiRadius v m E (NeZero.ne v) hmetal.le
   Complex.exp (Complex.I * (((dotProduct (polarPoint2D p₀ θ) r / ℏ : ℝ) : ℂ)))
 
-private theorem continuous_onShellSpinor (v m E : ℝ) (hv : v ≠ 0) (hmetal : |m| < E) :
-    Continuous (onShellSpinor v m E hv hmetal) := by
+private theorem continuous_onShellSpinor (v m E : ℝ) [NeZero v] (hmetal : |m| < E) :
+    Continuous (onShellSpinor v m E hmetal) := by
   unfold onShellSpinor
   dsimp only
   exact continuous_const.add (((Complex.continuous_ofReal.comp
     (Real.continuous_cos.const_mul _)).smul continuous_const).add
     ((Complex.continuous_ofReal.comp (Real.continuous_sin.const_mul _)).smul continuous_const))
 
-private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
+private theorem continuous_onShellFourierPhase (v m E ℏ : ℝ) [NeZero v] [NeZero ℏ]
     (hmetal : |m| < E) :
-    Continuous (Function.uncurry (onShellFourierPhase v m E ℏ hv hh hmetal)) := by
-  change Continuous (fun x : (Fin 2 → ℝ) × ℝ => onShellFourierPhase v m E ℏ hv hh hmetal x.1 x.2)
+    Continuous (Function.uncurry (onShellFourierPhase v m E ℏ hmetal)) := by
+  change Continuous (fun x : (Fin 2 → ℝ) × ℝ => onShellFourierPhase v m E ℏ hmetal x.1 x.2)
   unfold onShellFourierPhase
   simp only [dotProduct, Fin.sum_univ_two, polarPoint2D, Matrix.cons_val_zero, Matrix.cons_val_one]
   fun_prop
 
 private theorem continuous_onShellCurrentEntry (v m E ℏ : ℝ)
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (V : InternalSpace.PauliMatrix) (i j : Fin 2) :
-    let N := onShellSpinor v m E hv hmetal
+    [NeZero v] [NeZero ℏ] (hmetal : |m| < E) (V : InternalSpace.PauliMatrix) (i j : Fin 2) :
+    let N := onShellSpinor v m E hmetal
     Continuous (fun x : (Fin 2 → ℝ) × ℝ =>
-      onShellFourierPhase v m E ℏ hv hh hmetal x.1 x.2 * (N x.2 * V * N x.2) i j) := by
+      onShellFourierPhase v m E ℏ hmetal x.1 x.2 * (N x.2 * V * N x.2) i j) := by
   intro N
   have hn : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2) :=
-    (continuous_onShellSpinor v m E hv hmetal).comp continuous_snd
+    (continuous_onShellSpinor v m E hmetal).comp continuous_snd
   have hm : Continuous (fun x : (Fin 2 → ℝ) × ℝ => N x.2 * V * N x.2) :=
     (hn.matrix_mul continuous_const).matrix_mul hn
-  exact (continuous_onShellFourierPhase v m E ℏ hv hh hmetal).mul (hm.matrix_elem i j)
+  exact (continuous_onShellFourierPhase v m E ℏ hmetal).mul (hm.matrix_elem i j)
 
 /-- The common RA and AR angular mean of the on-shell weighted current. The shell mass
 and the clean diagonal ladder factor are already included. -/
-def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) (hv : v ≠ 0) (hh : ℏ ≠ 0)
+def bornDysonOnShellFourierCurrent (v m E ℏ : ℝ) [NeZero v] [NeZero ℏ]
     (hmetal : |m| < E) (s : Fin 2) (r : Fin 2 → ℝ) : InternalSpace.PauliMatrix :=
-  let N := onShellSpinor v m E hv hmetal
+  let N := onShellSpinor v m E hmetal
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
   let V : InternalSpace.PauliMatrix := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
   fun i j =>
-    have hc := continuous_onShellCurrentEntry v m E ℏ hv hh hmetal V i j
+    have hc := continuous_onShellCurrentEntry v m E ℏ hmetal V i j
     have _hi : IntervalIntegrable (fun θ =>
-        onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j)
+        onShellFourierPhase v m E ℏ hmetal r θ * (N θ * V * N θ) i j)
         volume 0 (2 * Real.pi) :=
       (hc.comp ((continuous_const (y := r)).prodMk continuous_id)).intervalIntegrable _ _
     ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
       ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j)
+        onShellFourierPhase v m E ℏ hmetal r θ * (N θ * V * N θ) i j)
 
 private theorem continuous_bornDysonOnShellFourierCurrent (v m E ℏ : ℝ)
-    (hv : v ≠ 0) (hh : ℏ ≠ 0) (hmetal : |m| < E) (s : Fin 2) :
-    Continuous (bornDysonOnShellFourierCurrent v m E ℏ hv hh hmetal s) := by
+    [NeZero v] [NeZero ℏ] (hmetal : |m| < E) (s : Fin 2) :
+    Continuous (bornDysonOnShellFourierCurrent v m E ℏ hmetal s) := by
   apply continuous_matrix
   intro i j
-  let N := onShellSpinor v m E hv hmetal
+  let N := onShellSpinor v m E hmetal
   let κ : ℂ := continuumBornRetardedAdvancedPauliXWeakDisorderCurrentRungCoefficient
     m E (sq_add_sq_ne_zero_of_metallic hmetal)
   have _hκ : 1 - κ ≠ 0 := weakDisorderTargetOneMinusRung_ne_zero m E hmetal
   have _hE : 2 * (E ^ 2 + m ^ 2) ≠ 0 := mul_ne_zero two_ne_zero (sq_add_sq_ne_zero_of_metallic hmetal)
   let V : InternalSpace.PauliMatrix := (1 - κ)⁻¹ • InternalSpace.inPlanePauli s
   let A (r : Fin 2 → ℝ) (θ : ℝ) :=
-    onShellFourierPhase v m E ℏ hv hh hmetal r θ * (N θ * V * N θ) i j
+    onShellFourierPhase v m E ℏ hmetal r θ * (N θ * V * N θ) i j
   have hA : Continuous (Function.uncurry A) :=
-    continuous_onShellCurrentEntry v m E ℏ hv hh hmetal V i j
+    continuous_onShellCurrentEntry v m E ℏ hmetal V i j
   have _hi (r : Fin 2 → ℝ) : IntervalIntegrable (A r) volume 0 (2 * Real.pi) :=
     (hA.comp ((continuous_const (y := r)).prodMk continuous_id)).intervalIntegrable _ _
   change Continuous (fun r : Fin 2 → ℝ => ((((2 * (E ^ 2 + m ^ 2))⁻¹ / (2 * Real.pi) : ℝ) : ℂ) *
@@ -596,14 +596,12 @@ private theorem tendsto_weightedFullCurrent_onShell
     (side : Fin 2 → SpectralSide) (s : Fin 2) (v m E ℏ : ℝ) (P : ℝ≥0) [NeZero ℏ] (r : Fin 2 → ℝ)
     (hmetal : |m| < E)
     (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
+    let _ : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) •
       bornDysonFullDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r)
-      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal s r)) := by
-  intro hv
-  letI : NeZero v := ⟨hv⟩
-  intro l
+      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ hmetal s r)) := by
+  intro _inst l
   apply tendsto_pi_nhds.mpr
   intro i
   apply tendsto_pi_nhds.mpr
@@ -621,7 +619,7 @@ private theorem tendsto_weightedFullCurrent_onShell
     exact mul_le_mul_of_nonneg_left ((hq s r i j).trans (le_max_right _ _)) (norm_nonneg _)
   have hdiag : Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) *
       bornDysonDiagonalDressedFourierCurrent (side s) s v m E q.2 q.1 ℏ P r i j)
-      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal s r i j)) :=
+      (l.curry l) (nhds (bornDysonOnShellFourierCurrent v m E ℏ hmetal s r i j)) :=
     tendsto_weightedFourier_current_onShell_ordered v m E ℏ P s i j (side s) r hmetal hcut
   have ht := hdiag.add hD
   rw [add_zero] at ht
@@ -718,23 +716,21 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
     (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0) (R : ℝ) [NeZero ℏ]
     (hR : 0 ≤ R)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
+    let _ : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
     let J (q : ℝ × ℝ) i x := (q.1 : ℂ) •
       bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P x
     let C s := bornDysonCleanFourierGreen s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩
-    let K := bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal
+    let K := bornDysonOnShellFourierCurrent v m E ℏ hmetal
     IntegrableOn (gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K) (momentumDisk R) ∧
     (∀ᶠ q in l.curry l, IntegrableOn
       (gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q)) (momentumDisk R)) ∧
     Tendsto (fun q : ℝ × ℝ => ∫ x in momentumDisk R,
       gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x) (l.curry l)
       (nhds (∫ x in momentumDisk R, gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K x)) := by
-  intro hv
-  letI : NeZero v := ⟨hv⟩
-  intro l G J C K
+  intro _inst l G J C K
   let μ := (volume : Measure (Fin 2 → ℝ)).restrict (momentumDisk R)
   have hcompact := isCompact_momentumDisk R
   letI : IsFiniteMeasure μ := ⟨by rw [Measure.restrict_apply_univ]; exact hcompact.measure_lt_top⟩
@@ -752,7 +748,7 @@ theorem tendsto_integral_disk_weightedBornDysonCrossed_ordered
   have hmC (s : SpectralSide) : Measurable (C s) :=
     measurable_bornDysonCleanFourierGreen s v m E ℏ P hmetal hcut
   have hmK (i : Fin 2) : Measurable (K i) :=
-    (continuous_bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal i).measurable
+    (continuous_bornDysonOnShellFourierCurrent v m E ℏ hmetal i).measurable
   have ht : Continuous (Matrix.trace : InternalSpace.PauliMatrix → ℂ) := continuous_id.matrix_trace
   have hmf : Measurable f := by
     cases d with
@@ -811,13 +807,13 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
     (d : GaussianCrossedDiagram) (side : Fin 2 → SpectralSide) (v m E ℏ : ℝ) (P : ℝ≥0) (R : ℝ) [NeZero ℏ]
     (hR : 0 ≤ R)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
-    let hv := velocity_ne_zero_of_cutoff hmetal hcut
+    let _ : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
     let G (q : ℝ × ℝ) s := finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2 q.1 ℏ P
     let J (q : ℝ × ℝ) i := bornDysonFullDressedFourierCurrent (side i) i v m E q.2 q.1 ℏ P
     let C s := bornDysonCleanFourierGreen s v m E ℏ P
       ⟨radialShell_metallic hmetal, hcut⟩
-    let K := bornDysonOnShellFourierCurrent v m E ℏ hv (NeZero.ne ℏ) hmetal
+    let K := bornDysonOnShellFourierCurrent v m E ℏ hmetal
     have _hlim : IntegrableOn (gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K)
         (momentumDisk R) :=
       (tendsto_integral_disk_weightedBornDysonCrossed_ordered d side v m E ℏ P R hR hmetal hcut).1
@@ -828,9 +824,7 @@ theorem tendsto_integral_disk_fullBornDysonCrossed_ordered
     Tendsto (fun q : ℝ × ℝ => (q.1 : ℂ) ^ 2 * (∫ x in momentumDisk R,
       gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)) (l.curry l)
       (nhds (∫ x in momentumDisk R, gaussianCrossedTraceKernel d (C .retarded) (C .advanced) K x)) := by
-  intro hv
-  letI : NeZero v := ⟨hv⟩
-  intro l G J C K _hlim _hi
+  intro _inst l G J C K _hlim _hi
   have hreg : ∀ᶠ q in l.curry l, IntegrableOn (gaussianCrossedTraceKernel d
       (G q .retarded) (G q .advanced) (fun i x => (q.1 : ℂ) • J q i x)) (momentumDisk R) :=
     eventually_integrableOn_scaledCrossed_disk d side v m E ℏ P R P.property (fun w => (w : ℂ))
