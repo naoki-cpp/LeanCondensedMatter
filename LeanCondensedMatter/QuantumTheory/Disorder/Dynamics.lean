@@ -334,11 +334,10 @@ theorem norm_integral_evolved_impurity_source_le
   exact ensemble.norm_impurity_source_le ω (A s) (fun ξ => g ξ s) c M B D hV
     (hX s hs) (fun ξ => hY ξ s hs)
 
-/-- For a configuration-independent initial operator, unitary evolution bounds
-the microscopic trajectories. The exact disorder fluctuation is first order in
-the uniform impurity norm on every fixed finite time interval. -/
+/-- Compare each trajectory with the same free orbit before subtracting the
+ensemble mean. This first-order estimate needs no centering of the potential. -/
 theorem norm_fluctuation_le_of_common_initial
-    (hcentered : ensemble.IsCentered) (hbar : ℝ) (hbar_pos : 0 < hbar)
+    (hbar : ℝ) (hbar_pos : 0 < hbar)
     (X : Ω → ℝ → Op)
     (hX : ∀ s ω, HasDerivAt (X ω)
       ((-(Complex.I / (hbar : ℂ))) •
@@ -347,7 +346,7 @@ theorem norm_fluctuation_le_of_common_initial
     (M : ℝ) (hpotential : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
     (ω : Ω) (t : ℝ) :
     ‖X ω t - ensemble.average (fun ξ => X ξ t)‖ ≤
-      6 * ‖Complex.I / (hbar : ℂ)‖ * M * ‖X₀‖ * |t| := by
+      4 * ‖Complex.I / (hbar : ℂ)‖ * M * ‖X₀‖ * |t| := by
   let B := ‖X₀‖
   have htrajectory (s : ℝ) (ω : Ω) : ‖X ω s‖ ≤ B := by
     rw [eq_heisenbergEvolution_neg_of_vonNeumann
@@ -355,30 +354,30 @@ theorem norm_fluctuation_le_of_common_initial
       norm_heisenbergEvolution, hinit ω]
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let E := heisenbergEvolution (freePropagatorGroup system)
-  let g := fun ξ s => X ξ s - ensemble.average (fun ζ => X ζ s)
   let c : ℂ := -(Complex.I / (hbar : ℂ))
-  let F : ℝ → Op := fun s => c • (⁅(ensemble.impurityPotential ω).1, X ω s⁆ -
-    ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆))
-  have hcont (ξ : Ω) : Continuous (X ξ) :=
-    continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
-  have hm := LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X hcont
-  have _hi := ensemble.intervalIntegrable_evolved_impurity_source
-    system c ω (X ω) g (hcont ω) (fun ξ => (hcont ξ).sub hm) 0 t
-  have hg (ξ : Ω) (s : ℝ) : ‖g ξ s‖ ≤ 2 * B := by
-    exact ensemble.law.norm_sub_finiteWeightedAverage_le_of_forall
-      (fun ζ => X ζ s) 0 B
-      (fun ζ => by simpa only [sub_zero] using htrajectory s ζ) ξ
-  have h := ensemble.fluctuation_interactionPicture_eq_initial_add_integral
-    hcentered hbar hbar_pos X hX ω 0 t
-  change E t (g ω t) = E 0 (g ω 0) + ∫ s in (0 : ℝ)..t, E s (F s) at h
-  have hz : g ω 0 = 0 := by simp only [g, hinit, ensemble.average_const, sub_self]
-  rw [hz, map_zero, zero_add] at h
-  have hint := ensemble.norm_integral_evolved_impurity_source_le system c ω (X ω) g
-    (hcont ω) (fun ξ => (hcont ξ).sub hm) 0 t M B (2 * B) hpotential
-    (fun s _ => htrajectory s ω) (fun ξ s _ => hg ξ s)
-  change ‖∫ s in (0 : ℝ)..t, E s (F s)‖ ≤ _ at hint
-  rw [← h, norm_heisenbergEvolution, sub_zero] at hint
-  exact hint.trans_eq (by simp only [c, norm_neg, B]; ring)
+  have hfree (ξ : Ω) : ‖X ξ t - E (-t) X₀‖ ≤ ‖c‖ * (2 * M * B) * |t| := by
+    let V := (ensemble.impurityPotential ξ).1
+    let F : ℝ → Op := fun s => c • ⁅V, X ξ s⁆
+    have hc : Continuous (X ξ) := continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt
+    have hi : IntervalIntegrable (fun s => E s (F s)) volume 0 t :=
+      (continuous_heisenbergEvolution_of_continuous system F
+        (((commutator ℂ Op V).continuous.comp hc).const_smul c)).intervalIntegrable 0 t
+    have h := heisenbergEvolution_eq_add_integral_of_vonNeumann_source system (X ξ) F 0 t
+      (fun s => by
+        simpa only [system, F, c, V, configurationHamiltonian, add_lie, smul_add] using hX s ξ) hi
+    change E t (X ξ t) = E 0 (X ξ 0) + ∫ s in (0 : ℝ)..t, E s (F s) at h
+    rw [hinit ξ, heisenbergEvolution_zero] at h
+    rw [← norm_heisenbergEvolution (freePropagatorGroup system) (X ξ t - E (-t) X₀) t,
+      map_sub, heisenbergEvolution_heisenbergEvolution, neg_add_cancel, heisenbergEvolution_zero,
+      h, add_sub_cancel_left]
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := ‖c‖ * (2 * M * B)) ?_).trans_eq
+      (by rw [sub_zero])
+    intro s _
+    rw [norm_heisenbergEvolution, show F s = c • ⁅V, X ξ s⁆ from rfl, norm_smul]
+    exact mul_le_mul_of_nonneg_left
+      (norm_lie_le_of_le V _ (hpotential ξ) (htrajectory s ξ)) (norm_nonneg _)
+  exact (ensemble.law.norm_sub_finiteWeightedAverage_le_of_forall
+    (fun ξ => X ξ t) (E (-t) X₀) _ hfree ω).trans_eq (by simp only [c, norm_neg, B]; ring)
 
 /-- The exact mean history differs from free backward propagation of its
 present value only at second order in the impurity norm. The estimate uses
@@ -395,7 +394,7 @@ theorem norm_average_sub_free_backward_le
     let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
     let m := fun u => ensemble.average (fun ξ => X ξ u)
     ‖m s - heisenbergEvolution (freePropagatorGroup system) (t - s) (m t)‖ ≤
-      12 * ‖Complex.I / (hbar : ℂ)‖ ^ 2 * M ^ 2 * ‖X₀‖ * t * (t - s) := by
+      8 * ‖Complex.I / (hbar : ℂ)‖ ^ 2 * M ^ 2 * ‖X₀‖ * t * (t - s) := by
   intro system m
   let E := heisenbergEvolution (freePropagatorGroup system)
   let c : ℂ := -(Complex.I / (hbar : ℂ))
@@ -419,14 +418,14 @@ theorem norm_average_sub_free_backward_le
           ensemble.hasDerivAt_average_of_vonNeumann hcentered hbar hbar_pos.ne' X u (hX u)) hi
     rw [show E t (m t) = _ from h, add_sub_cancel_left]
   have hM : 0 ≤ M := (norm_nonneg _).trans (hpotential ensemble.law.nonempty.some)
-  let C : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t
+  let C : ℝ := 8 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t
   have hbound (u : ℝ) (hu : u ∈ Set.uIoc s t) : ‖E u (F u)‖ ≤ C := by
     rw [Set.uIoc_of_le hst] at hu
     have hu₀ : 0 ≤ u := hs.trans hu.1.le
-    let D : ℝ := 6 * ‖c‖ * M * ‖X₀‖ * u
+    let D : ℝ := 4 * ‖c‖ * M * ‖X₀‖ * u
     have hg (ξ : Ω) : ‖g ξ u‖ ≤ D := by
       simpa only [g, m, D, c, norm_neg, abs_of_nonneg hu₀] using
-        ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
+        ensemble.norm_fluctuation_le_of_common_initial hbar hbar_pos
           X hX X₀ hinit M hpotential ξ u
     have havg := ensemble.norm_average_impurity_lie_le (fun ξ => g ξ u) M D hpotential hg
     simp only [E, norm_heisenbergEvolution]
@@ -434,7 +433,7 @@ theorem norm_average_sub_free_backward_le
     rw [norm_smul]
     calc
       _ ≤ ‖c‖ * (2 * M * D) := mul_le_mul_of_nonneg_left havg (norm_nonneg _)
-      _ = (12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖) * u := by dsimp only [D]; ring
+      _ = (8 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖) * u := by dsimp only [D]; ring
       _ ≤ C := mul_le_mul_of_nonneg_left hu.2 (by positivity)
   have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const
     (a := s) (b := t) (C := C) (f := fun u => E u (F u)) hbound

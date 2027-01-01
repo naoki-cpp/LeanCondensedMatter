@@ -98,7 +98,7 @@ theorem norm_deriv_average_sub_born_le
       ensemble.bornScatteringTerm hbar hbar_pos m
         (LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X
           (fun ξ => continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt)) t)‖ ≤
-      48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2 := by
+      32 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * |t| ^ 2 := by
   intro m c _hd
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let E := heisenbergEvolution (freePropagatorGroup system)
@@ -126,15 +126,15 @@ theorem norm_deriv_average_sub_born_le
   let B := ‖X₀‖
   have hB : 0 ≤ B := norm_nonneg _
   have hM : 0 ≤ M := (norm_nonneg _).trans (hpotential ensemble.law.nonempty.some)
-  let D : ℝ := 6 * ‖c‖ * M * B * |t|
+  let D : ℝ := 4 * ‖c‖ * M * B * |t|
   have hg (ξ : Ω) (s : ℝ) (hs : s ∈ Set.uIoc 0 t) : ‖g ξ s‖ ≤ D := by
     have hsAbs : |s| ≤ |t| := by simpa using abs_sub_left_of_mem_uIcc (uIoc_subset_uIcc hs)
-    have h := ensemble.norm_fluctuation_le_of_common_initial hcentered hbar hbar_pos
+    have h := ensemble.norm_fluctuation_le_of_common_initial hbar hbar_pos
       X hX X₀ hinit M hpotential ξ s
     change ‖g ξ s‖ ≤ _ at h
     dsimp only [D]
     calc
-      _ ≤ 6 * ‖c‖ * M * B * |s| := by simpa only [c, norm_neg] using h
+      _ ≤ 4 * ‖c‖ * M * B * |s| := by simpa only [c, norm_neg] using h
       _ ≤ _ := mul_le_mul_of_nonneg_left hsAbs (by positivity)
   have hrem (ω : Ω) : ‖remainder ω‖ ≤ (4 * ‖c‖ * M * D) * |t| := by
     simp only [remainder, E, norm_heisenbergEvolution]
@@ -166,13 +166,13 @@ theorem norm_deriv_average_add_collisionIntegral_le
       X t (hX t)).differentiableAt
     ‖deriv m t - c • ⁅ensemble.baseHamiltonian.1, m t⁆ +
       ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos 0 t (m t)‖ ≤
-      48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * t ^ 2 +
-        48 * ‖c‖ ^ 4 * M ^ 4 * ‖X₀‖ * t ^ 3 := by
+      32 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * t ^ 2 +
+        32 * ‖c‖ ^ 4 * M ^ 4 * ‖X₀‖ * t ^ 3 := by
   intro m c _hd
   let system : BoundedFreeSystem H := ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩
   let E := heisenbergEvolution (freePropagatorGroup system)
   let n : ℝ → Op := fun s => E (t - s) (m t)
-  let D : ℝ := 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t ^ 2
+  let D : ℝ := 8 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t ^ 2
   have hm : Continuous m := LinearMap.continuous_finiteWeightedAverage ensemble.law.weights X
     (fun ξ => continuous_iff_continuousAt.2 fun s => (hX s ξ).continuousAt)
   have hn : Continuous n := (continuous_heisenbergEvolution system (m t)).comp
@@ -183,9 +183,9 @@ theorem norm_deriv_average_add_collisionIntegral_le
       X hX X₀ hinit M hpotential s t hs.1.le hs.2
     change ‖m s - n s‖ ≤ _ at h
     calc
-      _ ≤ 12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t * (t - s) := by
+      _ ≤ 8 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t * (t - s) := by
         simpa only [c, norm_neg] using h
-      _ ≤ (12 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t) * t :=
+      _ ≤ (8 * ‖c‖ ^ 2 * M ^ 2 * ‖X₀‖ * t) * t :=
         mul_le_mul_of_nonneg_left (sub_le_self t hs.1.le) (by positivity)
       _ = D := by dsimp only [D]; ring
   have hlocal := ensemble.norm_bornScatteringTerm_sub_le hbar hbar_pos m n
@@ -206,7 +206,7 @@ theorem norm_deriv_average_add_collisionIntegral_le
   rw [show deriv m t - Q + J = (deriv m t - (Q + P)) + (P + J) by abel]
   calc
     _ ≤ ‖deriv m t - (Q + P)‖ + ‖P + J‖ := norm_add_le _ _
-    _ ≤ 48 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * t ^ 2 +
+    _ ≤ 32 * ‖c‖ ^ 3 * M ^ 3 * ‖X₀‖ * t ^ 2 +
         4 * ‖c‖ ^ 2 * M ^ 2 * D * t :=
       add_le_add hborn (by simpa only [P, J, c, norm_neg] using hlocal)
     _ = _ := by dsimp only [D]; ring
