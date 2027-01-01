@@ -30,10 +30,12 @@ Then `norm_deriv_average_add_collisionIntegral_le` gives
 
 ```text
 ‖X′(t) + (i/ℏ)[H₀,X(t)] + Jₜ(X(t))‖
-  ≤ 48 ‖X₀‖ [(M/ℏ)³ t² + (M/ℏ)⁴ t³].
+  ≤ 32 ‖X₀‖ [(M/ℏ)³ t² + (M/ℏ)⁴ t³].
 ```
 
-The cubic term bounds the Born remainder; the quartic term bounds the cost
+The common free orbit gives `‖Xω(t) − X(t)‖ ≤ 4 M ‖X₀‖ |t| / ℏ` even for nonzero
+mean potential. The kinetic estimate above uses centering to cancel the linear term.
+The cubic term bounds the Born remainder and the quartic term bounds the cost
 of replacing the history by clean backward evolution. With `M = λ M₀` and
 `t = T/λ²` for fixed positive `M₀,T`, the two powers scale as `λ⁻¹` and
 `λ⁻²`. This gives no small-error guarantee on kinetic time scales.

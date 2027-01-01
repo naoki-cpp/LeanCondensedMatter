@@ -195,17 +195,16 @@ theorem norm_configurationGreen_sub_firstDyson_sub_free_le
   rw [sub_right_comm, hdyson, firstDysonInsertionOfRegulator, ← mul_sub]
   exact (norm_mul_le_of_le (norm_mul_le_of_le hfree hpotential) hdiff).trans_eq (by ring)
 
-/-- The exact centered configuration-wise resolvent fluctuation differs from the
-first Dyson insertion `G₀ Vω G₀` by at most `2 |γ|⁻³ M²`. In particular,
-this controls a centered random operator, not an averaged Born–Dyson closure. -/
-theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
-    (energy regulator : ℝ) (hregulator : regulator ≠ 0)
-    (hcentered : ensemble.IsCentered) (ω : Ω)
+/-- Centering both the resolvent and the first Dyson insertion gives a uniform
+second-order error even for an impurity potential with nonzero mean. -/
+theorem norm_configurationGreen_fluctuation_sub_centeredFirstDyson_le
+    (energy regulator : ℝ) (hregulator : regulator ≠ 0) (ω : Ω)
     (potentialBound : ℝ)
     (hpotential : ∀ ξ, ‖(ensemble.impurityPotential ξ).1‖ ≤ potentialBound) :
     ‖(ensemble.configurationGreenOfRegulator energy regulator ω -
         ensemble.averagedGreenOfRegulator energy regulator) -
-      ensemble.firstDysonInsertionOfRegulator energy regulator ω‖ ≤
+      (ensemble.firstDysonInsertionOfRegulator energy regulator ω -
+        ensemble.average (ensemble.firstDysonInsertionOfRegulator energy regulator))‖ ≤
       2 * (|regulator|⁻¹) ^ 3 * potentialBound ^ 2 := by
   let G := ensemble.configurationGreenOfRegulator energy regulator
   let A := ensemble.firstDysonInsertionOfRegulator energy regulator
@@ -214,8 +213,8 @@ theorem norm_configurationGreen_fluctuation_sub_firstDyson_le
       ensemble.norm_configurationGreen_sub_firstDyson_sub_free_le energy regulator
         hregulator ξ potentialBound (hpotential ξ)) ω
   change ‖G ω - A ω - ensemble.average (G - A)‖ ≤ _ at h
-  rw [map_sub, ensemble.average_firstDysonInsertion_eq_zero energy regulator hcentered,
-    sub_zero, sub_right_comm] at h
+  rw [map_sub, show G ω - A ω - (ensemble.average G - ensemble.average A) =
+    G ω - ensemble.average G - (A ω - ensemble.average A) by abel] at h
   rw [mul_assoc (2 : ℝ)]
   exact h
 
