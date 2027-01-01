@@ -40,17 +40,13 @@ private theorem pairedLimit (r h : ℝ) (g c : ℂ) (hg : g ≠ 0) :
         (g + Complex.I * (↑(0 : ℝ) : ℂ))))) := by
   let F := fun t : ℝ => 2 * (r : ℂ) * h * c /
     ((-g + Complex.I * t) * (g + Complex.I * t))
-  have hc : ContinuousAt F 0 := by
-    unfold F
-    apply ContinuousAt.div
-    · exact continuousAt_const
-    · fun_prop
-    · simp [hg]
+  have hd : ContinuousAt (fun t : ℝ => (-g + Complex.I * t) * (g + Complex.I * t)) 0 := by
+    fun_prop
+  have hnum : ContinuousAt (fun _ : ℝ => 2 * (r : ℂ) * h * c) 0 := continuousAt_const
+  have hc : ContinuousAt F 0 := hnum.div hd (by simp [hg])
   change Tendsto _ _ (𝓝 (F 0))
   have hlim : Tendsto F (𝓝[>] 0) (𝓝 (F 0)) := hc.tendsto.mono_left nhdsWithin_le_nhds
   apply hlim.congr'
-  have hd : ContinuousAt (fun t : ℝ => (-g + Complex.I * t) * (g + Complex.I * t)) 0 := by
-    fun_prop
   have hn : ∀ᶠ t : ℝ in 𝓝 0, (-g + Complex.I * t) * (g + Complex.I * t) ≠ 0 :=
     hd.tendsto.eventually (eventually_ne_nhds (by simp [hg]))
   filter_upwards [self_mem_nhdsWithin, hn.filter_mono nhdsWithin_le_nhds] with t ht htne
@@ -97,7 +93,7 @@ theorem tendsto_cleanSpinHallDensity (m a q h r θ : ℝ) [NeZero m] [NeZero a]
     exact ht'.ne' (by simpa using congrArg Complex.im he)
   unfold T
   rw [spectralResponse _ _ _ _ _ _ _ _ (fun _ _ => hn _)]
-  simp only [Fintype.sum_unique, p, f, polarEnergy m a r θ ha hr, ite_true,
+  simp only [Fintype.sum_unique, p, f, polarEnergy m a r θ ha hr,
     one_ne_zero, ↓reduceIte, sub_zero, one_mul]
   <;> rfl
 
@@ -119,7 +115,8 @@ theorem cleanSpinHallConductivity (m a ε e h : ℝ) [NeZero m] [NeZero a] [NeZe
   unfold cleanSpinHallDensity Transport.momentumMeasurePrefactor
   rw [intervalIntegral.integral_const_mul, integral_sin_sq, Real.sin_zero, Real.sin_two_pi,
     intervalIntegral.integral_const, smul_eq_mul]
-  field_simp <;> ring
+  field_simp
+  ring
 
 end
 end QuantumTheory.Models.RashbaExchange.HelicityGrid
