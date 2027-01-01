@@ -97,6 +97,17 @@ private theorem integrable_configurationBornCollisionKernel
     (integrableOn_backwardHeisenbergLaplaceIntegrand
       ⟨ensemble.baseHamiltonian, hbar, hbar_pos⟩ η hη (ensemble.impurityPotential ω).1)
 
+/-- The averaged collision kernel is integrable on each finite time window, even at zero rate. -/
+private theorem intervalIntegrable_regularizedBornCollisionKernel
+    (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) (t : ℝ) :
+    IntervalIntegrable (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) volume 0 t := by
+  have hc : Continuous (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) := by
+    change Continuous (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ)
+    simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
+    exact LinearMap.continuous_finiteWeightedAverage ensemble.law.weights _
+      (fun ω => ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A)
+  exact hc.intervalIntegrable 0 t
+
 /-- Finite upper-time-cutoff version of the Born collision integral, with switching
 rate `η` in inverse time units. Set `η = 0` for the unswitched finite-time equation.
 The upper time cutoff is not part of the half-line integral in Culcer et al., Eq. (24). -/
@@ -110,6 +121,10 @@ private theorem finiteTimeRegularizedBornCollisionIntegral_eq_average
     ensemble.finiteTimeRegularizedBornCollisionIntegral hbar hbar_pos η t A =
       ((1 / hbar ^ 2 : ℝ) : ℂ) • ensemble.average (fun ω =>
         ∫ τ in (0 : ℝ)..t, ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ) := by
+  have _havg : IntervalIntegrable (fun τ => ensemble.average (fun ω =>
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) volume 0 t := by
+    simp_rw [ensemble.average_configurationBornCollisionKernel_eq]
+    exact ensemble.intervalIntegrable_regularizedBornCollisionKernel hbar hbar_pos η A t
   unfold finiteTimeRegularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
   exact congrArg (((1 / hbar ^ 2 : ℝ) : ℂ) • ·)
@@ -164,6 +179,14 @@ theorem regularizedBornCollisionIntegral_eq_laplaceTransform
           (⁅backwardHeisenbergLaplaceTransform system η hη
             (ensemble.impurityPotential ω).1, A⁆)⁆) := by
   intro system
+  have havg : Integrable (fun τ => ensemble.average (fun ω =>
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)) (volume.restrict (Set.Ioi 0)) := by
+    simp_rw [ensemble.average_configurationBornCollisionKernel_eq]
+    exact ensemble.integrable_regularizedBornCollisionKernel hbar hbar_pos η hη A
+  have _hsum : Integrable (fun τ => ∑ ω, (ensemble.law.weights ω : ℂ) •
+      ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A τ)
+      (volume.restrict (Set.Ioi 0)) := by
+    simpa only [average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply] using havg
   unfold regularizedBornCollisionIntegral
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
   congr 1

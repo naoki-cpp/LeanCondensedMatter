@@ -47,7 +47,7 @@ open scoped Interval
 /-- Interval integration commutes with finite weighted averages of integrable histories.
 The weights may have either sign and the endpoints may be in either order. -/
 theorem intervalIntegral_finiteWeightedAverage {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    [NormedAddCommGroup E] [NormedSpace ℂ E]
     {a b : ℝ} (f : Ω → ℝ → E) (hf : ∀ ω, IntervalIntegrable (f ω) volume a b) :
     IntervalIntegrable (fun t => finiteWeightedAverage w (fun ω => f ω t)) volume a b ∧
       (∫ t in a..b, finiteWeightedAverage w (fun ω => f ω t)) =
