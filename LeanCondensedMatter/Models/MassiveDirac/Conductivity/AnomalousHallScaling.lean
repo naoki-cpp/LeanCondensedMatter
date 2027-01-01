@@ -63,8 +63,7 @@ theorem tendsto_weakDisorder :
           (show 0 < W.1 from W.2).ne')
     let unit := dimensionlessSheetConductivity e p.hbar he
     Tendsto (fun W : Set.Ioi (0 : ℝ) => ((W.1 : ℂ) * (b W).1, (b W).2))
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds (unit ((e ^ 2 * p.hbar * p.v ^ 2 * (p.probeEnergy ^ 2 - p.m ^ 2) /
+      atBot (nhds (unit ((e ^ 2 * p.hbar * p.v ^ 2 * (p.probeEnergy ^ 2 - p.m ^ 2) /
           (Real.pi * (p.probeEnergy ^ 2 + 3 * p.m ^ 2)) : ℝ) : ℂ),
         unit (nonCrossingHallConductivity e p.hbar p.m p.probeEnergy
           p.hbar_ne_zero (hallDenominator_ne_zero p.metallic) : ℂ))) := by

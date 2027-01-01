@@ -37,8 +37,7 @@ theorem tendsto_disorder_mul_conductivity
       (fun W : Set.Ioi (0 : ℝ) =>
         (W.1 : ℂ) *
           (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').component 0 0)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds
+      atBot (nhds
         (((e ^ 2 * hbar * v ^ 2 * (probeEnergy ^ 2 - m ^ 2) /
           (Real.pi * (probeEnergy ^ 2 + 3 * m ^ 2)) : ℝ) : ℂ))) := by
   have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
@@ -84,8 +83,7 @@ theorem tendsto_disorder_mul_conductivity_born_rta
       (fun W : Set.Ioi (0 : ℝ) =>
         (W.1 : ℂ) *
           (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').component 0 0)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds
+      atBot (nhds
         (((referenceDisorderStrength *
           zeroTemperatureRelaxationTimeLongitudinalConductivity
             e hbar v m probeEnergy hvelocity hmetal

@@ -43,8 +43,7 @@ theorem tendsto_hallComponent
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) =>
         (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').hallComponent 0 1)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds
+      atBot (nhds
         (((-2 * e ^ 2 * probeEnergy * m * (probeEnergy ^ 2 + m ^ 2) /
           (Real.pi * hbar * (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2) : ℝ) : ℂ))) := by
   have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff

@@ -275,7 +275,7 @@ theorem tendsto_bornLadder_add_adoBesselReferences
     (h₀ : ∀ s > 0, HasDerivAt Y₀ (-Y₁ s) s)
     (h₁ : ∀ s > 0, HasDerivAt Y₁ (Y₀ s - Y₁ s / (s : ℂ)) s)
     (w : ℕ → Set.Ioi (0 : ℝ)) (lo hi : ℕ → ℝ)
-    (hw : Tendsto w atTop (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))))
+    (hw : Tendsto w atTop atBot)
     (hl : Tendsto lo atTop (nhdsWithin 0 (Set.Ioi 0)))
     (hu : Tendsto hi atTop atTop) :
     let J := fun (n : ℕ) (s : ℝ) => Complex.besselJ n (s : ℂ)

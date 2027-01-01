@@ -61,17 +61,15 @@ theorem tendsto_hallMomentumTerms
     (hcutoff : probeEnergy ^ 2 - m ^ 2 < v ^ 2 * pMax ^ 2) :
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) => hallMomentumTerms e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne')
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds
+      atBot (nhds
         ((![(((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m /
             (probeEnergy ^ 2 + 3 * m ^ 2) : ℝ) : ℂ)), (((-8 * Real.pi ^ 2 * e ^ 2 * probeEnergy * m *
             (probeEnergy ^ 2 - m ^ 2) /
             (probeEnergy ^ 2 + 3 * m ^ 2) ^ 2 : ℝ) : ℂ))] : Fin 2 → ℂ))) := by
   have hvelocity : v ≠ 0 := velocity_ne_zero_of_cutoff hmetal hcutoff
   letI : NeZero v := ⟨hvelocity⟩
-  have hval : Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhdsWithin 0 (Set.Ioi 0)) :=
-    Filter.tendsto_comap
+  have hval : Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ) atBot (nhdsWithin 0 (Set.Ioi 0)) :=
+    (tendsto_Ioi_atBot (a := (0 : ℝ))).mp tendsto_id
   unfold hallMomentumTerms
   let q : ℂ := (((-e : ℝ) : ℂ)) * (((v : ℝ) : ℂ))
   let measure : ℂ := ((momentumMeasurePrefactor hbar : ℝ) : ℂ)

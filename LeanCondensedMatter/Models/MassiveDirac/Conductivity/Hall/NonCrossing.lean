@@ -76,8 +76,7 @@ theorem tendsto_hallComponent_nonCrossing
     Tendsto
       (fun W : Set.Ioi (0 : ℝ) =>
         (surfaceBoundary e v m probeEnergy W.1 hbar pMax (show 0 < W.1 from W.2).ne').hallComponent 0 1)
-      (Filter.comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds (((nonCrossingHallConductivity e hbar m probeEnergy (NeZero.ne hbar) (hallDenominator_ne_zero hmetal) : ℝ) : ℂ))) := by
+      atBot (nhds (((nonCrossingHallConductivity e hbar m probeEnergy (NeZero.ne hbar) (hallDenominator_ne_zero hmetal) : ℝ) : ℂ))) := by
   have h :=
     tendsto_hallComponent
       e v m probeEnergy hbar pMax hmetal hcutoff
