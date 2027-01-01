@@ -21,9 +21,15 @@ namespace QuantumTheory.Models.MassiveDirac
 
 open scoped NNReal
 noncomputable section
-open Set (Ioi Ici)
+open Set (Ioi)
 open Filter QuantumTheory.Transport FiniteCutoffBornDyson
 open scoped Topology
+
+private theorem eventually_cutoff_above_shell (v m E : ℝ) (hv : v ≠ 0) :
+    ∀ᶠ P : ℝ≥0 in atTop, E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2 := by
+  have h : Tendsto (fun P : ℝ => v ^ 2 * P ^ 2) atTop atTop :=
+    (tendsto_pow_atTop (by decide : (2 : ℕ) ≠ 0)).const_mul_atTop (sq_pos_of_ne_zero hv)
+  exact (h.comp tendsto_momentumCutoff).eventually_gt_atTop _
 
 private theorem tendsto_surface_hall (e v m E ℏ : ℝ) [NeZero ℏ] (P : ℝ≥0)
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
@@ -66,7 +72,7 @@ No fixed-positive-disorder removal of the ultraviolet cutoff is used. -/
 theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     letI : NeZero ℏ := ⟨hh.ne'⟩
-    Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+    Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2.2.2 q.2.2.1 ℏ q.2.1
         (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property).hallComponent 0 1 +
       finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal
@@ -78,19 +84,15 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0
   letI : NeZero ℏ := ⟨hh.ne'⟩
   letI : NeZero v := ⟨hv⟩
   let N := (nonCrossingHallConductivity e ℏ m E hh.ne' (hallDenominator_ne_zero hmetal) : ℂ)
-  have hn : Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+  have hn : Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2.2.2 q.2.2.1 ℏ q.2.1
         (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property).hallComponent 0 1)
       (atTop.curry (atTop.curry (atBot.curry atBot))) (𝓝 N) := by
     apply (tendsto_const_nhds (x := N)).curry_nhds
     refine Eventually.of_forall fun _ => ?_
     apply (tendsto_const_nhds (x := N)).curry_nhds
-    have htop : Tendsto (fun P : ℝ => v ^ 2 * P ^ 2) atTop atTop :=
-      (tendsto_pow_atTop (by decide : (2 : ℕ) ≠ 0)).const_mul_atTop (sq_pos_of_ne_zero hv)
-    have hc : Tendsto (Subtype.val : Ici (0 : ℝ) → ℝ) atTop atTop :=
-      tendsto_Ici_atTop.mp tendsto_id
-    filter_upwards [(htop.comp hc).eventually_gt_atTop (E ^ 2 - m ^ 2)] with P hcut
-    exact tendsto_surface_hall e v m E ℏ ⟨P, P.property⟩ hmetal hcut
+    filter_upwards [eventually_cutoff_above_shell v m E hv] with P hcut
+    exact tendsto_surface_hall e v m E ℏ P hmetal hcut
   have hx := tendsto_gaussianCrossedX_ordered e v m E ℏ hv hh hmetal
   have hp := tendsto_gaussianCrossedPsi_ordered e v m E ℏ hv hh hmetal
   have h := hn.add (hx.add hp)
@@ -103,14 +105,14 @@ theorem tendsto_gaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0
       have hE := (abs_nonneg m).trans_lt hmetal
       exact congrArg Complex.ofReal
         (nonCrossing_add_crossed_eq_whiteNoiseHallBenchmark e ℏ m E hh.ne' (by positivity))] at h
-  simpa only [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi]
+  simpa only [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal, sum_gaussianCrossedDiagram]
     using h
 
 
 open DiskGrid MeasureTheory PolarRadialKernels
 
 private theorem integrableOn_fullCrossed (d : GaussianCrossedDiagram) (v m E ℏ : ℝ) [NeZero ℏ]
-    (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
+    (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
     IntegrableOn (gaussianCrossedTraceKernel d
       (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .retarded v m E q.2.2.2 q.2.2.1 ℏ q.2.1)
       (finiteCutoffContinuumBornDysonRealSpaceGreenMatrix .advanced v m E q.2.2.2 q.2.2.1 ℏ q.2.1)
@@ -132,12 +134,12 @@ X and Ψ. Both error bounds are used on each fixed disk, before either cutoff
 is removed. -/
 theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiagram)
     (e v m E ℏ : ℝ) [NeZero ℏ] (hv : v ≠ 0) (hmetal : |m| < E) :
-    let G (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
+    let G (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2.2.2 q.2.2.1 ℏ q.2.1
-    let J (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
+    let J (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
       bornDysonFullDressedFourierCurrent (if i = 0 then .advanced else .retarded)
         i v m E q.2.2.2 q.2.2.1 ℏ q.2.1
-    Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+    Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       ((bastinStredaTraceConductivityPrefactor ℏ * (e * v) ^ 2 : ℝ) : ℂ) *
         ((q.2.2.1.val : ℂ) ^ 2 * ∫ x in momentumDisk q.1,
           gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x) -
@@ -147,7 +149,7 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
       (atTop.curry (atTop.curry (atBot.curry atBot))) (𝓝 0) := by
   letI : NeZero v := ⟨hv⟩
   intro G J
-  have hfull (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
+  have hfull (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :
       IntegrableOn (fun x => gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)
         (momentumDisk q.1) := integrableOn_fullCrossed d v m E ℏ q
   let side (i : Fin 2) : SpectralSide := if i = 0 then .advanced else .retarded
@@ -155,25 +157,20 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
   apply (tendsto_const_nhds (x := (0 : ℂ))).curry_nhds
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
   apply (tendsto_const_nhds (x := (0 : ℂ))).curry_nhds
-  have htop : Tendsto (fun P : ℝ => v ^ 2 * P ^ 2) atTop atTop :=
-    (tendsto_pow_atTop (by decide : (2 : ℕ) ≠ 0)).const_mul_atTop (sq_pos_of_ne_zero hv)
-  have hc : Tendsto (Subtype.val : Ici (0 : ℝ) → ℝ) atTop atTop :=
-    tendsto_Ici_atTop.mp tendsto_id
-  filter_upwards [(htop.comp hc).eventually_gt_atTop (E ^ 2 - m ^ 2)] with P hcut
-  have hP : 0 ≤ P.val := P.property
+  filter_upwards [eventually_cutoff_above_shell v m E hv] with P hcut
   let err (q : Ioi (0 : ℝ) × Ioi (0 : ℝ)) (x : Fin 2 → ℝ) :=
     weightedCrossedDressingError d side v m E q.2 q.1 ℏ P x +
       weightedCrossedOrientationError d v m E q.2 q.1 ℏ P x
   have he (q) : Continuous (err q) :=
     (continuous_weightedCrossedDressingError d side v m E q.2 q.1 ℏ P
-      (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le hP).add
+      (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property).add
     (continuous_weightedCrossedOrientationError d v m E q.2 q.1 ℏ P
-      (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le hP)
+      (Set.mem_Ioi.mp q.2.property).ne' (Set.mem_Ioi.mp q.1.property).le P.property)
   have hu : TendstoUniformly err (fun _ => 0) (atBot.curry atBot) := by
     rw [Metric.tendstoUniformly_iff]
     intro ε hε
-    have hd := tendstoUniformly_weightedCrossedDressingError d side v m E ℏ ⟨P, hP⟩ hmetal hcut
-    have ho := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ ⟨P, hP⟩ hmetal hcut
+    have hd := tendstoUniformly_weightedCrossedDressingError d side v m E ℏ P hmetal hcut
+    have ho := tendstoUniformly_weightedCrossedOrientationError d v m E ℏ P hmetal hcut
     refine tendsto_positive_regulators.eventually ((Metric.tendstoUniformly_iff.mp hd
       (ε / 2) (half_pos hε)).and (Metric.tendstoUniformly_iff.mp ho (ε / 2) (half_pos hε))) |>.mono ?_
     intro q hq x
@@ -194,7 +191,7 @@ theorem tendsto_fullCrossed_sub_gaussianCrossed_ordered (d : GaussianCrossedDiag
   let B := gaussianCrossedTraceKernel d (G z .retarded) (G z .advanced) K
   let C := finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel d v m E q.2 q.1 ℏ P
   have hC : Continuous C := continuous_finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel
-    d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le hP
+    d v m E q.2 q.1 ℏ P hq.2.ne' hq.1.le P.property
   have eqD : weightedCrossedDressingError d side v m E q.2 q.1 ℏ P =
       fun x => (q.1.val : ℂ)^2 * (A x - B x) := rfl
   have eqO : weightedCrossedOrientationError d v m E q.2 q.1 ℏ P =
@@ -234,19 +231,19 @@ disorder correlators. -/
 theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v ≠ 0)
     (hh : 0 < ℏ) (hmetal : |m| < E) :
     letI : NeZero ℏ := ⟨hh.ne'⟩
-    let G (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
+    let G (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) s :=
       finiteCutoffContinuumBornDysonRealSpaceGreenMatrix s v m E q.2.2.2 q.2.2.1 ℏ q.2.1
-    let J (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
+    let J (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) (i : Fin 2) :=
       bornDysonFullDressedFourierCurrent (if i = 0 then .advanced else .retarded)
         i v m E q.2.2.2 q.2.2.1 ℏ q.2.1
-    let T (d : GaussianCrossedDiagram) (q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
+    let T (d : GaussianCrossedDiagram) (q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ)) :=
       have _hi : IntegrableOn (fun x => gaussianCrossedTraceKernel d
           (G q .retarded) (G q .advanced) (J q) x) (momentumDisk q.1) :=
         integrableOn_fullCrossed d v m E ℏ q
       ((bastinStredaTraceConductivityPrefactor ℏ * (e * v) ^ 2 : ℝ) : ℂ) *
         ((q.2.2.1.val : ℂ) ^ 2 * ∫ x in momentumDisk q.1,
           gaussianCrossedTraceKernel d (G q .retarded) (G q .advanced) (J q) x)
-    Tendsto (fun q : ℝ × Ici (0 : ℝ) × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
+    Tendsto (fun q : ℝ × ℝ≥0 × Ioi (0 : ℝ) × Ioi (0 : ℝ) =>
       (surfaceTensor e v m E q.2.2.2 q.2.2.1 ℏ q.2.1
         (Set.mem_Ioi.mp q.2.2.2.property).ne' (Set.mem_Ioi.mp q.2.2.1.property).le q.2.1.property).hallComponent 0 1 + T .x q + T .psi q)
       (atTop.curry (atTop.curry (atBot.curry atBot)))
@@ -263,7 +260,7 @@ theorem tendsto_fullGaussianWhiteNoiseHall_ordered (e v m E ℏ : ℝ) (hv : v �
   apply h.congr
   intro q
   dsimp only [T, J, G]
-  rw [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal_eq_x_add_psi]
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedOrderedXYConductivityTotal, sum_gaussianCrossedDiagram]
   ring
 
 end
