@@ -259,8 +259,7 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       Transport.finiteConductivityTableValue V hbar (hscale := ⟨hh.ne'⟩) 0 η.1 (Or.inr (ne_of_gt η.2))
         ⟨table m α q h p f, 0⟩)
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds (∑ k, if hg : 2 * α * p k = 0 then 0 else
+      Filter.atBot (nhds (∑ k, if hg : 2 * α * p k = 0 then 0 else
         have _hd : V.volume * (2 * α * p k) ^ 2 ≠ 0 :=
           mul_ne_zero V.volume_pos.ne' (pow_ne_zero _ hg)
         ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
@@ -272,7 +271,9 @@ theorem tendsto_conductivity_zero_frequency [Fintype κ] (V : Transport.Positive
           (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hg) (sq_nonneg _)).ne'
       ((-hbar * ((f (k, 0) - f (k, 1)) * (p k / m) * h * q * α) /
         (V.volume * ((2 * α * p k) ^ 2 + (hbar * η) ^ 2)) : ℝ) : ℂ)
-  refine ((tendsto_finsetSum (f := term) _ (fun k _ => ?_)).comp tendsto_comap).congr' ?_
+  have hη : Tendsto (Subtype.val : Set.Ioi (0 : ℝ) → ℝ) atBot (nhdsWithin 0 (Set.Ioi 0)) :=
+    (tendsto_Ioi_atBot (a := (0 : ℝ))).mp tendsto_id
+  refine ((tendsto_finsetSum (f := term) _ (fun k _ => ?_)).comp hη).congr' ?_
   · by_cases hg : 2 * α * p k = 0
     · simp only [term, dite_eq_left hg]
       exact tendsto_const_nhds

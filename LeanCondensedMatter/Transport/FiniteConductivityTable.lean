@@ -217,20 +217,19 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate_iff
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η.1
         (Or.inr (ne_of_gt η.2)) table).re)
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0))) (nhds result) ↔
+      Filter.atBot (nhds result) ↔
       (table.lehmann.residueAt 0).im = 0 ∧
         (table.lehmann.regularStatic + table.contact).re = 0 ∧
         result = finiteLehmannDCSpectralCoefficient volume hbar table.lehmann := by
-  let l := comap (Subtype.val : Set.Ioi (0 : ℝ) → ℝ) (nhdsWithin 0 (Set.Ioi 0))
-  haveI : NeBot l := (nhdsWithin_Ioi_neBot (le_refl (0 : ℝ))).comap_of_range_mem
-    (by rw [Subtype.range_coe]; exact self_mem_nhdsWithin)
+  let l : Filter (Set.Ioi (0 : ℝ)) := atBot
   let f := fun η : Set.Ioi (0 : ℝ) =>
     (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η.1
       (Or.inr (ne_of_gt η.2)) table).re
   let g := fun η : Set.Ioi (0 : ℝ) => finiteConductivityTableRegularDC volume hbar η.1 table.lehmann
   let a := (table.lehmann.residueAt 0).im / (volume.volume * hbar)
   let b := (table.lehmann.regularStatic + table.contact).re / volume.volume
-  have hη : Tendsto Subtype.val l (nhdsWithin 0 (Set.Ioi 0)) := tendsto_comap
+  have hη : Tendsto Subtype.val l (nhdsWithin 0 (Set.Ioi 0)) :=
+    (tendsto_Ioi_atBot (a := (0 : ℝ))).mp tendsto_id
   have hr : Tendsto g l (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
     (tendsto_finiteConductivityTableRegularDC volume hbar table.lehmann).comp hη
   have hη0 := hη.mono_right nhdsWithin_le_nhds
@@ -286,8 +285,7 @@ theorem tendsto_finiteConductivityTableValue_re_zero_rate
     Tendsto (fun η : Set.Ioi (0 : ℝ) =>
       (finiteConductivityTableValue volume hbar (hscale := ⟨hhbar.ne'⟩) 0 η.1
         (Or.inr (ne_of_gt η.2)) table).re)
-      (comap Subtype.val (nhdsWithin 0 (Set.Ioi 0)))
-      (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
+      Filter.atBot (nhds (finiteLehmannDCSpectralCoefficient volume hbar table.lehmann)) :=
   (tendsto_finiteConductivityTableValue_re_zero_rate_iff volume hbar table hhbar _).2
     ⟨by rw [hresidue, Complex.zero_im], by
       rw [finiteLehmannTableResponse_eq_regularStatic hbar table.lehmann hhbar.ne'] at hcontact
