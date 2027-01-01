@@ -36,9 +36,10 @@ def bastinCleanHallConductivityCutoff
 /-- The canonical clean radial Bastin-pair integral has exactly the same finite-cutoff normalization
 as the canonical occupation-derived intrinsic Hall conductivity. -/
 theorem bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
-    (e hbar m εF Λ : ℝ) [NeZero hbar] :
-    bastinCleanHallConductivityCutoff e hbar m εF Λ =
-      intrinsicHallConductivityCutoff e hbar m εF (NeZero.ne hbar) Λ := by
+    (e hbar m εF : ℝ) [NeZero hbar] :
+    bastinCleanHallConductivityCutoff e hbar m εF =
+      intrinsicHallConductivityCutoff e hbar m εF (NeZero.ne hbar) := by
+  funext Λ
   unfold bastinCleanHallConductivityCutoff
   rw [zeroTemperatureOccupiedCleanInterbandBastinPairCutoff_eq]
   have hnorm : -(e ^ 2 / planckConstantFromReduced hbar) =
@@ -49,26 +50,15 @@ theorem bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
     fullAngleMomentumMeasurePrefactor
   field_simp [Real.pi_ne_zero]
 
-/-- Removing the common positive-energy cutoff from the integrated occupation-weighted clean Bastin-pair
-profile reproduces the clean metallic intrinsic Hall conductivity. This uses the already-proved
-cutoff limit; it is not a finite-broadening/momentum limit interchange. -/
-theorem tendsto_bastinCleanHallConductivityCutoff_atTop
-    (e hbar m εF : ℝ) [NeZero hbar] (hmF : |m| ≤ εF) :
-    Tendsto (bastinCleanHallConductivityCutoff e hbar m εF) atTop
-      (nhds (intrinsicHallConductivity e hbar m εF (NeZero.ne hbar))) := by
-  refine (tendsto_intrinsicHallConductivityCutoff_atTop e hbar m εF (NeZero.ne hbar) hmF).congr' ?_
-  filter_upwards with Λ
-  exact (bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff
-    e hbar m εF Λ).symm
-
 /-- Closed massive-Dirac benchmark reached by the integrated clean Bastin-pair profile,
 `σxy = -(e²/2h) (m/εF)`, at nonzero Fermi energy. -/
 theorem tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac
     (e hbar m εF : ℝ) [NeZero hbar] (hmF : |m| ≤ εF) (hF : εF ≠ 0) :
     Tendsto (bastinCleanHallConductivityCutoff e hbar m εF) atTop
       (nhds (-(e ^ 2 / (2 * planckConstantFromReduced hbar)) * (m / εF))) := by
-  rw [← intrinsicHallConductivity_eq_massiveDirac e hbar m εF (NeZero.ne hbar) hF]
-  exact tendsto_bastinCleanHallConductivityCutoff_atTop e hbar m εF hmF
+  rw [bastinCleanHallConductivityCutoff_eq_intrinsicHallConductivityCutoff,
+    ← intrinsicHallConductivity_eq_massiveDirac e hbar m εF (NeZero.ne hbar) hF]
+  exact tendsto_intrinsicHallConductivityCutoff_atTop e hbar m εF (NeZero.ne hbar) hmF
 
 end
 
