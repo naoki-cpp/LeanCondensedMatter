@@ -11,6 +11,7 @@ namespace intervalIntegral
 
 open Combinatorics
 
+/-- Count vertices strictly above a cut. Vertices tied with the insertion stay in the suffix. -/
 noncomputable def countAbove (c : ℝ) (ts : List ℝ) : ℕ :=
   ts.foldr (fun t r => (if c < t then 1 else 0) + r) 0
 
