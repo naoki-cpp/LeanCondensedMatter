@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage
 import LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis
 import Mathlib.Algebra.Group.AddChar
 
@@ -297,74 +298,22 @@ theorem regularizedBornCollisionIntegral_decouples_iff
         (fun i j => (d i j)⁻¹) (fun i j => inner ℂ (b i) (A (b j)))
         (by intros; simp [d]) hA (by simpa only [ensemble.inner_secondMoment_rankOne] using h) l
 
--- Keep the entry algebra generic: its tactics need not unfold the operators,
--- the spectral resolvents, or the concrete probability average.
-private theorem phase_average_nested_commutator_eq_zero {ι : Type*} [Fintype ι] (probability : Ω → ℝ)
-    (L : (Ω → ℂ) →ₗ[ℂ] ℂ)
-    (hL : ∀ y, L y = ∑ ω, (probability ω : ℂ) * y ω)
-    (σ : Ω ≃ Ω) (hσ : ∀ ω, probability (σ ω) = probability ω)
-    (v : Ω → ι → ι → ℂ) (r a : ι → ι → ℂ) (phase : ι → ℂ)
-    (hV : ∀ ω i j, phase j * v (σ ω) i j = phase i * v ω i j)
-    (hA : ∀ i j, phase i ≠ phase j → a i j = 0)
-    (m l : ι) (hml : phase m ≠ phase l) :
-    let k := fun ω i j => ∑ n : ι,
-      (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
-    L (fun ω => ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)) = 0 := by
-  let k := fun ω i j => ∑ n : ι,
-    (r i n * v ω i n * a n j - a i n * (r n j * v ω n j))
-  let row := fun ω => ∑ n : ι, (v ω m n * k ω n l - k ω m n * v ω n l)
-  have ha (i j : ι) : phase j * a i j = phase i * a i j := by
-    by_cases h : phase i = phase j
-    · rw [h]
-    · simp only [hA i j h, mul_zero]
-  have hv (ω : Ω) (i j : ι) : phase j * v (σ ω) i j = phase i * v ω i j :=
-    hV ω i j
-  have hk (ω : Ω) (i j : ι) : phase j * k (σ ω) i j = phase i * k ω i j := by
-    simp only [k, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [mul_sub, mul_sub]
-    congr 1
-    · calc
-        _ = r i n * v (σ ω) i n * (phase j * a n j) := by ring
-        _ = r i n * (phase n * v (σ ω) i n) * a n j := by rw [ha]; ring
-        _ = _ := by rw [hv]; ring
-    · calc
-        _ = a i n * r n j * (phase j * v (σ ω) n j) := by ring
-        _ = a i n * r n j * (phase n * v ω n j) := by rw [hv]
-        _ = (phase n * a i n) * (r n j * v ω n j) := by ring
-        _ = _ := by rw [ha, mul_assoc]
-  have hrow (ω : Ω) : phase l * row (σ ω) = phase m * row ω := by
-    simp only [row, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [mul_sub, mul_sub]
-    congr 1
-    · calc
-        _ = v (σ ω) m n * (phase l * k (σ ω) n l) := by ring
-        _ = (phase n * v (σ ω) m n) * k ω n l := by rw [hk]; ring
-        _ = _ := by rw [hv]; ring
-    · calc
-        _ = k (σ ω) m n * (phase l * v (σ ω) n l) := by ring
-        _ = (phase n * k (σ ω) m n) * v ω n l := by rw [hv]; ring
-        _ = _ := by rw [hk]; ring
-  have hmean : L (fun ω => row (σ ω)) = L row := by
-    rw [hL, hL]
-    calc
-      _ = ∑ ω : Ω, (probability (σ ω) : ℂ) * row (σ ω) := by simp only [hσ]
-      _ = _ := Equiv.sum_comp σ (fun ω => (probability ω : ℂ) * row ω)
-  have heq : phase l * L row = phase m * L row := by
-    calc
-      _ = phase l * L (fun ω => row (σ ω)) :=
-        congrArg (phase l * ·) hmean.symm
-      _ = _ := by
-        change phase l • L (fun ω => row (σ ω)) = phase m • L row
-        rw [← map_smul, ← map_smul]
-        exact congrArg L (funext hrow)
-  have hzero : L row = 0 := by
-    refine (mul_eq_zero_iff_left (sub_ne_zero.mpr hml.symm)).mp ?_
-    rw [sub_mul, heq, sub_self]
-  exact hzero
+/-- The commutator of two covariant matrix families obeys the same entrywise
+intertwining relation. The diagonal entries need not be units. -/
+private theorem commutator_entry_intertwines {ι : Type*} [Fintype ι]
+    (σ : Ω ≃ Ω) (phase : ι → ℂ) (X Y : Ω → ι → ι → ℂ)
+    (hX : ∀ ω i j, phase j * X (σ ω) i j = phase i * X ω i j)
+    (hY : ∀ ω i j, phase j * Y (σ ω) i j = phase i * Y ω i j)
+    (ω : Ω) (i j : ι) :
+    let c := fun ξ => ∑ n, (X ξ i n * Y ξ n j - Y ξ i n * X ξ n j)
+    phase j * c (σ ω) = phase i * c ω := by
+  intro c
+  simp only [c, Finset.mul_sum, mul_sub]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [mul_left_comm (phase j) (X _ _ _), hY, mul_left_comm (X _ _ _) (phase n),
+    ← mul_assoc (phase n), hX, mul_assoc (phase i),
+    mul_left_comm (phase j) (Y _ _ _), hX, mul_left_comm (Y _ _ _) (phase n),
+    ← mul_assoc (phase n), hY, mul_assoc (phase i)]
 
 /-- The fixed-width Born collision preserves the blocks separated by a diagonal phase
 if applying the corresponding translation to the impurity configurations preserves
@@ -384,11 +333,25 @@ theorem inner_regularizedBornCollisionIntegral_eq_zero_of_phase
     inner ℂ (b m) (ensemble.regularizedBornCollisionIntegral hbar hbar_pos η hη A (b l)) = 0 := by
   rw [ensemble.inner_regularizedBornCollisionIntegral hbar hbar_pos η hη b energy heigen A m l]
   apply mul_eq_zero_of_right
-  exact phase_average_nested_commutator_eq_zero ensemble.law.weights ensemble.average
-    (fun _ => rfl) σ hσ
-    (fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j)))
-    (fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹)
-    (fun i j => inner ℂ (b i) (A (b j))) phase hV hA m l hml
+  let v := fun ω i j => inner ℂ (b i) ((ensemble.impurityPotential ω).1 (b j))
+  let a := fun (_ : Ω) i j => inner ℂ (b i) (A (b j))
+  let r := fun i j => ((η : ℂ) + Complex.I * (((energy i - energy j) / hbar : ℝ) : ℂ))⁻¹
+  let w := fun ω i j => r i j * v ω i j
+  have hw : ∀ ω i j, phase j * w (σ ω) i j = phase i * w ω i j := by
+    intro ω i j
+    dsimp only [w, v]
+    rw [mul_left_comm, hV, mul_left_comm]
+  have ha : ∀ ω i j, phase j * a (σ ω) i j = phase i * a ω i j := by
+    intro ω i j
+    by_cases h : phase i = phase j
+    · simp only [a, h]
+    · simp only [a, hA i j h, mul_zero]
+  let k := fun ω i j => ∑ n, (w ω i n * a ω n j - a ω i n * w ω n j)
+  exact LinearMap.finiteWeightedSum_eq_zero_of_equiv
+    (fun ω => (ensemble.law.weights ω : ℂ)) σ (fun ω => by rw [hσ])
+    (fun ω => ∑ n, (v ω m n * k ω n l - k ω m n * v ω n l)) hml.symm
+    (fun ω => commutator_entry_intertwines σ phase v k hV
+      (commutator_entry_intertwines σ phase w a hw ha) ω m l)
 
 /-- A translation-invariant law for a finite on-site potential preserves momentum
 blocks in the regulated Born collision. The matrix elements use the normalized
