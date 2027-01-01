@@ -2,19 +2,16 @@ import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
 import LeanCondensedMatter.SecondQuantization.Common.ImaginaryTime.LadderProduct
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Amplitude
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.Series
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.DysonDiagramExpansion.VertexCoefficients
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
-import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.SourceCumulants
 import LeanCondensedMatter.SecondQuantization.Fermionic.ImaginaryTime.MixedTimeOrdering
 
 set_option linter.style.header false
 
 /-!
-# Fermionic two-point Dyson series
+# Unamputated fermionic one-particle irreducible diagrams
 
-Vacuum normalization leaves connected two-point diagrams. The one-particle
-irreducible restriction retains the two external propagators and is not a
-self-energy. The physical operator insertions retain their chemical-potential factor.
+The two external propagators remain in the amplitudes. At first interaction order
+the restricted sum agrees with the general connected source coefficient.
 -/
 
 namespace SecondQuantization
@@ -26,85 +23,6 @@ open Common
 open scoped BigOperators
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r : ℕ}
-
-/-- The physical two-point coefficient is the two-external specialization of the vertex Dyson
-coefficient at explicit chemical potential. -/
-noncomputable def twoPointDysonCoefficient {n : ℕ}
-    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (i j : Mode) (τ τ' : ℝ) : ℂ :=
-  sourceVertexDysonCoefficient (E := 1) ε β μ g
-    (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n
-
-/-- The connected two-point coefficient, including the physical external insertion factor. -/
-noncomputable def connectedTwoPointDysonCoefficient (ε : Mode → ℝ) (β μ : ℝ)
-    (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) : ℂ :=
-  Complex.exp ((μ : ℂ) * ((τ' : ℂ) - (τ : ℂ))) *
-    connectedSourceDysonCoefficient (K := 1) (fun k => ε k - μ) β g
-      (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') n
-
-/-- The physical unnormalized two-point series. -/
-noncomputable def twoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
-    (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  sourceVertexDysonSeries (E := 1) ε β μ g
-    (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')
-
-/-- The connected two-point series obtained from the general connected diagram sum. -/
-noncomputable def connectedTwoPointDysonSeries (ε : Mode → ℝ) (β μ : ℝ)
-    (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) : PowerSeries ℂ :=
-  PowerSeries.C (Complex.exp ((μ : ℂ) * ((τ' : ℂ) - (τ : ℂ)))) *
-    connectedSourceDysonSeries (K := 1) (fun k => ε k - μ) β g
-      (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')
-
-/-- The full physical two-point series factors into the connected and vacuum series. -/
-theorem twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) :
-    twoPointDysonSeries ε β μ g i j τ τ' =
-      connectedTwoPointDysonSeries ε β μ g i j τ τ' *
-        PowerSeries.normalizeByConstantCoeff
-          (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ)) β
-            (Common.ladderInteractionOn Finset.univ create annihilate
-              Common.NumberConservingVertexLabel.localLeg g)) := by
-  unfold twoPointDysonSeries connectedTwoPointDysonSeries
-  rw [sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-      ε β μ hβ, insertionChemicalPotentialFactor_twoPoint,
-    vacuumFreeSourceDysonSeries_eq_connected_two]
-
-/-- Coefficientwise two-point linked-cluster identity. -/
-theorem twoPointDysonCoefficient_eq_sum_connectedTwoPointDysonCoefficient_mul_normalizedDysonPartitionCoeff
-    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ) (i j : Mode) (τ τ' : ℝ) (n : ℕ) :
-    twoPointDysonCoefficient (n := n) ε β μ g i j τ τ' =
-      ∑ m ∈ Finset.range (n + 1),
-        connectedTwoPointDysonCoefficient ε β μ g i j τ τ' m *
-          PowerSeries.coeff (n - m)
-            (PowerSeries.normalizeByConstantCoeff
-              (Common.constantCoeff_dysonTraceSeries_ne_zero (fermionEnergy (fun k => ε k - μ))
-                β (Common.ladderInteractionOn Finset.univ create annihilate Common.NumberConservingVertexLabel.localLeg g))) := by
-  have h := congrArg (PowerSeries.coeff n)
-    (twoPointDysonSeries_eq_connectedTwoPointDysonSeries_mul_normalizedDysonPartitionSeries
-      ε β μ hβ g i j τ τ')
-  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
-  simpa only [twoPointDysonSeries, connectedTwoPointDysonSeries,
-    sourceVertexDysonSeries, connectedSourceDysonSeries,
-    twoPointDysonCoefficient, connectedTwoPointDysonCoefficient,
-    PowerSeries.coeff_C_mul, PowerSeries.coeff_mk] using h
-
-/-- The two-point connected series equals the full two-external source cumulant, for any β. -/
-theorem connectedTwoPointDysonSeries_eq_grandCanonicalSourceCumulant
-    (ε : Mode → ℝ) (β μ : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (i j : Mode) (τ τ' : ℝ) :
-    connectedTwoPointDysonSeries ε β μ g i j τ τ' =
-      Finpartition.weightedCumulantFromMoment
-        (fun _ π => PowerSeries.C (Finpartition.koszulSign ℂ π))
-        (grandCanonicalExternalSubsetMomentSeries (E := 1) ε β μ g
-          (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')) Finset.univ := by
-  rw [grandCanonicalExternalSubsetSourceCumulantSeries_eq_connectedDiagramSeries
-      (E := 1) ε β μ g _ _ Finset.univ (by simp),
-    connectedTwoPointDysonSeries,
-    (grandCanonicalExternalSubsetSeries_univ (by decide : 0 < 1) ε β μ g
-      (twoPointExternalLabels i j) (twoPointExternalTimes τ τ')).2,
-    insertionChemicalPotentialFactor_twoPoint]
 
 private theorem oneParticleIrreducible_selector_iff_preconnected_of_unique_internal
     {Leg External Internal : Type*} [Nonempty Internal] [Subsingleton Internal] (P : PairingOn Leg)
@@ -149,7 +67,8 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
     (i j : Mode) (τ τ' : ℝ) :
     PowerSeries.coeff 1
       (unamputatedOneParticleIrreducibleTwoPointDysonSeries ε β g i j τ τ') =
-      connectedTwoPointDysonCoefficient ε β 0 g i j τ τ' 1 := by
+      connectedSourceDysonCoefficient (K := 1) ε β g
+        (twoPointExternalLabels i j) (twoPointExternalTimes τ τ') 1 := by
   classical
   let D := FixedWickDiagram Mode r 1 1 (twoPointExternalLabels i j)
   let V (d : D) := Function.Surjective (d.1.vertexGraph.connectedComponentMk ∘ Sum.inl)
@@ -157,8 +76,7 @@ theorem coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries
   let w (d : D) := d.1.dysonAmplitude ε β g (twoPointExternalTimes τ τ')
   haveI : Nonempty ↥(Finset.univ : Finset (Fin 1)) := ⟨⟨0, Finset.mem_univ _⟩⟩
   simp only [unamputatedOneParticleIrreducibleTwoPointDysonSeries, PowerSeries.coeff_mk,
-    connectedTwoPointDysonCoefficient, Complex.ofReal_zero,
-    zero_mul, Complex.exp_zero, one_mul, sub_zero, connectedSourceDysonCoefficient]
+    connectedSourceDysonCoefficient]
   calc
     _ = ∑ d : D, if V d then (if C d then w d else 0) else 0 := by
       apply Finset.sum_congr rfl
