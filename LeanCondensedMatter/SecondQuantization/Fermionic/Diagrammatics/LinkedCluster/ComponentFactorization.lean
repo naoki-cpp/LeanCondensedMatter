@@ -114,21 +114,21 @@ theorem WickDiagram.relativeComponentShuffleSign_mul_mixedPairingValue_eq_compon
       (E₁ := d.externalPairCount B) ε β fExternal fInteraction
       d.externalLabel externalTime d.vertexLabelSequence σ pr.1.1 pr.1.2
 
-private theorem WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components
+/-- The Dyson-signed fixed-time amplitude factors into the fixed external regrouping sign and the
+product of the standalone Dyson-signed component amplitudes. -/
+theorem WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
     {r E n : ℕ}
     (d : WickDiagram Mode r E n)
-    (ε : Mode → ℝ) (β : ℝ)
+    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
     (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
     (blockOrder : d.vertexGraph.componentPartition.parts ≃
       Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    sourceOrderSign externalTime *
-        d.mixedPairingValue ε β externalTime σ =
+    d.dysonFixedTimeAmplitude ε β g externalTime σ =
       componentExternalOrderSign d blockOrder *
         ∏ B : d.vertexGraph.componentPartition.parts,
-          sourceOrderSign (d.componentExternalTime externalTime B) *
-            WickDiagram.mixedPairingValue (d.componentOrderedDiagram B) ε β
-              (d.componentExternalTime externalTime B)
-              (d.componentInteractionTime σ B) := by
+          WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
+            (d.componentExternalTime externalTime B)
+            (d.componentInteractionTime σ B) := by
   classical
   let localSign : d.vertexGraph.componentPartition.parts → ℂ := fun B =>
     sourceOrderSign (d.componentExternalTime externalTime B)
@@ -150,36 +150,11 @@ private theorem WickDiagram.mixedAtomicOrderSign_mul_mixedPairingValue_eq_compon
     simpa only [sourceOrderSign, localSign, legOrderPerm_sign,
       Units.val_mul, Units.coe_prod, Int.cast_mul, Int.cast_prod] using
       congrArg (fun u : ℤˣ => (((u : ℤ) : ℂ))) hglobalUnits
-  calc
-    _ = (∏ B, localSign B) *
-        ((((Equiv.Perm.sign (d.relativeComponentShuffle externalTime σ) : ℤ) : ℂ)) *
-          d.mixedPairingValue ε β externalTime σ) := by rw [hglobal]; ring
-    _ = _ := by
-      rw [d.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components
-        ε β externalTime σ blockOrder, Finset.prod_mul_distrib]
-      ring
-
-/-- The Dyson-signed fixed-time amplitude factors into the fixed external regrouping sign and the
-product of the standalone Dyson-signed component amplitudes. -/
-theorem WickDiagram.dysonFixedTimeAmplitude_eq_componentExternalOrderSign_mul_prod_components
-    {r E n : ℕ}
-    (d : WickDiagram Mode r E n)
-    (ε : Mode → ℝ) (β : ℝ) (g : NumberConservingVertexLabel Mode r → ℂ)
-    (externalTime : Fin (2 * E) → ℝ) (σ : Fin n → ℝ)
-    (blockOrder : d.vertexGraph.componentPartition.parts ≃
-      Fin (Fintype.card d.vertexGraph.componentPartition.parts)) :
-    d.dysonFixedTimeAmplitude ε β g externalTime σ =
-      componentExternalOrderSign d blockOrder *
-        ∏ B : d.vertexGraph.componentPartition.parts,
-          WickDiagram.dysonFixedTimeAmplitude (d.componentOrderedDiagram B) ε β g
-            (d.componentExternalTime externalTime B)
-            (d.componentInteractionTime σ B) := by
-  classical
-  have horderPairing :=
-    d.mixedAtomicOrderSign_mul_mixedPairingValue_eq_components ε β externalTime σ blockOrder
   unfold WickDiagram.dysonFixedTimeAmplitude WickDiagram.fixedTimeAmplitude
-  rw [mul_right_comm, horderPairing, d.vertexWeight_eq_prod_componentOrderedDiagram]
-  simp only [Finset.prod_mul_distrib]
+  rw [mul_right_comm, hglobal, mul_right_comm _ (∏ B, localSign B),
+    d.relativeComponentShuffleSign_mul_mixedPairingValue_eq_componentExternalOrderSign_mul_prod_components
+      ε β externalTime σ blockOrder, d.vertexWeight_eq_prod_componentOrderedDiagram]
+  simp only [Finset.prod_mul_distrib, localSign]
   ac_rfl
 
 end FixedTime
