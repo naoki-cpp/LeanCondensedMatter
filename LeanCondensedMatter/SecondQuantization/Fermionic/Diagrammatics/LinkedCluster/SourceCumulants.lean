@@ -334,34 +334,13 @@ theorem normalizedWeightedSourceDysonSeries_eq_vacuumFree {ι : Type*} [Fintype 
     (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
     (g : NumberConservingVertexLabel Mode r → ℂ)
     (labels : ι → Fin (2 * E) → Common.LadderLabel Mode)
-    (times : Fin (2 * E) → ℝ) (w v : ι → ℂ)
-    (hweight : ∀ p, w p * Common.insertionChemicalPotentialFactor μ (labels p) times = v p) :
+    (times : Fin (2 * E) → ℝ) (w : ι → ℂ) :
     normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
-      ∑ p, PowerSeries.C (v p) *
+      ∑ p, PowerSeries.C (w p * Common.insertionChemicalPotentialFactor μ (labels p) times) *
         vacuumFreeSourceDysonSeries (E := E) (fun k => ε k - μ) β g (labels p) times := by
   rw [normalizedWeightedSourceDysonSeries, Common.mul_inv_normalizedDysonTraceSeries_eq_iff]
   simp only [Finset.sum_mul, sourceVertexDysonSeries_eq_shiftedVacuumFree_mul_normalizedDysonPartitionSeries
-    (E := E) ε β μ hβ g]
-  apply Finset.sum_congr rfl
-  intro p _
-  simp only [← mul_assoc, ← map_mul, hweight p]
-
-/-- The weighted physical normalization agrees with the existing full-subset
-grand-canonical moments on every nonempty even external sector. -/
-theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*} [Fintype ι]
-    (hE : 0 < E) (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
-    (g : NumberConservingVertexLabel Mode r → ℂ)
-    (labels : ι → Fin (2 * E) → Common.LadderLabel Mode)
-    (times : Fin (2 * E) → ℝ) (w : ι → ℂ) :
-    normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
-      ∑ p, PowerSeries.C (w p) *
-        grandCanonicalExternalSubsetMomentSeries ε β μ g (labels p) times Finset.univ := by
-  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := E) ε β μ hβ g labels times w
-    (fun p => w p * Common.insertionChemicalPotentialFactor μ (labels p) times) (fun _ => rfl)]
-  apply Finset.sum_congr rfl
-  intro p _
-  rw [(grandCanonicalExternalSubsetSeries_univ hE ε β μ g (labels p) times).1,
-    map_mul, mul_assoc]
+    (E := E) ε β μ hβ g, ← mul_assoc, ← map_mul]
 
 private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
     (ε : Mode → ℝ) (β : ℝ) (hβ : 0 ≤ β)
@@ -385,6 +364,29 @@ private theorem vacuumFreeSourceDysonSeries_no_slots {m : ℕ} (hm : m = 0)
   rw [dite_eq_left heven, Fintype.prod_empty, mul_one]
   simp [show (default : Finpartition S) = ⊤ from Subsingleton.elim _ _,
     Finpartition.koszulSign_top ℂ S]
+
+/-- Weighted physical normalization agrees with the full-subset grand-canonical moments
+for every even external sector, including the empty sector. -/
+theorem normalizedWeightedSourceDysonSeries_eq_grandCanonicalMoments {ι : Type*} [Fintype ι]
+    (ε : Mode → ℝ) (β μ : ℝ) (hβ : 0 ≤ β)
+    (g : NumberConservingVertexLabel Mode r → ℂ)
+    (labels : ι → Fin (2 * E) → Common.LadderLabel Mode)
+    (times : Fin (2 * E) → ℝ) (w : ι → ℂ) :
+    normalizedWeightedSourceDysonSeries (E := E) ε β μ g labels times w =
+      ∑ p, PowerSeries.C (w p) *
+        grandCanonicalExternalSubsetMomentSeries ε β μ g (labels p) times Finset.univ := by
+  rw [normalizedWeightedSourceDysonSeries_eq_vacuumFree (E := E) ε β μ hβ g labels times w]
+  apply Finset.sum_congr rfl
+  intro p _
+  by_cases hE : 0 < E
+  · rw [(grandCanonicalExternalSubsetSeries_univ hE ε β μ g (labels p) times).1,
+      map_mul, mul_assoc]
+  have hzero : E = 0 := by omega
+  subst E
+  let : IsEmpty (Fin (2 * 0)) := inferInstanceAs (IsEmpty (Fin 0))
+  rw [vacuumFreeSourceDysonSeries_no_slots (m := 0) rfl (fun k => ε k - μ) β hβ g (labels p) times]
+  simp [grandCanonicalExternalSubsetMomentSeries, Common.insertionChemicalPotentialFactor,
+    Finset.univ_eq_empty]
 
 /-- For every even subset, including the empty subset, the explicit-μ source moment recovers the
 physical-H operator Dyson series upon multiplication by the normalized grand-canonical
