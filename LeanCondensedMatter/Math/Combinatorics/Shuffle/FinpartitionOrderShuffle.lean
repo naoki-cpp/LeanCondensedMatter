@@ -97,9 +97,8 @@ theorem orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv [LinearOrder α]
     (π : Finpartition s) (B : π.parts) (j : Fin B.1.card) :
     s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.toEquiv ⟨B, j⟩) =
       B.1.orderEmbOfFin rfl j := by
-  apply congrFun (Finset.orderEmbOfFin_unique (s := B.1) rfl
-    (f := fun i => s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.toEquiv ⟨B, i⟩)) ?_
-    ((s.orderEmbOfFin rfl).strictMono.comp (π.shuffleOfIncreasingOrder.strictMono B))) j
+  refine π.shuffleOfIncreasingOrder.orderEmbOfFin_apply B (s.orderEmbOfFin rfl).strictMono
+    (s := B.1) rfl ?_ j
   intro i
   exact (π.mem_shuffleOfIncreasingOrder_blockSlotSet B _).mp
     ((π.shuffleOfIncreasingOrder.mem_blockSlotSet B _).mpr
