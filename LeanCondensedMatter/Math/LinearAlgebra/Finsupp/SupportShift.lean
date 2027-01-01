@@ -61,7 +61,7 @@ end Finsupp
 
 namespace Finsupp
 
-variable {R Config G H ι : Type*} [CommSemiring R] [AddCommMonoid G]
+variable {R Config G H : Type*} [CommSemiring R] [AddCommMonoid G]
 
 /-- Every nonzero coordinate connects indices whose grades differ by `q`. -/
 def CarriesShift (grading : Config → G)
@@ -78,11 +78,6 @@ theorem CarriesShift.map [AddCommMonoid H]
   intro m n hmn
   simpa only [Function.comp_apply, map_add] using congrArg f (hA m n hmn)
 
-/-- The zero map carries every shift. -/
-theorem CarriesShift.zero (grading : Config → G) (q : G) :
-    CarriesShift grading (0 : (Config →₀ R) →ₗ[R] (Config →₀ R)) q := by
-  simp [CarriesShift]
-
 /-- Maps with the same shift are closed under addition. -/
 theorem CarriesShift.add (hA : CarriesShift grading A q) (hB : CarriesShift grading B q) :
     CarriesShift grading (A + B) q := by
@@ -96,16 +91,6 @@ theorem CarriesShift.smul (hA : CarriesShift grading A q) (c : R) :
     CarriesShift grading (c • A) q := by
   intro m n hmn
   exact hA m n fun h => hmn (by simp [h])
-
-/-- Finite sums of maps with a common shift retain that shift. -/
-theorem CarriesShift.sum (s : Finset ι)
-    (A : ι → (Config →₀ R) →ₗ[R] (Config →₀ R))
-    (q : G) (hA : ∀ i ∈ s, CarriesShift grading (A i) q) :
-    CarriesShift grading (∑ i ∈ s, A i) q := by
-  intro m n hmn
-  simp only [LinearMap.sum_apply, Finsupp.finsetSum_apply] at hmn
-  obtain ⟨i, hi, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hmn
-  exact hA i hi m n hne
 
 /-- A map sending each basis vector to a multiple of a single basis vector
 carries a shift when all nonzero multiples have the prescribed target grade. -/

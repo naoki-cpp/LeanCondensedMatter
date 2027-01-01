@@ -69,17 +69,4 @@ theorem hasDerivAt_phase (ℏ : ℝ) (_hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
   simpa only [Complex.exp_eq_exp_ℂ, smul_eq_mul, mul_assoc] using
     (hasDerivAt_exp_orbit_zero (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))).mul_const z
 
-/-- An exponential orbit can be realized in any complex normed vector space
-by a continuous linear map, including evaluation of an operator on a vector. -/
-theorem smul_deriv_exp {A W : Type*} [NormedRing A]
-    [NormedAlgebra ℂ A] [CompleteSpace A]
-    [NormedAddCommGroup W] [NormedSpace ℂ W] (ℏ : ℝ) (G : A)
-    (e : A →L[ℂ] W) :
-    (Complex.I * (ℏ : ℂ)) • deriv (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) 0 =
-      (Complex.I * (ℏ : ℂ)) • e G := by
-  have h := (e.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt 0 (hasDerivAt_exp_orbit_zero G)
-  have _hd : DifferentiableAt ℝ (fun t : ℝ => e (NormedSpace.exp ((t : ℂ) • G))) 0 :=
-    h.differentiableAt
-  exact congrArg ((Complex.I * (ℏ : ℂ)) • ·) h.deriv
-
 end QuantumTheory

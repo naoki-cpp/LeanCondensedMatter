@@ -9,7 +9,7 @@ set_option linter.style.header false
 
 This module assembles the one-dimensional pointwise current identity coordinate by coordinate.
 For spatial dimension `d`, the gradient and diagonal Hessian values are represented by families
-indexed by `Fin d`. The divergence and Laplacian are their finite coordinate sums.
+indexed by `Fin d`. The divergence sums the coordinate current derivatives. The Laplacian sums the diagonal Hessian entries.
 
 The theorem remains pointwise: it assumes coordinate-line derivatives through one spacetime point.
 It does not identify the Laplacian with a bounded operator on `L²`, and it does not hide Sobolev or
@@ -23,18 +23,6 @@ namespace Continuum
 noncomputable section
 
 open scoped BigOperators
-
-/-- Pointwise probability-current vector in `d` spatial dimensions. -/
-def probabilityCurrentValue {d : ℕ} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
-    (gradient : Fin d → ℂ) : Fin d → ℝ :=
-  fun i => probabilityCurrentValue1D ℏ κ hℏ ψ (gradient i)
-
-@[simp]
-theorem probabilityCurrentValue_apply {d : ℕ} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
-    (gradient : Fin d → ℂ) (i : Fin d) :
-    probabilityCurrentValue ℏ κ hℏ ψ gradient i =
-      probabilityCurrentValue1D ℏ κ hℏ ψ (gradient i) :=
-  rfl
 
 /-- Pointwise divergence assembled from the diagonal second spatial derivatives. -/
 def probabilityCurrentDivergenceValue {d : ℕ} (ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
@@ -103,18 +91,6 @@ theorem finiteDimensional_schrodinger_continuity
   rw [Finset.sum_congr rfl (fun i _ => hcurrent i)]
   exact finiteDimensional_probability_continuity_balance_of_schrodinger
     ℏ κ potential (ψTime t) ψt secondDerivatives hℏ hschrodinger
-
-/-- Pointwise charge-current vector obtained by scaling probability current by the particle charge. -/
-def chargeCurrentValue {d : ℕ} (q ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
-    (gradient : Fin d → ℂ) : Fin d → ℝ :=
-  fun i => q * probabilityCurrentValue ℏ κ hℏ ψ gradient i
-
-@[simp]
-theorem chargeCurrentValue_apply {d : ℕ} (q ℏ κ : ℝ) (hℏ : ℏ ≠ 0) (ψ : ℂ)
-    (gradient : Fin d → ℂ) (i : Fin d) :
-    chargeCurrentValue q ℏ κ hℏ ψ gradient i =
-      q * probabilityCurrentValue1D ℏ κ hℏ ψ (gradient i) :=
-  rfl
 
 end
 end Continuum
