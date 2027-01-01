@@ -203,6 +203,8 @@ using a zero-consumer signal as grounds for changing its retention.
   multiple of the identity.
 - `ConservationLaw.correctedChargeCurrentFlux_eq` — physical charge-current
   specialization identifying the corrected current with the local pairing `q v`.
+- `Lorentzian.spectralKernel_sub_eq_iff` — At nonzero broadening, equal spectral weights characterize coincident levels or a probe energy at their midpoint.
+- `Lorentzian.tendsto_integral_weight_mul_spectralKernel_of_ae_eq_const_on` — A weight constant almost everywhere on the window gives limiting mass π times that constant, independently of its value at the center.
 - `Lorentzian.tendsto_spectralTailMass_zero` — model-independent analytic
   approximate-identity result for the vanishing difference of Lorentzian masses
   on any two fixed positive symmetric windows, without a nesting assumption.
