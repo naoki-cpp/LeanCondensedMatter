@@ -68252,12 +68252,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -68270,15 +68267,17 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "LinearMap.finiteWeightedSum_const"
+      "LinearMap.finiteWeightedSum_const",
+      "LinearMap.finiteWeightedSum_eq_zero_of_equiv"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "LinearMap.finiteWeightedSum_const"
+      "LinearMap.finiteWeightedSum_const",
+      "LinearMap.finiteWeightedSum_eq_zero_of_equiv"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -68406,6 +68405,97 @@
       "LinearMap.sum_mul_norm_sub_finiteWeightedAverage_sq_add"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {R : Type u_1} {Ω : Type u_2} [inst : CommSemiring R] [inst_1 : Fintype Ω] (w : Ω → R) [IsCancelMulZero R]\n  (σ : Ω ≃ Ω),\n  (∀ (ω : Ω), w (σ ω) = w ω) →\n    ∀ (x : Ω → R) {a b : R}, a ≠ b → (∀ (ω : Ω), a * x (σ ω) = b * x ω) → (LinearMap.finiteWeightedSum w) x = 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "LinearMap.finiteWeightedSum_eq_zero_of_equiv",
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase",
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "LinearMap.finiteWeightedSum_eq_zero_of_equiv",
+    "module": "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage.384475014._hygCtx._hyg.13",
+        "index": 5,
+        "implicit": true
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hw",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 11,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hx",
+        "index": 12,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Selection rule for a weighted sum. If a weight-preserving permutation intertwines\ntwo distinct scalars on the entries, cancellation forces the sum to vanish.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase"
+    ],
+    "dependencies": [
+      "LinearMap.finiteWeightedSum_apply"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -118075,8 +118165,9 @@
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation"
     ],
     "dependencies": [
+      "LinearMap.finiteWeightedSum_eq_zero_of_equiv",
       "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral",
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.phase_average_nested_commutator_eq_zero"
+      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -374257,6 +374348,78 @@
   },
   {
     "terminal": false,
+    "statement": "∀ {Ω : Type u_2} {ι : Type u_3} [inst : Fintype ι] (σ : Ω ≃ Ω) (phase : ι → ℂ) (X Y : Ω → ι → ι → ℂ),\n  (∀ (ω : Ω) (i j : ι), phase j * X (σ ω) i j = phase i * X ω i j) →\n    (∀ (ω : Ω) (i j : ι), phase j * Y (σ ω) i j = phase i * Y ω i j) →\n      ∀ (ω : Ω) (i j : ι),\n        have c := fun ξ => ∑ n, (X ξ i n * Y ξ n j - Y ξ i n * X ξ n j);\n        phase j * c (σ ω) = phase i * c ω",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [
+      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines",
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase",
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation"
+    ],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "consumerChain"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.commutator_entry_intertwines",
+    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hX",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hY",
+        "index": 8,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "The commutator of two covariant matrix families obeys the same entrywise\nintertwining relation. The diagonal entries need not be units.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase"
+    ],
+    "compiledConsumerCount": 1,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
     "statement": "∀ {Ω : Type u_2} {R : Type u_3} {ι : Type u_4} [inst : CommRing R] [inst_1 : Fintype ι] (L : (Ω → R) →ₗ[R] R)\n  (v : Ω → ι → ι → R) (r a : ι → ι → R),\n  (∀ (i j : ι), r i i = r j j) →\n    (∀ (i : ι), a i i = 0) →\n      (∀ (m l : ι),\n          m ≠ l →\n            have c := fun n => L fun ω => v ω m n * v ω n l;\n            (∀ (n : ι), n ≠ m → n ≠ l → c n = 0) ∧ c m = c l) →\n        ∀ (m : ι),\n          have k := fun ω i j => ∑ n, (r i n * v ω i n * a n j - a i n * (r n j * v ω n j));\n          (L fun ω => ∑ n, (v ω m n * k ω n m - k ω m n * v ω n m)) = 0",
     "standardAxioms": [
       "Classical.choice",
@@ -374315,102 +374478,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.FiniteDisorderEnsemble.regularizedBornCollisionIntegral_decouples_iff"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Ω : Type u_2} [inst : Fintype Ω] {ι : Type u_3} [inst_1 : Fintype ι] (probability : Ω → ℝ) (L : (Ω → ℂ) →ₗ[ℂ] ℂ),\n  (∀ (y : Ω → ℂ), L y = ∑ ω, ↑(probability ω) * y ω) →\n    ∀ (σ : Ω ≃ Ω),\n      (∀ (ω : Ω), probability (σ ω) = probability ω) →\n        ∀ (v : Ω → ι → ι → ℂ) (r a : ι → ι → ℂ) (phase : ι → ℂ),\n          (∀ (ω : Ω) (i j : ι), phase j * v (σ ω) i j = phase i * v ω i j) →\n            (∀ (i j : ι), phase i ≠ phase j → a i j = 0) →\n              ∀ (m l : ι),\n                phase m ≠ phase l →\n                  have k := fun ω i j => ∑ n, (r i n * v ω i n * a n j - a i n * (r n j * v ω n j));\n                  (L fun ω => ∑ n, (v ω m n * k ω n l - k ω m n * v ω n l)) = 0",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [
-      "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.phase_average_nested_commutator_eq_zero",
-      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase",
-      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_onsiteTranslation"
-    ],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "consumerChain"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Transport.Disorder.BornCollision.0.QuantumTheory.FiniteDisorderEnsemble.phase_average_nested_commutator_eq_zero",
-    "module": "LeanCondensedMatter.Transport.Disorder.BornCollision",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hL",
-        "index": 6,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hσ",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hV",
-        "index": 13,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hA",
-        "index": 14,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hml",
-        "index": 17,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.FiniteDisorderEnsemble.inner_regularizedBornCollisionIntegral_eq_zero_of_phase"
     ],
     "compiledConsumerCount": 1,
     "axioms": [

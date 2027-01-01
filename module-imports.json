@@ -8074,6 +8074,7 @@
       "name": "LeanCondensedMatter.Transport.Disorder.BornCollision",
       "sourceFile": "LeanCondensedMatter/Transport/Disorder/BornCollision.lean",
       "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.FiniteAverage",
         "LeanCondensedMatter.Transport.Disorder.BornCollision.Eigenbasis"
       ],
       "externalImportCount": 1
