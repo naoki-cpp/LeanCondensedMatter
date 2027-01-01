@@ -86,14 +86,11 @@ graded Koszul sign with arbitrary degrees.
 
 `Combinatorics.Shuffle.Binary` owns order-preserving interleavings of two slot families, their left
 and right position sets, complement enumeration, and uniqueness from the left position set.
-`BinaryShuffle.equivPowersetCard` constructs its inverse by increasing enumeration of the left set
-and its complement.
-The left-slot subsets use Mathlib's `Set.powersetCard`; the ambient binomial-cardinality theorem
-follows from this direct equivalence and `Set.powersetCard.card`.
+The two-block case of `ShuffleTo.card_mul_prod_factorial` yields the binomial count.
+Together with injectivity and `Set.powersetCard.card`, it gives `BinaryShuffle.equivPowersetCard`.
+Its forward map reads the left slots. The inverse is obtained by finite bijectivity.
 
-The construction reuses Mathlib's `Finset.orderIsoOfFin` and the generic
-`Combinatorics.FiniteSetDecomposition` equivalence `subsetSumSdiffEquiv`, which is backed
-by `Equiv.Finset.union`. The same module owns owner-fiber decompositions and the finite images and
+`Combinatorics.FiniteSetDecomposition` owns owner-fiber decompositions and the finite images and
 subtype reindexing induced by an equivalence of a binary sum. These primitives do not depend on
 the partition lattice or on shuffles; consumers import the module directly.
 `Combinatorics.Order.Finite` owns the increasing enumeration and canonical finite-slot
