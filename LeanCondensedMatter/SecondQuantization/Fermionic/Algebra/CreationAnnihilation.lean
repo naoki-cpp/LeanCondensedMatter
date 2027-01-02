@@ -96,7 +96,7 @@ theorem create_basisState_of_mem {i : Mode} {n : Occupation Mode} (h : i ∈ n) 
 
 /-- **Creation raises the occupation.** Creating a particle in an unoccupied mode `i` produces
 (up to the sign `fermionSign i n`) the basis state of `n` with `i` newly occupied — one more
-particle than `n` (`particleNumber_insertOccupation_of_not_mem`). -/
+particle than `n`. -/
 theorem create_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (h : i ∉ n) :
     create i (basisState n) = (fermionSign i n : ℂ) • basisState (insertOccupation i n) := by
   rw [create_basisState, createBasis, ite_eq_right h]
@@ -109,7 +109,7 @@ theorem annihilate_basisState_of_not_mem {i : Mode} {n : Occupation Mode} (h : i
 
 /-- **Annihilation lowers the occupation.** Annihilating a particle in an occupied mode `i`
 produces (up to the sign `fermionSign i n`) the basis state of `n` with `i` newly vacated — one
-fewer particle than `n` (`particleNumber_removeOccupation_of_mem`). -/
+fewer particle than `n`. -/
 theorem annihilate_basisState_of_mem {i : Mode} {n : Occupation Mode} (h : i ∈ n) :
     annihilate i (basisState n) = (fermionSign i n : ℂ) • basisState (removeOccupation i n) := by
   rw [annihilate_basisState, annihilateBasis, ite_eq_left h]
@@ -191,24 +191,19 @@ theorem star_matrixCoeff_create_eq_matrixCoeff_annihilate
 
 /-! ## Particle-number charge and fermion parity -/
 
-/-- **`annihilate i` carries particle-number charge `-1`**: it only ever connects a basis state
-`m` to a basis state `n` with one fewer particle, `particleNumber m = particleNumber
-n - 1`. -/
+/-- Annihilation lowers particle number by one on every nonzero transition. -/
 theorem carriesParticleNumberCharge_annihilate (i : Mode) :
     Finsupp.CarriesShift
       (fun n : Occupation Mode => (particleNumber n : ℤ)) (annihilate i) (-1) := by
   refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
   intro n hn
   by_cases hi : i ∈ n
-  · have hcard := particleNumber_removeOccupation_of_mem hi
-    change (particleNumber (removeOccupation i n) : ℤ) =
-      (particleNumber n : ℤ) + (-1)
+  · simp only [particleNumber_eq_card, removeOccupation]
+    have hcard := Finset.card_erase_add_one hi
     omega
   · simp [hi] at hn
 
-/-- **`create i` carries particle-number charge `+1`**: it only ever connects a basis state `m` to
-a basis state `n` with one more particle, `particleNumber m = particleNumber n +
-1`. -/
+/-- Creation raises particle number by one on every nonzero transition. -/
 theorem carriesParticleNumberCharge_create (i : Mode) :
     Finsupp.CarriesShift
       (fun n : Occupation Mode => (particleNumber n : ℤ)) (create i) 1 := by
@@ -216,10 +211,7 @@ theorem carriesParticleNumberCharge_create (i : Mode) :
   intro n hn
   by_cases hi : i ∈ n
   · simp [hi] at hn
-  · have hcard := particleNumber_insertOccupation_of_not_mem hi
-    change (particleNumber (insertOccupation i n) : ℤ) =
-      (particleNumber n : ℤ) + 1
-    omega
+  · simp [particleNumber_eq_card, insertOccupation, Finset.card_insert_of_notMem hi]
 
 /-- A sum of one creation and one annihilation operator has fermion parity one,
 although its two summands carry opposite integer particle-number shifts. -/
