@@ -759,7 +759,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.vertexGraph_adj_iff_of_leg_inclusion` — Under the injective vertex map, the leg inclusion induces exactly the ambient adjacency on the retained vertices when it preserves incidence, intertwines the partner involutions, and covers every ambient leg incident to those vertices.
 - `Combinatorics.PairingOn.vertexGraph_eq_withoutPair_sup_edge` — Reconstructs the projected graph from a single partner-orbit cut by adjoining its projected edge without discarding parallel pairs.
 - `Combinatorics.assembleFamilyOrder_apply_slot` — Recovers a fiber vertex at its shuffled global slot without a finite family index or ambient finiteness assumption.
-- `Combinatorics.familyOrder_eq_of_strictMono` — Characterizes the induced local order uniquely by increasing ambient slots, independently of the implementation of sorting.
 - `Combinatorics.permutationSum_univ_eq_sum_perm` — Identifies the full-support moment with the unrestricted permutation sum at arbitrary exchange weight, independently of its orbit decomposition.
 - `Combinatorics.sign_relative_eq_pow_orderedFamilyInversions` — Splits the sign into within-block and between-block factors assuming only ordered source blocks, with no order required on the target or local slots.
 - `Combinatorics.ShuffleTo.sum_integral_eq_mul_prod` — Interleaving fixed local orders gives the product of their simplex integrals, with a common scalar and possibly empty blocks. No sum over local orders or factorial normalization is needed.

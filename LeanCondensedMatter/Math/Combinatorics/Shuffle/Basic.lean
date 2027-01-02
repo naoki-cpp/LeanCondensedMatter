@@ -1,3 +1,5 @@
+import LeanCondensedMatter.Math.Combinatorics.Order.Finite
+import Mathlib.Data.Finset.Sort
 import Mathlib.Logic.Embedding.Basic
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Logic.Equiv.Sum
@@ -20,7 +22,7 @@ set_option linter.style.header false
 into `Fin total`, preserving the order inside each block.  The canonical `Shuffle size`
 specializes the ambient cardinality to `∑ i, size i` when the index type is finite.
 
-This module owns the shuffle structure, finite instances, index reindexing, and cardinality transport.
+This module owns the shuffle structure, owner assignments, and reindexing.
 Inter-block inversion counts live in `Shuffle.Inversions`; permutation signs live in
 `Shuffle.Sign`. Shuffled integrands and continuity live in
 `Analysis/OrderedSimplex/FamilyShuffle.lean`.
@@ -236,5 +238,80 @@ theorem ShuffleTo.ofBlockOrder_lt_iff {κ : Type*} [Preorder κ] {total : ℕ}
   change slots.symm (toLex (e.symm ⟨a, p⟩)) < slots.symm (toLex (e.symm ⟨b, q⟩)) ↔ _
   rw [slots.symm.lt_iff_lt, Sigma.Lex.lt_def]
   exact or_iff_left (fun ⟨h, _⟩ => hab (order.symm.injective h))
+
+/-- Enumerate a finite fiber in the order induced by its ambient positions. -/
+noncomputable def increasingEnumeration {X : Type*} [Fintype X] {n total : ℕ}
+    (hc : Fintype.card X = n) (pos : X → Fin total) (hinj : Function.Injective pos) :
+    {e : Fin n ≃ X // StrictMono (fun j => pos (e j))} := by
+  letI := LinearOrder.lift' pos hinj
+  exact ⟨(Fintype.orderIsoFinOfCardEq X hc).toEquiv, (Fintype.orderIsoFinOfCardEq X hc).strictMono⟩
+
+/-- An increasing enumeration of the prescribed size is the canonical local
+shuffle embedding as soon as every enumerated slot belongs to that owner. -/
+theorem ShuffleTo.toEquiv_eq_of_strictMono_of_owner
+    {ι : Type*} {size : ι → ℕ} {total n : ℕ}
+    (σ : ShuffleTo size total) (i : ι) (hsize : size i = n)
+    (f : Fin n → Fin total) (hf : StrictMono f)
+    (howner : ∀ j, σ.owner (f j) = i) :
+    (fun j => σ.toEquiv ⟨i, (finCongr hsize).symm j⟩) = f := by
+  subst n
+  change (fun j => σ.toEquiv ⟨i, j⟩) = f
+  apply StrictMono.eq_of_fin_range_subset (σ.strictMono i) hf
+  intro j
+  let v : {v : Fin total // σ.owner v = i} := ⟨f j, howner j⟩
+  exact ⟨σ.ownerFiberEquiv i v, congrArg Subtype.val ((σ.ownerFiberEquiv i).symm_apply_apply v)⟩
+
+open Classical in
+/-- Construct the unique order-preserving shuffle of a fixed prescribed
+local size from an owner assignment with those fiber cardinalities. -/
+noncomputable def ShuffleTo.ofOwner
+    {ι : Type*} {size : ι → ℕ} {total : ℕ}
+    (owner : Fin total → ι)
+    (hcard : ∀ i, Fintype.card {v : Fin total // owner v = i} = size i) :
+    ShuffleTo size total where
+  toEquiv := (Equiv.sigmaCongrRight fun i =>
+    (increasingEnumeration (hcard i) Subtype.val Subtype.val_injective).1).trans
+      (Equiv.sigmaFiberEquiv owner)
+  strictMono i := (increasingEnumeration (hcard i) Subtype.val Subtype.val_injective).2
+
+open Classical in
+/-- At fixed block sizes, assignments of all ambient slots to named
+blocks, each with exactly its prescribed size, are equivalent to
+order-preserving family shuffles. This includes empty blocks. -/
+noncomputable def ShuffleTo.equivOwner
+    {ι : Type*} {size : ι → ℕ} {total : ℕ} :
+    ShuffleTo size total ≃
+      {owner : Fin total → ι //
+        ∀ i, Fintype.card {v : Fin total // owner v = i} = size i} where
+  toFun σ :=
+    ⟨σ.owner, fun i => σ.card_ownerFiber i⟩
+  invFun o := ShuffleTo.ofOwner o.1 o.2
+  left_inv σ := by
+    let τ := ShuffleTo.ofOwner σ.owner
+      (fun i => σ.card_ownerFiber i)
+    change τ = σ
+    apply ShuffleTo.ext
+    apply Equiv.ext
+    rintro ⟨i, j⟩
+    exact congrFun (τ.toEquiv_eq_of_strictMono_of_owner i rfl _ (σ.strictMono i)
+      (fun k => σ.owner_toEquiv ⟨i, k⟩)) j
+  right_inv _ := Subtype.ext rfl
+
+open Classical in
+/-- Any assignment of a finite sequence of slots to named blocks is uniquely
+encoded by its realized fiber sizes and their increasing interleaving shuffle.
+The equivalence also retains blocks whose fiber has size zero. -/
+noncomputable def ownerSizeShuffleEquiv
+    {ι : Type*} {total : ℕ} :
+    (Fin total → ι) ≃
+      Σ size : ι → ℕ, ShuffleTo size total := by
+  classical
+  let sizes (owner : Fin total → ι) (i : ι) :=
+    Fintype.card {v : Fin total // owner v = i}
+  refine (Equiv.sigmaFiberEquiv sizes).symm.trans (Equiv.sigmaCongrRight fun size => ?_)
+  refine (Equiv.subtypeEquivRight ?_).trans
+    (ShuffleTo.equivOwner (size := size) (total := total)).symm
+  intro owner
+  exact funext_iff
 
 end Combinatorics

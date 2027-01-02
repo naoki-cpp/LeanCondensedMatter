@@ -3,7 +3,6 @@ import LeanCondensedMatter.Math.Analysis.OrderedSimplex.Integral
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic
 import Mathlib.Analysis.Complex.Basic
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.Decomposition
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
 
 set_option linter.style.header false
 

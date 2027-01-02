@@ -1,7 +1,7 @@
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
+import LeanCondensedMatter.Math.Combinatorics.Shuffle.Decomposition
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.Basic
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.Inversions
 import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
