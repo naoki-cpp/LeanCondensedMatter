@@ -45,15 +45,6 @@ theorem tendsto_cutoffMomentumGrid_inverseFourier
     (hf.comp (continuous_polarPoint2D continuous_fst continuous_snd))]
   simpa only [f, mul_assoc] using h
 
-/-- For an `N × N` position lattice with spacing `a`, the momentum cell has
-physical weight `1/(Na)²`, not the unitary site's `1/N²`. -/
-theorem momentumMeasurePrefactor_mul_mesh_sq (hbar a : ℝ) [NeZero hbar] (N : ℕ)
-    (ha : a ≠ 0) (hN : N ≠ 0) :
-    momentumMeasurePrefactor hbar * (2 * Real.pi * hbar / (N * a)) ^ 2 =
-      (1 / (N : ℝ) ^ 2) / a ^ 2 := by
-  unfold momentumMeasurePrefactor
-  field_simp [Real.pi_ne_zero, (NeZero.ne hbar), ha, Nat.cast_ne_zero.mpr hN]
-
 /-- Continuity of a disk-truncated Fourier block in physical displacement. -/
 theorem continuous_finiteCutoffMomentumPolarInverseFourier
     (hbar R : ℝ) [NeZero hbar] (hR : 0 ≤ R) (field : (Fin 2 → ℝ) → ℂ) (hf : Continuous field) :

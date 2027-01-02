@@ -76,9 +76,3 @@ theorem sum_finiteCollision_eq_zero_iff (kernel : Ω → Ω → R) :
   · intro h f
     rw [Finset.sum_comm]
     simp_rw [← Finset.sum_mul, h]
-
-/-- A symmetric kernel leaves the unweighted mean unchanged. -/
-theorem sum_finiteCollision_eq_zero_of_symmetric (kernel : Ω → Ω → R)
-    (h : ∀ p q, kernel p q = kernel q p) (f : Ω → R) :
-    (∑ p, finiteCollision kernel f p) = 0 := by
-  simpa using sum_mul_finiteCollision_eq_sum_finiteCollision_mul kernel h (fun _ => 1) f

@@ -91,7 +91,6 @@ All current `@[simp]` declarations in the following modules are Green:
 - `SingleParticle/Continuum/L2/Multiplication1D`
 - `SingleParticle/Continuum/L2/Probability1D`
 - `SingleParticle/Continuum/Continuity/CurrentRepresentation1D`
-- `SingleParticle/Continuum/Continuity/Schwartz1D`
 - `SingleParticle/Continuum/Continuity/FiniteDimensional`
 
 The remaining reviewed declarations are also Green:
