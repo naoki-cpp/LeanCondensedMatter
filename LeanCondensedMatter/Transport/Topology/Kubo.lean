@@ -6,6 +6,12 @@ set_option linter.style.header false
 
 /-!
 # Clean Bloch currents in the finite Lehmann response
+
+For a gapped finite-band Bloch system, the zero-temperature current table gives
+the Hall response at each wave vector. Taking the real dc limit in each fiber
+and then integrating with measure d²k/(2π)² gives C e²/h, where C is the integer
+Chern integral of the occupied projector over the chosen reciprocal cell.
+The theorem takes the limit before integration and does not interchange them.
 -/
 
 namespace QuantumTheory.Transport.Topology.GappedBlochSystem

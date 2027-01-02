@@ -1,7 +1,13 @@
 import LeanCondensedMatter.Math.OperatorTheory.Unbounded.UnitaryGenerator
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 
-/-! # Physical normalization on the domain of a unitary generator -/
+/-!
+# Physical normalization on the domain of a unitary generator
+
+On the domain of Mathlib's unitary group generator, the physical generator
+acts as ℏ times the Stone generator. Membership in this domain is determined
+by differentiability of the orbit and is independent of the normalization ℏ.
+-/
 
 namespace QuantumTheory
 

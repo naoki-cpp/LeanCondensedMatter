@@ -5,7 +5,14 @@ import Mathlib.Order.Prod.Lex.Basic
 
 set_option linter.style.header false
 
-/-! # Clean response on a finite massive-Dirac momentum grid -/
+/-!
+# Clean response on a finite massive-Dirac momentum grid
+
+At positive switching rate the grand-canonical Fock response separates into a sum
+over momentum cells. Assuming nonzero energy at every grid point, the real Hall
+response tends as η → 0⁺ to the Fermi-weighted band sum of Berry curvature with
+prefactor −ℏe² divided by the volume. The grid stays fixed throughout this limit.
+-/
 
 namespace QuantumTheory.Models.MassiveDirac
 
