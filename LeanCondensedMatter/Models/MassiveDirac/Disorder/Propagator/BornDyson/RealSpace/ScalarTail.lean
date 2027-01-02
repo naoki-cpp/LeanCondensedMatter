@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGreenFunction
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.IntegrationByParts
 
 set_option linter.style.header false

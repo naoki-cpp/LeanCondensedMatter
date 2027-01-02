@@ -2,7 +2,7 @@ import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Core
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import Mathlib.Tactic.Ring
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGreenFunction
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.FieldSimp
 
@@ -14,7 +14,7 @@ set_option linter.style.header false
 For the finite-cutoff retarded/advanced Born-Dyson Green functions, the common quadratic
 spectral-center difference converts the two-resolvent first harmonics into a single-resolvent difference.
 The integrated difference moment is then identified with the difference of the actual
-radial scalar Green-generator derivatives, retaining the Fourier scale and momentum measure.
+radial scalar Green function derivatives, retaining the Fourier scale and momentum measure.
 
 The first angular harmonic carries the diagonal Pauli components. The in-plane components
 use the zeroth and second harmonics.
@@ -133,7 +133,7 @@ private theorem continuous_firstHarmonicRadialWeight (radius hbar : ℝ) [NeZero
 
 /-- The physical RA first-harmonic *difference moment*, with exactly
 one radial physical momentum measure. It is the derivative kernel of
-the R/A scalar Fourier-generator difference (before the explicit
+the R/A scalar Green function difference (before the explicit
 derivative identification), not an independent reference Bessel model. -/
 noncomputable def finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
@@ -221,16 +221,16 @@ private theorem continuous_firstHarmonicDerivativeKernel
     fun_prop
   exact (Complex.continuous_ofReal.fun_mul hr).fun_mul hu
 
-/-- One causal Green-generator derivative equals its first-harmonic
+/-- One causal Green function derivative equals its first-harmonic
 moment after restoring the radial Fourier scale. This is a finite-cutoff
 theorem and does not exchange a derivative with an improper integral. -/
-private theorem finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
+private theorem finiteCutoffBornDysonScalarGreenFunction_scaled_deriv
     (side : SpectralSide)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
     (hbar : ℂ) *
-      deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+      deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
         side v m probeEnergy broadening disorderStrength hbar pMax r) radius =
       Complex.I * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..pMax,
@@ -244,7 +244,7 @@ private theorem finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
   have _hd := continuous_firstHarmonicDerivativeKernel side v m probeEnergy broadening
     disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have hderiv :=
-    (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+    (finiteCutoffBornDysonScalarGreenFunction_hasDerivAt
       side v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax).deriv
   have hpoint (p : ℝ) :
@@ -270,7 +270,7 @@ private theorem finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
 
 /-- The exact, physically normalized R/A first-harmonic difference is
 the radial derivative of the **actual** retarded-minus-advanced scalar
-Born-Dyson Green generators. The imaginary Fourier phase and hbar are
+Born-Dyson Green functions. The imaginary Fourier phase and hbar are
 not discarded or absorbed into a new definition. -/
 theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
@@ -279,9 +279,9 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
     Complex.I * finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
       v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax =
       (hbar : ℂ) *
-        (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        (deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
           .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
-         deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+         deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
           .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius) := by
   let moment : SpectralSide → ℝ → ℂ := fun side p =>
     ((p : ℂ) ^ 2) *
@@ -291,7 +291,7 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
   have _hd (side : SpectralSide) := continuous_firstHarmonicDerivativeKernel side v m probeEnergy
     broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have _hderiv (side : SpectralSide) :=
-    (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+    (finiteCutoffBornDysonScalarGreenFunction_hasDerivAt
       side v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax).differentiableAt
   have _hcont (side : SpectralSide) : Continuous (moment side) :=
@@ -310,11 +310,11 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
       (fun p : ℝ => (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * radius / hbar))
       (continuous_firstHarmonicRadialWeight radius hbar))
   have hR :=
-    finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
+    finiteCutoffBornDysonScalarGreenFunction_scaled_deriv
       .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
   have hA :=
-    finiteCutoffContinuumBornDysonScalarGenerator_scaled_deriv
+    finiteCutoffBornDysonScalarGreenFunction_scaled_deriv
       .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
   rw [hmoment, mul_sub (hbar : ℂ), hR, hA]
@@ -335,14 +335,14 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gr
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight
         component source v m probeEnergy broadening disorderStrength hbar pMax *
       ((hbar : ℂ) *
-        (deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        (deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
           .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
-         deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+         deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
           .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius)) := by
   have _hd (side : SpectralSide) := continuous_firstHarmonicDerivativeKernel side v m probeEnergy
     broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have _hderiv (side : SpectralSide) :=
-    (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+    (finiteCutoffBornDysonScalarGreenFunction_hasDerivAt
       side v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax).differentiableAt
   rw [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq

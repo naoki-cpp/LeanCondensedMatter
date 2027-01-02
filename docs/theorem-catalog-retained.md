@@ -560,8 +560,8 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass` — Integrated y/z vanishing at zero mass and finite positive width under the physical cutoff and disorder assumptions.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_z_minor_eq_k0_sub_k2` — Isolates a common first-harmonic factor of a radial-current minor in the crossed trace.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedTraceKernel_radialAxis_eq` — Equates the two-dimensional X/Psi trace with the signed-radius axis representation.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_eq_retarded` — Reduces the regulated X amplitude to the retarded generator alone under nonzero broadening, without the stronger hypotheses for the trace reduction.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass` — Massless finite-radius X amplitude vanishing, used by the Hall response.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXRadialAmplitude_eq_retarded` — Reduces the regulated X amplitude to the retarded scalar Green function alone under nonzero broadening, without the stronger hypotheses for the trace reduction.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXRadialAmplitude_zero_mass` — Massless finite-radius X amplitude vanishing, used by the Hall response.
 - `QuantumTheory.Models.MassiveDirac.radialDiracGreenMatrix_minors` — Factors the three crossed Hall minors for independent radial Dirac matrices before specializing to Born–Dyson propagators.
 - `QuantumTheory.Models.MassiveDirac.FiniteCutoffBornDyson.momentumBoundary_snd_eq_rungSolvedProvenance` — Algebraic identification of the surface boundary momentum integral with the two rung-solved contributions, independent of a weak-disorder limit.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue` — The order-zero Fourier–Bessel integral converges to the frozen Born UV value with the physical momentum measure.
@@ -570,7 +570,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop` — Joint convergence of the physical scalar and Pauli-z channels from the common generating function.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_scalar_x_minor_eq_k0_sub_k2` — Fixes the sign and factor of the advanced–retarded scalar/x minor at negative radius.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreen_ra_xz_minor_eq_harmonic_moments` — Resolves the positive-radius advanced–retarded x/z minor into its radial harmonic moments.
-- `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_zero_disorder_tendsto_atTop` — Zero-disorder diagonal limit when both cutoffs increase together.
+- `QuantumTheory.Models.MassiveDirac.finiteCutoffBornDysonScalarGreenFunction_zero_disorder_tendsto_atTop` — Zero-disorder diagonal limit when both cutoffs increase together.
 - `QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonShiftMatrix_mul_greenMatrix` — Matrix-level right inverse assuming only that the denominator is nonzero.
 - `QuantumTheory.Models.MassiveDirac.norm_radialInterbandCurrentAmplitude_le` — Momentum-uniform interband amplitude bound at nonzero energy.
 - `QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonGreenOperator` — Finite-width adjoint relation between the retarded and advanced Green operators.

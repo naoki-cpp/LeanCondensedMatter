@@ -1,3 +1,6 @@
+import LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGreenMatrix
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGreenFunction
+import LeanCondensedMatter.Transport.Analysis.RadialFourier
 import LeanCondensedMatter.Math.Analysis.Fourier.RadialResolvent.ShellSubtraction
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Conjugation
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.Green
@@ -9,7 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 set_option linter.style.header false
 
 /-!
-# Spectral boundary of the hard-cutoff radial Green generator
+# Spectral boundary of the hard-cutoff radial Green function
 
 For each fixed real separation, take the external broadening to zero before the
 disorder strength. The shell term carries the retarded or advanced imaginary sign; the
@@ -275,20 +278,20 @@ private theorem tendsto_retarded_radial_moment
   rw [← heq, show (↑(v ^ 2 * p ^ 2 : ℝ) - (a : ℂ)) * H p = F (v ^ 2 * p ^ 2) - F a from hsub]
   ring
 
-private theorem eventually_differentiable_radial_generator (v m E hbar P : ℝ) [_hbar_ne : NeZero hbar] (hP : 0 ≤ P) :
+private theorem eventually_differentiable_scalarGreenFunction (v m E hbar P : ℝ) [_hbar_ne : NeZero hbar] (hP : 0 ≤ P) :
     ∀ᶠ q : ℝ × ℝ in (nhdsWithin (0 : ℝ) (Set.Ioi 0)).curry (nhdsWithin (0 : ℝ) (Set.Ioi 0)), ∀ (s : SpectralSide) (r : ℝ), DifferentiableAt ℝ
-      (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator s v m E q.2 q.1 hbar P) r := by
+      (finiteCutoffBornDysonScalarGreenFunction s v m E q.2 q.1 hbar P) r := by
   filter_upwards [eventually_ordered_regulators_pos] with q hq s r
-  exact differentiableAt_bornDysonRadialGenerator s v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP
+  exact differentiableAt_finiteCutoffBornDysonScalarGreenFunction s v m E q.2 q.1 hbar P r hq.1.ne' hq.2 hP
 
-/-- The fixed-radius retarded scalar generator in the ordered clean limit, at a finite
+/-- The fixed-radius retarded scalar Green function in the ordered clean limit, at a finite
 momentum cutoff. The subtracted kernel is the zeroth angular harmonic. -/
-theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
+theorem tendsto_finiteCutoffBornDysonScalarGreenFunction_ordered
     (v m E hbar : ℝ) (P : ℝ≥0) (r : ℝ) [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    Tendsto (fun q : ℝ × ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+    Tendsto (fun q : ℝ × ℝ => finiteCutoffBornDysonScalarGreenFunction
       .retarded v m E q.2 q.1 hbar P r) (l.curry l)
       (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
         ⟨radialShell_metallic hmetal, hcut⟩ _
@@ -311,10 +314,9 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     .retarded v m E q.2 q.1 hbar P hq.1.ne' hq.2 P.property
   have hf : Continuous (fun p : ℝ => F (v ^ 2 * p ^ 2)) := hF.comp (by fun_prop)
   have _hint := ((Complex.continuous_ofReal.mul hc).mul hf).intervalIntegrable (μ := volume) 0 P
-  have _hgen := (continuous_bornDysonRadialGeneratorIntegrand
-    .retarded v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property).intervalIntegrable (μ := volume) 0 P
-  simp only [finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
-    bornDysonRadialGenerator, radialGreenGenerator,
+  have _hgen := (continuous_radialFourierIntegrand _ hbar hc r).intervalIntegrable (μ := volume) 0 P
+  simp only [finiteCutoffBornDysonScalarGreenFunction,
+    bornDysonScalarGreenFunction, radialFourierTransform,
     dite_eq_left hq.1.ne', dite_eq_left hq.2, dite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
@@ -325,7 +327,7 @@ theorem tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
 /-- The ordered boundary of the radial derivative at fixed radius. Its numerator
 is the first cosine harmonic with the Fourier chain-rule factor `i p/ℏ`; convergence
 of the derivative is proved on its own, not inferred from pointwise convergence. -/
-theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
+theorem tendsto_deriv_finiteCutoffBornDysonScalarGreenFunction_ordered
     (v m E hbar : ℝ) (P : ℝ≥0) (r : ℝ) [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let hv := velocity_ne_zero_of_cutoff hmetal hcut
@@ -333,9 +335,9 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     let F := fun x : ℝ =>
       Complex.I * ((radialShellRoot x / |v| / hbar : ℝ) : ℂ) *
         polarFourierAngularKernel 1 (radialShellRoot x / |v| * r / hbar)
-    have _hd := eventually_differentiable_radial_generator v m E hbar P P.property
+    have _hd := eventually_differentiable_scalarGreenFunction v m E hbar P P.property
     Tendsto (fun q : ℝ × ℝ => deriv
-      (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator .retarded v m E q.2 q.1 hbar P) r)
+      (finiteCutoffBornDysonScalarGreenFunction .retarded v m E q.2 q.1 hbar P) r)
         (l.curry l) (nhds (finiteCutoffRetardedRadialShellMoment v hbar P (E ^ 2 - m ^ 2)
           ⟨radialShell_metallic hmetal, hcut⟩ F
           (radialShellFirst_regular v hbar r hv (radialShell_metallic hmetal)))) := by
@@ -356,12 +358,11 @@ theorem tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
     .retarded v m E q.2 q.1 hbar P hq.1.ne' hq.2 P.property
   have hf : Continuous (fun p : ℝ => F (v ^ 2 * p ^ 2)) := hF.comp (by fun_prop)
   have _hint := ((Complex.continuous_ofReal.mul hc).mul hf).intervalIntegrable (μ := volume) 0 P
-  have _hd := differentiableAt_bornDysonRadialGenerator
+  have _hd := differentiableAt_finiteCutoffBornDysonScalarGreenFunction
     .retarded v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property
-  have _hi' := intervalIntegrable_bornDysonRadialGeneratorDeriv
-    .retarded v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property
+  have _hi' := intervalIntegrable_radialFourierDeriv _ hbar P hc r
   dsimp only
-  rw [(finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt
+  rw [(finiteCutoffBornDysonScalarGreenFunction_hasDerivAt
       .retarded v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property).deriv]
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
@@ -406,31 +407,31 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
     | .retarded => z
     | .advanced => conj z
   let G (s : SpectralSide) (q : ℝ × ℝ) :=
-    finiteCutoffContinuumBornDysonRadialScalarGreenGenerator s v m E q.2 q.1 hbar P
+    finiteCutoffBornDysonScalarGreenFunction s v m E q.2 q.1 hbar P
   have hs : Tendsto (fun q => G side q r) (l.curry l) (nhds (select M₀)) := by
     have h : Tendsto (fun q => G .retarded q r) (l.curry l) (nhds M₀) :=
-      tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered v m E hbar P r hmetal hcut
+      tendsto_finiteCutoffBornDysonScalarGreenFunction_ordered v m E hbar P r hmetal hcut
     cases side with
     | retarded => exact h
     | advanced =>
       apply (Complex.continuous_conj.continuousAt.tendsto.comp h).congr'
       refine eventually_ordered_regulators_pos.mono ?_
       intro q hq
-      exact finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property
+      exact finiteCutoffBornDysonScalarGreenFunction_conj v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property
   have _hd : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, DifferentiableAt ℝ (G s q) r :=
-    eventually_differentiable_radial_generator v m E hbar P P.property
+    eventually_differentiable_scalarGreenFunction v m E hbar P P.property
   have hd : Tendsto (fun q => deriv (G side q) r) (l.curry l) (nhds (select M₁)) := by
     have h : Tendsto (fun q => deriv (G .retarded q) r) (l.curry l) (nhds M₁) :=
-      tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered v m E hbar P r hmetal hcut
+      tendsto_deriv_finiteCutoffBornDysonScalarGreenFunction_ordered v m E hbar P r hmetal hcut
     cases side with
     | retarded => exact h
     | advanced =>
       apply (Complex.continuous_conj.continuousAt.tendsto.comp h).congr'
       refine eventually_ordered_regulators_pos.mono ?_
       intro q hq
-      have _hdq (s : SpectralSide) := differentiableAt_bornDysonRadialGenerator
+      have _hdq (s : SpectralSide) := differentiableAt_finiteCutoffBornDysonScalarGreenFunction
         s v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property
-      exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj
+      exact (finiteCutoffBornDysonScalarGreenFunction_deriv_conj
         v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property).symm
   obtain ⟨_, heff⟩ := finiteCutoffBornDyson_ordered_fourierData v m E hbar P hmetal hcut
   have h0 := ((heff side).1.mul hs).smul (tendsto_const_nhds (x := (1 : InternalSpace.PauliMatrix)))
@@ -440,7 +441,7 @@ theorem tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered
   apply ((h0.add hx).add hz).congr'
   refine eventually_ordered_regulators_pos.mono ?_
   intro q hq
-  exact (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
+  exact (finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_radialDiracGreenMatrix
     side v m E q.2 q.1 hbar P r hq.1.ne' hq.2 P.property).symm
 
 /-- The same ordered clean boundary at any fixed polar displacement, using the actual
@@ -737,13 +738,13 @@ private theorem continuous_radial_test_data (hbar : ℝ) (hh : hbar ≠ 0) :
     rw [e]
     exact h
 
-private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar : ℝ) (P : ℝ≥0) (R : ℝ)
+private theorem exists_uniform_retarded_scalarGreenFunction_and_deriv (v m E hbar : ℝ) (P : ℝ≥0) (R : ℝ)
     [NeZero hbar]
     (hmetal : |m| < E) (hcut : E ^ 2 - m ^ 2 < v ^ 2 * (P : ℝ) ^ 2) :
     let l := nhdsWithin (0 : ℝ) (Set.Ioi 0)
-    let G (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+    let G (q : ℝ × ℝ) := finiteCutoffBornDysonScalarGreenFunction
       .retarded v m E q.2 q.1 hbar P
-    have _hd := eventually_differentiable_radial_generator v m E hbar P P.property
+    have _hd := eventually_differentiable_scalarGreenFunction v m E hbar P P.property
     ∃ L₀ L₁ : ℝ → ℂ, Continuous L₀ ∧ Continuous L₁ ∧
       TendstoUniformlyOn G L₀ (l.curry l) (Set.Icc (-R) R) ∧
       TendstoUniformlyOn (fun q r => deriv (G q) r) L₁ (l.curry l) (Set.Icc (-R) R) := by
@@ -775,9 +776,10 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar : ℝ) (
     have _hn (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
       .retarded v m p 0 E q.2 q.1 hbar P hpos.1.ne' hpos.2 P.property
     have _hint := hi q hpos.1.ne' hpos.2 r _ hF₀
-    have _hgen := (continuous_bornDysonRadialGeneratorIntegrand
-      .retarded v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property).intervalIntegrable (μ := volume) 0 P
-    simp only [G, finiteCutoffContinuumBornDysonRadialScalarGreenGenerator,
+    have hc := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+      .retarded v m E q.2 q.1 hbar P hpos.1.ne' hpos.2 P.property
+    have _hgen := (continuous_radialFourierIntegrand _ hbar hc r).intervalIntegrable (μ := volume) 0 P
+    simp only [G, finiteCutoffBornDysonScalarGreenFunction,
       dite_eq_left hpos.1.ne', dite_eq_left hpos.2, dite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
     rfl
   · refine (((uniformContinuous_id : UniformContinuous (id : ℂ → ℂ)).const_mul' μ).comp_tendstoUniformlyOn hU₁).congr ?_
@@ -786,11 +788,12 @@ private theorem exists_uniform_retarded_generator_and_deriv (v m E hbar : ℝ) (
     have _hn (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
       .retarded v m p 0 E q.2 q.1 hbar P hpos.1.ne' hpos.2 P.property
     have _hint := hi q hpos.1.ne' hpos.2 r _ hF₁
-    have _hd := differentiableAt_bornDysonRadialGenerator
+    have _hd := differentiableAt_finiteCutoffBornDysonScalarGreenFunction
       .retarded v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property
-    have _hgen := intervalIntegrable_bornDysonRadialGeneratorDeriv
-      .retarded v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property
-    exact (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_hasDerivAt .retarded
+    have hc := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+      .retarded v m E q.2 q.1 hbar P hpos.1.ne' hpos.2 P.property
+    have _hgen := intervalIntegrable_radialFourierDeriv _ hbar P hc r
+    exact (finiteCutoffBornDysonScalarGreenFunction_hasDerivAt .retarded
       v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property).deriv.symm
 
 /-- On every bounded radius interval the unweighted, regulated radial Green
@@ -805,13 +808,13 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
     ∀ s, ContinuousOn (finiteCutoffBornDysonRadialGreenCleanBoundary s v m E hbar P ⟨radialShell_metallic hmetal, hcut⟩) (Set.Icc (-R) R) := by
   letI : NeZero v := ⟨velocity_ne_zero_of_cutoff hmetal hcut⟩
   intro l
-  have _hd := eventually_differentiable_radial_generator v m E hbar P P.property
-  obtain ⟨L₀, L₁, hL₀, hL₁, hU₀, hU₁⟩ := exists_uniform_retarded_generator_and_deriv
+  have _hd := eventually_differentiable_scalarGreenFunction v m E hbar P P.property
+  obtain ⟨L₀, L₁, hL₀, hL₁, hU₀, hU₁⟩ := exists_uniform_retarded_scalarGreenFunction_and_deriv
     v m E hbar P R hmetal hcut
-  let G (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+  let G (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffBornDysonScalarGreenFunction
     s v m E q.2 q.1 hbar P
   have hdreg : ∀ᶠ q : ℝ × ℝ in l.curry l, ∀ s r, DifferentiableAt ℝ (G s q) r :=
-    eventually_differentiable_radial_generator v m E hbar P P.property
+    eventually_differentiable_scalarGreenFunction v m E hbar P P.property
   let E' (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffContinuumBornEffectiveEnergy
     s v m E q.2 q.1 hbar P
   let m' (s : SpectralSide) (q : ℝ × ℝ) := finiteCutoffContinuumBornEffectiveMass
@@ -862,12 +865,12 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       | retarded => exact ⟨h0', h1'⟩
       | advanced =>
         rw [show G .advanced q r = conj (G .retarded q r) from
-          (finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property).symm,
+          (finiteCutoffBornDysonScalarGreenFunction_conj v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property).symm,
           show deriv (G .advanced q) r = conj (deriv (G .retarded q) r) from
-          finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_deriv_conj v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property,
+          finiteCutoffBornDysonScalarGreenFunction_deriv_conj v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property,
           Complex.norm_conj, Complex.norm_conj]
         exact ⟨h0', h1'⟩
-    rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
+    rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_radialDiracGreenMatrix
       s v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property]
     dsimp only [radialDiracGreenMatrix]
     refine norm_add_le_of_le ((norm_add_le _ _).trans ?_) ?_
@@ -897,10 +900,10 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       haveI : NeBot l := nhdsWithin_Ioi_neBot le_rfl
       exact hf.exists.choose_spec.exists.choose_spec
     have h₀ := tendsto_nhds_unique
-      (tendsto_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
+      (tendsto_finiteCutoffBornDysonScalarGreenFunction_ordered
         v m E hbar P r hmetal hcut) (hU₀.tendsto_at hr)
     have h₁ := tendsto_nhds_unique
-      (tendsto_deriv_finiteCutoffBornDysonRadialScalarGreenGenerator_ordered
+      (tendsto_deriv_finiteCutoffBornDysonScalarGreenFunction_ordered
         v m E hbar P r hmetal hcut) (hU₁.tendsto_at hr)
     dsimp only [finiteCutoffBornDysonRadialGreenCleanBoundary, C]
     rw [h₀, h₁]
