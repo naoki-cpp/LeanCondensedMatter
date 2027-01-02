@@ -72,9 +72,10 @@ private def liftBlockPartition (π : Finpartition a) (Q : Finpartition π.parts)
     obtain ⟨A, hA⟩ := Q.nonempty_of_mem_parts hC
     exact π.ne_bot (Q.le hC hA) ((Finset.sup_eq_bot_iff id C).mp he A hA)
 
-private theorem sup_blockFiber_eq {π σ : Finpartition a} (hπσ : π ≤ σ)
+/-- Each coarse block is the join of the finer blocks it contains. -/
+theorem sup_filter_parts_eq_of_le {π σ : Finpartition a} (hπσ : π ≤ σ)
     {B : Finset α} (hB : B ∈ σ.parts) :
-    (blockFiber π B).sup id = B := by
+    (π.parts.filter fun A => A ≤ B).sup id = B := by
   classical
   rw [Finset.sup_eq_biUnion]
   ext x
@@ -117,7 +118,7 @@ private theorem lift_quotientByCoarsening_eq {π σ : Finpartition a} (hπσ : �
   apply Finpartition.ext
   change (σ.parts.image (blockFiber π)).image (fun C => C.sup id) = σ.parts
   rw [Finset.image_image]
-  exact (Finset.image_congr (g := id) (fun B hB => sup_blockFiber_eq hπσ hB)).trans
+  exact (Finset.image_congr (g := id) (fun B hB => sup_filter_parts_eq_of_le hπσ hB)).trans
     Finset.image_id
 
 private theorem quotient_liftBlockPartition_eq (π : Finpartition a) (Q : Finpartition π.parts) :

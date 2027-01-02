@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Coarsening
 import LeanCondensedMatter.Math.Combinatorics.Order.Finite
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.Reindexing
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle
@@ -192,23 +193,6 @@ theorem koszulSign_eq_one_of_le_of_separated
       (∀ x ∈ A.1, ∀ y ∈ B.1, y < x)) :
     koszulSign R σ = 1 := by
   classical
-  let fiber (C : σ.parts) := ρ.parts.filter fun A => A ⊆ C.val
-  have hfiber (C : σ.parts) {A : Finset ι} (hA : A ∈ fiber C) :
-      A ∈ ρ.parts ∧ A ⊆ C.val :=
-    Finset.mem_filter.mp hA
-  have hcover (C : σ.parts) : (fiber C).biUnion id = C.val := by
-    ext x
-    constructor
-    · intro h
-      obtain ⟨A, hA, hx⟩ := Finset.mem_biUnion.mp h
-      exact (hfiber C hA).2 hx
-    · intro hx
-      obtain ⟨A, hA, hxA⟩ := ρ.exists_mem (σ.le C.property hx)
-      obtain ⟨D, hD, hAD⟩ := hle hA
-      have hDC : D = C.val := σ.eq_of_mem_parts hD C.property (hAD hxA) hx
-      exact Finset.mem_biUnion.mpr ⟨A, Finset.mem_filter.mpr ⟨hA, hDC ▸ hAD⟩, hxA⟩
-  have hdis (C : σ.parts) : (fiber C : Set (Finset ι)).PairwiseDisjoint id :=
-    ρ.disjoint.subset (Finset.coe_subset.mpr (Finset.filter_subset _ _))
   unfold koszulSign
   apply Even.neg_one_pow
   unfold Combinatorics.ShuffleTo.orderedBlockInversionCount
@@ -220,15 +204,17 @@ theorem koszulSign_eq_one_of_le_of_separated
     apply Finset.even_sum
     intro x hx
     obtain ⟨A, hA, hxA⟩ := ρ.exists_mem (σ.le C.property hx)
-    rw [← hcover D, Finset.sum_biUnion (hdis D)]
+    rw [← sup_filter_parts_eq_of_le hle D.property, Finset.sup_eq_biUnion,
+      Finset.sum_biUnion (ρ.disjoint.subset (Finset.coe_subset.mpr (Finset.filter_subset _ _)))]
     apply Finset.even_sum
     intro B hB
+    obtain ⟨hBρ, hBD⟩ := Finset.mem_filter.mp hB
     have hAB : A ≠ B := by
       intro h
       subst B
-      exact hne (Subtype.ext (σ.eq_of_mem_parts C.property D.property hx ((hfiber D hB).2 hxA)))
+      exact hne (Subtype.ext (σ.eq_of_mem_parts C.property D.property hx (hBD hxA)))
     change Even (∑ y ∈ B, if y < x then (1 : ℕ) else 0)
-    rcases hsep ⟨A, hA⟩ ⟨B, (hfiber D hB).1⟩
+    rcases hsep ⟨A, hA⟩ ⟨B, hBρ⟩
       (fun h => hAB (congrArg Subtype.val h)) with hab | hba
     · have hz : (∑ y ∈ B, if y < x then (1 : ℕ) else 0) = 0 :=
         Finset.sum_eq_zero fun y hy => ite_eq_right (not_lt_of_ge (hab x hxA y hy).le)
@@ -237,7 +223,7 @@ theorem koszulSign_eq_one_of_le_of_separated
     · have hc : (∑ y ∈ B, if y < x then (1 : ℕ) else 0) = ∑ _ ∈ B, 1 :=
         Finset.sum_congr rfl fun y hy => ite_eq_left (hba x hxA y hy)
       rw [hc]
-      simpa using heven ⟨B, (hfiber D hB).1⟩
+      simpa using heven ⟨B, hBρ⟩
   · decide
 
 /-- The indiscrete partition introduces no inversions. -/
