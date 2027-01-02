@@ -481,6 +481,11 @@ internal pair, keeping other parallel pairs. For a preconnected finite-leg pairi
 unmarked arities, [`PairingOn.preconnected_withoutPair_iff_marked_connected`](../../LeanCondensedMatter/Math/Combinatorics/PerfectPairing/VertexGraph.lean)
 reduces this test to reachability among marked vertices.
 
+For a reducible connected two-terminal pairing, `PairingOn.exists_first_internal_bridge`
+identifies the first block by the vertices that stay reachable from the source under
+every internal cut. Its complement is connected to the other terminal. This is a
+vertex partition, before reattaching external legs or assigning amplitudes.
+
 **Target.** Factor the connected sum into chains of bridge-free components,
 including the ordering signs and sums over internal labels. Fix the Green
 function convention and an invertible free propagator before removing the
