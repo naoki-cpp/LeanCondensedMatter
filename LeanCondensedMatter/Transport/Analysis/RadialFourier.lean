@@ -112,6 +112,12 @@ theorem radialFourierTransform_hasDerivAt [NeZero hbar] (r : ℝ) :
     (fun p : ℝ => (p : ℂ) * f p)
     (Complex.continuous_ofReal.mul hf) P hbar r).const_mul (momentumMeasurePrefactor hbar : ℂ)
 
+/-- Subtraction on the underlying profiles commutes with the transform. -/
+theorem radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : Continuous g) :
+    radialFourierTransform hbar P ⟨f - g, hf.sub hg⟩ =
+      radialFourierTransform hbar P ⟨f, hf⟩ - radialFourierTransform hbar P ⟨g, hg⟩ :=
+  map_sub (radialFourierTransform hbar P) ⟨f, hf⟩ ⟨g, hg⟩
+
 /-- Differentiating a transformed difference gives the difference of radial derivatives. -/
 theorem deriv_radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : Continuous g) :
     have _hf (r : ℝ) := (radialFourierTransform_hasDerivAt f hbar P hf r).differentiableAt
@@ -120,8 +126,7 @@ theorem deriv_radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : C
     deriv (radialFourierTransform hbar P ⟨f - g, hf.sub hg⟩) =
       deriv (radialFourierTransform hbar P ⟨f, hf⟩) - deriv (radialFourierTransform hbar P ⟨g, hg⟩) := by
   intro hdf hdg hd
-  change deriv (radialFourierTransform hbar P (⟨f, hf⟩ - ⟨g, hg⟩)) = _
-  rw [map_sub]
+  rw [radialFourierTransform_sub]
   funext r
   exact deriv_sub (hdf r) (hdg r)
 

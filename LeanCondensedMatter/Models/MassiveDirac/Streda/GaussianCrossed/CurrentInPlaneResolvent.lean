@@ -98,13 +98,11 @@ private theorem gaussianCrossed_K0_current_gap_eq_Green_difference
   have _hi := (continuous_radialFourierIntegrand _ hbar hdiff radius).intervalIntegrable
     (μ := volume) 0 pMax
   have _hik := _hkernel.intervalIntegrable (μ := volume) 0 pMax
-  have hsub := (congrFun (map_sub (radialFourierTransform hbar pMax)
-    ⟨_, hc .retarded⟩ ⟨_, hc .advanced⟩) radius).symm.trans
-      (radialFourierTransform_apply _ hbar pMax hdiff radius)
-  rw [Pi.sub_apply] at hsub
+  have hsub := congrFun (radialFourierTransform_sub _ hbar pMax (hc .retarded) _ (hc .advanced)) radius
+  rw [Pi.sub_apply, radialFourierTransform_apply _ hbar pMax hdiff radius] at hsub
   simp only [finiteCutoffBornDysonScalarGreenFunction, bornDysonScalarGreenFunction,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
-  rw [hsub, mul_left_comm _ (momentumMeasurePrefactor hbar : ℂ), mul_left_comm coeff]
+  rw [← hsub, mul_left_comm _ (momentumMeasurePrefactor hbar : ℂ), mul_left_comm coeff]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
@@ -459,10 +457,10 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     (radialFourierTransform_hasDerivAt_deriv _ hbar pMax (hInv s) radius).differentiableAt
   have _hd₁ := (radialFourierTransform_hasDerivAt _ hbar pMax hdiff radius).differentiableAt
   have _hd₂ := (radialFourierTransform_hasDerivAt_deriv _ hbar pMax hdiff radius).differentiableAt
+  have _hdSub := (hd .retarded).sub (hd .advanced)
   have hh := radialFourierTransform_tracelessHessian _ hbar pMax hdiff radius
-  rw [deriv_radialFourierTransform_sub _ hbar pMax (hInv .retarded) _ (hInv .advanced),
-    deriv_sub (hd .retarded) (hd .advanced)] at hh
-  simp only [Pi.sub_apply] at hh
+  simp only [deriv_radialFourierTransform_sub, deriv_sub (hd .retarded) (hd .advanced),
+    Pi.sub_apply] at hh
   simp only [finiteCutoffBornDysonScalarGreenFunction, bornDysonScalarGreenFunction,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   linear_combination (radius : ℂ) * hk + 2 * (v : ℂ) ^ 2 * factor * hh
