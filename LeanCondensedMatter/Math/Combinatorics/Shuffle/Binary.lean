@@ -81,8 +81,7 @@ private theorem zero_notMem_shift {k t : ℕ} [NeZero t] (h : k + 1 = t) (s : Fi
 def consLeft (σ : Set.powersetCard (Fin (m + n)) m) : Set.powersetCard (Fin (m + 1 + n)) (m + 1) :=
   ⟨insert 0 (σ.val.map (shift (by omega))),
     (Finset.card_insert_of_notMem (zero_notMem_shift (t := m + 1 + n) (by omega) σ.val)).trans
-      (congrArg Nat.succ ((Finset.card_map _).trans σ.property))⟩ := Finset.mem_map.mp h
-      exact (shift_pos (t := m + 1 + n) (by omega) i).ne' hi⟩
+      (congrArg Nat.succ ((Finset.card_map _).trans σ.property))⟩
 
 /-- Shift the selected positions, leaving the first position in the complement. -/
 def consRight (σ : Set.powersetCard (Fin (m + n)) m) : Set.powersetCard (Fin (m + (n + 1))) m :=
