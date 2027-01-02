@@ -139,15 +139,5 @@ theorem toggleOccupation_involutive (i : Mode) :
     Function.Involutive (toggleOccupation i) := by
   exact symmDiff_symmDiff_cancel_right ({i} : Occupation Mode)
 
-theorem particleNumber_insertOccupation_of_not_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∉ n) :
-    particleNumber (insertOccupation i n) = particleNumber n + 1 := by
-  simpa [particleNumber_eq_card, insertOccupation] using Finset.card_insert_of_notMem h
-
-theorem particleNumber_removeOccupation_of_mem {i : Mode} {n : Occupation Mode}
-    (h : i ∈ n) :
-    particleNumber (removeOccupation i n) + 1 = particleNumber n := by
-  simpa [particleNumber_eq_card, removeOccupation] using Finset.card_erase_add_one h
-
 end Fermionic
 end SecondQuantization
