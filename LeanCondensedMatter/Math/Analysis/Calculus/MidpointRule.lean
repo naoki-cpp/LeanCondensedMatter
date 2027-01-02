@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral
+import LeanCondensedMatter.Math.Analysis.Calculus.RectangleIntegral
 import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence

@@ -3,7 +3,14 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 set_option linter.style.header false
 
-/-! # Integrals and the fundamental theorem of calculus on rectangles -/
+/-!
+# Integrals and the fundamental theorem of calculus on rectangles
+
+Continuity on the closed rectangle suffices to express the integral over the product
+of half-open intervals as an iterated interval integral. Integrating each partial
+derivative gives the difference of the primitive on opposite faces. Periodicity is
+unnecessary and can be used separately to cancel matching boundary values.
+-/
 
 namespace MeasureTheory
 

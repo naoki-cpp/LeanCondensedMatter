@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Postulates
-import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
+import LeanCondensedMatter.Math.Analysis.SimplePoleFinitePart
 import LeanCondensedMatter.Math.OperatorTheory.Spectral.Resolvent
 import LeanCondensedMatter.Math.OperatorTheory.Exponential
 import LeanCondensedMatter.Math.OperatorTheory.Evolution.Bounded
