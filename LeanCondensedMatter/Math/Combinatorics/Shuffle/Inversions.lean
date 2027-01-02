@@ -89,35 +89,6 @@ theorem ShuffleTo.orderedBlockInversionCount_ofBlockOrder
       ((ShuffleTo.ofBlockOrder_lt_iff size order.symm slots _ _ hne.symm q p).mp h)
   · rfl
 
-/-- A family with at most one block has no inter-block inversions. -/
-theorem ShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton
-    [Fintype ι] [Subsingleton ι] {size : ι → ℕ} {total : ℕ}
-    (shuffle : ShuffleTo size total)
-    (order : ι ≃ Fin (Fintype.card ι)) :
-    shuffle.orderedBlockInversionCount order = 0 := by
-  classical
-  unfold ShuffleTo.orderedBlockInversionCount
-  exact Finset.sum_eq_zero fun ij hij =>
-    ((Finset.mem_offDiag.mp hij).2.2 (Subsingleton.elim ij.1 ij.2)).elim
-
-/-- Pointwise modular agreement of inter-block inversion counts transports to the total ordered
-inter-block inversion count for the same block order. -/
-theorem ShuffleTo.orderedBlockInversionCount_modEq
-    [Fintype ι] {size₁ size₂ : ι → ℕ} {total₁ total₂ n : ℕ}
-    (σ : ShuffleTo size₁ total₁)
-    (τ : ShuffleTo size₂ total₂)
-    (blockOrder : ι ≃ Fin (Fintype.card ι))
-    (h : ∀ i j, i ≠ j →
-      Nat.ModEq n (σ.blockInversionCount i j) (τ.blockInversionCount i j)) :
-    Nat.ModEq n
-      (σ.orderedBlockInversionCount blockOrder)
-      (τ.orderedBlockInversionCount blockOrder) := by
-  unfold ShuffleTo.orderedBlockInversionCount
-  refine Nat.ModEq.sum fun ij hij => ?_
-  split_ifs
-  · exact h _ _ (Finset.mem_offDiag.mp hij).2.2
-  · exact Nat.ModEq.refl 0
-
 /-- Deleting fibers whose sizes are divisible by `n` preserves inversion counts modulo
 `n` if each fiber compares uniformly with each slot of every other block and the
 retained slots keep their cross-block order. The deleted fibers may be interleaved. -/
@@ -147,8 +118,13 @@ theorem ShuffleTo.orderedBlockInversionCount_modEq_of_dvd_card
       exact Fintype.dvd_sum_equiv_sigma_of_dvd_card (Equiv.refl _) _ hf (hcard i)
     unfold Nat.ModEq
     rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hd, add_zero, Nat.mod_mod]
-  apply σ.orderedBlockInversionCount_modEq τ order
-  intro i j hij
+  unfold ShuffleTo.orderedBlockInversionCount
+  apply Nat.ModEq.sum
+  rintro ⟨i, j⟩ h
+  have hij : i ≠ j := (Finset.mem_offDiag.mp h).2.2
+  split_ifs
+  swap
+  · exact Nat.ModEq.refl 0
   rw [σ.blockInversionCount_of_ne hij, τ.blockInversionCount_of_ne hij]
   let f (p : Fin (size i)) (q : Fin (size j)) : ℕ :=
     if σ.toEquiv ⟨j, q⟩ < σ.toEquiv ⟨i, p⟩ then 1 else 0

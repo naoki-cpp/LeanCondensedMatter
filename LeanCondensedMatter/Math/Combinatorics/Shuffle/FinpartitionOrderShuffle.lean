@@ -85,24 +85,17 @@ noncomputable def shuffleOfIncreasingOrder [LinearOrder α]
     (π : Finpartition s) : π.PartShuffle :=
   (π.orderDecompositionEquiv (s.orderIsoOfFin rfl).toEquiv).2
 
-/-- An increasing shuffle assigns a slot to the part containing its ambient element. -/
-theorem mem_shuffleOfIncreasingOrder_blockSlotSet [LinearOrder α]
-    (π : Finpartition s) (B : π.parts) (i : Fin s.card) :
-    i ∈ π.shuffleOfIncreasingOrder.blockSlotSet B ↔ (s.orderIsoOfFin rfl i).1 ∈ B.1 := by
-  rw [Combinatorics.ShuffleTo.mem_blockSlotSet, Subtype.ext_iff]
-  exact π.part_eq_iff_mem B.2
-
 /-- Reading a shuffled slot in ambient order enumerates its part in increasing order. -/
 theorem orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv [LinearOrder α]
     (π : Finpartition s) (B : π.parts) (j : Fin B.1.card) :
     s.orderEmbOfFin rfl (π.shuffleOfIncreasingOrder.toEquiv ⟨B, j⟩) =
       B.1.orderEmbOfFin rfl j := by
-  refine π.shuffleOfIncreasingOrder.orderEmbOfFin_apply B (s.orderEmbOfFin rfl).strictMono
-    (s := B.1) rfl ?_ j
+  let σ := π.shuffleOfIncreasingOrder
+  refine congrFun (Finset.orderEmbOfFin_unique (show B.1.card = B.1.card from rfl)
+    (f := fun k => s.orderEmbOfFin rfl (σ.toEquiv ⟨B, k⟩)) ?_
+    ((s.orderEmbOfFin rfl).strictMono.comp (σ.strictMono B))) j
   intro i
-  exact (π.mem_shuffleOfIncreasingOrder_blockSlotSet B _).mp
-    ((π.shuffleOfIncreasingOrder.mem_blockSlotSet B _).mpr
-      (π.shuffleOfIncreasingOrder.owner_toEquiv ⟨B, i⟩))
+  exact (π.part_eq_iff_mem B.2).mp (congrArg Subtype.val (σ.owner_toEquiv ⟨B, i⟩))
 
 /-- In the canonical increasing shuffle, block inversions are precisely inversions of the ambient labels. -/
 theorem shuffleOfIncreasingOrder_blockInversionCount [LinearOrder α]
@@ -244,10 +237,10 @@ theorem koszulSign_eq_one_of_le_of_separated
 /-- The indiscrete partition introduces no inversions. -/
 theorem koszulSign_top (S : Finset ι) : koszulSign R (⊤ : Finpartition S) = 1 := by
   classical
-  haveI : Subsingleton (↥(⊤ : Finpartition S).parts) :=
-    ⟨fun B C => Subtype.ext (parts_top_subsingleton S B.2 C.2)⟩
-  unfold koszulSign
-  rw [Combinatorics.ShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton, pow_zero]
+  unfold koszulSign Combinatorics.ShuffleTo.orderedBlockInversionCount
+  rw [Finset.sum_eq_zero, pow_zero]
+  rintro ⟨B, C⟩ h
+  exact ((Finset.mem_offDiag.mp h).2.2 (Subtype.ext (parts_top_subsingleton S B.2 C.2))).elim
 
 end Koszul
 

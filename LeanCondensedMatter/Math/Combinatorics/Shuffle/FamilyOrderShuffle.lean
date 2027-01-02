@@ -164,14 +164,6 @@ noncomputable def familyOrderDecompositionEquiv {total : ℕ} (size : ι → ℕ
 
 end FiniteFibers
 
-/-- In increasing ambient coordinates, each block enumerates its image in order. -/
-theorem ShuffleTo.orderEmbOfFin_apply [LinearOrder α] {size : ι → ℕ} {total : ℕ}
-    (σ : ShuffleTo size total) (i : ι) {f : Fin total → α} (hf : StrictMono f)
-    {s : Finset α} (hc : s.card = size i) (hm : ∀ j, f (σ.toEquiv ⟨i, j⟩) ∈ s)
-    (j : Fin (size i)) : f (σ.toEquiv ⟨i, j⟩) = s.orderEmbOfFin hc j :=
-  congrFun (Finset.orderEmbOfFin_unique hc (f := fun k => f (σ.toEquiv ⟨i, k⟩)) hm
-    (hf.comp (σ.strictMono i))) j
-
 /-- An increasing enumeration of the prescribed size is the canonical local
 shuffle embedding as soon as every enumerated slot belongs to that owner. -/
 theorem ShuffleTo.toEquiv_eq_of_strictMono_of_owner
