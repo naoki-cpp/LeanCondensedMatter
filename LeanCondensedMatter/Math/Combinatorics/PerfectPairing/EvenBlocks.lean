@@ -25,7 +25,7 @@ namespace EvenBlocks
 variable {ExternalLabel InternalLabel : Type*} {r E N : ℕ} {S : Finset (Fin N)}
 
 /-- Canonical external-first coordinates on the intrinsic legs. -/
-private noncomputable def blockLegEquiv (E : ℕ) (S : Finset (Fin N)) :
+noncomputable def blockLegEquiv (E : ℕ) (S : Finset (Fin N)) :
     Fin (2 * (r * S.card + E)) ≃
       (Σ v : Fin (2 * E) ⊕ ↥S, Fin (FiniteIndex.singletonBlockSize (2 * r) v)) :=
   (FiniteIndex.singletonBlockEquiv (r := r) E S).trans (FiniteIndex.singletonBlockSigmaEquiv (2 * r)).symm

@@ -28,6 +28,62 @@ noncomputable def orderedVacuumMixedPositionEquiv {r k : ℕ}
 
 variable {r : ℕ}
 
+namespace FiniteIndex
+
+open VertexDiagram.EvenBlocks
+
+variable {E N : ℕ}
+
+/-- Split flattened singleton/block coordinates at a subset of the blocks.
+All singleton coordinates remain in the left sector. -/
+noncomputable def singletonBlockSplitEquiv
+    {S T : Finset (Fin N)} (h : T ⊆ S) :
+    Fin (2 * (r * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin (2 * r)) ≃ Fin (2 * (r * S.card + E)) :=
+  (Equiv.sumCongr (blockLegEquiv (r := r) E T) (Equiv.refl _)).trans
+    ((supportLegEquiv (r := r) (E := E) h).trans (blockLegEquiv (r := r) E S).symm)
+
+/-- Inclusion of either singleton or block coordinates in the left side of the split. -/
+@[simp]
+theorem singletonBlockSplitEquiv_inl
+    {S T : Finset (Fin N)} (h : T ⊆ S)
+    (x : Fin (2 * E) ⊕ (↥T × Fin (2 * r))) :
+    singletonBlockSplitEquiv (r := r) (E := E) h
+        (Sum.inl ((singletonBlockEquiv (r := r) E T).symm x)) =
+      (singletonBlockEquiv (r := r) E S).symm
+        (Sum.map id (Prod.map (fun v : ↥T => (⟨v.1, h v.2⟩ : ↥S)) id) x) := by
+  simp only [singletonBlockSplitEquiv, blockLegEquiv, Equiv.trans_apply,
+    Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply, Equiv.symm_trans_apply]
+  rcases x with e | ⟨v, l⟩ <;> rfl
+
+/-- The right sector preserves both the ambient block and its local index. -/
+@[simp]
+theorem singletonBlockSplitEquiv_inr
+    {S T : Finset (Fin N)} (h : T ⊆ S)
+    (v : ↥(S \ T)) (l : Fin (2 * r)) :
+    singletonBlockSplitEquiv (r := r) (E := E) h (Sum.inr ⟨v, l⟩) =
+      blockIndex (r := r) (E := E)
+        ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ l := by
+  rfl
+
+end FiniteIndex
+
+namespace VertexDiagram.EvenBlocks
+
+/-- In ordered coordinates the intrinsic assembly transports both sector pairings. -/
+@[simp]
+theorem assembleExternalVacuum_pairing {ExternalLabel InternalLabel : Type*}
+    {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)
+    (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
+    (vac : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T)) :
+    (assembleExternalVacuum h ext vac).pairing =
+      PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
+        ext.pairing vac.2 := by
+  let e := (supportLegEquiv (r := r) (E := E) h).trans (blockLegEquiv (r := r) E S).symm
+  exact (PairingOn.ofSplit_reindex e ext.2 vac.2
+    (blockLegEquiv (r := r) E T) (Equiv.refl _)).symm
+
+end VertexDiagram.EvenBlocks
+
 /-- Canonical mixed-time leg equivalence for an external support and its ordered even-width
 complement. Both sectors use their own mixed-time atomic positions. -/
 noncomputable def mixedSupportLegEquiv
