@@ -3,7 +3,7 @@ import LeanCondensedMatter.Math.Algebra.SymmetrizedProduct
 import LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization
 import LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse
-import LeanCondensedMatter.Math.Geometry.SiteCoordinates
+import LeanCondensedMatter.QuantumTheory.Dynamics.Position
 
 set_option linter.style.header false
 

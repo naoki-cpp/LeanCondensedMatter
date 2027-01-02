@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
 import LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw
+import LeanCondensedMatter.QuantumTheory.Dynamics.Position
 import LeanCondensedMatter.QuantumTheory.Dynamics.Peierls
 import LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation
 import LeanCondensedMatter.QuantumTheory.Dynamics.Unitary
@@ -14,6 +15,6 @@ set_option linter.style.header false
 
 /-! # Quantum dynamics
 
-Unitary evolution, bounded Hamiltonians, stationarity, conservation laws, and
+Unitary evolution, bounded Hamiltonians, stationarity, conservation laws, diagonal site position, and
 statistics-independent Peierls sources and currents.
 -/

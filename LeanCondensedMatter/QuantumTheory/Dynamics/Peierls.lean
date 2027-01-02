@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
-import LeanCondensedMatter.Math.Geometry.SiteCoordinates
+import LeanCondensedMatter.QuantumTheory.Dynamics.Position
 import LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative
 import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
 import LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw

@@ -1,5 +1,5 @@
 import LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative
-import LeanCondensedMatter.Math.Geometry.SiteCoordinates
+import LeanCondensedMatter.QuantumTheory.Dynamics.Position
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul

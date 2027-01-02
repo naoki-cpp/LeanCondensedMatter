@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator
 import LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact
-import LeanCondensedMatter.Math.Geometry.SiteCoordinates
+import LeanCondensedMatter.QuantumTheory.Dynamics.Position
 import LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw
 
 set_option linter.style.header false
@@ -67,7 +67,7 @@ theorem boundedDirectionalCurrent_eq_bondSum
     (ℏ q : ℂ) [NeZero ℏ] (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedDirectionalCurrent geometry ℏ q K direction =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (SiteGeometry.bondCoordinate geometry direction x y : ℂ) • boundedBondCurrent ℏ q K x y := by
+        (direction (geometry y - geometry x) : ℂ) • boundedBondCurrent ℏ q K x y := by
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
   have h := congrArg D (K.oneParticleTestCurrent_eq_bondSum
     (fun x => (direction (geometry x) : ℂ)) ℏ q)
@@ -75,7 +75,7 @@ theorem boundedDirectionalCurrent_eq_bondSum
   change D (QuantumTheory.PeierlsPhase.peierlsCoupling ℏ q •
     ⁅K, Finsupp.diagonalOperator (fun x => (direction (geometry x) : ℂ))⁆) = _
   rw [map_smul]
-  simpa only [SiteGeometry.bondCoordinate, map_sub, D, LieHom.coe_toLinearMap,
+  simpa only [map_sub, D, LieHom.coe_toLinearMap,
     boundedBondCurrent] using h
 
 /-- Mixed geometric contact as a real-bilinear map of measured and source
@@ -94,8 +94,8 @@ theorem boundedMixedDirectionalContact_eq_bondSum
     (ℏ q : ℂ) [NeZero ℏ] (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :
     boundedMixedDirectionalContact geometry ℏ q K measured source =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        ((SiteGeometry.bondCoordinate geometry measured x y : ℂ) *
-          (SiteGeometry.bondCoordinate geometry source x y : ℂ)) • boundedBondContact K ℏ q x y := by
+        ((measured (geometry y - geometry x) : ℂ) *
+          (source (geometry y - geometry x) : ℂ)) • boundedBondContact K ℏ q x y := by
   let D := (boundedOneBodyOperator (Site := Site)).toLinearMap
   have h := congrArg D (K.oneParticleMixedTestContact_eq_bondSum
     (fun x => (measured (geometry x) : ℂ))
@@ -106,7 +106,7 @@ theorem boundedMixedDirectionalContact_eq_bondSum
     (fun x => (source (geometry x) : ℂ))⁆),
     Finsupp.diagonalOperator (fun x => (measured (geometry x) : ℂ))⁆) = _
   simp only [neg_lie, smul_lie, smul_neg, map_neg, map_smul, smul_smul]
-  simpa only [c, pow_two, neg_smul, SiteGeometry.bondCoordinate, map_sub,
+  simpa only [c, pow_two, neg_smul, map_sub,
     D, LieHom.coe_toLinearMap, boundedBondContact] using h
 
 /-- Mixed Peierls contacts are symmetric in their geometric directions. -/
@@ -137,10 +137,10 @@ theorem boundedDirectionalCurrent_siteCovariance
   simpa only [ConservationLaw.pairFlux_apply] using
     ConservationLaw.map_pairFlux_of_equiv e Φ
     (boundedBondCurrent ℏ q K) (boundedBondCurrent ℏ q K)
-    (fun x y => (SiteGeometry.bondCoordinate geometry (direction.comp L) x y : ℂ))
-    (fun x y => (SiteGeometry.bondCoordinate geometry direction x y : ℂ))
+    (fun x y => ((direction.comp L) (geometry y - geometry x) : ℂ))
+    (fun x y => (direction (geometry y - geometry x) : ℂ))
     (boundedBondCurrent_siteCovariance K ℏ q e Φ hK hUnit)
-    (fun x y => by rw [SiteGeometry.bondCoordinate_comp_of_affine hposition])
+    (fun x y => by simp [hposition, map_sub])
 
 /-- The mixed Peierls contact transforms by the pullback in both directions.
 Both geometric weights are transported by the same site permutation, while
@@ -161,12 +161,12 @@ theorem boundedMixedDirectionalContact_siteCovariance
   simpa only [ConservationLaw.pairFlux_apply] using
     ConservationLaw.map_pairFlux_of_equiv e Φ
     (boundedBondContact K ℏ q) (boundedBondContact K ℏ q)
-    (fun x y => (SiteGeometry.bondCoordinate geometry (measured.comp L) x y : ℂ) *
-      (SiteGeometry.bondCoordinate geometry (source.comp L) x y : ℂ))
-    (fun x y => (SiteGeometry.bondCoordinate geometry measured x y : ℂ) *
-      (SiteGeometry.bondCoordinate geometry source x y : ℂ))
+    (fun x y => ((measured.comp L) (geometry y - geometry x) : ℂ) *
+      ((source.comp L) (geometry y - geometry x) : ℂ))
+    (fun x y => (measured (geometry y - geometry x) : ℂ) *
+      (source (geometry y - geometry x) : ℂ))
     (boundedBondContact_siteCovariance K ℏ q e Φ hK hUnit)
-    (fun x y => by simp only [SiteGeometry.bondCoordinate_comp_of_affine hposition])
+    (fun x y => by simp [hposition, map_sub])
 
 /-- Hermitian hopping and real physical parameters make every geometric current component
 self-adjoint. -/
@@ -234,12 +234,12 @@ theorem boundedMixedDirectionalPeierlsCurrent_eq_bondSum
     (ℏ q : ℂ) [NeZero ℏ] (K : (Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) (A : ℂ) :
     boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K A =
       (2 : ℂ)⁻¹ • ∑ x : Site, ∑ y : Site,
-        (SiteGeometry.bondCoordinate geometry measured x y : ℂ) •
+        (measured (geometry y - geometry x) : ℂ) •
           boundedPeierlsBondCurrent K ℏ q x y
-            ((SiteGeometry.bondCoordinate geometry source x y : ℂ) * A) := by
+            ((source (geometry y - geometry x) : ℂ) * A) := by
   simp only [boundedMixedDirectionalPeierlsCurrent, boundedDirectionalCurrent_eq_bondSum,
     boundedBondCurrent, LinearMap.peierlsDiagonalHamiltonian_bondCurrent,
-    boundedPeierlsBondCurrent, SiteGeometry.bondCoordinate, map_sub, Complex.ofReal_sub]
+    boundedPeierlsBondCurrent, map_sub, Complex.ofReal_sub]
 
 /-- At zero source the measured current is independent of the source direction. -/
 @[simp]
