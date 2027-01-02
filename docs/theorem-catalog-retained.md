@@ -626,8 +626,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.constantCoeff_weightedGroupedSourceCumulantSeries_pair_eq_gibbs` — Identifies the connected series at zero perturbative order with the free grand-canonical Gibbs cumulant, including the stable equal-time ordering and disconnected subtraction.
 - `SecondQuantization.Fermionic.create_comp_self` — Exposes Pauli exclusion as creation nilpotence in the occupation representation without requiring a CAR expansion.
 - `SecondQuantization.Fermionic.inner_completedCreateField_vacuum` — Identifies the vacuum-created one-particle sector isometrically by recovering the full complex inner product.
-- `SecondQuantization.Fermionic.lie_totalNumberOperator_annihilate` — Exposes the negative unit charge of annihilation as a total-number commutator for operator calculations.
-- `SecondQuantization.Fermionic.lie_totalNumberOperator_create` — Exposes the positive unit charge of creation as a total-number commutator for operator calculations.
+- `SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator` — The total-number commutator gives the signed charge of either ladder operator, +1 for creation and −1 for annihilation.
 - `SecondQuantization.Fermionic.norm_completedCreateField` — Identifies the completed creation-field norm with the one-particle norm, attained on the vacuum independently of support size.
 - `SecondQuantization.Fermionic.tendsto_completedModeTruncation` — Establishes strong convergence along the directed net of finite mode sets without requiring a countable exhaustion.
 
