@@ -200,7 +200,7 @@ theorem radialDiracGreenMatrix_minors (v hbar : ℝ) (eR mR fR dfR eA mA fA dfA 
   dsimp only
   simp only [pauliScalarCoefficient_eq_entries, pauliVectorCoefficient_eq_entries]
   refine ⟨?_, ?_, ?_⟩ <;>
-    simp [radialDiracGreenMatrix, pauliX, pauliZ, Matrix.one_apply] <;> ring
+    simp [radialDiracGreenMatrix, pauliX, pauliZ] <;> ring
 
 end
 
