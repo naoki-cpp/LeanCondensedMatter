@@ -39,10 +39,9 @@ noncomputable def bornDysonScalarGreenFunction
     (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) (outer : ℝ) : ℝ → ℂ :=
   have _hD (p : ℝ) := finiteCutoffContinuumBornDysonDenominator_ne_zero
     side v m p 0 E η W hbar P hη hW hP
-  radialFourierTransform
-    (fun p => (finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar P)⁻¹)
-    hbar outer
-    (continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial side v m E η W hbar P hη hW hP)
+  radialFourierTransform hbar outer
+    ⟨fun p => (finiteCutoffContinuumBornDysonDenominator side v m p 0 E η W hbar P)⁻¹,
+      continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial side v m E η W hbar P hη hW hP⟩
 
 /-- Equal Born and Fourier cutoffs for the scalar resolvent Fourier transform, including its physical
 momentum measure. Multiplying this scalar Green function by the effective energy
@@ -59,32 +58,6 @@ noncomputable def finiteCutoffBornDysonScalarGreenFunction
       else 0
     else 0
   else 0
-
-/-- A continuous radial weight can be integrated against the R/A resolvent difference
-by subtracting its two causal moments. This covers all finite-cutoff angular harmonics. -/
-theorem finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
-    (v m probeEnergy broadening disorderStrength hbar pMax : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
-    (hpMax : 0 ≤ pMax) (weight : ℝ → ℂ) (hweight : Continuous weight) :
-    have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-      s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-    have _hi (s : SpectralSide) := (hweight.mul (hc s)).intervalIntegrable (μ := volume) 0 pMax
-    have _hdiff := (hweight.mul ((hc .retarded).sub (hc .advanced))).intervalIntegrable
-      (μ := volume) 0 pMax
-    (∫ p in (0 : ℝ)..pMax, weight p *
-      ((finiteCutoffContinuumBornDysonDenominator
-        .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
-       (finiteCutoffContinuumBornDysonDenominator
-        .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)) =
-      (∫ p in (0 : ℝ)..pMax, weight p *
-        (finiteCutoffContinuumBornDysonDenominator
-          .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹) -
-      ∫ p in (0 : ℝ)..pMax, weight p *
-        (finiteCutoffContinuumBornDysonDenominator
-          .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
-  intro hc hi hdiff
-  simp_rw [mul_sub]
-  exact intervalIntegral.integral_sub (hi .retarded) (hi .advanced)
 
 /-- Differentiation in the signed radial coordinate commutes with the
 regulated scalar Green Fourier integral; the resulting channel is K₁. -/
@@ -139,41 +112,6 @@ theorem differentiableAt_deriv_finiteCutoffBornDysonScalarGreenFunction
   simp only [finiteCutoffBornDysonScalarGreenFunction,
     dite_eq_left hη, dite_eq_left hW, dite_eq_left hP]
   exact (radialFourierTransform_hasDerivAt_deriv _ hbar P hc r).differentiableAt
-
-/-- The traceless radial Hessian of the actual Dyson scalar Green function
-is precisely its K2 Fourier harmonic. Multiplication by the signed
-radius avoids an artificial r ≠ 0 hypothesis; no asymptotic radial or
-momentum integral is differentiated. -/
-theorem finiteCutoffBornDysonScalarGreenFunction_tracelessHessian
-    (side : SpectralSide)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0)
-    (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    have hc := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-      side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-    have hk : Continuous (fun p : ℝ => polarFourierAngularKernel 2 (p * radius / hbar)) :=
-      (continuous_polarFourierAngularKernel 2).comp (by fun_prop)
-    have _hi := (((Complex.continuous_ofReal.pow 3).mul hk).mul hc).intervalIntegrable
-      (μ := volume) 0 pMax
-    have _hd := differentiableAt_deriv_finiteCutoffBornDysonScalarGreenFunction
-      side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-    (hbar : ℂ) ^ 2 *
-      ((radius : ℂ) *
-          deriv (deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
-            side v m probeEnergy broadening disorderStrength hbar pMax r)) radius -
-        deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
-          side v m probeEnergy broadening disorderStrength hbar pMax r) radius) =
-      -(radius : ℂ) * (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ∫ p in (0 : ℝ)..pMax,
-          (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar) *
-            (finiteCutoffContinuumBornDysonDenominator
-              side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ := by
-  intro hc hk hi hd
-  have _hd₁ := (radialFourierTransform_hasDerivAt _ hbar pMax hc radius).differentiableAt
-  have _hd₂ := (radialFourierTransform_hasDerivAt_deriv _ hbar pMax hc radius).differentiableAt
-  simp only [finiteCutoffBornDysonScalarGreenFunction,
-    dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
-  exact radialFourierTransform_tracelessHessian _ hbar pMax hc radius
 
 /-- The three nonzero radial channels share the same Born resolvent profile.
 The physical finite-cutoff matrix uses the Born cutoff as Fourier endpoint. -/

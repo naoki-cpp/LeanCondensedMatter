@@ -102,7 +102,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
     (energy ^ 2 - mass ^ 2) hv (div_ne_zero hradius (NeZero.ne hbar)) hden le_rfl
   refine (hlimit.const_mul (momentumMeasurePrefactor hbar : ℂ)).congr' ?_
   refine Filter.Eventually.of_forall fun outer => ?_
-  unfold bornDysonScalarGreenFunction radialFourierTransform
+  simp only [bornDysonScalarGreenFunction, radialFourierTransform_apply]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
@@ -138,7 +138,7 @@ theorem finiteCutoffBornDysonScalarGreenFunction_zero_disorder_tendsto_atTop
   filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with pMax hpMax
   simp only [finiteCutoffBornDysonScalarGreenFunction,
     dite_eq_left hbroadening, dite_eq_left (le_refl (0 : ℝ)), dite_eq_left hpMax,
-    bornDysonScalarGreenFunction, radialFourierTransform]
+    bornDysonScalarGreenFunction, radialFourierTransform_apply]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
   intro p _
@@ -215,7 +215,7 @@ theorem finiteCutoffContinuumBornDysonRadialFrozenBesselKernel_tendsto_uvValue
           side v m probeEnergy broadening disorderStrength hbar pRef radius hv hradius
           hbroadening hdisorder hpRef)) := by
   intro hb
-  simpa only [bornDysonScalarGreenFunction, radialFourierTransform,
+  simpa only [bornDysonScalarGreenFunction, radialFourierTransform_apply,
     polarFourierAngularKernel_eq_besselJ, pow_zero, mul_one, Nat.cast_zero] using
     finiteCutoffContinuumBornDysonRadialFrozenKernel_tendsto_uvValue
       side v m probeEnergy broadening disorderStrength hbar pRef radius

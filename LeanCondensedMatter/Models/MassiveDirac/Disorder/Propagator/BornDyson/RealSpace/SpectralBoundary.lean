@@ -316,7 +316,7 @@ theorem tendsto_finiteCutoffBornDysonScalarGreenFunction_ordered
   have _hint := ((Complex.continuous_ofReal.mul hc).mul hf).intervalIntegrable (μ := volume) 0 P
   have _hgen := (continuous_radialFourierIntegrand _ hbar hc r).intervalIntegrable (μ := volume) 0 P
   simp only [finiteCutoffBornDysonScalarGreenFunction,
-    bornDysonScalarGreenFunction, radialFourierTransform,
+    bornDysonScalarGreenFunction, radialFourierTransform_apply,
     dite_eq_left hq.1.ne', dite_eq_left hq.2, dite_eq_left (show 0 ≤ (P : ℝ) from P.property)]
   apply congrArg (_ * ·)
   apply intervalIntegral.integral_congr
