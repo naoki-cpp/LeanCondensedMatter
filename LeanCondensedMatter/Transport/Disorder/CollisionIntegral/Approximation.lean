@@ -138,8 +138,16 @@ theorem norm_deriv_average_sub_born_le
       _ ≤ _ := mul_le_mul_of_nonneg_left hsAbs (by positivity)
   have hrem (ω : Ω) : ‖remainder ω‖ ≤ (4 * ‖c‖ * M * D) * |t| := by
     simp only [remainder, E, norm_heisenbergEvolution]
-    exact (ensemble.norm_integral_evolved_impurity_source_le system c ω (g ω) g
-      (hgc ω) hgc 0 t M D D hpotential (hg ω) hg).trans_eq (by rw [sub_zero]; ring)
+    refine (intervalIntegral.norm_integral_le_of_norm_le_const
+      (C := 4 * ‖c‖ * M * D) ?_).trans_eq (by rw [sub_zero])
+    intro s hs
+    rw [norm_heisenbergEvolution, norm_smul]
+    have h := ensemble.law.norm_sub_finiteWeightedAverage_le_of_forall
+      (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆) 0 (2 * M * D)
+      (fun ξ => by
+        rw [sub_zero]
+        exact norm_lie_le_of_le _ _ (hpotential ξ) (hg ξ s hs)) ω
+    exact (mul_le_mul_of_nonneg_left h (norm_nonneg c)).trans_eq (by ring)
   have havg := ensemble.norm_average_impurity_lie_le remainder M _ hpotential hrem
   rw [norm_smul]
   calc

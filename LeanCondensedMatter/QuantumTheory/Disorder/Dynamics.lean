@@ -46,28 +46,22 @@ theorem average_configuration_lie
       ⁅ensemble.baseHamiltonian.1, ensemble.average X⁆ +
         ensemble.average (fun ω =>
           ⁅(ensemble.impurityPotential ω).1, X ω - ensemble.average X⁆) := by
-  let K : Ω → Op := fun ω => (ensemble.configurationHamiltonian ω).1
   let V : Ω → Op := fun ω => (ensemble.impurityPotential ω).1
-  let B : Op →ₗ[ℂ] Op →ₗ[ℂ] Op :=
-    LinearMap.mul ℂ Op - (LinearMap.mul ℂ Op).flip
-  have hK : ensemble.average K = ensemble.baseHamiltonian.1 := by
-    change ensemble.average ((fun _ : Ω => ensemble.baseHamiltonian.1) + V) = _
-    rw [map_add, ensemble.average_const, show ensemble.average V = 0 from hcentered,
-      add_zero]
-  have hfluc (ω : Ω) : K ω - ensemble.baseHamiltonian.1 = V ω := by
-    change ensemble.baseHamiltonian.1 + V ω - ensemble.baseHamiltonian.1 = V ω
-    abel
-  have h := LinearMap.finiteWeightedSum_bilinear_eq_mean_add_centered
-    (fun ω => (ensemble.law.weights ω : ℂ))
-    (by exact_mod_cast ensemble.law.total_of_fintype) B K X
-  change ensemble.average (fun ω => K ω * X ω - X ω * K ω) =
-    (ensemble.average K * ensemble.average X - ensemble.average X * ensemble.average K) +
-      ensemble.average (fun ω =>
-        (K ω - ensemble.average K) * (X ω - ensemble.average X) -
-          (X ω - ensemble.average X) * (K ω - ensemble.average K)) at h
-  rw [hK] at h
-  simp_rw [hfluc] at h
-  simpa only [LieRing.of_associative_ring_bracket, K, V] using h
+  have hbase : ⁅ensemble.baseHamiltonian.1, ensemble.average X⁆ =
+      ensemble.average (fun ω => ⁅ensemble.baseHamiltonian.1, X ω⁆) :=
+    ensemble.map_average (commutator ℂ Op ensemble.baseHamiltonian.1).toLinearMap X
+  have hzero : ensemble.average (fun ω => ⁅V ω, ensemble.average X⁆) = 0 := by
+    let L := ((commutator ℂ Op).flip (ensemble.average X)).toLinearMap
+    change ensemble.average (fun ω => L (V ω)) = 0
+    rw [← ensemble.map_average L V, show ensemble.average V = 0 from hcentered, map_zero]
+  change ensemble.average (fun ω => ⁅ensemble.baseHamiltonian.1 + V ω, X ω⁆) =
+    ⁅ensemble.baseHamiltonian.1, ensemble.average X⁆ +
+      ensemble.average (fun ω => ⁅V ω, X ω - ensemble.average X⁆)
+  simp only [add_lie, lie_sub, hbase]
+  change ensemble.average ((fun ω => ⁅ensemble.baseHamiltonian.1, X ω⁆) +
+    (fun ω => ⁅V ω, X ω⁆)) = ensemble.average (fun ω => ⁅ensemble.baseHamiltonian.1, X ω⁆) +
+      ensemble.average ((fun ω => ⁅V ω, X ω⁆) - (fun ω => ⁅V ω, ensemble.average X⁆))
+  rw [map_add, map_sub, hzero, sub_zero]
 
 /-- Exact averaged von Neumann equation for a configuration-wise operator
 trajectory. The hypothesis is the original microscopic equation, not a
@@ -301,38 +295,6 @@ theorem hasDerivAt_average_eq_born_add_remainder
   simp only [smul_add] at hd
   convert hd using 1
   abel
-
-/-- Bound the fluctuation source by the configuration and mean commutator bounds. -/
-theorem norm_impurity_source_le
-    (ω : Ω) (X : Op) (Y : Ω → Op) (c : ℂ) (M B D : ℝ)
-    (hV : ∀ ω, ‖(ensemble.impurityPotential ω).1‖ ≤ M)
-    (hX : ‖X‖ ≤ B) (hY : ∀ ξ, ‖Y ξ‖ ≤ D) :
-    ‖c • (⁅(ensemble.impurityPotential ω).1, X⁆ -
-      ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, Y ξ⁆))‖ ≤
-      ‖c‖ * (2 * M * B + 2 * M * D) := by
-  rw [norm_smul]
-  exact mul_le_mul_of_nonneg_left
-    ((norm_sub_le _ _).trans (add_le_add (norm_lie_le_of_le _ _ (hV ω) hX)
-      (ensemble.norm_average_impurity_lie_le Y M D hV hY))) (norm_nonneg _)
-
-/-- A uniform source bound controls its interaction-picture integral on either
-orientation of a finite interval. No equation of motion or centering is needed. -/
-theorem norm_integral_evolved_impurity_source_le
-    (system : BoundedFreeSystem H) (c : ℂ) (ω : Ω) (A : ℝ → Op) (g : Ω → ℝ → Op)
-    (hA : Continuous A) (hg : ∀ ξ, Continuous (g ξ)) (a b M B D : ℝ)
-    (hV : ∀ ξ, ‖(ensemble.impurityPotential ξ).1‖ ≤ M)
-    (hX : ∀ s ∈ Set.uIoc a b, ‖A s‖ ≤ B)
-    (hY : ∀ ξ, ∀ s ∈ Set.uIoc a b, ‖g ξ s‖ ≤ D) :
-    ‖∫ s in a..b, heisenbergEvolution (freePropagatorGroup system) s
-      (c • (⁅(ensemble.impurityPotential ω).1, A s⁆ -
-        ensemble.average (fun ξ => ⁅(ensemble.impurityPotential ξ).1, g ξ s⁆)))‖ ≤
-      ‖c‖ * (2 * M * B + 2 * M * D) * |b - a| := by
-  have _hi := ensemble.intervalIntegrable_evolved_impurity_source system c ω A g hA hg a b
-  apply intervalIntegral.norm_integral_le_of_norm_le_const
-  intro s hs
-  rw [norm_heisenbergEvolution]
-  exact ensemble.norm_impurity_source_le ω (A s) (fun ξ => g ξ s) c M B D hV
-    (hX s hs) (fun ξ => hY ξ s hs)
 
 /-- Compare each trajectory with the same free orbit before subtracting the
 ensemble mean. This first-order estimate needs no centering of the potential. -/
