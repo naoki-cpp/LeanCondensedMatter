@@ -70,24 +70,6 @@ private noncomputable def componentBlockLegEquiv :
     exact (d.vertexGraph.componentPartition.part_eq_iff_mem B.2).symm.trans
       ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
 
-private theorem componentBlockLegEquiv_singleton (e : Fin (2 * d.externalPairCount B)) :
-    (d.componentBlockLegEquiv B (FiniteIndex.singletonIndex (r := r) _ _ e)).1 =
-      FiniteIndex.singletonIndex (r := r) E S ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 := by
-  have h := FiniteIndex.singletonBlockFamilyEquiv_singletonIndex (r := r)
-    d.componentExternalShuffle.toEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
-    (d.componentExternalShuffle.toEquiv ⟨B, e⟩)
-  rw [Equiv.symm_apply_apply] at h
-  exact (Equiv.symm_apply_eq _).2 h.symm
-
-private theorem componentBlockLegEquiv_block (v : ↥(rightSubtypeSector B.1)) (l : Fin (2 * r)) :
-    (d.componentBlockLegEquiv B (FiniteIndex.blockIndex (r := r) v l)).1 =
-      FiniteIndex.blockIndex (r := r) (E := E) ⟨v.1, rightSubtypeSector_subset B.1 v.2⟩ l := by
-  let i := d.vertexGraph.componentPartition.rightSubtypeSectorEquiv
-  have h := FiniteIndex.singletonBlockFamilyEquiv_blockIndex (r := r)
-    d.componentExternalShuffle.toEquiv.symm i (i.symm ⟨B, v⟩) l
-  rw [Equiv.apply_symm_apply] at h
-  exact (Equiv.symm_apply_eq _).2 h.symm
-
 /-- The component-local leg inclusions form a shuffle onto the ambient flattened legs. -/
 noncomputable def componentLegShuffle :
     ShuffleTo
@@ -98,7 +80,10 @@ noncomputable def componentLegShuffle :
     (FiniteIndex.singletonBlockVertex (r := r)) (fun _ => Finset.mem_univ _)
     d.componentBlockLegEquiv (fun B => FiniteIndex.singletonBlockMap_strictMono
       (rightSubtypeSector_subset B.1) _ _ (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono
-      (d.componentBlockLegEquiv_singleton B) (d.componentBlockLegEquiv_block B))
+      (FiniteIndex.singletonBlockFamilyEquiv_symm_singletonIndex (r := r)
+        d.componentExternalShuffle.toEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv B)
+      (FiniteIndex.singletonBlockFamilyEquiv_symm_blockIndex (r := r)
+        d.componentExternalShuffle.toEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv B))
 
 /-- An external leg uses the increasing enumeration of the component's external sector. -/
 @[simp]
@@ -107,7 +92,8 @@ theorem componentLegShuffle_singletonIndex
     d.componentLegShuffle.toEquiv ⟨B,
         FiniteIndex.singletonIndex (r := r) (d.externalPairCount B) (rightSubtypeSector B.1) e⟩ =
       FiniteIndex.singletonIndex (r := r) E S ((B.1.toLeft.evenOrderIso (d.externalSector_card_even B)) e).1 :=
-  d.componentBlockLegEquiv_singleton B e
+  FiniteIndex.singletonBlockFamilyEquiv_symm_singletonIndex (r := r)
+    d.componentExternalShuffle.toEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv B e
 
 /-- An interaction leg retains its original interaction vertex and local leg index. -/
 @[simp]
@@ -116,7 +102,8 @@ theorem componentLegShuffle_blockIndex
     d.componentLegShuffle.toEquiv ⟨B, FiniteIndex.blockIndex (r := r) (E := d.externalPairCount B) v l⟩ =
       FiniteIndex.blockIndex (r := r) (E := E)
         ⟨v.1, rightSubtypeSector_subset B.1 v.2⟩ l :=
-  d.componentBlockLegEquiv_block B v l
+  FiniteIndex.singletonBlockFamilyEquiv_symm_blockIndex (r := r)
+    d.componentExternalShuffle.toEquiv.symm d.vertexGraph.componentPartition.rightSubtypeSectorEquiv B v l
 
 /-- Restrict one connected component to a standalone external-insertion diagram on its local
 external and interaction sectors. -/
@@ -256,11 +243,7 @@ private theorem ComponentAssembly.vertexEquiv_fst (S : Finset (Fin N)) (v : (Fin
       π.extendPart (fun v : ↥S => σ.owner v.1) v := by
   cases v <;> rfl
 
-/-- Every independent local Wick block embeds its **entire** flattened
-fermion-leg sequence in strictly increasing ambient order. This is
-stronger than preserving source insertion order alone: it preserves
-the relative order of all interaction legs, including blocks without
-interaction vertices. -/
+/-- Each local block preserves the ambient order of all its legs. -/
 theorem ComponentAssembly.blockLegEmbedding_strictMono (S : Finset (Fin N))
     (B : π.parts) :
     StrictMono (fun p : Fin (2 * (r * (S ∩ σ.blockSlotSet B).card +
@@ -272,14 +255,10 @@ theorem ComponentAssembly.blockLegEmbedding_strictMono (S : Finset (Fin N))
     (fun p => ((ComponentAssembly.legEquiv (r := r) π heven σ) S).symm ⟨B, p⟩)
     (fun e => (ComponentAssembly.sourceEquiv π heven).symm ⟨B, e⟩) ?_ ?_ ?_
   · exact fun _ _ h => (B.1.evenOrderIso (heven B)).strictMono h
-  · intro e
-    rw [Equiv.symm_apply_eq, ComponentAssembly.legEquiv,
-      FiniteIndex.singletonBlockFamilyEquiv_singletonIndex, Equiv.apply_symm_apply]
-  · intro v l
-    have hv : ((ComponentAssembly.interactionEquiv σ) S).symm ⟨B, v⟩ = ⟨v.1, hTS v.2⟩ :=
-      Subtype.ext rfl
-    rw [← hv, Equiv.symm_apply_eq, ComponentAssembly.legEquiv,
-      FiniteIndex.singletonBlockFamilyEquiv_blockIndex, Equiv.apply_symm_apply]
+  · exact FiniteIndex.singletonBlockFamilyEquiv_symm_singletonIndex (r := r)
+      (ComponentAssembly.sourceEquiv π heven) (ComponentAssembly.interactionEquiv σ S) B
+  · exact FiniteIndex.singletonBlockFamilyEquiv_symm_blockIndex (r := r)
+      (ComponentAssembly.sourceEquiv π heven) (ComponentAssembly.interactionEquiv σ S) B
 
 section
 
