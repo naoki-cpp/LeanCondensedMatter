@@ -12254,16 +12254,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.FiniteIndex.blockIndex_lt_iff",
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex"
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "Combinatorics.legOrderPerm_symm_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.FiniteIndex.blockIndex_lt_iff",
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex"
+      "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
+      "Combinatorics.legOrderPerm_symm_apply"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -12703,161 +12703,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {r E N : ℕ} {T : Finset (Fin N)} {M : ℕ} {U : Finset (Fin M)} (e : ↥T ≃ ↥U) (v : ↥T) (i : Fin (2 * r)),\n  (Combinatorics.FiniteIndex.singletonBlockCongr e) (Combinatorics.FiniteIndex.blockIndex v i) =\n    Combinatorics.FiniteIndex.blockIndex (e v) i",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.FiniteIndex.singletonBlockCongr_blockIndex",
-    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Relabeling an even-width block does not change the\ncorresponding local block leg number.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrVertexGraphIso"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {r E N : ℕ} {T : Finset (Fin N)} {M : ℕ} {U : Finset (Fin M)} (e : ↥T ≃ ↥U) (x : Fin (2 * E)),\n  (Combinatorics.FiniteIndex.singletonBlockCongr e) (Combinatorics.FiniteIndex.singletonIndex E T x) =\n    Combinatorics.FiniteIndex.singletonIndex E U x",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.FiniteIndex.singletonBlockCongr_singletonIndex",
-    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Relabeling blocks leaves every singleton at\nits original singleton index.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrVertexGraphIso"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {r E N : ℕ} (T : Finset (Fin N)),\n  Combinatorics.FiniteIndex.singletonBlockCongr (Combinatorics.standardSlotEquiv T ⋯) = finCongr ⋯",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-    "module": "LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "The increasing support-slot standardization preserves the actual flattened\nleg positions. Neither the singleton positions nor the even-width blocks are\npermuted within their sectors.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
-      "Combinatorics.legOrderPerm_symm_apply"
-    ],
-    "dependencies": [
-      "Combinatorics.FiniteIndex.blockIndex_val",
-      "Combinatorics.FiniteIndex.singletonBlockCongr_blockIndex",
-      "Combinatorics.FiniteIndex.singletonBlockCongr_singletonIndex",
-      "Combinatorics.FiniteIndex.singletonBlock_cases",
-      "Combinatorics.FiniteIndex.singletonIndex_val",
-      "Combinatorics.univ_orderIsoOfFin_symm_val"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
-      "Combinatorics.legOrderPerm_symm_apply"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {r E N : ℕ} {ι : Type u_1} {S : Finset (Fin N)} {pairs : ι → ℕ} {slots : ι → Finset (Fin N)}\n  (source : Fin (2 * E) ≃ (B : ι) × Fin (2 * pairs B)) (interaction : ↥S ≃ (B : ι) × ↥(slots B))\n  (leg : Combinatorics.FiniteIndex.BlockLeg r E S),\n  (Combinatorics.FiniteIndex.singletonBlockFamilyVertexEquiv source interaction) leg.fst =\n    ⟨((Combinatorics.FiniteIndex.singletonBlockFamilyEquiv source interaction) leg).fst,\n      ((Combinatorics.FiniteIndex.singletonBlockFamilyEquiv source interaction) leg).snd.fst⟩",
     "standardAxioms": [
       "Classical.choice",
@@ -13004,11 +12849,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "reviewQueues": [
       "terminal",
-      "singleConsumer"
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -13025,10 +12870,8 @@
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrVertexGraphIso"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13053,11 +12896,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": true,
     "reviewQueues": [
       "terminal",
-      "singleConsumer"
+      "priorityTerminal"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -13074,10 +12917,8 @@
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrVertexGraphIso"
-    ],
-    "compiledConsumerCount": 1,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13134,7 +12975,6 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered"
     ],
@@ -13142,12 +12982,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrVertexGraphIso",
       "Combinatorics.VertexDiagram.EvenBlocks.vertexGraph_eq_ordered"
     ],
-    "compiledConsumerCount": 4,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -13242,20 +13080,20 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
       "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "Combinatorics.legOrderPerm_symm_apply",
       "_private.LeanCondensedMatter.Math.Combinatorics.Order.LegOrder.0.Combinatorics.fixedEventSlotEquiv_eq"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.FiniteIndex.singletonBlockMap_strictMono",
       "Combinatorics.FiniteIndex.singletonIndex_lt_blockIndex",
       "Combinatorics.VertexDiagram.EvenBlocks.componentLegShuffle_orderedBlockInversionCount_mod_two_eq_external",
+      "Combinatorics.legOrderPerm_symm_apply",
       "_private.LeanCondensedMatter.Math.Combinatorics.Order.LegOrder.0.Combinatorics.fixedEventSlotEquiv_eq"
     ],
     "compiledConsumerCount": 5,
@@ -21960,57 +21798,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  (e : ↥T ≃ ↥U) (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).pairing =\n    Combinatorics.PairingOn.transport d.pairing (Combinatorics.FiniteIndex.singletonBlockCongr e).symm",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": true,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing",
-    "module": "LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Relabelling slots transports the flattened pairing by the induced permutation.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrVertexGraphIso",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {ExternalLabel : Type u_1} {InternalLabel : Type u_2} {r E N M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}\n  {M_1 : Type u_3} [inst : CommMonoid M_1] (e : ↥T ≃ ↥U)\n  (d : Combinatorics.VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T) (w : InternalLabel → M_1),\n  ((Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv e) d).vertexWeight w = d.vertexWeight w",
     "standardAxioms": [
       "Classical.choice",
@@ -22109,8 +21896,6 @@
     ],
     "dependencies": [
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing",
-      "Combinatorics.singletonBlockCongr_ambientLegPositionEquiv",
       "Combinatorics.timeOrderedLegEquiv_perm_slots"
     ],
     "crossModuleDirectWrapper": false,
@@ -22219,9 +22004,8 @@
       "SecondQuantization.Fermionic.assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal"
     ],
     "dependencies": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
       "Combinatorics.PairingOn.transport_trans",
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrEquiv_pairing"
+      "Combinatorics.legOrderPerm_symm_apply"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -22254,9 +22038,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -22277,10 +22064,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongrVertexGraphIso",
       "SecondQuantization.Fermionic.coeff_one_unamputatedOneParticleIrreducibleTwoPointDysonSeries"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -24704,19 +24490,22 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
       "Combinatorics.mixedSupportLegEquiv_left"
     ],
     "dependencies": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize",
-      "Combinatorics.singletonBlockCongr_ambientLegPositionEquiv"
+      "Combinatorics.FiniteIndex.blockIndex_val",
+      "Combinatorics.FiniteIndex.singletonIndex_val",
+      "Combinatorics.univ_orderIsoOfFin_symm_val"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.VertexDiagram.EvenBlocks.componentMixedSlotEquiv_apply",
+      "Combinatorics.VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder",
       "Combinatorics.mixedSupportLegEquiv_left"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 3,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -26802,56 +26591,6 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {α : Type u_1} [inst : LinearOrder α] {r E n N : ℕ} {T : Finset (Fin N)} (e : ↥Finset.univ ≃ ↥T) (t : Fin (2 * E) → α)\n  (σ : Fin n → α) (p : Fin (2 * (r * n + E))),\n  (Combinatorics.FiniteIndex.singletonBlockCongr e) ((Combinatorics.ambientLegPositionEquiv t σ) p) =\n    (Combinatorics.FiniteIndex.singletonBlockEquiv E T).symm\n      (Sum.map id (Prod.map (fun v => e ⟨v, ⋯⟩) id) ((Combinatorics.timeOrderedLegEquiv t σ) p))",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "Combinatorics.singletonBlockCongr_ambientLegPositionEquiv",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Order.LegOrder",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": "Relabeling the fixed slots of a mixed position acts only on its interaction\nvertex. External legs and local indices are unchanged, including at time ties.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.legOrderPerm_symm_apply"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective",
-      "Combinatorics.legOrderPerm_symm_apply"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
     "statement": "∀ {α : Type u_1} [inst : LinearOrder α] {r E n : ℕ} (externalTime : Fin (2 * E) → α) (σ : Fin n → α)\n  (p : Fin (2 * (r * n + E))),\n  (Combinatorics.FiniteIndex.singletonBlockUnivEquiv E n) ((Combinatorics.ambientLegPositionEquiv externalTime σ) p) =\n    (Combinatorics.timeOrderedLegEquiv externalTime σ) p",
     "standardAxioms": [
       "Classical.choice",
@@ -28594,13 +28333,13 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize"
+      "Combinatorics.legOrderPerm_symm_apply"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.FiniteIndex.singletonBlockCongr_standardize"
+      "Combinatorics.legOrderPerm_symm_apply"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
