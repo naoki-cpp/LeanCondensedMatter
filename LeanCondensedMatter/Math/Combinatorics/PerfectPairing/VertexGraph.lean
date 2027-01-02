@@ -494,7 +494,8 @@ theorem PairingOn.exists_first_internal_bridge
       · rw [h]
         intro hr
         apply hbridge
-        rw [← h, P.partner_partner]
+        have partner : P.val c = l := by rw [← h, P.partner_partner]
+        rw [partner]
         exact hr.symm
   · intro v
     have cover := SimpleGraph.reachable_or_reachable_of_sup_edge (a := vertex c) (b := vertex (P.val c))
