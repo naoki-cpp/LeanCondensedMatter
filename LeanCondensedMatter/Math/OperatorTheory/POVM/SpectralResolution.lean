@@ -90,17 +90,6 @@ theorem spectralPVM_represents (A : { T : H →L[ℂ] H // IsSelfAdjoint T }) :
   rwa [show (⟨cfcHom A.2 f.toContinuousMap, cfcHom_predicate A.2 f.toContinuousMap⟩ :
     { T : H →L[ℂ] H // IsSelfAdjoint T }) = A from Subtype.ext (cfcHom_id A.2)] at h
 
-/-- Finite-valued spectral integration is the first moment of the relabeled measurement. -/
-theorem spectralOperatorIntegral_eq_firstMoment_map (A : { T : H →L[ℂ] H // IsSelfAdjoint T })
-    {M : Type*} [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype M]
-    (g : spectrum ℝ A.1 → M) (hg : Measurable g) (f : M → ℝ)
-    (hf : ∀ x, MemLp (f ∘ g) 2 (ContinuousLinearMap.vectorSpectralMeasure A x)) :
-    ContinuousLinearMap.spectralOperatorIntegral A (f ∘ g) hf = ((spectralPVM A).toPOVM.map g hg).firstMoment f :=
-  (spectralPVM_represents_integral A (f ∘ g) hf).unique
-    ((POVM.RepresentsFirstMoment.map_iff hg Measurable.of_discrete.stronglyMeasurable).mp
-      (((spectralPVM A).toPOVM.map g hg).firstMoment_represents f))
-
-
 end ContinuousLinearMap
 
 /-! ## Finite eigenbasis refinements -/

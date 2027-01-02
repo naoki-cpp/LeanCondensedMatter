@@ -98,19 +98,6 @@ theorem electromagneticProbabilityCurrentValue1D_gauge_invariant
   rw [probabilityCurrentPairingValue_phase_mul phase ψ
       (gaugeCovariantDerivativeValue1D q ℏ hℏ vectorPotential ψ ψx) hphase]
 
-/-- Gauge invariance of charge current follows immediately from probability-current invariance. -/
-theorem electromagneticChargeCurrentValue1D_gauge_invariant
-    (q ℏ mass vectorPotential gaugeDerivative : ℝ) (phase ψ ψx : ℂ)
-    (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0) (hphase : phase.re ^ 2 + phase.im ^ 2 = 1) :
-    electromagneticChargeCurrentValue1D q ℏ mass hℏ hmass
-        (vectorPotential + gaugeDerivative) (phase * ψ)
-        (phase *
-          (ψx + Complex.I *
-            (gaugeConnectionCoefficientValue1D q ℏ hℏ gaugeDerivative : ℂ) * ψ)) =
-      electromagneticChargeCurrentValue1D q ℏ mass hℏ hmass vectorPotential ψ ψx :=
-  congrArg (q * ·) (electromagneticProbabilityCurrentValue1D_gauge_invariant
-    q ℏ mass vectorPotential gaugeDerivative phase ψ ψx hℏ hmass hphase)
-
 end
 end Continuum
 end SingleParticle
