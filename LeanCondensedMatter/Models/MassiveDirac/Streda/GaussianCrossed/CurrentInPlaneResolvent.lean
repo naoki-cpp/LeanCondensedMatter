@@ -459,8 +459,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
   have _hd₂ := (radialFourierTransform_hasDerivAt_deriv _ hbar pMax hdiff radius).differentiableAt
   have _hdSub := (hd .retarded).sub (hd .advanced)
   have hh := radialFourierTransform_tracelessHessian _ hbar pMax hdiff radius
-  simp only [deriv_radialFourierTransform_sub, deriv_sub (hd .retarded) (hd .advanced),
-    Pi.sub_apply] at hh
+  simp only [Pi.sub_apply] at hh
+  rw [deriv_radialFourierTransform_sub _ hbar pMax (hInv .retarded) _ (hInv .advanced),
+    deriv_sub (hd .retarded) (hd .advanced), Pi.sub_apply] at hh
   simp only [finiteCutoffBornDysonScalarGreenFunction, bornDysonScalarGreenFunction,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
   linear_combination (radius : ℂ) * hk + 2 * (v : ℂ) ^ 2 * factor * hh

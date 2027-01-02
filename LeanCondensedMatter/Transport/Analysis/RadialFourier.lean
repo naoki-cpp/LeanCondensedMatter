@@ -128,7 +128,7 @@ theorem deriv_radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : C
     deriv (radialFourierTransform hbar P ⟨f - g, hf.sub hg⟩) =
       deriv (radialFourierTransform hbar P ⟨f, hf⟩) - deriv (radialFourierTransform hbar P ⟨g, hg⟩) := by
   intro hdf hdg hd
-  rw [radialFourierTransform_sub]
+  rw [radialFourierTransform_sub f hbar P hf g hg]
   funext r
   exact deriv_sub (hdf r) (hdg r)
 
