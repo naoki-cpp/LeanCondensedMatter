@@ -375,7 +375,7 @@ an even number of legs each. `componentLegEquiv` groups intrinsic legs by compon
 `componentLegShuffle` applies the ordered coordinates for sign and time calculations.
 `PairingOn.vertexGraphRestrictAlongEquivIso` identifies the induced graph, including
 isolated zero-leg vertices in generic vertex diagrams. Loops and parallel contractions
-remain in the pairing. The external shuffle uses `Finpartition.shuffleOfFibers` and allows empty fibers.
+remain in the pairing. The external shuffle groups external positions by component using `Equiv.sigmaFiberEquiv`, including components with no external positions.
 
 The support split separates the pure-vacuum components into a `VertexDiagram` of the
 same even valence on the complementary slots. `supportSigmaEquiv` partitions
@@ -420,7 +420,7 @@ vertices of width `2 * r` stably, including ties. It accounts for the fermionic 
 sign and keeps the chemical-potential factor of the physical fields explicit.
 `DysonDiagramExpansion.Series` defines the formal source series and its vacuum-normalized form.
 
-- `Finpartition.koszulSign` in `Math.Combinatorics.Shuffle.FinpartitionOrderShuffle` gives
+- `Finpartition.koszulSign` in `Math.Combinatorics.SetPartition.Order` gives
   the regrouping sign over any ring. Even blocks make it independent of the block order.
   For separated even blocks the sign is one on every coarsening.
 - `LinkedCluster.ComponentSign` and `LinkedCluster.ComponentFactorization` combine the

@@ -48,11 +48,19 @@ ambient external-insertion order. -/
 noncomputable def componentExternalShuffle :
     ShuffleTo
       (fun B : d.vertexGraph.componentPartition.parts => 2 * d.externalPairCount B)
-      (2 * E) :=
-  d.vertexGraph.componentPartition.shuffleOfFibers Sum.inl (fun _ => Finset.mem_univ _)
-    (fun B => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv.trans
-      ((Equiv.refl _).subtypeEquiv fun _ => Finset.mem_toLeft))
-    (fun B => (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono)
+      (2 * E) where
+  toEquiv :=
+    let π := d.vertexGraph.componentPartition
+    let owner (p : Fin (2 * E)) : π.parts :=
+      ⟨π.part (.inl p), π.part_mem.2 (Finset.mem_univ _)⟩
+    (Equiv.sigmaCongrRight fun B : π.parts =>
+      (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).toEquiv.trans
+        (Equiv.subtypeEquivRight fun p =>
+          show p ∈ B.1.toLeft ↔ owner p = B from
+          Finset.mem_toLeft.trans ((π.part_eq_iff_mem B.2).symm.trans
+            ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩))).trans
+      (Equiv.sigmaFiberEquiv owner)
+  strictMono B := (B.1.toLeft.evenOrderIso (d.externalSector_card_even B)).strictMono
 
 /-- Group intrinsic legs by connected component. -/
 noncomputable def componentLegEquiv :

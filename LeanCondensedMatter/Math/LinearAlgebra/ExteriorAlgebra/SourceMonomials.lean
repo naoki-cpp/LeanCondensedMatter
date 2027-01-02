@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.Sign
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Order
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 

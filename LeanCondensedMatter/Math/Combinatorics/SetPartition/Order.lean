@@ -14,12 +14,12 @@ import Mathlib.Logic.Equiv.Set
 set_option linter.style.header false
 
 /-!
-# Orders and shuffles over finite partitions
+# Orders and Koszul signs of finite partitions
 
-A global ordering of a finite set canonically decomposes into an ordering on every part of a finite
-partition together with an order-preserving shuffle of the part-local slots.  This module contains
-only the finite combinatorics of that decomposition; no diagram, graph, or particle-statistics
-structure is involved.
+Part-local orders and a shuffle assemble into a global order. For a linearly ordered
+support, the increasing enumeration determines the shuffle used to compute the Koszul
+sign. We prove invariance under increasing reindexing for even blocks and compute
+the sign of coarsenings of separated even blocks.
 -/
 
 namespace Finpartition
@@ -36,21 +36,6 @@ abbrev PartOrders (π : Finpartition s) :=
 abbrev PartShuffle (π : Finpartition s) :=
   Combinatorics.ShuffleTo
     (fun B : π.parts => (B : Finset α).card) s.card
-
-/-- Shuffle the ordered fibers of a finite slot family classified by a vertex
-partition. The slot map need not be injective or surjective onto the vertices;
-parts with no slots are allowed. -/
-noncomputable def shuffleOfFibers (π : Finpartition s) {total : ℕ}
-    (f : Fin total → α) (hf : ∀ p, f p ∈ s) {size : π.parts → ℕ}
-    (e : ∀ B : π.parts, Fin (size B) ≃ {p : Fin total // f p ∈ B.1})
-    (hmono : ∀ B, StrictMono (fun p => (e B p).1)) :
-    Combinatorics.ShuffleTo size total where
-  toEquiv :=
-    (Equiv.sigmaCongrRight fun B => (e B).trans
-      (Equiv.subtypeEquivRight fun _ => (π.part_eq_iff_mem B.2).symm.trans
-        ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩)).trans
-      (Equiv.sigmaFiberEquiv (fun p => (⟨π.part (f p), π.part_mem.2 (hf p)⟩ : π.parts)))
-  strictMono := hmono
 
 /-- Assemble a global order from part-local orders and an order-preserving shuffle. -/
 noncomputable def assembleOrder (π : Finpartition s) (orders : π.PartOrders)
@@ -70,21 +55,13 @@ theorem assembleOrder_apply_slot (π : Finpartition s) (orders : π.PartOrders)
     (size := fun C : π.parts => (C : Finset α).card)
     π.equivSigmaParts orders shuffle B i
 
-/-- A global finite-set order is equivalent to part-local orders together with an order-preserving
-shuffle of their slots. -/
-noncomputable def orderDecompositionEquiv (π : Finpartition s) :
-    (Fin s.card ≃ ↥s) ≃ π.PartOrders × π.PartShuffle :=
-  Combinatorics.familyOrderDecompositionEquiv
-    (F := fun B : π.parts => ↥(B : Finset α))
-    (size := fun B : π.parts => (B : Finset α).card)
-    (hcard := fun B => Fintype.card_coe (B : Finset α))
-    π.equivSigmaParts
-
 /-- The canonical partition shuffle preserves the increasing order of
 elements within each block. -/
 noncomputable def shuffleOfIncreasingOrder [LinearOrder α]
     (π : Finpartition s) : π.PartShuffle :=
-  (π.orderDecompositionEquiv (s.orderIsoOfFin rfl).toEquiv).2
+  (Combinatorics.familyOrderDecompositionEquiv (fun B : π.parts => ↥B.1)
+    (fun B => B.1.card) (fun B => Fintype.card_coe B.1)
+    π.equivSigmaParts (s.orderIsoOfFin rfl).toEquiv).2
 
 /-- Reading a shuffled slot in ambient order enumerates its part in increasing order. -/
 theorem orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv [LinearOrder α]
