@@ -1,10 +1,10 @@
-import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGenerator
+import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.ScalarGreenFunction
 import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
 
 set_option linter.style.header false
 
 /-!
-# Finite radial grid for the Born-Dyson Fourier generator
+# Finite radial grid for the Born–Dyson scalar Green function
 
 For a fixed momentum cutoff `pMax`, the midpoint rule below replaces only the
 radial integral by a finite sum. Its denominator is the **existing** finite-cutoff
@@ -38,7 +38,7 @@ def finiteCutoffBornDysonRadialScalarGridKernel
     polarFourierAngularKernel 0 (p * radius / hbar)
 
 /-- A finite `count`-point quadrature for the actual cutoff-regulated radial
-scalar Green generator, including the physical `d²p/(2πℏ)²` normalization.
+scalar Green function, including the physical `d²p/(2πℏ)²` normalization.
 The Born cutoff and radial upper bound are both `pMax`. Nonvanishing is required
 only at sampled momenta. A zero cutoff bypasses sampling entirely. -/
 def finiteCutoffBornDysonRadialScalarMidpointGrid

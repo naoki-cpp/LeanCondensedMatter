@@ -70,7 +70,7 @@ def angular_kernel_k0(argument: float, angular_count: int) -> float:
 def regulated_radial_scalar_grid(
     params: Parameters, count: int, angular_count: int = 64, side: int = 1
 ) -> tuple[complex, complex, complex]:
-    """Return (radial Green generator, scalar Born shift, z Born shift).
+    """Return (radial scalar Green function, scalar Born shift, z Born shift).
 
     side=+1: retarded; side=-1: advanced.
     All grids share the same finite momentum cutoff; neither limit is taken.
@@ -93,12 +93,12 @@ def regulated_radial_scalar_grid(
 
     effective_energy = z - scalar_shift
     effective_mass = m + z_shift
-    generator = momentum_measure * dp * sum(
+    scalar_green = momentum_measure * dp * sum(
         p * angular_kernel_k0(p * params.radius / hbar, angular_count)
         / (effective_energy**2 - effective_mass**2 - v * v * p * p)
         for p in momenta
     )
-    return generator, scalar_shift, z_shift
+    return scalar_green, scalar_shift, z_shift
 
 
 def self_check() -> None:

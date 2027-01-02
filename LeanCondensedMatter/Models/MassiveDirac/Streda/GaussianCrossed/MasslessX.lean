@@ -1,5 +1,5 @@
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Green.Basic
-import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.GreenGeneratorMinors
+import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.XAmplitude
 import LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.RealSpace
 
 set_option linter.style.header false
@@ -10,7 +10,7 @@ set_option linter.style.header false
 This verifies the time-reversal-symmetric massless boundary of the *actual*
 finite-broadening, finite-momentum-cutoff Born-Dyson X topology. The proof
 uses the physical Born self-energy, physical crossed-current Fourier kernels
-and scalar-generator factorization of the Green minors. It is valid at
+and scalar Green function factorization of the Green minors. It is valid at
 nonnegative finite disorder strength, not just at vanishing disorder.
 
 This special case is not the massive-metal X integral evaluation: the
@@ -61,22 +61,22 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass
       hbroadening hdisorder hpMax]
     simp
 
-/-- All three minors in the generator-factored finite-radius X amplitude
+/-- All three minors in the finite-radius X amplitude
 vanish at zero Dirac mass. In particular the massless X kernel is zero
 even when the physical Gaussian disorder correlator is positive. -/
-@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude_zero_mass
+@[simp] theorem finiteCutoffContinuumBornDysonGaussianCrossedXRadialAmplitude_zero_mass
     (v probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar] (pMax radius : ℝ)
     (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength)
     (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
+    finiteCutoffContinuumBornDysonGaussianCrossedXRadialAmplitude
       v 0 probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax = 0 := by
   obtain ⟨hy, hz⟩ :=
     finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrent_yz_zero_mass
       v probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
   dsimp only [finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient] at hy hz
-  simp only [finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude,
-    gaussianCrossedXAmplitudeWithAdvancedGenerator, finiteCutoffContinuumBornEffectiveMass_zero_mass,
+  simp only [finiteCutoffContinuumBornDysonGaussianCrossedXRadialAmplitude,
+    gaussianCrossedXAmplitudeWithAdvancedMoments, finiteCutoffContinuumBornEffectiveMass_zero_mass,
     hy, hz, zero_mul, mul_zero, sub_self, add_zero]
 
 end
