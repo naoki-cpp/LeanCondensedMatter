@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.FiniteIndex.Block
 import LeanCondensedMatter.Math.Combinatorics.SetPartition.GraphComponents
-import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlockComponents
+import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.EvenBlocks
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary
 import LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition
@@ -18,6 +18,72 @@ combinatorial boundary for vacuum-bubble cancellation in normalized correlators
 (Tong, [*Quantum Field Theory*](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html),
 §3.7.1, Eq. 3.304).
 -/
+
+namespace Combinatorics
+
+section Support
+
+variable {X α : Type*} [DecidableEq α] {S T : Finset α}
+
+/-- Keep the marked vertices with a subset of the slots and separate the complement. -/
+def supportVertexEquiv (h : T ⊆ S) :
+    ((X ⊕ ↥T) ⊕ ↥(S \ T)) ≃ (X ⊕ ↥S) :=
+  (Equiv.sumAssoc X ↥T ↥(S \ T)).trans
+    (Equiv.sumCongr (Equiv.refl X) (subsetSumSdiffEquiv h))
+
+/-- A leg split over the reachable slots respects the pairing, for arbitrary incidence maps. -/
+theorem PairingOn.isSplit_reachableSupport {A L R : Type*} (P : PairingOn A)
+    (vertex : A → X ⊕ ↥S) {G : SimpleGraph (X ⊕ ↥S)} (hG : G = P.vertexGraph vertex)
+    (split : L ⊕ R ≃ A)
+    (left : L → X ⊕ ↥(G.reachableSupport Sum.inl Sum.inr))
+    (right : R → ↥(S \ G.reachableSupport Sum.inl Sum.inr))
+    (inc : ∀ i, vertex (split i) =
+      supportVertexEquiv (G.reachableSupport_subset Sum.inl Sum.inr) (Sum.map left right i)) :
+    P.IsSplit split := by
+  apply P.isSplit_of_vertex_reachable_closed vertex split
+    (fun v => ∃ e : X, G.Reachable (.inl e) v)
+    (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans (by rwa [hG])⟩)
+  intro leg
+  obtain ⟨i | i, rfl⟩ := split.surjective leg
+  · refine iff_of_true ⟨i, rfl⟩ ?_
+    rw [inc, Sum.map_inl]
+    cases left i with
+    | inl e => exact ⟨e, .refl _⟩
+    | inr w => exact (G.mem_reachableSupport Sum.inl Sum.inr
+        ⟨w.1, G.reachableSupport_subset Sum.inl Sum.inr w.2⟩).1 w.2
+  · refine iff_of_false (by rintro ⟨j, hj⟩; cases split.injective hj) ?_
+    rw [inc, Sum.map_inr]
+    exact fun hm => (Finset.mem_sdiff.mp (right i).2).2
+      ((G.mem_reachableSupport Sum.inl Sum.inr
+        ⟨(right i).1, (Finset.mem_sdiff.mp (right i).2).1⟩).2 hm)
+
+/-- Adding a disjoint graph on the remaining slots preserves the marked support. -/
+theorem reachableSupport_sum (h : T ⊆ S) {G : SimpleGraph (X ⊕ ↥T)}
+    {H : SimpleGraph ↥(S \ T)} {K : SimpleGraph (X ⊕ ↥S)}
+    (φ : (G ⊕g H) ≃g K) (hφ : ∀ u, φ u = supportVertexEquiv h u) :
+    K.reachableSupport Sum.inl Sum.inr = G.reachableSupport Sum.inl Sum.inr := by
+  classical
+  have reach (u v) : K.Reachable (supportVertexEquiv h u) (supportVertexEquiv h v) ↔
+      (G ⊕g H).Reachable u v := by
+    rw [← hφ, ← hφ]
+    exact SimpleGraph.Iso.reachable_iff (φ := φ)
+  ext v
+  by_cases hv : v ∈ T
+  · refine (K.mem_reachableSupport Sum.inl Sum.inr ⟨v, h hv⟩).trans
+      (Iff.trans ?_ (G.mem_reachableSupport Sum.inl Sum.inr ⟨v, hv⟩).symm)
+    exact exists_congr fun e => (reach (.inl (.inl e)) (.inl (.inr ⟨v, hv⟩))).trans
+      (SimpleGraph.reachable_sum_inl_iff _ _ _ _)
+  · refine iff_of_false ?_ fun hm => hv (G.reachableSupport_subset Sum.inl Sum.inr hm)
+    intro hm
+    let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨K.reachableSupport_subset Sum.inl Sum.inr hm, hv⟩⟩
+    obtain ⟨e, he⟩ := (K.mem_reachableSupport Sum.inl Sum.inr
+      ⟨v, K.reachableSupport_subset Sum.inl Sum.inr hm⟩).1 hm
+    exact SimpleGraph.not_reachable_sum_inl_inr (G := G) (H := H) (.inl e) w
+      ((reach (.inl (.inl e)) (.inr w)).mp he)
+
+end Support
+
+end Combinatorics
 
 namespace Combinatorics.VertexDiagram.EvenBlocks
 
@@ -90,12 +156,6 @@ theorem assembleExternalVacuum_vertexWeight
 
 end Assembly
 
-/-- The external-bearing and vacuum vertex sectors partition the ambient vertices. -/
-private noncomputable def supportVertexEquiv (h : T ⊆ S) :
-    ((Fin (2 * E) ⊕ ↥T) ⊕ ↥(S \ T)) ≃ (Fin (2 * E) ⊕ ↥S) :=
-  (Equiv.sumAssoc (Fin (2 * E)) ↥T ↥(S \ T)).trans
-    (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (subsetSumSdiffEquiv h))
-
 /-- Splitting the leg coordinates commutes with the incidence map on both summands. -/
 private theorem supportVertex_of_leg (h : T ⊆ S)
     (i : Fin (2 * (r * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin (2 * r))) :
@@ -108,35 +168,6 @@ private theorem supportVertex_of_leg (h : T ⊆ S)
         FiniteIndex.singletonBlockVertex, supportVertexEquiv, FiniteIndex.singletonBlockSplitEquiv]
   · rw [FiniteIndex.singletonBlockSplitEquiv_inr]
     exact FiniteIndex.singletonBlockVertex_blockIndex (r := r) (E := E) (S := S) _ l
-
-/-- The canonical external-support partition is respected by the ambient pairing. -/
-private theorem pairing_isSplit_reachableSupport
-    (d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N S) :
-    d.pairing.IsSplit
-      (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E)
-        (d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr)) := by
-  classical
-  let U := d.vertexGraph.reachableSupport Sum.inl Sum.inr
-  let hU : U ⊆ S := d.vertexGraph.reachableSupport_subset Sum.inl Sum.inr
-  apply d.pairing.isSplit_of_vertex_reachable_closed
-    (FiniteIndex.singletonBlockVertex (r := r) (E := E)) (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) hU)
-    (fun v => ∃ e : Fin (2 * E), d.vertexGraph.Reachable (.inl e) v)
-    (fun _ _ ⟨e, he⟩ h => ⟨e, he.trans (by rwa [d.vertexGraph_eq_ordered])⟩)
-  let split := FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) hU
-  intro leg
-  obtain ⟨x, rfl⟩ := split.surjective leg
-  rcases x with i | ⟨v, l⟩
-  · refine iff_of_true ⟨i, rfl⟩ ?_
-    rw [supportVertex_of_leg, Sum.map_inl]
-    cases (FiniteIndex.singletonBlockVertex (r := r)) i with
-    | inl e => exact ⟨e, .refl _⟩
-    | inr w => exact (d.vertexGraph.mem_reachableSupport Sum.inl Sum.inr
-        ⟨w.1, hU w.2⟩).1 w.2
-  · refine iff_of_false (by rintro ⟨i, hi⟩; cases split.injective hi) ?_
-    rw [supportVertex_of_leg, Sum.map_inr]
-    exact fun hmeet => (Finset.mem_sdiff.mp v.2).2
-      ((d.vertexGraph.mem_reachableSupport Sum.inl Sum.inr
-        ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩).2 hmeet)
 
 /-- A split external-insertion diagram has the disjoint sum of its external-bearing
 and vacuum vertex graphs. -/
@@ -157,37 +188,6 @@ private noncomputable def supportVertexGraphIso (h : T ⊆ S)
       (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := S))
       (supportVertexEquiv h) (supportVertex_of_leg h)).map_rel_iff (a := u) (b := v)
 
-/-- Assembly preserves exactly the interaction slots of the external piece that
-are connected to external vertices, independently of its vacuum-freeness. -/
-private theorem reachableSupport_assembleExternalVacuum
-    (h : T ⊆ S)
-    (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (vac : Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T)) :
-    (assembleExternalVacuum h ext vac).vertexGraph.reachableSupport Sum.inl Sum.inr =
-      ext.vertexGraph.reachableSupport Sum.inl Sum.inr := by
-  classical
-  let φ := supportVertexGraphIso h ext vac
-  ext v
-  by_cases hv : v ∈ T
-  · refine (SimpleGraph.mem_reachableSupport _ Sum.inl Sum.inr (⟨v, h hv⟩ : ↥S)).trans
-      (Iff.trans ?_ (SimpleGraph.mem_reachableSupport _ Sum.inl Sum.inr (⟨v, hv⟩ : ↥T)).symm)
-    apply exists_congr
-    intro e
-    exact (SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
-      (v := Sum.inl (Sum.inr ⟨v, hv⟩))).trans (SimpleGraph.reachable_sum_inl_iff _ _ _ _)
-  · refine iff_of_false ?_ fun hmem =>
-      hv (ext.vertexGraph.reachableSupport_subset Sum.inl Sum.inr hmem)
-    intro hmem
-    let vS : ↥S := ⟨v, SimpleGraph.reachableSupport_subset _ Sum.inl Sum.inr hmem⟩
-    let w : ↥(S \ T) := ⟨v, Finset.mem_sdiff.mpr ⟨vS.2, hv⟩⟩
-    obtain ⟨e, he⟩ := (SimpleGraph.mem_reachableSupport _ Sum.inl Sum.inr vS).1 hmem
-    exact SimpleGraph.not_reachable_sum_inl_inr (G := ext.vertexGraph)
-      (H := vac.vertexGraph) (Sum.inl e) w
-      ((SimpleGraph.Iso.reachable_iff (φ := φ) (u := Sum.inl (Sum.inl e))
-        (v := Sum.inr w)).mp he)
-
-/-! ## Support-fiber equivalence and finite sums -/
-
 /-- Fiber over a chosen externally supported interaction-slot subset.
 
 The inverse assembles the two diagrams without joining their pairings. Vacuum-freeness of the
@@ -204,7 +204,8 @@ noncomputable def externalSupportFiberEquiv
       d.pairing.IsSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)) ?_).symm.trans ?_
   · intro d hd
     subst T
-    exact d.pairing_isSplit_reachableSupport
+    exact d.pairing.isSplit_reachableSupport _ d.vertexGraph_eq_ordered _
+      (FiniteIndex.singletonBlockVertex (r := r) (E := E)) Sigma.fst (supportVertex_of_leg h)
   refine Equiv.trans ?_ Equiv.prodSubtypeFstEquivSubtypeProd
   symm
   apply Equiv.subtypeEquiv (splitDataEquiv h).symm
@@ -212,7 +213,7 @@ noncomputable def externalSupportFiberEquiv
   change Function.Surjective (p.1.vertexGraph.connectedComponentMk ∘ Sum.inl) ↔
     (assembleExternalVacuum h p.1 p.2).vertexGraph.reachableSupport
       Sum.inl Sum.inr = T
-  rw [reachableSupport_assembleExternalVacuum,
+  rw [reachableSupport_sum h (supportVertexGraphIso h p.1 p.2) (fun _ => rfl),
     surjective_componentMk_inl_iff]
   constructor
   · exact fun h => (p.1.vertexGraph.reachableSupport_subset Sum.inl Sum.inr).antisymm fun v hv =>
