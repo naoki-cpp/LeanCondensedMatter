@@ -169,18 +169,12 @@ theorem radialGreenGenerator_inPlane [NeZero hbar] (r v : ℝ) :
   ring
 
 open InternalSpace in
-/-- Reconstruct the radial Green matrix on the x-axis from the scalar generator
-and its radial derivative for arbitrary complex energy and mass. -/
-theorem radialGreenMatrix_eq_of_coefficients (G : PauliMatrix) (z M : ℂ)
-    (v hbar r : ℝ) (F : ℝ → ℂ) (_hd : DifferentiableAt ℝ F r)
-    (hs : pauliScalarCoefficient G = z * F r)
-    (hx : pauliVectorCoefficient G .x = -Complex.I * ((hbar * v : ℝ) : ℂ) * deriv F r)
-    (hy : pauliVectorCoefficient G .y = 0)
-    (hz : pauliVectorCoefficient G .z = M * F r) :
-    G = (z * F r) • (1 : PauliMatrix) +
-      (-Complex.I * ((hbar * v : ℝ) : ℂ) * deriv F r) • pauliX + (M * F r) • pauliZ := by
-  refine (eq_pauliAffine_coefficients G).trans ?_
-  rw [pauliCombination_eq_components, hs, hx, hy, hz, zero_smul, add_zero, add_assoc]
+/-- Dirac Green matrix on the signed radial axis for the positive Fourier phase.
+At finite cutoff, F₀ and F₁ are the scalar generator and its radial derivative.
+Taking their values separately also admits independently proved boundary moments. -/
+def radialDiracGreenMatrix (z M : ℂ) (v hbar : ℝ) (F₀ F₁ : ℂ) : PauliMatrix :=
+  (z * F₀) • (1 : PauliMatrix) +
+    (-Complex.I * ((hbar * v : ℝ) : ℂ) * F₁) • pauliX + (M * F₀) • pauliZ
 
 end
 
