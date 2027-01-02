@@ -20,27 +20,27 @@ namespace Bosonic
 
 variable {Mode : Type*}
 
-/-- **`annihilate i` carries particle-number charge `-1`**: it only ever connects a basis state
-`m` to a basis state `n` with one fewer particle. -/
-theorem carriesParticleNumberCharge_annihilate (i : Mode) :
-    Finsupp.CarriesShift
-      (fun n : Occupation Mode => (particleNumber n : ℤ)) (annihilate i) (-1) := by
-  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
-  intro n hn
-  have hi : n i ≠ 0 := fun h => hn (by simp [h])
-  rw [← sub_eq_add_neg, eq_sub_iff_add_eq]
-  exact_mod_cast particleNumber_removeOccupation_of_pos hi
-
-/-- **`create i` carries particle-number charge `+1`**: it only ever connects a basis state `m` to
-a basis state `n` with one more particle. -/
-theorem carriesParticleNumberCharge_create (i : Mode) :
-    Finsupp.CarriesShift
-      (fun n : Occupation Mode => (particleNumber n : ℤ)) (create i) 1 := by
-  refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
-  intro n _
-  simp only [particleNumber_createOccupation, Nat.cast_add, Nat.cast_one]
-
 open Common
+
+/-- On nonzero matrix elements, creation raises total particle number by one and
+annihilation lowers it by one. Annihilating an empty mode gives no transition. -/
+theorem carriesParticleNumberCharge_ladderOperator (l : LadderLabel Mode) :
+    Finsupp.CarriesShift (fun n : Occupation Mode => (particleNumber n : ℤ))
+      (l.ladderOperator create annihilate)
+      (match l with | .creation _ => 1 | .annihilation _ => -1) := by
+  cases l with
+  | creation i =>
+    simp only [LadderLabel.ladderOperator]
+    refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
+    intro n _
+    simp only [particleNumber_createOccupation, Nat.cast_add, Nat.cast_one]
+  | annihilation i =>
+    simp only [LadderLabel.ladderOperator]
+    refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
+    intro n hn
+    have hi : n i ≠ 0 := fun h => hn (by simp [h])
+    rw [← sub_eq_add_neg, eq_sub_iff_add_eq]
+    exact_mod_cast particleNumber_removeOccupation_of_pos hi
 
 noncomputable section
 
