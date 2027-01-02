@@ -15,6 +15,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.MatsubaraEquatio
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.TwoPointTrace
 import LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.PartitionFactorization
 import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 set_option linter.style.header false
@@ -65,9 +66,8 @@ theorem matsubara_twoPoint_eq_resolvent (ε : Mode → ℝ) (V : Matrix Mode Mod
   have hcomm (i : Mode) :
       let H := continuousInteractingHamiltonian (fermionEnergy ε) W lam
       L (annihilate i) * H - H * L (annihilate i) = ∑ k, K i k • L (annihilate k) := by
-    have h := congrArg L (annihilate_commutator_oneBody ε V lam i)
-    simp only [map_add, map_sub, map_smul, map_mul, map_sum] at h
-    exact h
+    simpa only [map_add, map_sub, map_smul, map_mul, map_sum] using!
+      congrArg L (annihilate_commutator_oneBody ε V lam i)
   have hmul : (algebraMap ℂ (Matrix Mode Mode ℂ) z - K) * G = 1 := by
     ext i j
     rw [sub_mul, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
@@ -76,16 +76,6 @@ theorem matsubara_twoPoint_eq_resolvent (ε : Mode → ℝ) (V : Matrix Mode Mod
       β ν lam K j hphase hZ (fun k => hCAR k j) hcomm i
   exact ⟨IsUnit.of_mul_eq_one _ hmul,
     (Matrix.inv_eq_right_inv hmul).symm.trans (Matrix.nonsing_inv_eq_ringInverse _)⟩
-
-private theorem fermion_phase (β : ℝ) (hβ : 0 < β) (m : ℤ) :
-    let ν := (2 * (m : ℝ) + 1) * Real.pi / β
-    Complex.exp (Complex.I * (ν : ℂ) * (β : ℂ)) = -1 := by
-  intro ν
-  rw [mul_assoc, ← Complex.ofReal_mul, show ν * β = _ from div_mul_cancel₀ _ hβ.ne']
-  push_cast
-  rw [show Complex.I * ((2 * (m : ℂ) + 1) * (Real.pi : ℂ)) =
-    (m : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) + (Real.pi : ℂ) * Complex.I by ring,
-    Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, Complex.exp_pi_mul_I, one_mul]
 
 /-- Each connected two-point coefficient at fermionic frequency ν is the
 corresponding ordered term of the resolvent expansion. The integral carries
@@ -110,14 +100,12 @@ theorem integral_connectedSourceDysonCoefficient_oneBody
   let B := finiteContinuousOperatorAlgEquiv (create j)
   let w (t : ℝ) := Complex.exp (z * (t : ℂ))
   let F (t : ℝ) := analyticNormalizedTwoInsertionTrace (fermionEnergy ε) W A B β t
-  have _hint := intervalIntegrable_analyticNormalizedTwoInsertionTrace (fermionEnergy ε) W A B β w
-    (by unfold w; fun_prop)
+  have hw : Continuous w := by unfold w; fun_prop
+  have _hint := intervalIntegrable_analyticNormalizedTwoInsertionTrace (fermionEnergy ε) W A B β w hw
   let J (lam : ℂ) := ∫ t in (0 : ℝ)..β, w t * F t lam
-  have hTaylor :=
-    analyticAt_and_coeff_taylorSeries_integral_analyticNormalizedTwoInsertionTrace
-      (fermionEnergy ε) W A B hβ.le w (by unfold w; fun_prop) n
+  have hTaylor := analyticAt_and_coeff_taylorSeries_integral_analyticNormalizedTwoInsertionTrace
+      (fermionEnergy ε) W A B hβ.le w hw n
   have hc := hTaylor.1
-  have hcoeff := hTaylor.2.2
   have heq : Set.EqOn (fun t => w t * PowerSeries.coeff n (PowerSeries.taylorSeries (F t)))
       f (Set.uIcc 0 β) := by
     rw [Set.uIcc_of_le hβ.le]
@@ -126,31 +114,29 @@ theorem integral_connectedSourceDysonCoefficient_oneBody
     rw [taylorSeries_twoPointTrace_eq_connected ε β t ht.1 ht.2,
       connectedSourceDysonSeries, PowerSeries.coeff_mk]
   have hregular := eventually_analyticDysonPartitionFunction_ne_zero (fermionEnergy ε) hβ.le W
-  have hzero := (matsubara_twoPoint_eq_resolvent ε V β ν (fermion_phase β hβ m) 0
-    hregular.self_of_nhds).1
-  have hS : IsUnit S := by simpa only [zero_smul, add_zero] using hzero
+  have hphase : Complex.exp (z * (β : ℂ)) = -1 := by
+    rw [← Complex.exp_pi_mul_I, Complex.exp_eq_exp_iff_exists_int]
+    refine ⟨m, ?_⟩
+    unfold z ν
+    push_cast
+    field_simp [hβ.ne']
+    ring
+  have hG := matsubara_twoPoint_eq_resolvent ε V β ν hphase
+  have hS : IsUnit S := by simpa only [zero_smul, add_zero] using (hG 0 hregular.self_of_nhds).1
   obtain ⟨p, hp, hpcoeff⟩ := spectrum.hasFPowerSeriesAt_inverse_affine S V hS
   let L := -(Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap
   have hj : HasFPowerSeriesAt J (L.compFormalMultilinearSeries p) 0 := by
     obtain ⟨r, hr⟩ := hp
     apply (L.comp_hasFPowerSeriesOnBall hr).hasFPowerSeriesAt.congr
     filter_upwards [hregular] with lam hlam
-    have h := congrArg (fun X : Matrix Mode Mode ℂ => -(X i j))
-      (matsubara_twoPoint_eq_resolvent ε V β ν (fermion_phase β hβ m) lam hlam).2
-    change -Ring.inverse (S - lam • V) i j = J lam
-    rw [show S - lam • V = algebraMap ℂ (Matrix Mode Mode ℂ) z - (D + lam • V) by
-      rw [sub_add_eq_sub_sub]]
-    simpa only [Matrix.of_apply, neg_neg] using! h.symm
-  have hvalue : PowerSeries.coeff n (PowerSeries.taylorSeries J) =
-      -(G₀ * (V * G₀) ^ n) i j := by
-    rw [PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hj, PowerSeries.coeff_mk]
-    change -(p.coeff n) i j = _
-    rw [hpcoeff]
-    rfl
-  have hfi : IntervalIntegrable f MeasureTheory.volume 0 β :=
-    hc.congr (heq.mono Set.uIoc_subset_uIcc)
-  refine ⟨hfi, ?_⟩
-  rw [← intervalIntegral.integral_congr heq, ← hcoeff, hvalue, neg_neg]
+    have h := congrArg (fun X : Matrix Mode Mode ℂ => -(X i j)) (hG lam hlam).2.symm
+    simpa only [resolvent, sub_add_eq_sub_sub, Matrix.of_apply, neg_neg] using! h
+  refine ⟨hc.congr (heq.mono Set.uIoc_subset_uIcc), ?_⟩
+  rw [← intervalIntegral.integral_congr heq, ← hTaylor.2.2,
+    PowerSeries.taylorSeries_eq_mk_of_hasFPowerSeriesAt hj, PowerSeries.coeff_mk]
+  change - -(p.coeff n) i j = _
+  rw [neg_neg, hpcoeff]
+  rfl
 
 /-- The finite disorder average of the connected order-two coefficient is
 the clean propagator on both sides of the raw second moment. Centering
@@ -185,15 +171,10 @@ theorem average_connected_twoPoint_order_two
       (Matrix.of fun i j => -(∫ t in (0 : ℝ)..β, F ω i j t)) = R * (V ω * R) ^ 2 := by
     ext i j
     exact (integral_connectedSourceDysonCoefficient_oneBody ε (V ω) β hβ m i j 2).2
-  rw [D.secondMoment_eq_average]
-  refine Eq.trans ?_ (D.map_average (ContinuousLinearMap.mulLeftRight ℂ _ G₀ G₀).toLinearMap
-    (fun ω => (D.impurityPotential ω).1 * G₀ * (D.impurityPotential ω).1)).symm
-  apply congrArg D.average
-  funext ω
-  rw [hs, map_mul, map_pow, map_mul, hR, show U (V ω) = _ from U.apply_symm_apply _]
-  change G₀ * ((D.impurityPotential ω).1 * G₀) ^ 2 =
-    G₀ * ((D.impurityPotential ω).1 * G₀ * (D.impurityPotential ω).1) * G₀
-  simp only [pow_two, mul_assoc]
+  simpa only [hs, map_mul, map_pow, hR, V, AlgEquiv.apply_symm_apply, pow_two, mul_assoc,
+    D.secondMoment_eq_average, ContinuousLinearMap.coe_coe, ContinuousLinearMap.mulLeftRight_apply]
+    using (D.map_average (ContinuousLinearMap.mulLeftRight ℂ _ G₀ G₀).toLinearMap
+      (fun ω => (D.impurityPotential ω).1 * G₀ * (D.impurityPotential ω).1)).symm
 
 end
 

@@ -266,32 +266,27 @@ private theorem exists_analyticTwoInsertionTraces [Nonempty Config]
   let s : C(T, ℝ) := ⟨fun t => -(β - (t : ℝ)), by fun_prop⟩
   let u : C(T, ℝ) := ⟨fun t => -(t : ℝ), by fun_prop⟩
   let AC := ContinuousMap.const T A
-  let BC := ContinuousMap.const T B
   let trace : Op →L[ℂ] ℂ := ContinuousLinearMap.finiteDimensionalOperatorTrace
   let tr := ContinuousLinearMap.compLeftContinuous ℂ T trace
-  let FA (z : ℂ) := tr (E s z * AC * E u z)
+  let F (D : Op) (z : ℂ) := gibbsGermWeight (analyticDysonPartitionFunction energy β V z) •
+    tr (E s z * AC * (E u z * ContinuousMap.const T D))
   let FB := analyticNormalizedOneInsertionTrace energy V B β
-  let FAB (z : ℂ) := tr (E s z * AC * (E u z * BC))
-  have hPA : AnalyticAt ℂ (fun z => E s z * AC) 0 := (hE s).mul analyticAt_const
-  have hQB : AnalyticAt ℂ (fun z => E u z * BC) 0 := (hE u).mul analyticAt_const
-  have ha : AnalyticAt ℂ FA 0 := (tr.analyticAt _).comp (hPA.mul (hE u))
   have hb : AnalyticAt ℂ FB 0 :=
     (hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace energy V B hβ).analyticAt
-  have hab : AnalyticAt ℂ FAB 0 := (tr.analyticAt _).comp (hPA.mul hQB)
   let Z := analyticDysonPartitionFunction energy β V
   have hz : AnalyticAt ℂ Z 0 :=
     (hasFPowerSeriesAt_analyticDysonPartitionFunction energy hβ V).analyticAt
   have hi := analyticAt_gibbsGermWeight hz (analyticDysonPartitionFunction_zero_ne_zero energy β V)
-  let F (z : ℂ) := gibbsGermWeight (Z z) • FAB z - FB z • (gibbsGermWeight (Z z) • FA z)
-  have hF : AnalyticAt ℂ F 0 := (hi.smul hab).sub (hb.smul (hi.smul ha))
-  refine ⟨⟨fun z => gibbsGermWeight (Z z) • FAB z, hi.smul hab, ?_⟩, F, hF, ?_⟩
+  have hF (D : Op) : AnalyticAt ℂ (F D) 0 :=
+    hi.smul ((tr.analyticAt _).comp (((hE s).mul analyticAt_const).mul ((hE u).mul analyticAt_const)))
+  refine ⟨⟨F B, hF B, ?_⟩, fun z => F B z - FB z • F 1 z, (hF B).sub (hb.smul (hF 1)), ?_⟩
   · intro z t
     change gibbsGermWeight (Z z) * trace (E s z t * A * (E u z t * B)) = _
     rw [hEval, hEval, mul_comm]
     rfl
   intro z t
   change gibbsGermWeight (Z z) * trace (E s z t * A * (E u z t * B)) -
-    FB z * (gibbsGermWeight (Z z) * trace (E s z t * A * E u z t)) = _
+    FB z * (gibbsGermWeight (Z z) * trace (E s z t * A * (E u z t * 1))) = _
   simp only [hEval, s, u, ContinuousMap.coe_mk, analyticNormalizedOneInsertionTrace,
     analyticConnectedTwoInsertionTrace, sub_zero, neg_zero, zero_smul,
     NormedSpace.exp_zero, mul_one, FB, Z, trace]
@@ -304,13 +299,8 @@ theorem intervalIntegrable_analyticNormalizedTwoInsertionTrace (energy : Config 
     IntervalIntegrable (fun t => w t * analyticNormalizedTwoInsertionTrace energy V A B β t z)
       MeasureTheory.volume 0 β := by
   letI : NormedAlgebra ℚ (FiniteContinuousOperator Config) := NormedAlgebra.restrictScalars ℚ ℂ _
-  have htr : Continuous (ContinuousLinearMap.finiteDimensionalOperatorTrace :
-      FiniteContinuousOperator Config →L[ℂ] ℂ) := ContinuousLinearMap.continuous _
   apply Continuous.intervalIntegrable
   unfold analyticNormalizedTwoInsertionTrace
-  apply hw.mul
-  apply Continuous.mul _ continuous_const
-  apply htr.comp
   fun_prop
 
 /-- Uniform analyticity on the thermal interval allows a continuous time
@@ -341,20 +331,11 @@ theorem intervalIntegrable_analyticConnectedTwoInsertionTrace
     (w : ℝ → ℂ) (hw : Continuous w) (z : ℂ) :
     IntervalIntegrable (fun t => w t * analyticConnectedTwoInsertionTrace energy V A B β t 0 z)
       MeasureTheory.volume 0 β := by
-  letI : NormedAlgebra ℚ (FiniteContinuousOperator Config) := NormedAlgebra.restrictScalars ℚ ℂ _
-  have htr : Continuous (ContinuousLinearMap.finiteDimensionalOperatorTrace :
-      FiniteContinuousOperator Config →L[ℂ] ℂ) := ContinuousLinearMap.continuous _
-  apply Continuous.intervalIntegrable
-  simp only [analyticConnectedTwoInsertionTrace]
-  apply hw.mul
-  apply Continuous.sub
-  · apply Continuous.mul _ continuous_const
-    apply htr.comp
-    fun_prop
-  · apply Continuous.mul _ continuous_const
-    apply Continuous.mul _ continuous_const
-    apply htr.comp
-    fun_prop
+  have h := intervalIntegrable_analyticNormalizedTwoInsertionTrace energy V A
+  simpa only [analyticConnectedTwoInsertionTrace, analyticNormalizedTwoInsertionTrace,
+    analyticNormalizedOneInsertionTrace, sub_zero, neg_zero, zero_smul, NormedSpace.exp_zero,
+    mul_one, mul_sub, mul_assoc] using
+    (h B β w hw z).sub ((h 1 β w hw z).mul_const (analyticNormalizedOneInsertionTrace energy V B β z))
 
 /-- Supremum-norm analyticity controls the insertion-time integral at every order. -/
 theorem intervalIntegrable_coeff_analyticConnectedTwoInsertionTrace [Nonempty Config]
