@@ -29,42 +29,6 @@ variable {H S : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteD
 
 namespace Transport
 
-/-- With an explicitly supplied fourth-moment Wick identity, the two noncrossing pairings
-of four cyclic positions retain their own trace weights. The crossing `(13)(24)` for
-site-diagonal pair moments instead identifies opposite positions and evaluates the
-existing X or Ψ kernel. This is a finite fourth-order trace calculation with supplied
-propagators, not an equality with a resummed ladder or the full conductivity. -/
-theorem average_fourth_impurityTraceWord_eq_noncrossing_add_crossed
-    {ι : Type*} [Fintype ι]
-    {H Ω S R : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [Fintype Ω] [Fintype S] [DecidableEq S] [Neg R]
-    (ens : FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (u : Ω → S → ℝ) (variance : ℝ)
-    (hpair : ∀ a b, ens.scalarPairMoment u a b = if b = a then (variance : ℂ) else 0)
-    (hfour : ∀ a b c d,
-      ens.average (fun ω => (u ω a : ℂ) * u ω b * u ω c * u ω d) =
-        ens.scalarPairMoment u a b * ens.scalarPairMoment u c d +
-          ens.scalarPairMoment u a c * ens.scalarPairMoment u b d +
-          ens.scalarPairMoment u a d * ens.scalarPairMoment u b c)
-    (diagram : GaussianCrossedDiagram) (separation : S → S → R)
-    (hsep : ∀ a b, separation b a = -separation a b)
-    (greenR greenA : R → Matrix ι ι ℂ) (current : Fin 2 → R → Matrix ι ι ℂ) :
-    let W := fun a b c d => gaussianCrossedTraceWord diagram greenR greenA current
-      (separation a b) (separation b c) (separation c d) (separation d a) 0 1
-    let C := ens.scalarPairMoment u
-    ens.average (fun ω => ∑ a, ∑ b, ∑ c, ∑ d,
-        ((u ω a : ℂ) * u ω b * u ω c * u ω d) * W a b c d) =
-      (∑ a, ∑ b, ∑ c, ∑ d, (C a b * C c d + C a d * C b c) * W a b c d) +
-        ∑ a, ∑ b, (variance : ℂ) ^ 2 *
-          gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
-  let W := fun a b c d => gaussianCrossedTraceWord diagram greenR greenA current
-      (separation a b) (separation b c) (separation c d) (separation d a) 0 1
-  have h (a b : S) :
-      W a b a b = gaussianCrossedTraceKernel diagram greenR greenA current (separation a b) := by
-    simp only [W, gaussianCrossedTraceKernel, gaussianCrossedTraceTensor, hsep a b]
-  simpa only [← pow_two, h] using ens.average.map_fourth_moment_sum_of_wick
-    (fun ω i => (u ω i : ℂ)) (ens.scalarPairMoment u) (fun _ => (variance : ℂ)) hpair hfour W
-
 /-- The X trace and the Ψ amplitude plus its complex conjugate at one pair of
 sites. Only the internal fiber is finite. No sum or ambient trace is required. -/
 theorem localFourBlockTrace_crossed
