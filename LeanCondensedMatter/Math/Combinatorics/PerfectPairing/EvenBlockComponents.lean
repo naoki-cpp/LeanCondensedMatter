@@ -136,13 +136,11 @@ theorem componentLegShuffle_restrictComponent_partner
       (B : Finset ((Fin (2 * E) ⊕ ↥S)))).card + d.externalPairCount B))) :
     d.componentLegShuffle.toEquiv ⟨B, (d.restrictComponent B).pairing.val p⟩ =
       d.pairing.val (d.componentLegShuffle.toEquiv ⟨B, p⟩) := by
-  let a := blockLegEquiv (r := r) E S
-  let b := blockLegEquiv (r := r) (d.externalPairCount B) (rightSubtypeSector B.1)
-  simp only [componentLegShuffle, Equiv.trans_apply, Equiv.sigmaCongrRight_apply]
-  change a.symm (d.componentLegEquiv.symm ⟨B, b (((d.restrictComponent B).2.transport b).val p)⟩) =
-    (d.2.transport a).val (a.symm (d.componentLegEquiv.symm ⟨B, b p⟩))
-  rw [PairingOn.transport_partner, PairingOn.transport_partner, Equiv.apply_symm_apply,
-    Equiv.apply_symm_apply, d.restrictComponent_partner]
+  have ordered {m : ℕ} {T : Finset (Fin N)}
+      (x : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel m N T) :
+      x.pairing = x.2.transport (blockLegEquiv (r := r) m T) := rfl
+  simp only [componentLegShuffle, Equiv.trans_apply, Equiv.sigmaCongrRight_apply,
+    ordered, PairingOn.transport_partner, Equiv.apply_symm_apply, d.restrictComponent_partner]
 
 /-- The total ordered inter-component inversion parity of the full component-leg shuffle is exactly
 the parity of the external-only component shuffle. -/
