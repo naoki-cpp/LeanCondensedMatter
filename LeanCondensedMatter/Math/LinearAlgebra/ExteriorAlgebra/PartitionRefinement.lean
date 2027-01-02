@@ -24,8 +24,7 @@ variable {I R V : Type*} [LinearOrder I] [CommRing R] [AddCommGroup V] [Module R
 /-- The canonical increasing-source product on the blocks of a partition,
 including the sign of their shuffle. -/
 noncomputable def exteriorWeight (π : Finpartition S) (c : Finset I → R) : R :=
-  (-1 : R) ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin π.parts) *
-    partitionProduct c π
+  koszulSign R π * partitionProduct c π
 
 private theorem map_partitionProduct_eq_exteriorWeight
     {A : Type*} [CommMonoid A] (φ : A →* ExteriorAlgebra R V)
@@ -52,8 +51,7 @@ theorem exteriorWeight_bind (b : Module.Basis I R V) (σ : Finpartition S)
     (Q : ∀ B ∈ σ.parts, Finpartition B) (c : Finset I → R)
     (hodd : ∀ T, ¬ Even T.card → c T = 0) :
     (σ.bind Q).exteriorWeight c =
-      (-1 : R) ^ σ.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin σ.parts) *
-        ∏ B ∈ σ.parts.attach, (Q B.val B.property).exteriorWeight c := by
+      koszulSign R σ * ∏ B ∈ σ.parts.attach, (Q B.val B.property).exteriorWeight c := by
   classical
   let t (B : Finset I) := c B • b.ExteriorAlgebra B
   let M := Submonoid.closure (Set.range t)
