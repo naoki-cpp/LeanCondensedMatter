@@ -601,7 +601,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_boson` — Normalizes every bosonic pairing weight to one without counting crossings.
 - `SecondQuantization.Common.BlochDeDominicis.PairingOn.weight_fermion` — Exposes the fermionic crossing sign for the grand-canonical Gibbs pairing sum.
 - `SecondQuantization.Common.BlochDeDominicis.zetaInt_pow_eq_of_mod_two_eq` — Reduces statistics phases modulo two in Gibbs recursion, in particular from 2m + 1 to 1.
-- `Combinatorics.ComponentAssembly.blockLegEmbedding_strictMono` — Strict monotonicity of the full flattened Wick-leg embedding fixes the canonical order of both sources and even-width interaction legs, not just the sources.
 - `Combinatorics.ComponentAssembly.preconnected_iff_componentPartition_assembleDiagram` — Characterizes local preconnectedness by equality of the assembled component partition and the assigned vertex partition.
 - `SecondQuantization.Common.grandCanonicalEnergy_vacuum` — The vacuum simp rule normalizes the grand-canonical generator without unfolding particle number.
 - `SecondQuantization.Common.grandCanonicalGibbsDensityOperator_shift_invariant` — The normalized full-Fock state is independent of a common energy and chemical-potential shift under explicit summability.

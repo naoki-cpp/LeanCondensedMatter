@@ -65,8 +65,8 @@ theorem pairing_equivData_symm
 theorem ext
     {d₁ d₂ : EvenBlocks r ExternalLabel InternalLabel E N S}
     (he : d₁.externalLabel = d₂.externalLabel)
-    (hv : d₁.vertexLabel = d₂.vertexLabel) (hp : d₁.pairing = d₂.pairing) : d₁ = d₂ :=
-  equivData.injective (Prod.ext (Prod.ext he hv) hp)
+    (hv : d₁.vertexLabel = d₂.vertexLabel) (hp : d₁.2 = d₂.2) : d₁ = d₂ :=
+  Sigma.ext (Prod.ext he hv) (heq_of_eq hp)
 
 noncomputable instance instDecidableEq [DecidableEq ExternalLabel]
     [DecidableEq InternalLabel] :

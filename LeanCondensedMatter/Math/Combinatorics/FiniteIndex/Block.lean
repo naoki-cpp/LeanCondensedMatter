@@ -404,62 +404,30 @@ variable {ι : Type*} {S : Finset (Fin N)}
     (source : Fin (2 * E) ≃ Σ B : ι, Fin (2 * pairs B))
     (interaction : ↥S ≃ Σ B : ι, ↥(slots B))
 
-/-- Flatten arbitrary independently assigned sectors. In particular, a block
-may contain only uniform blocks or only singletons. -/
+/-- Intrinsic legs of one-legged sources and uniform interaction vertices. -/
+abbrev BlockLeg (r E : ℕ) (S : Finset (Fin N)) :=
+  Σ v : Fin (2 * E) ⊕ ↥S, Fin (singletonBlockSize (2 * r) v)
+
+/-- Regroup the legs by the sector of their incident vertex. -/
 noncomputable def singletonBlockFamilyEquiv :
-    Fin (2 * (r * S.card + E)) ≃
-      Σ B : ι, Fin (2 * (r * (slots B).card + pairs B)) := by
-  classical
+    BlockLeg r E S ≃ Σ B : ι, BlockLeg r (pairs B) (slots B) :=
   let eInt := (interaction.prodCongr (Equiv.refl (Fin (2 * r)))).trans
     (Equiv.sigmaProdDistrib (fun B : ι => ↥(slots B)) (Fin (2 * r)))
-  exact ((singletonBlockEquiv (r := r) E S).trans
-    (Equiv.sumCongr source eInt)).trans <|
-    (Equiv.sigmaSumDistrib _ _).symm.trans (Equiv.sigmaCongrRight (fun B =>
-      (singletonBlockEquiv (r := r) (pairs B) (slots B)).symm))
+  ((singletonBlockSigmaEquiv (2 * r)).trans (Equiv.sumCongr source eInt)).trans <|
+    (Equiv.sigmaSumDistrib _ _).symm.trans (Equiv.sigmaCongrRight (fun _ =>
+      (singletonBlockSigmaEquiv (2 * r)).symm))
 
 /-- Vertex coordinates associated with the same arbitrary family of sectors. -/
 noncomputable def singletonBlockFamilyVertexEquiv :
     (Fin (2 * E) ⊕ ↥S) ≃ Σ B : ι, (Fin (2 * pairs B) ⊕ ↥(slots B)) :=
   (Equiv.sumCongr source interaction).trans (Equiv.sigmaSumDistrib _ _).symm
 
-@[simp]
-theorem singletonBlockFamilyEquiv_singletonIndex (e : Fin (2 * E)) :
-    singletonBlockFamilyEquiv (r := r) source interaction (singletonIndex (r := r) E S e) =
-      ⟨(source e).1,
-        singletonIndex (r := r) (pairs (source e).1) (slots (source e).1) (source e).2⟩ := by
-  simp [singletonBlockFamilyEquiv, singletonIndex, Equiv.sigmaSumDistrib, Sigma.map]
-
-@[simp]
-theorem singletonBlockFamilyEquiv_blockIndex (v : ↥S) (i : Fin (2 * r)) :
-    singletonBlockFamilyEquiv (r := r) source interaction (blockIndex (r := r) (E := E) v i) =
-      ⟨(interaction v).1,
-        blockIndex (r := r) (E := pairs (interaction v).1) (interaction v).2 i⟩ := by
-  simp [singletonBlockFamilyEquiv, blockIndex, Equiv.sigmaSumDistrib, Sigma.map]
-
-@[simp]
-theorem singletonBlockFamilyEquiv_symm_singletonIndex (B : ι) (e : Fin (2 * pairs B)) :
-    (singletonBlockFamilyEquiv (r := r) source interaction).symm
-      ⟨B, singletonIndex (r := r) (pairs B) (slots B) e⟩ =
-      singletonIndex (r := r) E S (source.symm ⟨B, e⟩) := by
-  rw [Equiv.symm_apply_eq, singletonBlockFamilyEquiv_singletonIndex, Equiv.apply_symm_apply]
-
-@[simp]
-theorem singletonBlockFamilyEquiv_symm_blockIndex (B : ι) (v : ↥(slots B)) (l : Fin (2 * r)) :
-    (singletonBlockFamilyEquiv (r := r) source interaction).symm
-      ⟨B, blockIndex (r := r) (E := pairs B) v l⟩ =
-      blockIndex (r := r) (E := E) (interaction.symm ⟨B, v⟩) l := by
-  rw [Equiv.symm_apply_eq, singletonBlockFamilyEquiv_blockIndex, Equiv.apply_symm_apply]
-
-/-- The family leg and vertex equivalences retain the same incident vertex. -/
-theorem singletonBlockFamilyVertexEquiv_vertex (leg : Fin (2 * (r * S.card + E))) :
-    singletonBlockFamilyVertexEquiv source interaction (singletonBlockVertex (r := r) leg) =
+/-- Regrouping legs commutes with incidence. -/
+theorem singletonBlockFamilyVertexEquiv_vertex (leg : BlockLeg r E S) :
+    singletonBlockFamilyVertexEquiv source interaction leg.1 =
       ⟨(singletonBlockFamilyEquiv (r := r) source interaction leg).1,
-        singletonBlockVertex (r := r) (singletonBlockFamilyEquiv (r := r) source interaction leg).2⟩ := by
-  cases leg using singletonBlock_cases (r := r) (S := S) (E := E)
-  · rw [singletonBlockFamilyEquiv_singletonIndex]
-    simp [singletonBlockFamilyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
-  · rw [singletonBlockFamilyEquiv_blockIndex]
-    simp [singletonBlockFamilyVertexEquiv, Equiv.sigmaSumDistrib, Sigma.map]
+        (singletonBlockFamilyEquiv (r := r) source interaction leg).2.1⟩ := by
+  rcases leg with ⟨v | v, l⟩ <;> rfl
 
 end Family
 
