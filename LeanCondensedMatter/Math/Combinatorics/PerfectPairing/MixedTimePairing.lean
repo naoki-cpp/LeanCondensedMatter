@@ -13,7 +13,7 @@ are distinct, even at ties between an interaction and a distinguished external v
 
 namespace Combinatorics
 
-open Combinatorics.VertexDiagram.EvenBlocks (slotCongrEquiv)
+open Combinatorics.VertexDiagram.EvenBlocks (slotCongrEquiv slotLegEquiv blockLegEquiv)
 
 variable {ExternalLabel InternalLabel : Type*}
 variable {α : Type*} [LinearOrder α]
@@ -48,19 +48,18 @@ theorem VertexDiagram.EvenBlocks.slotCongr_pairingInMixedOrder_eq_of_injective
     (slotCongrEquiv e d).pairingInMixedOrder externalTime
         (σ ∘ fun v => (e.symm ⟨v, Finset.mem_univ v⟩).1) =
       d.pairingInMixedOrder externalTime σ := by
-  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder,
-    VertexDiagram.EvenBlocks.slotCongrEquiv_pairing, PairingOn.transport_trans]
-  apply congrArg (fun p => d.pairing.transport p)
-  refine Equiv.ext fun i => ?_
   let u := Equiv.subtypeUnivEquiv (fun v : Fin n => Finset.mem_univ v)
-  change (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm
-    (ambientLegPositionEquiv (r := r) externalTime (σ ∘ (u.permCongr e).symm) i) =
-      ambientLegPositionEquiv (r := r) externalTime σ i
-  rw [Equiv.symm_apply_eq]
-  symm
-  rw [singletonBlockCongr_ambientLegPositionEquiv,
-    ambientLegPositionEquiv, Equiv.trans_apply, timeOrderedLegEquiv_perm_slots _ _ hσ]
-  rcases timeOrderedLegEquiv (r := r) externalTime σ i with a | ⟨v, l⟩ <;> rfl
+  let a := blockLegEquiv (r := r) E (Finset.univ : Finset (Fin n))
+  change ((d.2.transport (slotLegEquiv (r := r) (E := E) e).symm).transport a).transport
+    (ambientLegPositionEquiv (r := r) externalTime (σ ∘ (u.permCongr e).symm)) =
+      (d.2.transport a).transport (ambientLegPositionEquiv (r := r) externalTime σ)
+  simp only [PairingOn.transport_trans]
+  apply congrArg (fun p => d.2.transport p)
+  refine Equiv.ext fun i => ?_
+  simp only [a, blockLegEquiv, ambientLegPositionEquiv, FiniteIndex.singletonBlockUnivEquiv,
+    Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
+  rw [Equiv.symm_apply_eq, timeOrderedLegEquiv_perm_slots _ _ hσ]
+  rcases timeOrderedLegEquiv (r := r) externalTime σ i with x | ⟨v, l⟩ <;> rfl
 
 /-- The canonical external-support reindexing carries exactly the standalone
 mixed-time pairing; the original gap positions of the support contribute no
@@ -78,9 +77,15 @@ theorem VertexDiagram.EvenBlocks.supportSlotCongr_pairingInMixedOrder
       d.pairing.transport
         (legOrderPerm (r := r) externalTime σT).symm := by
   intro e σT
-  rw [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.slotCongrEquiv_pairing,
-    PairingOn.transport_trans, show e = standardSlotEquiv T rfl from rfl,
-    FiniteIndex.singletonBlockCongr_standardize]
-  congr 1
+  change ((d.2.transport (slotLegEquiv (r := r) (E := E) e).symm).transport
+    (blockLegEquiv (r := r) E Finset.univ)).transport
+      (ambientLegPositionEquiv (r := r) externalTime σT) =
+    (d.2.transport (blockLegEquiv (r := r) E T)).transport (legOrderPerm (r := r) externalTime σT).symm
+  simp only [PairingOn.transport_trans]
+  apply congrArg (fun p => d.2.transport p)
+  refine Equiv.ext fun i => ?_
+  simp only [blockLegEquiv, ambientLegPositionEquiv, FiniteIndex.singletonBlockUnivEquiv,
+    Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.apply_symm_apply, legOrderPerm_symm_apply T]
+  rcases timeOrderedLegEquiv (r := r) externalTime σT i with x | ⟨v, l⟩ <;> rfl
 
 end Combinatorics

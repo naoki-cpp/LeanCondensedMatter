@@ -106,25 +106,27 @@ section SlotCongr
 
 variable {M : ℕ} {T : Finset (Fin N)} {U : Finset (Fin M)}
 
-/-- The transport is an equivalence of diagram types. -/
+/-- Relabel the incident slot and keep the local leg index. -/
+def slotLegEquiv (e : ↥T ≃ ↥U) :
+    FiniteIndex.BlockLeg r E T ≃ FiniteIndex.BlockLeg r E U :=
+  (FiniteIndex.singletonBlockSigmaEquiv (2 * r)).trans
+    ((Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (e.prodCongr (Equiv.refl (Fin (2 * r))))).trans
+      (FiniteIndex.singletonBlockSigmaEquiv (2 * r)).symm)
+
+/-- Relabel interaction vertices and transport their incident pairing. -/
 noncomputable def slotCongrEquiv (e : ↥T ≃ ↥U) :
     EvenBlocks r ExternalLabel InternalLabel E N T ≃
       EvenBlocks r ExternalLabel InternalLabel E M U :=
-  equivData.trans
-    ((Equiv.prodCongr
+  (Equiv.sigmaEquivProd _ _).trans <|
+    (Equiv.prodCongr
       (Equiv.prodCongr (Equiv.refl _) (Equiv.arrowCongr e (Equiv.refl InternalLabel)))
-      (PairingOn.transportEquiv (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm)).trans
-        equivData.symm)
+      (PairingOn.transportEquiv (slotLegEquiv (r := r) (E := E) e).symm)).trans
+        (Equiv.sigmaEquivProd _ _).symm
 
 @[simp]
 theorem slotCongrEquiv_externalLabel (e : ↥T ≃ ↥U)
     (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
     (slotCongrEquiv (M := M) e d).externalLabel = d.externalLabel := rfl
-
-/-- Relabelling slots transports the flattened pairing by the induced permutation. -/
-@[simp] theorem slotCongrEquiv_pairing (e : ↥T ≃ ↥U) (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
-    (slotCongrEquiv e d).pairing = d.pairing.transport (FiniteIndex.singletonBlockCongr (r := r) (E := E) e).symm :=
-  congrArg Prod.snd (equivData.apply_symm_apply _)
 
 /-- Relabeling interaction slots preserves every commutative product of vertex weights.
 The result does not depend on any fermionic or time-ordering conventions. -/
@@ -138,17 +140,10 @@ theorem slotCongrEquiv_vertexWeight
 /-- Interaction-slot relabeling induces an isomorphism of vertex graphs. -/
 noncomputable def slotCongrVertexGraphIso (e : ↥T ≃ ↥U)
     (d : EvenBlocks r ExternalLabel InternalLabel E N T) :
-    d.vertexGraph ≃g (slotCongrEquiv (M := M) e d).vertexGraph where
-  toEquiv := Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e
-  map_rel_iff' := by
-    intro u v
-    simp only [vertexGraph_eq_ordered, slotCongrEquiv_pairing]
-    exact (d.pairing.vertexGraphTransportIso (FiniteIndex.singletonBlockCongr (r := r) (E := E) e)
-      (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := T))
-      (FiniteIndex.singletonBlockVertex (r := r) (E := E) (S := U))
-      (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e)
-      (fun p => by
-        cases p using FiniteIndex.singletonBlock_cases (r := r) (S := T) (E := E) <;> simp)).map_rel_iff'
+    d.vertexGraph ≃g (slotCongrEquiv (M := M) e d).vertexGraph :=
+  d.2.vertexGraphTransportIso (slotLegEquiv (r := r) (E := E) e) Sigma.fst Sigma.fst
+    (Equiv.sumCongr (Equiv.refl (Fin (2 * E))) e)
+    (by rintro ⟨v | v, l⟩ <;> rfl)
 
 end SlotCongr
 end EvenBlocks

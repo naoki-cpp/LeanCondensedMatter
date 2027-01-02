@@ -350,32 +350,23 @@ theorem ambientLegPositionEquiv_legPosition {E n : ℕ}
   simp only [singletonBlockUnivEquiv_ambientLegPositionEquiv, timeOrderedLegPosition,
     Equiv.apply_symm_apply]
 
-/-- Relabeling the fixed slots of a mixed position acts only on its interaction
-vertex. External legs and local indices are unchanged, including at time ties. -/
-theorem singletonBlockCongr_ambientLegPositionEquiv {E n N : ℕ} {T : Finset (Fin N)}
-    (e : ↥(Finset.univ : Finset (Fin n)) ≃ ↥T)
-    (t : Fin (2 * E) → α) (σ : Fin n → α) (p : Fin (2 * (r * n + E))) :
-    FiniteIndex.singletonBlockCongr (r := r) (E := E) e
-        (ambientLegPositionEquiv (r := r) t σ p) =
-      (FiniteIndex.singletonBlockEquiv (r := r) E T).symm
-        (Sum.map id (Prod.map (fun v => e ⟨v, Finset.mem_univ v⟩) id)
-          (timeOrderedLegEquiv (r := r) t σ p)) := by
-  simp only [ambientLegPositionEquiv, FiniteIndex.singletonBlockCongr,
-    FiniteIndex.singletonBlockUnivEquiv, Equiv.trans_apply, Equiv.symm_trans_apply,
-    Equiv.apply_symm_apply]
-  rcases timeOrderedLegEquiv (r := r) t σ p with a | ⟨v, l⟩ <;> rfl
-
 /-- The inverse leg permutation uses the increasing enumeration of any support. -/
 theorem legOrderPerm_symm_apply {E N : ℕ} (T : Finset (Fin N))
     (t : Fin (2 * E) → α) (σ : Fin T.card → α) (p : Fin (2 * (r * T.card + E))) :
     (legOrderPerm (r := r) t σ).symm p =
       (FiniteIndex.singletonBlockEquiv (r := r) E T).symm
         (Sum.map id (Prod.map (T.orderIsoOfFin rfl) id) (timeOrderedLegEquiv (r := r) t σ p)) := by
-  have h := singletonBlockCongr_ambientLegPositionEquiv (r := r) (standardSlotEquiv T rfl).symm t σ p
-  change (FiniteIndex.singletonBlockCongr (r := r) (E := E) (standardSlotEquiv T rfl)).symm
-    (ambientLegPositionEquiv (r := r) t σ p) = _ at h
-  rw [FiniteIndex.singletonBlockCongr_standardize] at h
-  exact h
+  apply Fin.ext
+  simp only [legOrderPerm, Equiv.symm_trans_apply, Equiv.symm_symm]
+  rcases timeOrderedLegEquiv (r := r) t σ p with x | ⟨v, l⟩
+  · change (FiniteIndex.singletonIndex (r := r) E (Finset.univ : Finset (Fin T.card)) x).val =
+      (FiniteIndex.singletonIndex (r := r) E T x).val
+    simp
+  · change (FiniteIndex.blockIndex (r := r) (E := E)
+      (⟨v, Finset.mem_univ v⟩ : ↥(Finset.univ : Finset (Fin T.card))) l).val =
+        (FiniteIndex.blockIndex (r := r) (E := E) (T.orderIsoOfFin rfl v) l).val
+    rw [FiniteIndex.blockIndex_val, FiniteIndex.blockIndex_val,
+      univ_orderIsoOfFin_symm_val, OrderIso.symm_apply_apply]
 
 /-- The canonical mixed atomic-leg enumeration is unchanged if every strict comparison
 between external and interaction event times is unchanged. The fixed rank also resolves
