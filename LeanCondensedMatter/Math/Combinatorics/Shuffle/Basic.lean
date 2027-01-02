@@ -45,19 +45,6 @@ def binaryBlockTagEquiv (m n : ℕ) :
   intro b
   cases b <;> exact Equiv.refl _
 
-/-- Assemble a two-block shuffle from a sum equivalence increasing on both sides. -/
-def binaryBlockShuffle {m n total : ℕ}
-    (e : Fin m ⊕ Fin n ≃ Fin total)
-    (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
-    (hright : StrictMono (fun j : Fin n => e (Sum.inr j))) :
-    ShuffleTo (fun b : Bool => if b then n else m) total where
-  toEquiv := (binaryBlockTagEquiv m n).trans e
-  strictMono := by
-    intro b
-    cases b with
-    | false => exact hleft
-    | true => exact hright
-
 /-- The block containing an ambient slot. -/
 def ShuffleTo.owner {size : ι → ℕ} {total : ℕ}
     (σ : ShuffleTo size total) (v : Fin total) : ι :=
@@ -144,16 +131,6 @@ def ShuffleTo.ambientRelabel
     (σ τ : ShuffleTo size total) :
     Fin total ≃ Fin total :=
   σ.toEquiv.symm.trans τ.toEquiv
-
-/-- Relabeling the ambient slots preserves their block labels. -/
-@[simp]
-theorem ShuffleTo.owner_ambientRelabel
-    {size : ι → ℕ} {total : ℕ}
-    (σ τ : ShuffleTo size total)
-    (v : Fin total) :
-    τ.owner (σ.ambientRelabel τ v) = σ.owner v :=
-  τ.owner_toEquiv (σ.toEquiv.symm v)
-
 
 /-- The ambient slots with a specified owner are equivalent to that owner's local slots. -/
 def ShuffleTo.ownerFiberEquiv
