@@ -27,19 +27,6 @@ variable {H Ω : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H] [FiniteDimensional ℂ H] [Fintype Ω]
 variable (D : FiniteDisorderEnsemble (H := H) (Ω := Ω))
 
-/-- A finite quenched RA trace is the average of the ordered sample traces. -/
-theorem averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced
-    (E Γ : ℝ) (X Y : H →L[ℂ] H) :
-    D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y =
-      D.average (fun s => twoGreenVertexTraceKernel X
-        (retardedResolvent (D.configurationHamiltonian s).1 E Γ) Y
-        (advancedResolvent (D.configurationHamiltonian s).1 E Γ)) := by
-  simp only [averagedTwoGreenVertexTraceKernelOfRegulators, averagedOperatorInsertion,
-    average, LinearMap.finiteWeightedAverage, LinearMap.finiteWeightedSum_apply,
-    Finset.mul_sum, mul_smul_comm, map_sum, map_smul, twoGreenVertexTraceKernel,
-    configurationGreenOfRegulator, retardedResolvent, advancedResolvent,
-    spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator, mul_assoc]
-
 private theorem intervalIntegrable_weightedSampleRetardedAdvanced
     (s : Ω) (Γ a b : ℝ) (hΓ : Γ ≠ 0) (g : ℝ → ℂ) (hg : IntervalIntegrable g volume a b)
     (X Y : H →L[ℂ] H) :
@@ -72,10 +59,10 @@ theorem integral_weightedAveragedRetardedAdvanced
   have heq : (fun E => g E * D.averagedTwoGreenVertexTraceKernelOfRegulators E Γ E (-Γ) X Y) =
       fun E => D.average (fun s => ra s E) := by
     funext E
-    rw [D.averagedTwoGreenVertexTraceKernel_eq_average_retarded_advanced E Γ X Y]
-    exact (map_smul D.average (g E) (fun s => twoGreenVertexTraceKernel X
-      (retardedResolvent (D.configurationHamiltonian s).1 E Γ) Y
-      (advancedResolvent (D.configurationHamiltonian s).1 E Γ))).symm
+    rw [averagedTwoGreenVertexTraceKernelOfRegulators, D.trace_averagedOperatorInsertion]
+    simp only [ra, configurationGreenOfRegulator, retardedResolvent, advancedResolvent,
+      spectralResolvent_retarded_ofRegulator, spectralResolvent_advanced_ofRegulator]
+    exact (map_smul D.average (g E) _).symm
   rw [heq]
   exact LinearMap.intervalIntegral_finiteWeightedAverage D.law.weights ra hra
 

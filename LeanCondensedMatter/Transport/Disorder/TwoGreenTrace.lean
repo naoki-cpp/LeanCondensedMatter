@@ -1,6 +1,7 @@
 import LeanCondensedMatter.Math.Algebra.FiniteGeometric
 import LeanCondensedMatter.Math.Analysis.Inequalities.FiniteAverage
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
+import LeanCondensedMatter.QuantumTheory.Disorder.Finite
 import LeanCondensedMatter.QuantumTheory.Disorder.Resolvent
 import LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent
 import LeanCondensedMatter.Transport.Streda.RetardedAdvanced
@@ -144,6 +145,16 @@ theorem configurationTwoGreenTrace_fourthOrder
       intro q hq
       simp only [pow_add, mul_assoc]; rfl
     · rw [← mul_assoc, ← pow_add, hp']
+
+/-- The trace of a quenched insertion averages the ordered traces of the
+same configuration. The two families may be propagators or their coefficients. -/
+theorem trace_averagedOperatorInsertion (L R : Ω → H →L[ℂ] H) (X J : H →L[ℂ] H) :
+    ContinuousLinearMap.finiteDimensionalOperatorTrace (X * ensemble.averagedOperatorInsertion L R J) =
+      ensemble.average (fun ω => twoGreenVertexTraceKernel X (L ω) J (R ω)) := by
+  let T := ContinuousLinearMap.finiteDimensionalOperatorTrace.comp (ContinuousLinearMap.mul ℂ _ X)
+  simpa only [T, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.mul_apply', averagedOperatorInsertion, twoGreenVertexTraceKernel, mul_assoc]
+    using ensemble.map_average T.toLinearMap (fun ω => L ω * J * R ω)
 
 /-- Exact two-Green Středa trace of the averaged ordered insertion.
 Linearity of the trace gives the ensemble average of the configuration traces, not

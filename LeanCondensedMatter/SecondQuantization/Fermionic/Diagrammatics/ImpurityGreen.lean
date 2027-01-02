@@ -138,26 +138,35 @@ theorem integral_connectedSourceDysonCoefficient_oneBody
   rw [neg_neg, hpcoeff]
   rfl
 
-/-- The finite disorder average of the connected order-two coefficient is
-the clean propagator on both sides of the raw second moment. Centering
-removes the first-order term. Both insertions see the
-same sample, and thermal normalization precedes the disorder average. -/
-theorem average_connected_twoPoint_order_two
-    {H Ω : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [Fintype Ω]
-    (D : QuantumTheory.FiniteDisorderEnsemble (H := H) (Ω := Ω))
-    (U : Matrix Mode Mode ℂ ≃ₐ[ℂ] (H →L[ℂ] H)) (ε : Mode → ℝ) (μ β : ℝ)
-    (hclean : U (Matrix.diagonal (fun k => (ε k : ℂ))) =
-      D.baseHamiltonian.1 - algebraMap ℂ (H →L[ℂ] H) (μ : ℂ))
-    (hβ : 0 < β) (m : ℤ) :
+variable {H Ω : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [Fintype Ω]
+  (D : QuantumTheory.FiniteDisorderEnsemble (H := H) (Ω := Ω))
+  (U : Matrix Mode Mode ℂ ≃ₐ[ℂ] (H →L[ℂ] H)) (ε : Mode → ℝ) (μ β : ℝ)
+
+/-- Order n of the thermally normalized Green function at a fixed configuration.
+The minus sign belongs to the fermionic Green function. The map U transports
+the Fourier coefficients from the clean energy basis to the operator space. -/
+def impurityGreenCoefficient (hβ : 0 < β) (m : ℤ) (n : ℕ) (ω : Ω) : H →L[ℂ] H :=
+  let ν := (2 * (m : ℝ) + 1) * Real.pi / β
+  let V := U.symm (D.impurityPotential ω).1
+  have _hint (i j : Mode) := (integral_connectedSourceDysonCoefficient_oneBody ε V β hβ m i j n).1
+  U (Matrix.of fun i j => -(∫ t in (0 : ℝ)..β, Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
+    connectedSourceDysonCoefficient (K := 1) ε β (oneBodyVertex V)
+      (twoPointExternalLabels i j) (twoPointExternalTimes t 0) n))
+
+variable (hclean : U (Matrix.diagonal (fun k => (ε k : ℂ))) =
+    D.baseHamiltonian.1 - algebraMap ℂ (H →L[ℂ] H) (μ : ℂ)) (hβ : 0 < β)
+
+include hclean
+
+/-- In the clean energy basis each connected coefficient gives the ordered
+Dyson insertions of the same potential at spectral parameter μ + iν. -/
+theorem impurityGreenCoefficient_eq_dyson (m : ℤ) (n : ℕ) :
     let ν := (2 * (m : ℝ) + 1) * Real.pi / β
     let G₀ := D.freeGreenOfRegulator μ ν
-    let V := fun ω => U.symm (D.impurityPotential ω).1
-    let F := fun ω i j (t : ℝ) => Complex.exp (Complex.I * (ν : ℂ) * (t : ℂ)) *
-      connectedSourceDysonCoefficient (K := 1) ε β (oneBodyVertex (V ω))
-        (twoPointExternalLabels i j) (twoPointExternalTimes t 0) 2
-    D.average (fun ω => U (Matrix.of fun i j => -(∫ t in (0 : ℝ)..β, F ω i j t))) =
-      G₀ * D.secondMoment G₀ * G₀ := by
-  intro ν G₀ V F
+    impurityGreenCoefficient D U ε β hβ m n = fun ω => G₀ * ((D.impurityPotential ω).1 * G₀) ^ n := by
+  intro ν G₀
+  funext ω
+  let V := U.symm (D.impurityPotential ω).1
   let R := resolvent (Matrix.diagonal (fun k => (ε k : ℂ))) (Complex.I * (ν : ℂ))
   have hR : U R = G₀ := by
     unfold R G₀ QuantumTheory.FiniteDisorderEnsemble.freeGreenOfRegulator resolvent
@@ -165,15 +174,21 @@ theorem average_connected_twoPoint_order_two
       QuantumTheory.spectralParameterOfRegulator, mul_comm (ν : ℂ), map_add]
     congr 1
     abel
-  have _hint (ω : Ω) (i j : Mode) : IntervalIntegrable (F ω i j) MeasureTheory.volume 0 β :=
-    (integral_connectedSourceDysonCoefficient_oneBody ε (V ω) β hβ m i j 2).1
-  have hs (ω : Ω) :
-      (Matrix.of fun i j => -(∫ t in (0 : ℝ)..β, F ω i j t)) = R * (V ω * R) ^ 2 := by
-    ext i j
-    exact (integral_connectedSourceDysonCoefficient_oneBody ε (V ω) β hβ m i j 2).2
-  simpa only [hs, map_mul, map_pow, hR, V, AlgEquiv.apply_symm_apply, pow_two, mul_assoc,
-    D.secondMoment_eq_average, ContinuousLinearMap.coe_coe, ContinuousLinearMap.mulLeftRight_apply]
-    using (D.map_average (ContinuousLinearMap.mulLeftRight ℂ _ G₀ G₀).toLinearMap
+  refine Eq.trans (b := U (R * (V * R) ^ n)) (congrArg U ?_) ?_
+  · exact Matrix.ext fun i j => (integral_connectedSourceDysonCoefficient_oneBody ε V β hβ m i j n).2
+  rw [map_mul, map_pow, map_mul, hR, show U V = _ from U.apply_symm_apply _]
+
+/-- The average of the order-two coefficient uses the raw second moment.
+Thermal normalization precedes the configuration average. -/
+theorem average_connected_twoPoint_order_two (m : ℤ) :
+    let ν := (2 * (m : ℝ) + 1) * Real.pi / β
+    let G₀ := D.freeGreenOfRegulator μ ν
+    D.average (impurityGreenCoefficient D U ε β hβ m 2) = G₀ * D.secondMoment G₀ * G₀ := by
+  intro ν G₀
+  rw [impurityGreenCoefficient_eq_dyson D U ε μ β hclean hβ]
+  simpa only [pow_two, mul_assoc, D.secondMoment_eq_average, ContinuousLinearMap.coe_coe,
+    ContinuousLinearMap.mulLeftRight_apply] using
+    (D.map_average (ContinuousLinearMap.mulLeftRight ℂ _ G₀ G₀).toLinearMap
       (fun ω => (D.impurityPotential ω).1 * G₀ * (D.impurityPotential ω).1)).symm
 
 end

@@ -1095,6 +1095,10 @@
           "scope": "Unique dissipative SCBA solution for η > 0 and ‖C₂‖ < η²; ladder norm ≤ ‖C₂‖‖Gᴿ‖‖Gᴬ‖ and conditional resummation; centered fixed-width SCBA and clean-ladder error bounds"
         },
         {
+          "status": "proved",
+          "scope": "For finite fermionic modes the mixed (1, 1) Matsubara term gives the first Born rung and its ordered current trace. Subtracting the product of means gives the disorder covariance."
+        },
+        {
           "status": "idea",
           "scope": "Extend dissipative SCBA beyond contraction, justify ladder iteration under weaker hypotheses and bound continuum-disorder matching errors"
         }
