@@ -223,7 +223,7 @@ theorem zeroTemperatureOccupiedBerryWeightCutoff_eq_max (m μ Λ : ℝ) :
         radialBerryEnergyDensity, bandSign]
       ring
     · have h₁ : -ε < μ := by linarith
-      simp only [ite_eq_left h₁, or_iff_left (not_lt.mpr h.le)]
+      simp only [ite_eq_left h₁, one_mul, or_iff_left (not_lt.mpr h.le)]
   · simp [zeroTemperatureOccupiedBandBerryWeightCutoff, hΛ]
 
 /-- Metallic Berry weight, including the vanishing massless endpoint. -/
