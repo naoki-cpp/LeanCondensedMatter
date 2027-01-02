@@ -379,8 +379,8 @@ remain in the pairing. Both the external-only and full-leg shuffles use
 `Finpartition.shuffleOfFibers`, allowing empty fibers.
 
 The support split separates the pure-vacuum components into a `VertexDiagram` of the
-same even valence on the complementary slots. `FiniteIndex.singletonBlockSplitEquiv`
-provides the flattened leg coordinates of this subset/complement split. The vacuum-free
+same even valence on the complementary slots. `supportSigmaEquiv` partitions
+the legs by incident slot before `mixedSupportLegEquiv` orders them by time. The vacuum-free
 diagram keeps the original external labels. Mixed-time transport standardizes each component's interaction slots
 and gives the relative permutation between fixed and mixed-time shuffles.
 `PairingOn.normalizedPairSigmaEquiv` needs only partner preservation to identify the pairs;

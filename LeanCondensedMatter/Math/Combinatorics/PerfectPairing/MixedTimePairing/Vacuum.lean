@@ -28,61 +28,7 @@ noncomputable def orderedVacuumMixedPositionEquiv {r k : ℕ}
 
 variable {r : ℕ}
 
-namespace FiniteIndex
-
 open VertexDiagram.EvenBlocks
-
-variable {E N : ℕ}
-
-/-- Split flattened singleton/block coordinates at a subset of the blocks.
-All singleton coordinates remain in the left sector. -/
-noncomputable def singletonBlockSplitEquiv
-    {S T : Finset (Fin N)} (h : T ⊆ S) :
-    Fin (2 * (r * T.card + E)) ⊕ (Σ _ : ↥(S \ T), Fin (2 * r)) ≃ Fin (2 * (r * S.card + E)) :=
-  (Equiv.sumCongr (blockLegEquiv (r := r) E T) (Equiv.refl _)).trans
-    ((supportLegEquiv (r := r) (E := E) h).trans (blockLegEquiv (r := r) E S).symm)
-
-/-- Inclusion of either singleton or block coordinates in the left side of the split. -/
-@[simp]
-theorem singletonBlockSplitEquiv_inl
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (x : Fin (2 * E) ⊕ (↥T × Fin (2 * r))) :
-    singletonBlockSplitEquiv (r := r) (E := E) h
-        (Sum.inl ((singletonBlockEquiv (r := r) E T).symm x)) =
-      (singletonBlockEquiv (r := r) E S).symm
-        (Sum.map id (Prod.map (fun v : ↥T => (⟨v.1, h v.2⟩ : ↥S)) id) x) := by
-  simp only [singletonBlockSplitEquiv, blockLegEquiv, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply, Equiv.symm_trans_apply]
-  rcases x with e | ⟨v, l⟩ <;> rfl
-
-/-- The right sector preserves both the ambient block and its local index. -/
-@[simp]
-theorem singletonBlockSplitEquiv_inr
-    {S T : Finset (Fin N)} (h : T ⊆ S)
-    (v : ↥(S \ T)) (l : Fin (2 * r)) :
-    singletonBlockSplitEquiv (r := r) (E := E) h (Sum.inr ⟨v, l⟩) =
-      blockIndex (r := r) (E := E)
-        ⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩ l := by
-  rfl
-
-end FiniteIndex
-
-namespace VertexDiagram.EvenBlocks
-
-/-- In ordered coordinates the intrinsic assembly transports both sector pairings. -/
-@[simp]
-theorem assembleExternalVacuum_pairing {ExternalLabel InternalLabel : Type*}
-    {E N : ℕ} {S T : Finset (Fin N)} (h : T ⊆ S)
-    (ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E N T)
-    (vac : VertexDiagram (fun _ : InternalLabel => Fin (2 * r)) (S \ T)) :
-    (assembleExternalVacuum h ext vac).pairing =
-      PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) h)
-        ext.pairing vac.2 := by
-  let e := (supportLegEquiv (r := r) (E := E) h).trans (blockLegEquiv (r := r) E S).symm
-  exact (PairingOn.ofSplit_reindex e ext.2 vac.2
-    (blockLegEquiv (r := r) E T) (Equiv.refl _)).symm
-
-end VertexDiagram.EvenBlocks
 
 /-- Canonical mixed-time leg equivalence for an external support and its ordered even-width
 complement. Both sectors use their own mixed-time atomic positions. -/
@@ -100,9 +46,11 @@ noncomputable def mixedSupportLegEquiv
     ofLex.trans (Equiv.sigmaCongrLeft (β := fun _ : ↥S => Fin (2 * r)) order)
   let rightFixed := (orderedVacuumMixedPositionEquiv (r := r)
     (σ ∘ fun i : Fin S.card => (order i).1)).symm.trans ordered
-  (Equiv.sumCongr localFixed rightFixed).trans
-    ((FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)).trans
-      (ambientLegPositionEquiv (r := r) externalTime σ).symm)
+  let left := localFixed.trans (blockLegEquiv (r := r) E T)
+  let ambient := (ambientLegPositionEquiv (r := r) externalTime σ).trans
+    (blockLegEquiv (r := r) E Finset.univ)
+  (Equiv.sumCongr left rightFixed).trans
+    ((supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)).trans ambient.symm)
 
 /-- The increasing vertex order of the vacuum complement gives the exact
 ambient mixed-time position of every ordered even-width vacuum leg. -/
@@ -119,11 +67,8 @@ private theorem splitEquiv_right_orderedMixedPosition
         (Sum.inr ((order p.1).1, p.2)) := by
   intro S order e splitting
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
-  simp only [splitting, mixedSupportLegEquiv, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply]
-  change FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)
-      (Sum.inr ⟨order (e.symm (e p)).1, (e.symm (e p)).2⟩) = _
-  rw [Equiv.symm_apply_apply, FiniteIndex.singletonBlockSplitEquiv_inr,
+  simp only [splitting, mixedSupportLegEquiv, Equiv.symm_trans_apply, Equiv.trans_apply,
+    Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
     ambientLegPositionEquiv_legPosition]
   rfl
 
@@ -182,9 +127,10 @@ theorem mixedSupportLegEquiv_left
             externalTime (σ ∘ f) p)) := by
   intro f
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
-  simp only [mixedSupportLegEquiv, Equiv.trans_apply, Equiv.sumCongr_apply,
-    Sum.map_inl, Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
-  rw [legOrderPerm_symm_apply T, FiniteIndex.singletonBlockSplitEquiv_inl]
+  simp only [mixedSupportLegEquiv, Equiv.symm_trans_apply, Equiv.trans_apply,
+    Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
+  rw [legOrderPerm_symm_apply T]
+  simp only [blockLegEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
   rcases timeOrderedLegEquiv (r := r) externalTime (σ ∘ f) p with e | ⟨v, l⟩ <;> rfl
 
 /-- The complementary sector embeds by the increasing enumeration of its vertices. -/
@@ -253,15 +199,13 @@ theorem assembleExternalVacuum_pairingInMixedOrder
   let fixed := ambientLegPositionEquiv (r := r) externalTime σ
   let ordered := VertexDiagram.orderedLegEquiv
     (Leg := fun _ : InternalLabel => Fin (2 * r)) vac.1 order
-  let ambient := (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)).trans fixed.symm
-  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing]
-  change (PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E)
-    (Finset.subset_univ T)) ext.pairing vac.2).transport fixed =
-      PairingOn.ofSplit ((Equiv.sumCongr localFixed (e.symm.trans ordered)).trans ambient)
-        (ext.pairing.transport localFixed) ((vac.2.transport ordered).transport e.symm)
-  rw [PairingOn.transport_trans, PairingOn.ofSplit_reindex,
-    PairingOn.ofSplit, PairingOn.transport_trans]
-  rfl
+  let left := blockLegEquiv (r := r) E T
+  let ambient := (supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)).trans
+    (fixed.trans (blockLegEquiv (r := r) E Finset.univ)).symm
+  change PairingOn.ofSplit ambient ext.2 vac.2 =
+    PairingOn.ofSplit ((Equiv.sumCongr (localFixed.trans left) (e.symm.trans ordered)).trans ambient)
+      ((ext.2.transport left).transport localFixed) ((vac.2.transport ordered).transport e.symm)
+  rw [PairingOn.transport_trans, PairingOn.transport_trans, PairingOn.ofSplit_reindex]
 
 /-- A mixed-order vacuum split factors the weighted evaluation. The kernels only
 need to agree on the embedded endpoints of normalized pairs. -/

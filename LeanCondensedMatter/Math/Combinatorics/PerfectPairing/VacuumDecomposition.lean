@@ -108,7 +108,7 @@ def supportLegEquiv (h : T ⊆ S) :
   (Equiv.sumCongr (Equiv.sumSigmaDistrib _) (Equiv.refl _)).trans <|
     (Equiv.sumAssoc _ _ _).trans <|
     (Equiv.sumCongr (Equiv.refl _) (supportSigmaEquiv h (fun _ => Fin (2 * r)))).trans
-      (Equiv.sumSigmaDistrib _).symm
+      (Equiv.sumSigmaDistrib (fun v : Fin (2 * E) ⊕ ↥S => Fin (FiniteIndex.singletonBlockSize (2 * r) v))).symm
 
 /-- Split labels and pairings independently, before imposing the support condition.
 A split alone does not rule out vacuum bubbles on the left. -/
