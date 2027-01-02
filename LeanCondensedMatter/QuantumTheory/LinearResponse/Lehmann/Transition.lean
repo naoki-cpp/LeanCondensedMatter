@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
+import LeanCondensedMatter.Math.Analysis.SimplePoleFinitePart
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 import Mathlib.Analysis.Normed.Group.FunctionSeries

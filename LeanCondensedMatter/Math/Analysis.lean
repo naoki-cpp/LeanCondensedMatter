@@ -1,3 +1,4 @@
+import LeanCondensedMatter.Math.Analysis.SimplePoleFinitePart
 import LeanCondensedMatter.Math.Analysis.PolarPoint
 import LeanCondensedMatter.Math.Analysis.DiskGrid
 import LeanCondensedMatter.Math.Analysis.PolarDisk
@@ -19,7 +20,7 @@ set_option linter.style.header false
 # Analysis
 
 General mathematical infrastructure: Fourier analysis, special functions,
-analytic power-series bridges, differential equations, Dyson expansions,
+finite parts of simple fractions, power series, differential equations, Dyson expansions,
 ordered-simplex integration, infinite sums, calculus,
 conservation laws, and inequalities.
 

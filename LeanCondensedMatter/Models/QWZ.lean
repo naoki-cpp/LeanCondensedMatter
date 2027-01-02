@@ -3,7 +3,7 @@ import LeanCondensedMatter.Transport.Topology.PeriodicFrame
 import LeanCondensedMatter.Transport.Core.ConductivityTensor
 import LeanCondensedMatter.QuantumTheory.PlanckConstant
 import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
-import LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral
+import LeanCondensedMatter.Math.Analysis.Calculus.RectangleIntegral
 import Mathlib.Data.Fin.Rev
 import Mathlib.Tactic.FieldSimp
 import LeanCondensedMatter.Transport.Topology.TimeReversal

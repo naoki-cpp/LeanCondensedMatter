@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Transport.Topology.Kubo
 import LeanCondensedMatter.Transport.Topology
-import LeanCondensedMatter.Math.Analysis.Calculus.PeriodicIntegral
+import LeanCondensedMatter.Math.Analysis.Calculus.RectangleIntegral
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition

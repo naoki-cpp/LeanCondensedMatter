@@ -316,7 +316,7 @@ Mathlib's `trapezoidal_integral_one` averages endpoint values, and `BoxIntegral.
 tags boxes at an upper vertex. Neither evaluates the function at the cell midpoint.
 `MidpointRule.tendsto_squareSum` requires continuity on the closed square. Coordinate projections
 onto the closed interval preserve the nodes and the integral. The rectangle identity in
-`PeriodicIntegral` converts the product integral to iterated interval integrals.
+`RectangleIntegral` converts the product integral to iterated interval integrals.
 
 ## Circle Fourier analysis
 

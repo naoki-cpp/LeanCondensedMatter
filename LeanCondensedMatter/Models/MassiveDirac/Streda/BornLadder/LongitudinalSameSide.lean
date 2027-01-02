@@ -1,4 +1,4 @@
-import LeanCondensedMatter.Math.Analysis.Calculus.ExponentialIntegral
+import LeanCondensedMatter.Math.Analysis.SimplePoleFinitePart
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RegulatorBoundary
 import LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.Invertibility
 import Mathlib.Analysis.Complex.RealDeriv
