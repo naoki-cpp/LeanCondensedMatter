@@ -113,7 +113,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_of_commutes` — If the transported observable commutes with every localizer of an exact differential, the localization correction drops out on those differentials. This is an exact identity, not a limit or a commutation requirement on all one-forms.
 - `QuantumTheory.LinearResponse.fluxRetardedResponse_eq_symmetrized_smul_one` — On exact differentials where the measured flux agrees with the nested symmetrization, a scalar transported quantity eliminates the localization correction to the retarded response. No equality is asserted for an independently specified flux.
 
-- `Combinatorics.BinaryShuffle.consRight_toEquiv_inr_zero` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.BinaryShuffle.consRight_toEquiv_inr_zero` — canonical outer-slot decomposition rule on fixed-cardinality subsets.
 - `QuantumTheory.coe_bornProbability` — identifies the complex embedding of a measurable event's Born probability with the canonical density expectation of its effect.
 - `SecondQuantization.Common.completedPhaseMultiplier_apply` — canonical `@[simp]` coordinate-action rule for the isometric phase multiplier, exposing the public completed-Fock API.
 - `SecondQuantization.Common.completedPhaseMultiplier_basisState` — canonical `@[simp]` basis-state evaluation of the isometric phase multiplier, even though it specializes the bounded diagonal-operator rule.
@@ -208,7 +208,7 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.Shuffle.orderedSimplexIntegral_cons` — public recursion law identifying the ordered-simplex integral of a constructed family shuffle with the corresponding binary head-versus-tail shuffled integral.
 - `intervalIntegral.orderedSimplexIntegral_const` — canonical closed-form evaluation of the ordered-simplex integral on constant integrands, giving the oriented simplex factor `β^n / n!`; retain as a mathematical endpoint even without a current code consumer.
 - `intervalIntegral.hasDerivAt_orderedSimplexIntegral_succ` — fundamental-theorem-of-calculus endpoint for ordered-simplex integrals: differentiation in the upper bound exposes the outermost time coordinate; retain as core analytic API even without a current code consumer.
-- `Combinatorics.BinaryShuffle.sum_succ_succ` — canonical outer-slot decomposition rule on the ambient shuffle representation.
+- `Combinatorics.BinaryShuffle.sum_succ_succ` — canonical outer-slot decomposition rule on fixed-cardinality subsets.
 - `Combinatorics.Shuffle.cons_toEquiv_succ` — canonical `[simp]` computation rule for tail-block coordinates under the recursive family-shuffle constructor.
 - `BerryGeometry.PointwiseEigenbasisData.berryConnection_diagonal_im_eq_zero` — canonical gauge-local Berry-connection fact that each diagonal connection element is real; this is a physically meaningful endpoint derived from Hermiticity, not proof routing.
 - `BerryGeometry.PointwiseEigenbasisData.berryCurvature_swap` — canonical antisymmetry of pointwise Berry curvature under exchange of parameter directions.
@@ -476,7 +476,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `Combinatorics.PairingOn.interComponentCrossingCount_mod_two_eq_orderedPositionInversions` — parity identification of inter-component crossings with ordered position inversions for arbitrary finite position fibers and injective block order.
 - `Combinatorics.PairingOn.prod_pairs_eq_prod_components` — generic product factorization over normalized pairing components, assuming kernel compatibility; independent of scalar evaluation weights.
 - `Combinatorics.sum_order_eq_mul_prod_sum_familyOrders` — finite-order sum factorization into a scalar and fiber-local order sums under shuffle-weight factorization, including empty fibers.
-- `Combinatorics.BinaryShuffle.eq_of_leftSlots_eq` — uniqueness of an order-preserving slot shuffle from the set of its left positions; a substantial reconstruction principle reused by the family-shuffle decomposition.
 - `Combinatorics.ShuffleTo.blockInversionCount_add_swap` — pairwise inversion-complement identity: the two block orientations together count every cross-block slot pair exactly once.
 - `Finpartition.bind_le` — independently refining every block always yields a refinement of the starting partition; this defines the inverse of the refinement-fiber equivalence.
 
