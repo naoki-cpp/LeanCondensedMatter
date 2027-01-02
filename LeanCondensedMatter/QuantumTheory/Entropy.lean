@@ -102,20 +102,6 @@ theorem vonNeumannEntropy_eq_ofReal_entropyOp_realTrace (ρ : DensityOperator H)
 
 /-! ## Diagonal-state formula -/
 
-/-- A convergent diagonal Shannon-entropy series gives finite von Neumann entropy for a diagonal density operator. -/
-theorem DensityOperator.vonNeumannEntropy_ne_top_of_hasSum_diagonal
-    {ι : Type*} (ρ : DensityOperator H) (b : HilbertBasis ι ℂ H) (w : ι → ℝ)
-    (happly : ∀ i, ρ.op (b i) = (w i : ℂ) • b i) {S : ℝ}
-    (hsum : HasSum (fun i => Real.negMulLog (w i)) S) :
-    vonNeumannEntropy ρ ≠ ⊤ := by
-    have hdiag (i : ι) : entropyOp ρ (b i) = (Real.negMulLog (w i) : ℂ) • b i :=
-      entropyOp_apply_eigenvector ρ (happly i)
-    have htrace : IsTraceClass (entropyOp ρ) :=
-      (isTraceClass_iff_summable_diagonal_weights b _ hdiag).2 (by
-        simpa using hsum.summable.norm)
-    exact vonNeumannEntropy_ne_top_of_summable ρ
-      (hasSum_negMulLog_eigenvalues ρ htrace).summable
-
 /-- A convergent diagonal Shannon-entropy series gives finite von Neumann entropy with
 the same real value. Trace-classness of the entropy operator is derived internally. -/
 theorem DensityOperator.vonNeumannEntropy_ne_top_and_toReal_eq_of_hasSum_diagonal

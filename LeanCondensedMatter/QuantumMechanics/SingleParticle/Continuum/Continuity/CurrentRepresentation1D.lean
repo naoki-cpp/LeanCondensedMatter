@@ -1,7 +1,10 @@
 import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.L2.Multiplication1D
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Schwartz1D
+import LeanCondensedMatter.QuantumMechanics.SingleParticle.Continuum.Continuity.Weak1D
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
