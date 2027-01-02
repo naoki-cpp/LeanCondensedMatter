@@ -7,7 +7,8 @@ set_option linter.style.header false
 /-!
 # Fermionic lattice operators
 
-Second-quantized hopping Hamiltonians, bounded finite-lattice realizations and evolution,
-Peierls currents and contacts, rank-one operators, and geometric current aggregation.
-One-particle hopping geometry is provided by `Geometry.Lattice.Discrete`.
+Bounded fermionic bond currents and contacts lift the one-particle Peierls operators
+of `QuantumTheory.Dynamics.Peierls` to occupation Fock space. Directional currents
+weight each oriented bond by its projected displacement. Mixed contacts use the
+product of the measured and source projections.
 -/

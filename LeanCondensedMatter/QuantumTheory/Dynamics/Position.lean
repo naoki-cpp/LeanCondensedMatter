@@ -7,9 +7,11 @@ import Mathlib.LinearAlgebra.Complex.Module
 set_option linter.style.header false
 
 /-!
-# Site coordinates and diagonal position operators
+# Diagonal position in a site basis
 
-A configuration is assigned positions by an ordinary function `Site → E`.
+For a site configuration `position : Site → E` and a real linear functional `d`,
+`directionalPosition position d` multiplies the amplitude at `x` by `d (position x)`.
+The operator depends linearly on `d`, so it can be used in directional current commutators.
 No injectivity, discreteness, or periodicity of this function is assumed.
 Diagonal site position is the tight-binding approximation of [Ibañez-Azpiroz et al.,
 Eqs. (2)–(3)](https://arxiv.org/pdf/1910.06172#page=2): it omits off-diagonal
@@ -21,20 +23,7 @@ namespace SiteGeometry
 
 variable {Site E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- Scalar oriented coordinate difference from x to y. -/
-def bondCoordinate (position : Site → E) (direction : E →ₗ[ℝ] ℝ) (x y : Site) : ℝ :=
-  direction (position y - position x)
-
-/-- Affine relabeling pulls back the direction; the origin cancels even for a
-noninvertible site map. -/
-theorem bondCoordinate_comp_of_affine {position : Site → E} {f : Site → Site}
-    {L : E →ₗ[ℝ] E} {a : E} (h : ∀ x, position (f x) = L (position x) + a)
-    (d : E →ₗ[ℝ] ℝ) (x y : Site) :
-    bondCoordinate position (d.comp L) x y = bondCoordinate position d (f x) (f y) := by
-  simp [bondCoordinate, h, map_sub]
-
-/-- Position is evaluation at the site coordinates followed by the existing
-diagonal representation of scalar functions. No finite-site hypothesis is needed. -/
+/-- Position along a covector on finitely supported wavefunctions over an arbitrary site type. -/
 noncomputable def directionalPosition (position : Site → E) :
     (E →ₗ[ℝ] ℝ) →ₗ[ℝ] ((Site →₀ ℂ) →ₗ[ℂ] (Site →₀ ℂ)) :=
   ((Finsupp.diagonalOperator (R := ℂ) (Config := Site)).toLinearMap.restrictScalars ℝ).comp

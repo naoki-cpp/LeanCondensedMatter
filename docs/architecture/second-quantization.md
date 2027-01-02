@@ -125,12 +125,12 @@ Fermionic bounded and Fock realizations remain downstream.
 
 The algebraic one-particle space, matrix units, bond operators and finite-incident
 continuity identity are ordinary free-module linear algebra in `Math.LinearAlgebra.Finsupp`.
-`Math.Geometry.SiteCoordinates` supplies only the coordinate-dependent position operator. The paired site/internal
+`QuantumTheory.Dynamics.Position` defines the diagonal site position operator. The paired site/internal
 index and algebraic one-particle spin-1/2 observables are owned by `QuantumMechanics.SingleParticle.SpinfulModes`.
 Fermionic
 `dGamma` Hamiltonians, charge densities, and bond currents remain in `Fermionic.Lattice`.
 
-Particle-statistics-independent site geometry and bond coordinates are owned by `Math.Geometry.SiteCoordinates`, independently of one-particle hopping operators; bounded current/contact aggregation over a fermionic Fock representation remains in `Fermionic.Lattice`.
+`QuantumTheory.Dynamics.Position` defines position independently of particle statistics. `Fermionic.Lattice` weights bond currents and contacts by projected site displacements on fermionic Fock space.
 
 Particle-statistics-independent one-body current semantics are not second-quantization declarations.
 They live upstream under `Math` and `QuantumTheory.Dynamics.ConservationLaw`; second-quantized layers only
