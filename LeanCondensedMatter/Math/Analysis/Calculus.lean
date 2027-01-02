@@ -10,7 +10,6 @@ import LeanCondensedMatter.Math.Analysis.Calculus.IntervalConcentration
 import LeanCondensedMatter.Math.Analysis.Calculus.L2WindowTail
 import LeanCondensedMatter.Math.Analysis.Calculus.MidpointRule
 import LeanCondensedMatter.Math.Analysis.Calculus.RectangleIntegral
-import LeanCondensedMatter.Math.Analysis.Calculus.PlanarRotationIntegral
 
 set_option linter.style.header false
 
