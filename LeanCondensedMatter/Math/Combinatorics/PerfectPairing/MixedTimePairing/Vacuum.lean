@@ -67,11 +67,12 @@ private theorem splitEquiv_right_orderedMixedPosition
         (Sum.inr ((order p.1).1, p.2)) := by
   intro S order e splitting
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
-  simp only [splitting, mixedSupportLegEquiv, Equiv.symm_trans_apply, Equiv.trans_apply,
+  simp only [splitting, e, order, S, mixedSupportLegEquiv, Equiv.symm_trans_apply, Equiv.trans_apply,
     Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
     ambientLegPositionEquiv_legPosition]
   rfl
 
+set_option maxRecDepth 4096 in
 /-- Every vacuum event contributes an even number of inter-sector inversions,
 regardless of the times or order of the other events. -/
 theorem mixedSupportLegEquiv_inversions_mod_two
@@ -133,6 +134,7 @@ theorem mixedSupportLegEquiv_left
   simp only [blockLegEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
   rcases timeOrderedLegEquiv (r := r) externalTime (σ ∘ f) p with e | ⟨v, l⟩ <;> rfl
 
+set_option maxRecDepth 4096 in
 /-- The complementary sector embeds by the increasing enumeration of its vertices. -/
 theorem mixedSupportLegEquiv_right {E n : ℕ} (T : Finset (Fin n))
     (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
@@ -178,6 +180,7 @@ theorem mixedSupportLegEquiv_strictMono {E n : ℕ} (T : Finset (Fin n))
       (Fin.elim0 : Fin 0 → α) from Subsingleton.elim _ _] at hm
     exact hm hab
 
+set_option maxRecDepth 4096 in
 /-- Reassemble the pairing in the two standalone mixed-time coordinates. -/
 theorem assembleExternalVacuum_pairingInMixedOrder
     {ExternalLabel InternalLabel : Type*} {E n : ℕ} (T : Finset (Fin n))
@@ -202,6 +205,7 @@ theorem assembleExternalVacuum_pairingInMixedOrder
   let left := blockLegEquiv (r := r) E T
   let ambient := (supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)).trans
     (fixed.trans (blockLegEquiv (r := r) E Finset.univ)).symm
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, mixedSplit, mixedSupportLegEquiv]
   change PairingOn.ofSplit ambient ext.2 vac.2 =
     PairingOn.ofSplit ((Equiv.sumCongr (localFixed.trans left) (e.symm.trans ordered)).trans ambient)
       ((ext.2.transport left).transport localFixed) ((vac.2.transport ordered).transport e.symm)
