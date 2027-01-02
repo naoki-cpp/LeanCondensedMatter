@@ -101,12 +101,12 @@ private theorem integrable_configurationBornCollisionKernel
 private theorem intervalIntegrable_regularizedBornCollisionKernel
     (hbar : ℝ) (hbar_pos : 0 < hbar) (η : ℝ) (A : Op) (t : ℝ) :
     IntervalIntegrable (ensemble.regularizedBornCollisionKernel hbar hbar_pos η A) volume 0 t := by
-  change IntervalIntegrable (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ) volume 0 t
+  apply Continuous.intervalIntegrable
+  change Continuous (fun τ => ensemble.regularizedBornCollisionKernel hbar hbar_pos η A τ)
   simp_rw [← ensemble.average_configurationBornCollisionKernel_eq]
-  exact (LinearMap.intervalIntegral_finiteWeightedAverage ensemble.law.weights
+  exact LinearMap.continuous_finiteWeightedAverage ensemble.law.weights
     (fun ω => ensemble.configurationBornCollisionKernel hbar hbar_pos η ω A)
-    (fun ω => (ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A).intervalIntegrable
-      (μ := volume) 0 t)).1
+    (fun ω => ensemble.continuous_configurationBornCollisionKernel hbar hbar_pos η ω A)
 
 /-- Finite upper-time-cutoff version of the Born collision integral, with switching
 rate `η` in inverse time units. Set `η = 0` for the unswitched finite-time equation.

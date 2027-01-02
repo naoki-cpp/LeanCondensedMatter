@@ -120,22 +120,6 @@ theorem isSelfEnergy (side : SpectralSide) :
     (solution.shift_inverse_pair side).1 (solution.shift_inverse_pair side).2
     (sub_add_cancel _ _).symm
 
-/-- With the same ensemble at two spectral points, the self-energy jump is the common
-second-moment map applied to the Green jump. This is an SCBA identity. -/
-theorem selfEnergy_sub_eq_secondMoment_green_sub
-    {eA ηA : ℝ} (sA : FiniteSCBASolution ensemble eA ηA) :
-    solution.selfEnergy .retarded - sA.selfEnergy .advanced =
-      ensemble.secondMoment (solution.green .retarded - sA.green .advanced) := by
-  simp only [selfEnergy, map_sub]
-
-/-- The side-indexed SCBA Green operator is a unit whose inverse is its side-indexed shift. -/
-theorem green_isUnit (side : SpectralSide) :
-    IsUnit (solution.green side) := by
-  refine ⟨⟨solution.green side,
-    inverseGreen ensemble.baseHamiltonian side energy broadening (solution.selfEnergy side),
-    (solution.shift_inverse_pair side).2,
-    (solution.shift_inverse_pair side).1⟩, rfl⟩
-
 /-- A dissipative SCBA fixed point approximates the exact centered finite-disorder Green
 operator to second order in the impurity potential at a fixed nonzero regulator.
 The cubic exact Born remainder is inherited from the microscopic resolvent expansion;
