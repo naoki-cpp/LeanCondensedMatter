@@ -1,6 +1,7 @@
 import LeanCondensedMatter.QuantumTheory.LinearResponse.Lehmann.Eigenbasis.Liouville
 import LeanCondensedMatter.Math.OperatorAlgebra.Conjugation.AdjointConjugation
 import LeanCondensedMatter.Math.Analysis.PowerSeries.AnalyticTaylor
+import LeanCondensedMatter.Math.Analysis.PowerSeries.Neumann
 
 set_option linter.style.header false
 
@@ -38,31 +39,6 @@ def liouvilleNeumannCoefficient (K V : Op) (z : ℂ) (n : ℕ) : Op →L[ℂ] Op
   let R := Ring.inverse (liouvilleShift K z)
   R * (ContinuousLinearMap.commutator ℂ Op V * R) ^ n
 
-/-- The ordered coefficients form the actual local analytic expansion, not
-merely a formal recursion. The only invertibility premise is at the center. -/
-theorem hasFPowerSeriesAt_liouvilleInverse_affine
-    (K V : Op) (z : ℂ) (hz : IsUnit (liouvilleShift K z)) :
-    ∃ p : FormalMultilinearSeries ℂ ℂ (Op →L[ℂ] Op),
-      HasFPowerSeriesAt (fun t => Ring.inverse (liouvilleShift (K + t • V) z)) p 0 ∧
-      ∀ n, p.coeff n = liouvilleNeumannCoefficient K V z n := by
-  let S := liouvilleShift K z
-  let D := ContinuousLinearMap.commutator ℂ Op V
-  let R := Ring.inverse S
-  let M := ContinuousLinearMap.mul ℂ (Op →L[ℂ] Op) R
-  have hgeo := (M.comp_hasFPowerSeriesOnBall
-    (spectrum.hasFPowerSeriesOnBall_inverse_one_sub_smul ℂ (D * R))).hasFPowerSeriesAt
-  refine ⟨_, hgeo.congr (.of_forall fun t => ?_), fun n => ?_⟩
-  · have hshift : liouvilleShift (K + t • V) z = S - t • D := by
-      simp only [S, liouvilleShift, D, map_add, map_smul]
-      abel
-    have hfactor : S - t • D = (1 - t • (D * R)) * S := by
-      rw [sub_mul, one_mul, smul_mul_assoc, Ring.inverse_mul_cancel_right _ _ hz]
-    change R * Ring.inverse (1 - t • (D * R)) = Ring.inverse (liouvilleShift (K + t • V) z)
-    rw [hshift, hfactor, Ring.inverse_mul (.inr hz)]
-  · change R * (ContinuousMultilinearMap.mkPiRing ℂ (Fin n) ((D * R) ^ n) (fun _ => 1)) = _
-    simp only [ContinuousMultilinearMap.mkPiRing_apply, Finset.prod_const_one, one_smul]
-    rfl
-
 /-- The affine Liouville response coefficient convolves the Gibbs/expectation
 series with the ordered inverse coefficients, then adds the separate contact
 expectation at that same coupling order. The bounded analytic expectation
@@ -78,14 +54,17 @@ theorem ResponseChannel.coeff_taylorSeries_liouvilleResponse_affine
         let X := liouvilleNeumannCoefficient K V z ij.2 channel.source
         p.coeff ij.1 (X * channel.measured - channel.measured * X)) +
         p.coeff n channel.observableVariation := by
-  obtain ⟨r, hr, hc⟩ := hasFPowerSeriesAt_liouvilleInverse_affine K V z hz
+  obtain ⟨r, hr, hc⟩ := spectrum.hasFPowerSeriesAt_inverse_affine (liouvilleShift K z)
+    (ContinuousLinearMap.commutator ℂ Op V) hz
   let A := channel.measured
   let C : (Op →L[ℂ] Op) →L[ℂ] Op :=
     ((ContinuousLinearMap.commutator ℂ Op).flip A).comp
       (ContinuousLinearMap.apply ℂ Op channel.source)
   let F (t : ℂ) := Ring.inverse (liouvilleShift (K + t • V) z)
   have hC : HasFPowerSeriesAt (C ∘ F) (C.compFormalMultilinearSeries r) 0 := by
-    obtain ⟨_, h⟩ := hr
+    have hF : HasFPowerSeriesAt F r 0 := by
+      simpa only [F, liouvilleShift, map_add, map_smul, sub_add_eq_sub_sub] using hr
+    obtain ⟨_, h⟩ := hF
     exact ⟨_, C.comp_hasFPowerSeriesOnBall h⟩
   let B : (Op →L[ℂ] ℂ) →L[ℂ] Op →L[ℂ] ℂ := (ContinuousLinearMap.apply ℂ ℂ).flip
   have hpair := hstate.bilinear_pairing hC B

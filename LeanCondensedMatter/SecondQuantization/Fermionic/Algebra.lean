@@ -5,6 +5,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CreationAnnihila
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Hamiltonian
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyDensity
+import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.OneBodyVertex
 
 set_option linter.style.header false
 

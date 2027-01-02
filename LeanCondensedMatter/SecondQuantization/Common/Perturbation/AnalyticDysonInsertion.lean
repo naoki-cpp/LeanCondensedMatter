@@ -150,6 +150,34 @@ theorem hasFPowerSeriesAt_analyticNormalizedOneInsertionTrace [Nonempty Config]
   simp only [List.foldr_cons, List.foldr_nil, neg_zero, zero_smul, NormedSpace.exp_zero, mul_one] at hA
   exact hasFPowerSeriesAt_normalizedTrace hA hF hF0
 
+/-- Two ordered insertions at times τ and zero, normalized by the interacting
+partition function. At a tie the first operator remains on the left. -/
+def analyticNormalizedTwoInsertionTrace (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config))
+    (A B : FiniteContinuousOperator Config) (β τ : ℝ) (lam : ℂ) : ℂ :=
+  let H := continuousInteractingHamiltonian energy V lam
+  ContinuousLinearMap.finiteDimensionalOperatorTrace
+    (NormedSpace.exp ((-(β - τ)) • H) * A * (NormedSpace.exp ((-τ) • H) * B)) *
+      gibbsGermWeight (analyticDysonPartitionFunction energy β V lam)
+
+/-- The two-field moment has the ordered insertion series divided by the
+partition series. This also applies to fields that change particle number. -/
+theorem hasFPowerSeriesAt_analyticNormalizedTwoInsertionTrace [Nonempty Config]
+    (energy : Config → ℝ) (V : Module.End ℂ (AlgebraicFock Config))
+    (A B : FiniteContinuousOperator Config) {β τ : ℝ} (h0 : 0 ≤ τ) (hβ : τ ≤ β) :
+    let S := PowerSeries.mk (dysonInsertionTraceCoeff energy V [(β - τ, A), (τ, B)] 0) *
+      (dysonTraceSeries energy β V)⁻¹
+    HasFPowerSeriesAt (analyticNormalizedTwoInsertionTrace energy V A B β τ)
+      (.ofScalars ℂ fun n => PowerSeries.coeff n S) 0 := by
+  have hAB := hasFPowerSeriesAt_dysonInsertionTrace energy V [(β - τ, A), (τ, B)]
+    (by
+      rw [List.forall_mem_cons, List.forall_mem_cons]
+      exact ⟨sub_nonneg.mpr hβ, h0, by simp⟩) (le_refl 0)
+  simp only [List.foldr_cons, List.foldr_nil, neg_zero, zero_smul, NormedSpace.exp_zero, mul_one] at hAB
+  exact hasFPowerSeriesAt_normalizedTrace hAB
+    (hasFPowerSeriesAt_analyticDysonPartitionFunction energy (h0.trans hβ) V)
+    (analyticDysonPartitionFunction_zero_ne_zero energy β V)
+
 /-- The connected thermal correlation of two operators at ordered imaginary
 times, normalized by the interacting partition function. At complex
 coupling this expression is analytic locally wherever the denominator
@@ -203,12 +231,14 @@ theorem hasFPowerSeriesAt_analyticConnectedTwoInsertionTrace [Nonempty Config]
     ⟨hab.sub (ha.mul hb), (PowerSeries.taylorSeries_sub hab (ha.mul hb)).trans ?_⟩
   rw [PowerSeries.taylorSeries_mul ha hb, eab, ea, eb, dysonTraceSeries]
 
-private theorem exists_analyticConnectedTwoInsertionTrace [Nonempty Config]
+private theorem exists_analyticTwoInsertionTraces [Nonempty Config]
     (energy : Config → ℝ)
     (V : AlgebraicFock Config →ₗ[ℂ] AlgebraicFock Config)
     (A B : FiniteContinuousOperator Config) {β : ℝ} (hβ : 0 ≤ β) :
-    ∃ F : ℂ → C(Set.Icc (0 : ℝ) β, ℂ), AnalyticAt ℂ F 0 ∧
-      ∀ z (t : Set.Icc (0 : ℝ) β), F z t = analyticConnectedTwoInsertionTrace energy V A B β t 0 z := by
+    (∃ F : ℂ → C(Set.Icc (0 : ℝ) β, ℂ), AnalyticAt ℂ F 0 ∧
+      ∀ z (t : Set.Icc (0 : ℝ) β), F z t = analyticNormalizedTwoInsertionTrace energy V A B β t z) ∧
+    (∃ F : ℂ → C(Set.Icc (0 : ℝ) β, ℂ), AnalyticAt ℂ F 0 ∧
+      ∀ z (t : Set.Icc (0 : ℝ) β), F z t = analyticConnectedTwoInsertionTrace energy V A B β t 0 z) := by
   let T := Set.Icc (0 : ℝ) β
   let Op := FiniteContinuousOperator Config
   let H₀ := continuousDiagonalHamiltonian energy
@@ -254,7 +284,11 @@ private theorem exists_analyticConnectedTwoInsertionTrace [Nonempty Config]
   have hi := analyticAt_gibbsGermWeight hz (analyticDysonPartitionFunction_zero_ne_zero energy β V)
   let F (z : ℂ) := gibbsGermWeight (Z z) • FAB z - FB z • (gibbsGermWeight (Z z) • FA z)
   have hF : AnalyticAt ℂ F 0 := (hi.smul hab).sub (hb.smul (hi.smul ha))
-  refine ⟨F, hF, ?_⟩
+  refine ⟨⟨fun z => gibbsGermWeight (Z z) • FAB z, hi.smul hab, ?_⟩, F, hF, ?_⟩
+  · intro z t
+    change gibbsGermWeight (Z z) * trace (E s z t * A * (E u z t * B)) = _
+    rw [hEval, hEval, mul_comm]
+    rfl
   intro z t
   change gibbsGermWeight (Z z) * trace (E s z t * A * (E u z t * B)) -
     FB z * (gibbsGermWeight (Z z) * trace (E s z t * A * E u z t)) = _
@@ -262,6 +296,41 @@ private theorem exists_analyticConnectedTwoInsertionTrace [Nonempty Config]
     analyticConnectedTwoInsertionTrace, sub_zero, neg_zero, zero_smul,
     NormedSpace.exp_zero, mul_one, FB, Z, trace]
   ring
+
+/-- At fixed coupling the ordered trace is continuous up to both endpoints. -/
+theorem intervalIntegrable_analyticNormalizedTwoInsertionTrace (energy : Config → ℝ)
+    (V : Module.End ℂ (AlgebraicFock Config)) (A B : FiniteContinuousOperator Config) (β : ℝ)
+    (w : ℝ → ℂ) (hw : Continuous w) (z : ℂ) :
+    IntervalIntegrable (fun t => w t * analyticNormalizedTwoInsertionTrace energy V A B β t z)
+      MeasureTheory.volume 0 β := by
+  letI : NormedAlgebra ℚ (FiniteContinuousOperator Config) := NormedAlgebra.restrictScalars ℚ ℂ _
+  have htr : Continuous (ContinuousLinearMap.finiteDimensionalOperatorTrace :
+      FiniteContinuousOperator Config →L[ℂ] ℂ) := ContinuousLinearMap.continuous _
+  apply Continuous.intervalIntegrable
+  unfold analyticNormalizedTwoInsertionTrace
+  apply hw.mul
+  apply Continuous.mul _ continuous_const
+  apply htr.comp
+  fun_prop
+
+/-- Uniform analyticity on the thermal interval allows a continuous time
+weight, including an antiperiodic Fourier phase, at every coupling order. -/
+theorem analyticAt_and_coeff_taylorSeries_integral_analyticNormalizedTwoInsertionTrace
+    [Nonempty Config] (energy : Config → ℝ) (V : Module.End ℂ (AlgebraicFock Config))
+    (A B : FiniteContinuousOperator Config) {β : ℝ} (hβ : 0 ≤ β)
+    (w : ℝ → ℂ) (hw : Continuous w) (n : ℕ) :
+    let F := fun z t => analyticNormalizedTwoInsertionTrace energy V A B β t z
+    IntervalIntegrable (fun t => w t * PowerSeries.coeff n (PowerSeries.taylorSeries (fun z => F z t)))
+      MeasureTheory.volume 0 β ∧
+    AnalyticAt ℂ (fun z => ∫ t in (0 : ℝ)..β, w t * F z t) 0 ∧
+    PowerSeries.coeff n (PowerSeries.taylorSeries (fun z => ∫ t in (0 : ℝ)..β, w t * F z t)) =
+      ∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n (PowerSeries.taylorSeries (fun z => F z t)) := by
+  intro F
+  obtain ⟨G, hG, heq⟩ := (exists_analyticTwoInsertionTraces energy V A B hβ).1
+  have _hf := intervalIntegrable_analyticNormalizedTwoInsertionTrace energy V A B β w hw
+  have hc := PowerSeries.intervalIntegrable_taylorSeries_coeff hβ w hw F G hG heq n
+  exact ⟨hc,
+    PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral hβ w hw F G hG heq n⟩
 
 /-- At fixed coupling, the trace is continuous in the insertion time.
 The weight for the analytic germ is constant in that time. -/
@@ -296,7 +365,7 @@ theorem intervalIntegrable_coeff_analyticConnectedTwoInsertionTrace [Nonempty Co
     IntervalIntegrable (fun t => w t * PowerSeries.coeff n
       (PowerSeries.taylorSeries (analyticConnectedTwoInsertionTrace energy V A B β t 0)))
       MeasureTheory.volume 0 β := by
-  obtain ⟨F, hF, heq⟩ := exists_analyticConnectedTwoInsertionTrace energy V A B hβ
+  obtain ⟨F, hF, heq⟩ := (exists_analyticTwoInsertionTraces energy V A B hβ).2
   exact PowerSeries.intervalIntegrable_taylorSeries_coeff hβ w hw
     (fun z t => analyticConnectedTwoInsertionTrace energy V A B β t 0 z) F hF heq n
 
@@ -316,7 +385,7 @@ theorem analyticAt_and_coeff_taylorSeries_integral_analyticConnectedTwoInsertion
       ∫ t in (0 : ℝ)..β, w t * analyticConnectedTwoInsertionTrace energy V A B β t 0 z)) =
       ∫ t in (0 : ℝ)..β, w t * PowerSeries.coeff n
         (PowerSeries.taylorSeries (analyticConnectedTwoInsertionTrace energy V A B β t 0)) := by
-  obtain ⟨F, hF, heq⟩ := exists_analyticConnectedTwoInsertionTrace energy V A B hβ
+  obtain ⟨F, hF, heq⟩ := (exists_analyticTwoInsertionTraces energy V A B hβ).2
   have _hi := intervalIntegrable_analyticConnectedTwoInsertionTrace energy V A B β w hw
   have _hc := intervalIntegrable_coeff_analyticConnectedTwoInsertionTrace energy V A B hβ w hw n
   exact PowerSeries.analyticAt_and_coeff_taylorSeries_intervalIntegral hβ w hw

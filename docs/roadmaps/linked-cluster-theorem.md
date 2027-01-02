@@ -79,7 +79,8 @@ Hamiltonian `diag(0, λ)` gives `Q(λ) = 1 + exp(-λ)`, which vanishes at `λ = 
   tied interactions and keep their slot order at `d = c`.
 - **Number-conserving fermions.** For vertices of arbitrary even width, [`measurableLocallyBounded_sourceVertexDysonIntegrand`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/DysonDiagramExpansion/VertexCoefficients.lean)
   gives regularity even at nonzero `μ`. The [atomic sign and dispersion shift](../../LeanCondensedMatter/SecondQuantization/Fermionic/ImaginaryTime/MixedTimeOrdering.lean)
-  are known; a trace identification for general charged fields remains open.
+  enter the [ordered annihilation–creation trace](#two-point-series-and-self-energy).
+  A trace identity for arbitrary lists of charged fields remains open.
 
 **Two neutral bilinears.** On finitely many fermionic modes take
 `K(λ) = H₀ − μN + λV` with number-conserving `V` of fixed even vertex width and real `μ`.
@@ -446,6 +447,31 @@ has the exchange sign, not the overall minus sign of the
 At zero coupling and equal times, the stable annihilation–creation order
 gives `1 − fᵢ` on one mode with Fermi occupation `fᵢ`. The midpoint Green
 function instead gives `fᵢ − 1/2`.
+
+**Static one-body scattering.** For `0 ≤ τ ≤ β`,
+[`taylorSeries_twoPointTrace_eq_connected`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/TwoPointTrace.lean)
+identifies the normalized thermal trace with insertions `aᵢ(τ) aⱼ†(0)`
+and the connected series coefficient by coefficient. This step holds for
+number-conserving vertices of any fixed even width. Partition normalization
+cancels all vacuum components. The two external legs must lie in one component.
+
+Take `β > 0`, `ν = (2m + 1)π/β` and `K₀ = diag(ε)` including the chemical-potential
+shift. For a fixed configuration the [one-body vertex](../../LeanCondensedMatter/SecondQuantization/Fermionic/Algebra/OneBodyVertex.lean)
+gives `dΓ(V)`. The [equation of motion](../../LeanCondensedMatter/SecondQuantization/Fermionic/Thermal/MatsubaraEquation.lean)
+uses trace cyclicity, the fermionic phase and the CAR at the endpoints.
+With the Green-function minus sign it yields `(iν − K₀ − λV)G = 1`
+wherever the partition function is nonzero. Analyticity in the supremum
+norm on `[0, β]` permits termwise integration near zero coupling.
+Writing `G₀ = (iν − K₀)⁻¹`,
+[`integral_connectedSourceDysonCoefficient_oneBody`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ImpurityGreen.lean)
+gives `[λⁿ]G = G₀(VG₀)ⁿ` for every `n`, with the same potential at every
+insertion. See [Brouwer, Eqs. (4.42)–(4.44)](https://muellergroup.lassp.cornell.edu/Basic_Training_Spring_2013/Field_Theory_files/brouwer_notes.pdf)
+and the [finite disorder average](transport.md#proved-disorder-chain).
+
+Mathlib supplies `spectrum.hasFPowerSeriesOnBall_inverse_one_sub_smul`.
+The [affine inverse expansion](../../LeanCondensedMatter/Math/Analysis/PowerSeries/Neumann.lean)
+factors out an invertible constant on the right, so the same noncommutative
+coefficient formula applies to matrices and Liouville operators.
 
 **One-particle irreducibility.** `unamputatedOneParticleIrreducibleTwoPointDysonSeries`
 takes a single dispersion with no separate `μ` factor. It retains both external

@@ -51,21 +51,27 @@ theorem number_create (i j : Mode) :
       rw [a.annihilate_create, a.create_create]
       by_cases h : i = j <;> simp [h]
 
+/-- Commuting an annihilator through a number-conserving bilinear contracts
+the creation index for either exchange statistic. -/
+theorem annihilate_bilinear (i j k : Mode) :
+    a.annihilate i * (a.create j * a.annihilate k) - a.create j * a.annihilate k * a.annihilate i =
+      if i = j then a.annihilate k else 0 := by
+  calc
+    _ = qCommutator (s.zetaInt : ℂ) (a.annihilate i) (a.create j) * a.annihilate k -
+        a.create j * qCommutator (s.zetaInt : ℂ) (a.annihilate k) (a.annihilate i) := by
+      simp only [qCommutator_eq, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, mul_assoc]
+      abel
+    _ = _ := by rw [a.annihilate_create, a.annihilate_annihilate]; simp [ite_mul]
+
 /-- Annihilation lowers precisely the occupation of its own mode. -/
 theorem number_annihilate (i j : Mode) :
     a.create i * a.annihilate i * a.annihilate j -
       a.annihilate j * (a.create i * a.annihilate i) =
       if i = j then -a.annihilate j else 0 := by
-  calc
-    _ = a.create i * qCommutator (s.zetaInt : ℂ) (a.annihilate i) (a.annihilate j) -
-        qCommutator (s.zetaInt : ℂ) (a.annihilate j) (a.create i) * a.annihilate i := by
-      simp only [qCommutator_eq, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc, mul_assoc]
-      abel
-    _ = _ := by
-      rw [a.annihilate_annihilate, a.annihilate_create]
-      by_cases h : i = j
-      · simp [h]
-      · simp [h, Ne.symm h]
+  rw [← neg_sub, a.annihilate_bilinear]
+  by_cases h : i = j
+  · simp [h]
+  · simp [h, Ne.symm h]
 
 end ExchangeAlgebra
 
