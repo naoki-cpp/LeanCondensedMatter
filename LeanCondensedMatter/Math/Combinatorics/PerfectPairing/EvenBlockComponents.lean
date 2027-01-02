@@ -138,6 +138,7 @@ theorem componentLegShuffle_restrictComponent_partner
       d.pairing.val (d.componentLegShuffle.toEquiv ⟨B, p⟩) := by
   let a := blockLegEquiv (r := r) E S
   let b := blockLegEquiv (r := r) (d.externalPairCount B) (rightSubtypeSector B.1)
+  simp only [componentLegShuffle, Equiv.trans_apply, Equiv.sigmaCongrRight_apply]
   change a.symm (d.componentLegEquiv.symm ⟨B, b (((d.restrictComponent B).2.transport b).val p)⟩) =
     (d.2.transport a).val (a.symm (d.componentLegEquiv.symm ⟨B, b p⟩))
   rw [PairingOn.transport_partner, PairingOn.transport_partner, Equiv.apply_symm_apply,
@@ -278,7 +279,7 @@ theorem ComponentAssembly.preconnected_iff_componentPartition_assembleDiagram :
     (ComponentAssembly.assembleDiagram π heven σ S F).vertexGraph.componentPartition =
       Finpartition.fibers (π.extendPart (fun v : ↥S => σ.owner v.1)) := by
   simp only [SimpleGraph.componentPartition, Finpartition.fibers_eq_iff, SimpleGraph.ConnectedComponent.eq]
-  simpa only [ComponentAssembly.vertexEquiv_fst] using
+  simpa only [ComponentAssembly.vertexEquiv_fst] using!
     PairingOn.vertexGraph_sigmaCongrRight_transport_preconnected_iff
       (fun B => (F B).2) (ComponentAssembly.legEquiv (r := r) π heven σ S)
       (ComponentAssembly.vertexEquiv π heven σ S)
@@ -452,10 +453,9 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
       simpa only [ComponentAssembly.assembleDiagram_vertexLabel] using
         congrArg (fun d => d.vertexLabel ((ComponentAssembly.interactionEquiv σ S).symm ⟨B, v⟩)) he
     · have hp := congrArg (fun d => d.2) he
-      have hlocal := congrFun ((PairingOn.sigmaFiberEquiv
+      exact congrFun ((PairingOn.sigmaFiberEquiv
         (ComponentAssembly.legEquiv (r := r) π heven σ S)).injective
         (a₁ := fun C => (F C).1.2) (a₂ := fun C => (G C).1.2) (Subtype.ext hp)) B
-      exact hlocal
   · rintro ⟨d, hlayout⟩
     let e := ComponentAssembly.legEquiv (r := r) π heven σ S
     have hP (p) : (e (d.2.val p)).1 = (e p).1 := by
@@ -478,8 +478,7 @@ private noncomputable def ComponentAssembly.connectedBlockFamilyEquivFiber
         exact congrArg d.externalLabel ((ComponentAssembly.sourceEquiv π heven).symm_apply_apply i)
       · funext v
         exact congrArg d.vertexLabel (((ComponentAssembly.interactionEquiv σ) S).symm_apply_apply v)
-      · have hp := congrArg Subtype.val ((PairingOn.sigmaFiberEquiv e).apply_symm_apply ⟨d.2, hP⟩)
-        exact hp
+      · exact congrArg Subtype.val ((PairingOn.sigmaFiberEquiv e).apply_symm_apply ⟨d.2, hP⟩)
     refine ⟨fun B => ⟨F B, ?_⟩, Subtype.ext hRound⟩
     obtain ⟨v, hv⟩ := π.nonempty_of_mem_parts B.2
     letI : Nonempty (Fin (2 * B.1.halfCard (heven B))) :=
