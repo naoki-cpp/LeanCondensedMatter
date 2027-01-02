@@ -191,6 +191,14 @@ Ḡ = G₀ + G₀ C₂(G₀) G₀ + R₃,     R₃ = E[G₀ V G₀ V Gω V G₀]
 The exact configuration propagator `Gω` inside the remainder prevents
 discarding it on the basis of a vanishing signed third moment.
 
+For finitely many fermionic modes, identify the clean energy basis with
+`H₀ − μI` and take `E = μ`, `γ = (2m + 1)π/β` with `β > 0`.
+[`average_connected_twoPoint_order_two`](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ImpurityGreen.lean)
+recovers `G₀ C₂(G₀) G₀` by averaging the second-order
+[connected two-point coefficient](linked-cluster-theorem.md#two-point-series-and-self-energy).
+Thermal normalization is performed separately for each configuration.
+This coefficient uses the raw second moment even when `E[V] ≠ 0`.
+
 For dissipative self-energies at a common nonreal spectral parameter, the
 [Green operator stability bound](../../LeanCondensedMatter/Math/OperatorTheory/Spectral/Resolvent.lean)
 gives `‖G₁ − G₂‖ ≤ |γ|⁻² ‖Σ₁ − Σ₂‖`. Applying the second moment map

@@ -2,6 +2,7 @@ import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ThermalContracti
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.FermiDirac
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalEntropy
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.GrandCanonicalFreeGreenFunction
+import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.MatsubaraEquation
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.ParticleHoleBubble
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.Lindhard
 import LeanCondensedMatter.SecondQuantization.Fermionic.Thermal.RPA
