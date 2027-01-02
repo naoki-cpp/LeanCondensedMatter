@@ -453,6 +453,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     dsimp only
     push_cast
     ring
+  have _hd (s : SpectralSide) :=
+    (radialFourierTransform_hasDerivAt _ hbar pMax (hInv s) radius).differentiableAt
   have hd (s : SpectralSide) :=
     (radialFourierTransform_hasDerivAt_deriv _ hbar pMax (hInv s) radius).differentiableAt
   have _hd₁ := (radialFourierTransform_hasDerivAt _ hbar pMax hdiff radius).differentiableAt
