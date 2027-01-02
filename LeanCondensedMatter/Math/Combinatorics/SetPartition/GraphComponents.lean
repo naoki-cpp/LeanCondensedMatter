@@ -37,6 +37,84 @@ theorem reachable_sup_edge_of_reachable
       · exact hab
       · exact hab.symm
 
+
+/-- If a walk cannot be reproduced after dropping one edge, it visits both endpoints.
+Before crossing the edge it reaches one of them in the smaller graph. -/
+private theorem reach_or_meet_edge {G H : SimpleGraph V} {a b u v : V}
+    (hle : G ≤ H ⊔ edge a b) (h : G.Reachable u v) :
+    H.Reachable u v ∨ ((H.Reachable u a ∨ H.Reachable u b) ∧
+      G.Reachable u a ∧ G.Reachable u b) := by
+  obtain ⟨p⟩ := h
+  induction p with
+  | nil => exact .inl (.refl _)
+  | @cons x y z hxy p ih =>
+    rcases (sup_adj H (edge a b) x y).mp (hle hxy) with hH | he
+    · rcases ih with h | ⟨ha, hu, hv⟩
+      · exact .inl (hH.reachable.trans h)
+      · exact .inr ⟨ha.imp (hH.reachable.trans ·) (hH.reachable.trans ·),
+          hxy.reachable.trans hu, hxy.reachable.trans hv⟩
+    · rcases ((edge_adj a b x y).mp he).1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact .inr ⟨.inl (.refl _), .refl _, hxy.reachable⟩
+      · exact .inr ⟨.inr (.refl _), hxy.reachable, .refl _⟩
+
+/-- A single edge separating two terminals in a preconnected graph leaves exactly
+their two reachability classes. -/
+theorem reachable_or_reachable_of_sup_edge {H : SimpleGraph V} {a b s t : V}
+    (hc : (H ⊔ edge a b).Preconnected) (hst : ¬ H.Reachable s t) (v : V) :
+    H.Reachable s v ∨ H.Reachable t v := by
+  have ends (u w : V) (h : ¬ H.Reachable u w) : H.Reachable u a ∨ H.Reachable u b :=
+    ((reach_or_meet_edge le_rfl (hc u w)).resolve_left h).1
+  by_cases hv : H.Reachable s v
+  · exact .inl hv
+  right
+  have hs := ends s t hst
+  have ht := ends t s (fun h => hst h.symm)
+  have hw := ends v s (fun h => hv h.symm)
+  rcases hs with hs | hs
+  · exact (ht.resolve_left (fun h => hst (hs.trans h.symm))).trans
+      (hw.resolve_left (fun h => hv (hs.trans h.symm))).symm
+  · exact (ht.resolve_right (fun h => hst (hs.trans h.symm))).trans
+      (hw.resolve_right (fun h => hv (hs.trans h.symm))).symm
+
+/-- Source sides of two single-edge cuts separating the same terminals are nested.
+Compare Cairo et al., arXiv:2006.15024, Lemma 1 and the ensuing bridge components. -/
+theorem separating_edge_sides_nested {G H K : SimpleGraph V} {a b c d s t : V}
+    (hc : G.Preconnected) (hH : G = H ⊔ edge a b) (hK : G = K ⊔ edge c d)
+    (hs : ¬ H.Reachable s t) (ht : ¬ K.Reachable s t) :
+    {v | H.Reachable s v} ⊆ {v | K.Reachable s v} ∨
+      {v | K.Reachable s v} ⊆ {v | H.Reachable s v} := by
+  have hle : H ≤ K ⊔ edge c d := by rw [← hK, hH]; exact le_sup_left
+  by_cases h : ∀ v, H.Reachable s v → K.Reachable s v
+  · exact .inl (fun _ => h _)
+  obtain ⟨x, hx⟩ := not_forall.mp h
+  obtain ⟨hx, hx'⟩ := Classical.not_imp.mp hx
+  have hsc := ((reach_or_meet_edge hle hx).resolve_left hx').2.1
+  right
+  intro y hy
+  refine (reachable_or_reachable_of_sup_edge (a := a) (b := b) (hH ▸ hc) hs y).resolve_right fun hty => ?_
+  rcases reach_or_meet_edge hle hty with hky | htc
+  · exact ht ((show K.Reachable s y from hy).trans hky.symm)
+  · exact hs (hsc.trans htc.2.1.symm)
+
+/-- On either side of a bridge, connectivity surviving a second cut can be
+witnessed without crossing the first bridge. -/
+theorem reachable_inf_of_sup_edge {G H K : SimpleGraph V} {a b u v : V}
+    (h : G = H ⊔ edge a b) (hle : K ≤ G) (hab : ¬ H.Reachable a b)
+    (huv : H.Reachable u v) (hkv : K.Reachable u v) : (H ⊓ K).Reachable u v := by
+  have hsub : K ≤ (H ⊓ K) ⊔ edge a b := by
+    intro x y hxy
+    rw [sup_adj]
+    rw [h] at hle
+    exact ((sup_adj _ _ _ _).mp (hle hxy)).imp_left fun hx => ⟨hx, hxy⟩
+  by_contra hn
+  have hu := ((reach_or_meet_edge hsub hkv).resolve_left hn).1
+  have hv := ((reach_or_meet_edge hsub hkv.symm).resolve_left (fun q => hn q.symm)).1
+  rcases hu with hu | hu <;> rcases hv with hv | hv
+  · exact hn (hu.trans hv.symm)
+  · exact hab ((hu.mono inf_le_left).symm.trans (huv.trans (hv.mono inf_le_left)))
+  · exact hab ((hv.mono inf_le_left).symm.trans (huv.symm.trans (hu.mono inf_le_left)))
+  · exact hn (hu.trans hv.symm)
+
 /-- A path in a subgraph can avoid an edge when both endpoints of the path
 are disconnected from one endpoint of that edge after its deletion in the
 ambient graph. -/
