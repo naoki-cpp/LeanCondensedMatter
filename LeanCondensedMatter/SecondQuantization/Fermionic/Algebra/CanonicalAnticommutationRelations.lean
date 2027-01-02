@@ -106,17 +106,17 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 open Common in
 /-- The total-number commutator counts creations minus annihilations in an ordered
-product. Unit mode energies assign charges +1 and −1 respectively. -/
+product. Unit weights assign charges +1 and −1 respectively. -/
 theorem lie_totalNumberOperator_ladderProduct {n : ℕ} (f : Fin n → LadderLabel Mode) :
     ⁅totalNumberOperator (Mode := Mode), ladderProduct create annihilate (List.ofFn f)⁆ =
-      (LadderLabel.totalEnergyShift (fun _ => 1) f : ℂ) •
+      (LadderLabel.totalEnergyShift (G := ℤ) (fun _ => 1) f : ℂ) •
         ladderProduct create annihilate (List.ofFn f) := by
   induction n with
   | zero => simp [ladderProduct, LadderLabel.totalEnergyShift, Ring.lie_def]
   | succ n ih =>
     have hleg (l : LadderLabel Mode) :
         Finsupp.CarriesShift (fun m : Occupation Mode => (particleNumber m : ℂ))
-          (l.ladderOperator create annihilate) (l.energyShift (fun _ => 1) : ℂ) := by
+          (l.ladderOperator create annihilate) (l.energyShift (G := ℤ) (fun _ => 1) : ℂ) := by
       cases l with
       | creation i =>
         simpa [Function.comp_def] using
@@ -127,7 +127,7 @@ theorem lie_totalNumberOperator_ladderProduct {n : ℕ} (f : Fin n → LadderLab
     have ht := ih (fun i => f i.succ)
     rw [totalNumberOperator, ← Finsupp.carriesShift_iff_lie_diagonalOperator] at ht ⊢
     simp only [ladderProduct, List.ofFn_succ, List.map_cons, List.prod_cons,
-      LadderLabel.totalEnergyShift, Fin.sum_univ_succ, Complex.ofReal_add]
+      LadderLabel.totalEnergyShift, Fin.sum_univ_succ, Int.cast_add]
     exact (hleg (f 0)).comp ht
 
 open Common in
@@ -143,7 +143,7 @@ theorem totalNumberOperator_commutes_ladderInteractionOn {r : ℕ}
   intro q _
   apply Commute.smul_right
   rw [commute_iff_lie_eq, lie_totalNumberOperator_ladderProduct, q.totalEnergyShift_const,
-    Complex.ofReal_zero, zero_smul]
+    Int.cast_zero, zero_smul]
 
 end Fermionic
 end SecondQuantization

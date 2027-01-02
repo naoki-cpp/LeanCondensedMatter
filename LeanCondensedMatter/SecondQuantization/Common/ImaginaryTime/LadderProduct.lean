@@ -41,7 +41,7 @@ variable {Mode Label : Type*} {width : Label → ℕ}
 /-- Conversion from evolution by H − μN to evolution by H for one ladder
 insertion. A constant dispersion μ gives the signed shift ±μ for either statistics. -/
 noncomputable def ladderChemicalPotentialFactor (μ τ : ℝ) (label : LadderLabel Mode) : ℂ :=
-  Complex.exp ((τ : ℂ) * (label.energyShift (fun _ => μ) : ℂ))
+  Complex.exp ((τ : ℂ) * (label.energyShift (G := ℝ) (fun _ => μ) : ℂ))
 
 /-- The chemical-potential factors of insertions at independent imaginary times. -/
 noncomputable def insertionChemicalPotentialFactor {ι : Type*} [Fintype ι]
@@ -51,7 +51,7 @@ noncomputable def insertionChemicalPotentialFactor {ι : Type*} [Fintype ι]
 /-- Scalar imaginary-time factor of an ordered family of ladder operators. -/
 noncomputable def vertexTimeFactor (ε : Mode → ℝ)
     (legs : ∀ q : Label, Fin (width q) → LadderLabel Mode) (q : Label) (τ : ℝ) : ℂ :=
-  Complex.exp ((τ : ℂ) * (LadderLabel.totalEnergyShift ε (legs q) : ℂ))
+  Complex.exp ((τ : ℂ) * (LadderLabel.totalEnergyShift (G := ℝ) ε (legs q) : ℂ))
 
 /-- The scalar time factor of each vertex is continuous. -/
 theorem continuous_vertexTimeFactor (ε : Mode → ℝ)
@@ -67,7 +67,7 @@ theorem heisenbergEvolve_ladderProduct
     (create annihilate : Mode → B)
     (legs : ∀ q : Label, Fin (width q) → LadderLabel Mode) (q : Label) (τ : ℝ)
     (hevolve : ∀ C : LadderLabel Mode, α (C.ladderOperator create annihilate) =
-      Complex.exp ((τ : ℂ) * (C.energyShift ε : ℂ)) • C.ladderOperator create annihilate) :
+      Complex.exp ((τ : ℂ) * (C.energyShift (G := ℝ) ε : ℂ)) • C.ladderOperator create annihilate) :
     α (ladderProduct create annihilate (List.ofFn (legs q))) =
       vertexTimeFactor ε legs q τ •
         ladderProduct create annihilate (List.ofFn (legs q)) := by
