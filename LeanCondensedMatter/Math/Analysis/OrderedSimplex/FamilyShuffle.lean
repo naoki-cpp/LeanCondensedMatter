@@ -173,29 +173,6 @@ theorem ShuffleTo.sum_integral_eq_mul_prod
     orderedSimplexIntegral_smul _ β c _ (σ.measurableLocallyBounded_ambientIntegrand localIntegrand hlocal)]
   rw [← Finset.mul_sum, Shuffle.sum_integral_eq_prod size β localIntegrand hlocal]
 
-open Classical in
-/-- The finite-family ordered-simplex integral product identity, indexed by
-assignments of ambient interaction slots to blocks rather than by
-order-preserving shuffles. The owner/shuffle equivalence ensures every
-assignment with prescribed block sizes occurs once, including zero-size
-blocks. This is an analytic bridge; identifying physical Wick-diagram
-amplitudes with these local integrands is a separate step. -/
-theorem ShuffleTo.sum_fixedSizeOwner_integral_eq_prod
-    (size : ι → ℕ) (total : ℕ)
-    (hTotal : (∑ i, size i) = total) (β : ℝ)
-    (localIntegrand : ∀ i, (Fin (size i) → ℝ) → ℂ)
-    (hlocal : ∀ i, MeasurableLocallyBounded (localIntegrand i)) :
-    (∑ owner : {o : Fin total → ι //
-        ∀ i, Fintype.card {v : Fin total // o v = i} = size i},
-      orderedSimplexIntegral total β
-        (((ShuffleTo.equivOwner (size := size) (total := total)).symm owner).ambientIntegrand localIntegrand)) =
-      ∏ i, orderedSimplexIntegral (size i) β (localIntegrand i) := by
-  classical
-  refine (Equiv.sum_comp (ShuffleTo.equivOwner (size := size) (total := total)).symm
-    (fun shuffle => orderedSimplexIntegral total β (shuffle.ambientIntegrand localIntegrand))).trans ?_
-  subst total
-  exact Shuffle.sum_integral_eq_prod size β localIntegrand hlocal
-
 /-- Sum integrated weights over every order of a selected finite support.
 The fibers are arbitrary finite types, including empty ones. Fixed external
 times can be parameters of the global and local integrands; only the slots

@@ -633,7 +633,6 @@ using a zero-consumer signal as grounds for changing its retention.
 - `SecondQuantization.Fermionic.norm_completedCreateField` — Identifies the completed creation-field norm with the one-particle norm, attained on the vacuum independently of support size.
 - `SecondQuantization.Fermionic.tendsto_completedModeTruncation` — Establishes strong convergence along the directed net of finite mode sets without requiring a countable exhaustion.
 
-- `Combinatorics.ShuffleTo.owner_ambientRelabel` — Identifies the owner of an ambient slot after passing between two family shuffles.
 - `Combinatorics.ShuffleTo.strictMono_legEquiv` — Lifts blockwise slot and fiber order to lexicographic order on dependent legs.
 - `Combinatorics.FiniteIndex.blockEquiv_symm_lt_symm_iff_fst_lt_of_ne` — Compares distinct blocks independently of the local coordinates when counting sign inversions.
 - `Combinatorics.FiniteIndex.ofFn_blockEquiv` — Identifies fixed-width row-major enumeration with concatenation without assuming a commutative reduction.

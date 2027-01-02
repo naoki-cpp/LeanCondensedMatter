@@ -101,6 +101,19 @@ theorem ShuffleTo.ambientRelabel_sign_eq_orderedBlockInversionCount_add
   refine Nat.ModEq.sum fun p _ => ?_
   by_cases h : blockOrder p.1 < blockOrder p.2 <;> simp [h, Nat.ModEq]
 
+/-- Assemble a two-block shuffle from a sum equivalence increasing on both sides. -/
+private def binaryBlockShuffle {m n total : ℕ}
+    (e : Fin m ⊕ Fin n ≃ Fin total)
+    (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
+    (hright : StrictMono (fun j : Fin n => e (Sum.inr j))) :
+    ShuffleTo (fun b : Bool => if b then n else m) total where
+  toEquiv := (binaryBlockTagEquiv m n).trans e
+  strictMono := by
+    intro b
+    cases b with
+    | false => exact hleft
+    | true => exact hright
+
 private theorem binaryBlockShuffle_orderedBlockInversionCount
     {m n total : ℕ} (e : Fin m ⊕ Fin n ≃ Fin total)
     (hleft : StrictMono (fun i : Fin m => e (Sum.inl i)))
