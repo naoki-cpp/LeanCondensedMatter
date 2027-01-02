@@ -52,26 +52,6 @@ noncomputable def Shuffle.cons (size : Fin (k + 1) → ℕ)
     · exact (Fin.castOrderIso (Fin.sum_univ_succ size).symm).strictMono.comp
         ((BinaryShuffle.strictMono_inr outer).comp (tail.strictMono r))
 
-@[simp]
-theorem Shuffle.cons_toEquiv_zero (size : Fin (k + 1) → ℕ)
-    (outer : Set.powersetCard (Fin ((size 0) + (∑ i : Fin k, size i.succ))) (size 0))
-    (tail : Shuffle (Fin.tail size))
-    (j : Fin (size 0)) :
-    (Shuffle.cons size outer tail).toEquiv ⟨0, j⟩ =
-      finCongr (Fin.sum_univ_succ size).symm
-        ((BinaryShuffle.sumEquiv outer) (Sum.inl j)) :=
-  rfl
-
-@[simp]
-theorem Shuffle.cons_toEquiv_succ (size : Fin (k + 1) → ℕ)
-    (outer : Set.powersetCard (Fin ((size 0) + (∑ i : Fin k, size i.succ))) (size 0))
-    (tail : Shuffle (Fin.tail size))
-    (i : Fin k) (j : Fin (size i.succ)) :
-    (Shuffle.cons size outer tail).toEquiv ⟨i.succ, j⟩ =
-      finCongr (Fin.sum_univ_succ size).symm
-        ((BinaryShuffle.sumEquiv outer) (Sum.inr (tail.toEquiv ⟨i, j⟩))) :=
-  rfl
-
 /-- Shuffles of `k + 1` blocks are equivalent to a head-versus-tail binary shuffle and a tail-family
 shuffle. -/
 noncomputable def Shuffle.consEquiv (size : Fin (k + 1) → ℕ) :

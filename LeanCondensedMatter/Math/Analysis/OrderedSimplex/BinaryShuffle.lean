@@ -201,7 +201,8 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
         Finset.sum_const, Finset.card_univ, card_eq_choose]
       simp
   | m + 1, n + 1, β, f, g, hf, hg => by
-      rw [sum_succ_succ]
+      rw [← Equiv.sum_comp (outerEquiv m n), Fintype.sum_sum_type]
+      dsimp [outerEquiv]
       have hleft := fun t : ℝ =>
         sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded
           m (n + 1) t (fun rest => f (Fin.cons t rest)) g (hf.finCons t) hg
