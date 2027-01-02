@@ -36,45 +36,46 @@ private def Shuffle.headTailLocalSlotEquiv (size : Fin (k + 1) → ℕ) :
 
 /-- Combine a head-versus-tail binary shuffle with an internal tail-family shuffle. -/
 noncomputable def Shuffle.cons (size : Fin (k + 1) → ℕ)
-    (outer : BinaryShuffle (size 0) (∑ i : Fin k, size i.succ))
+    (outer : Set.powersetCard (Fin ((size 0) + (∑ i : Fin k, size i.succ))) (size 0))
     (tail : Shuffle (Fin.tail size)) :
     Shuffle size where
   toEquiv :=
     (Shuffle.headTailLocalSlotEquiv size).trans
       ((Equiv.sumCongr (Equiv.refl _) tail.toEquiv).trans
-        (outer.sumEquiv.trans
+        ((BinaryShuffle.sumEquiv outer).trans
           (finCongr (Fin.sum_univ_succ size).symm)))
   strictMono := by
     intro i
     refine Fin.cases ?_ (fun r => ?_) i
-    · exact (Fin.castOrderIso (Fin.sum_univ_succ size).symm).strictMono.comp (outer.strictMono false)
     · exact (Fin.castOrderIso (Fin.sum_univ_succ size).symm).strictMono.comp
-        ((outer.strictMono true).comp (tail.strictMono r))
+        (BinaryShuffle.strictMono_inl outer)
+    · exact (Fin.castOrderIso (Fin.sum_univ_succ size).symm).strictMono.comp
+        ((BinaryShuffle.strictMono_inr outer).comp (tail.strictMono r))
 
 @[simp]
 theorem Shuffle.cons_toEquiv_zero (size : Fin (k + 1) → ℕ)
-    (outer : BinaryShuffle (size 0) (∑ i : Fin k, size i.succ))
+    (outer : Set.powersetCard (Fin ((size 0) + (∑ i : Fin k, size i.succ))) (size 0))
     (tail : Shuffle (Fin.tail size))
     (j : Fin (size 0)) :
     (Shuffle.cons size outer tail).toEquiv ⟨0, j⟩ =
       finCongr (Fin.sum_univ_succ size).symm
-        (outer.sumEquiv (Sum.inl j)) :=
+        ((BinaryShuffle.sumEquiv outer) (Sum.inl j)) :=
   rfl
 
 @[simp]
 theorem Shuffle.cons_toEquiv_succ (size : Fin (k + 1) → ℕ)
-    (outer : BinaryShuffle (size 0) (∑ i : Fin k, size i.succ))
+    (outer : Set.powersetCard (Fin ((size 0) + (∑ i : Fin k, size i.succ))) (size 0))
     (tail : Shuffle (Fin.tail size))
     (i : Fin k) (j : Fin (size i.succ)) :
     (Shuffle.cons size outer tail).toEquiv ⟨i.succ, j⟩ =
       finCongr (Fin.sum_univ_succ size).symm
-        (outer.sumEquiv (Sum.inr (tail.toEquiv ⟨i, j⟩))) :=
+        ((BinaryShuffle.sumEquiv outer) (Sum.inr (tail.toEquiv ⟨i, j⟩))) :=
   rfl
 
 /-- Shuffles of `k + 1` blocks are equivalent to a head-versus-tail binary shuffle and a tail-family
 shuffle. -/
 noncomputable def Shuffle.consEquiv (size : Fin (k + 1) → ℕ) :
-    BinaryShuffle (size 0) (∑ i : Fin k, size i.succ) ×
+    Set.powersetCard (Fin ((size 0) + (∑ i : Fin k, size i.succ))) (size 0) ×
         Shuffle (Fin.tail size) ≃
       Shuffle size := by
   refine Equiv.ofBijective (fun p => Shuffle.cons size p.1 p.2) ?_
@@ -83,10 +84,8 @@ noncomputable def Shuffle.consEquiv (size : Fin (k + 1) → ℕ) :
   · rintro ⟨outer, tail⟩ ⟨outer', tail'⟩ h
     change Shuffle.cons size outer tail = Shuffle.cons size outer' tail' at h
     have ho : outer = outer' := by
-      apply BinaryShuffle.eq_of_leftSlots_eq
-      unfold BinaryShuffle.leftSlots SumEquiv.leftImage
-      apply Finset.image_congr
-      intro i _
+      apply BinaryShuffle.ext_inl
+      intro i
       exact (finCongr (Fin.sum_univ_succ size).symm).injective
         (congrArg (fun s : Shuffle size => s.toEquiv ⟨0, i⟩) h)
     subst outer'
@@ -94,7 +93,7 @@ noncomputable def Shuffle.consEquiv (size : Fin (k + 1) → ℕ) :
     apply ShuffleTo.ext
     apply Equiv.ext
     rintro ⟨i, j⟩
-    exact Sum.inr.inj (outer.sumEquiv.injective
+    exact Sum.inr.inj ((BinaryShuffle.sumEquiv outer).injective
       ((finCongr (Fin.sum_univ_succ size).symm).injective
         (congrArg (fun s : Shuffle size => s.toEquiv ⟨i.succ, j⟩) h)))
   · rw [Fintype.card_prod, BinaryShuffle.card_eq_choose]

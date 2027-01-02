@@ -68,14 +68,14 @@ open intervalIntegral
 ambient-slot term whose right integrand is the shuffled tail-family integrand. -/
 theorem Shuffle.orderedSimplexIntegral_cons {k : ℕ}
     (size : Fin (k + 1) → ℕ)
-    (outer : BinaryShuffle (size 0) (∑ i : Fin k, size i.succ))
+    (outer : Set.powersetCard (Fin ((size 0) + (∑ i : Fin k, size i.succ))) (size 0))
     (tail : Shuffle (Fin.tail size))
     (β : ℝ)
     (localIntegrand : ∀ i, (Fin (size i) → ℝ) → ℂ) :
     orderedSimplexIntegral (∑ i, size i) β
         ((Shuffle.cons size outer tail).ambientIntegrand localIntegrand) =
       orderedSimplexIntegral (size 0 + ∑ i : Fin k, size i.succ) β
-        (outer.integrand (localIntegrand 0)
+        (BinaryShuffle.integrand outer (localIntegrand 0)
           (tail.ambientIntegrand (fun i => localIntegrand i.succ))) := by
   rw [orderedSimplexIntegral_cast (Fin.sum_univ_succ size)]
   apply orderedSimplexIntegral_congr

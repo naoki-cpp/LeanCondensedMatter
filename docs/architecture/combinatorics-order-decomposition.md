@@ -84,11 +84,9 @@ graded Koszul sign with arbitrary degrees.
 
 ## Binary ambient slots and outer-slot decomposition
 
-`Combinatorics.Shuffle.Binary` owns order-preserving interleavings of two slot families, their left
-and right position sets, complement enumeration, and uniqueness from the left position set.
-The two-block case of `ShuffleTo.card_mul_prod_factorial` yields the binomial count.
-Together with injectivity and `Set.powersetCard.card`, it gives `BinaryShuffle.equivPowersetCard`.
-Its forward map reads the left slots. The inverse is obtained by finite bijectivity.
+A binary shuffle is an element of `Set.powersetCard (Fin (m + n)) m`. The increasing
+enumerations of the subset and its complement give `BinaryShuffle.sumEquiv`.
+The binomial count follows directly from `Set.powersetCard.card`.
 
 `Combinatorics.FiniteSetDecomposition` owns owner-fiber decompositions and the finite images and
 subtype reindexing induced by an equivalence of a binary sum. These primitives do not depend on
@@ -96,8 +94,8 @@ the partition lattice or on shuffles; consumers import the module directly.
 `Combinatorics.Order.Finite` owns the increasing enumeration and canonical finite-slot
 standardization laws used by the shuffle and diagrammatic layers. No dependent recursion that removes the first slot is needed.
 
-`BinaryShuffle.consLeft` and `BinaryShuffle.consRight` adjoin the outermost slot directly to the
-ambient equivalence. Their injectivity and disjoint images, together with the binomial cardinality,
+`BinaryShuffle.consLeft` and `BinaryShuffle.consRight` extend the chosen subset according to
+which block receives the outermost slot. Their injectivity and disjoint images, together with the binomial cardinality,
 give `BinaryShuffle.outerEquiv` and the corresponding finite-sum decomposition. Ordered-simplex
 products use this decomposition directly, with no second shuffle type or recursive integral definition.
 

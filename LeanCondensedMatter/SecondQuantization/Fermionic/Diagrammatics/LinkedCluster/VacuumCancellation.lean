@@ -174,7 +174,7 @@ This is the bridge from fixed-support integration to the shuffle sum. -/
 private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
     (ε : Mode → ℝ) (β : ℝ)
     (g : NumberConservingVertexLabel Mode r → ℂ)
-    {E m k : ℕ} (shuffle : BinaryShuffle m k)
+    {E m k : ℕ} (shuffle : Set.powersetCard (Fin (m + k)) m)
     (q : {ext : VertexDiagram.EvenBlocks r
           (Common.LadderLabel Mode) (NumberConservingVertexLabel Mode r) E m
           (Finset.univ : Finset (Fin m)) //
@@ -184,10 +184,10 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
     let p := (VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv
       (r := r) (E := E) shuffle).symm q
     let d := (VertexDiagram.EvenBlocks.externalSupportFiberEquiv
-      (Finset.subset_univ shuffle.leftSlots)).symm p
+      (Finset.subset_univ shuffle.val)).symm p
     WickDiagram.dysonAmplitude d.1 ε β g externalTime =
       intervalIntegral.orderedSimplexIntegral (m + k) β
-        (shuffle.integrand
+        (BinaryShuffle.integrand shuffle
           (fun σ => WickDiagram.dysonFixedTimeAmplitude q.1.1 ε β g externalTime σ)
           (fun σ => (WickDiagram.ofOrderedVacuum q.2).dysonFixedTimeAmplitude
             ε β g (Fin.elim0 : Fin 0 → ℝ) σ)) := by
@@ -199,10 +199,10 @@ private theorem standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral
   rw [Equiv.symm_apply_apply, WickDiagram.dysonAmplitude]
   apply intervalIntegral.orderedSimplexIntegral_congr
   intro σ
-  simp only [BinaryShuffle.integrand, shuffle.sumEquiv_apply, Sum.elim_inl, Sum.elim_inr]
+  unfold BinaryShuffle.integrand
   exact assembleExternalVacuum_dysonFixedTimeAmplitude_eq_standalone_mul_zeroExternal
-    ε β g shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
-    shuffle.card_sdiff_leftSlots p.1.1 p.2 externalTime σ
+    ε β g shuffle.val shuffle.property
+    (BinaryShuffle.card_sdiff shuffle) p.1.1 p.2 externalTime σ
 
 open Classical in
 /-- A fixed-external-label vacuum-free diagram sum is the same as the
@@ -314,10 +314,10 @@ private theorem fixedSupportFiberSum_eq_cauchyFactor
   let d : WickDiagram Mode r E m := ext.1
   let v := WickDiagram.ofOrderedVacuum x
   calc
-    _ = ∑ shuffle : BinaryShuffle m k,
+    _ = ∑ shuffle : Set.powersetCard (Fin (m + k)) m,
           if ext.1.externalLabel = externalLabel then
             intervalIntegral.orderedSimplexIntegral (m + k) β
-              (shuffle.integrand (d.dysonFixedTimeAmplitude ε β g externalTime)
+              (BinaryShuffle.integrand shuffle (d.dysonFixedTimeAmplitude ε β g externalTime)
                 (v.dysonFixedTimeAmplitude ε β g (Fin.elim0 : Fin 0 → ℝ)))
           else 0 :=
       Finset.sum_congr rfl fun shuffle _ => if_congr Iff.rfl

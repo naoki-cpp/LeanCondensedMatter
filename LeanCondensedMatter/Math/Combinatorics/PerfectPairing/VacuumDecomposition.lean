@@ -224,29 +224,29 @@ noncomputable def externalSupportFiberEquiv
 /-- Standardize both halves of a shuffle fiber: vacuum-free external insertions and
 ordered even-valence vacuum data. -/
 noncomputable def standardizedSupportFiberDataEquiv
-    {m k : ℕ} (shuffle : BinaryShuffle m k) :
+    {m k : ℕ} (shuffle : Set.powersetCard (Fin (m + k)) m) :
     ({ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k)
-          shuffle.leftSlots // Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
+          shuffle.val // Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
       Combinatorics.VertexDiagram (fun _ : InternalLabel => Fin (2 * r))
-        ((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots)) ≃
+        ((Finset.univ : Finset (Fin (m + k))) \ shuffle.val)) ≃
     ({ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E m
           (Finset.univ : Finset (Fin m)) //
           Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
       Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin (2 * r)) k) := by
-  let e := standardSlotEquiv shuffle.leftSlots (show shuffle.leftSlots.card = m by simp)
+  let e := standardSlotEquiv shuffle.val shuffle.property
   exact Equiv.prodCongr
     (Equiv.subtypeEquiv (VertexDiagram.EvenBlocks.slotCongrEquiv e)
       (fun d => (d.slotCongrVertexGraphIso e).surjective_componentMk_comp_iff
         (f := Sum.inl) (g := Sum.inl) (fun _ => rfl)))
     (Combinatorics.VertexDiagram.orderedDataEquiv
-      (((Finset.univ : Finset (Fin (m + k))) \ shuffle.leftSlots).orderIsoOfFin
-        shuffle.card_sdiff_leftSlots).toEquiv)
+      (((Finset.univ : Finset (Fin (m + k))) \ shuffle.val).orderIsoOfFin
+        (BinaryShuffle.card_sdiff shuffle)).toEquiv)
 
 /-! ## Standardized sums over support fibers -/
 
 open Classical in
-/-- Reindex a fixed-cardinality external-support sum by shuffles and standardized,
-shuffle-independent diagram data. The caller supplies the enumeration of the
+/-- Standardize the diagram data for each fixed-cardinality support.
+The caller supplies the enumeration of the
 supported diagrams so later product sums use the same finite instance. -/
 theorem sum_leftSlotSet_standardizedSupportFiber
     [Fintype ExternalLabel] [Fintype InternalLabel]
@@ -259,21 +259,20 @@ theorem sum_leftSlotSet_standardizedSupportFiber
     (∑ T : Set.powersetCard (Fin (m + k)) m,
       ∑ d : {d : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E (m + k) Finset.univ //
         d.vertexGraph.reachableSupport Sum.inl Sum.inr = T.1}, F d.1) =
-      ∑ shuffle : BinaryShuffle m k,
+      ∑ shuffle : Set.powersetCard (Fin (m + k)) m,
         ∑ q : {ext : VertexDiagram.EvenBlocks r ExternalLabel InternalLabel E m
               (Finset.univ : Finset (Fin m)) //
               Function.Surjective (ext.vertexGraph.connectedComponentMk ∘ Sum.inl)} ×
             Combinatorics.VertexDiagram.OrderedData (fun _ : InternalLabel => Fin (2 * r)) k,
           F ((externalSupportFiberEquiv
-              (Finset.subset_univ shuffle.leftSlots)).symm
+              (Finset.subset_univ shuffle.val)).symm
               ((standardizedSupportFiberDataEquiv
                 (E := E) shuffle).symm q)).1 := by
   classical
-  rw [← Equiv.sum_comp (BinaryShuffle.equivPowersetCard m k)]
   refine Finset.sum_congr rfl fun shuffle _ => ?_
   exact (Equiv.sum_comp
     ((standardizedSupportFiberDataEquiv (E := E) shuffle).symm.trans
-      (externalSupportFiberEquiv (Finset.subset_univ shuffle.leftSlots)).symm)
+      (externalSupportFiberEquiv (Finset.subset_univ shuffle.val)).symm)
     (fun d => F d.1)).symm
 
 end Combinatorics.VertexDiagram.EvenBlocks
