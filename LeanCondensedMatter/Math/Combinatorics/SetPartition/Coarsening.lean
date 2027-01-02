@@ -167,7 +167,7 @@ theorem card_parts_coarseningsOrderIsoBlockPartitions (π : Finpartition a)
   rw [Finset.card_image_iff]
   intro B hB C hC hBC
   have hflat := congrArg (fun C : Finset (Finset α) => C.sup id) hBC
-  simpa [sup_blockFiber_eq σ.2 hB, sup_blockFiber_eq σ.2 hC] using hflat
+  simpa only [blockFiber, sup_filter_parts_eq_of_le σ.2 hB, sup_filter_parts_eq_of_le σ.2 hC] using hflat
 
 
 
