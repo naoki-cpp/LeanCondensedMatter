@@ -1,3 +1,4 @@
+import LeanCondensedMatter.SecondQuantization.Common.Algebra.LadderLabel
 import LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.Occupation
 import LeanCondensedMatter.Math.LinearAlgebra.Finsupp.SupportShift
 import Mathlib.Data.ZMod.Basic
@@ -191,27 +192,28 @@ theorem star_matrixCoeff_create_eq_matrixCoeff_annihilate
 
 /-! ## Particle-number charge and fermion parity -/
 
-/-- Annihilation lowers particle number by one on every nonzero transition. -/
-theorem carriesParticleNumberCharge_annihilate (i : Mode) :
-    Finsupp.CarriesShift
-      (fun n : Occupation Mode => (particleNumber n : ℤ)) (annihilate i) (-1) := by
-  refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
-  intro n hn
-  by_cases hi : i ∈ n
-  · simp only [particleNumber_eq_card, removeOccupation]
-    have hcard := Finset.card_erase_add_one hi
-    omega
-  · simp [hi] at hn
-
-/-- Creation raises particle number by one on every nonzero transition. -/
-theorem carriesParticleNumberCharge_create (i : Mode) :
-    Finsupp.CarriesShift
-      (fun n : Occupation Mode => (particleNumber n : ℤ)) (create i) 1 := by
-  refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
-  intro n hn
-  by_cases hi : i ∈ n
-  · simp [hi] at hn
-  · simp [particleNumber_eq_card, insertOccupation, Finset.card_insert_of_notMem hi]
+open Common in
+/-- Each nonzero ladder transition changes particle number by its signed unit weight. -/
+theorem carriesParticleNumberCharge_ladderOperator (l : LadderLabel Mode) :
+    Finsupp.CarriesShift (fun n : Occupation Mode => (particleNumber n : ℤ))
+      (l.ladderOperator create annihilate) (l.energyShift (fun _ => (1 : ℤ))) := by
+  cases l with
+  | annihilation i =>
+    simp only [LadderLabel.ladderOperator, LadderLabel.energyShift]
+    refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
+    intro n hn
+    by_cases hi : i ∈ n
+    · simp only [particleNumber_eq_card, removeOccupation]
+      have hcard := Finset.card_erase_add_one hi
+      omega
+    · simp [hi] at hn
+  | creation i =>
+    simp only [LadderLabel.ladderOperator, LadderLabel.energyShift]
+    refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
+    intro n hn
+    by_cases hi : i ∈ n
+    · simp [hi] at hn
+    · simp [particleNumber_eq_card, insertOccupation, Finset.card_insert_of_notMem hi]
 
 /-- A sum of one creation and one annihilation operator has fermion parity one,
 although its two summands carry opposite integer particle-number shifts. -/
@@ -221,10 +223,10 @@ theorem carriesFermionParity_create_add_annihilate (i : Mode) :
       (create i + annihilate i) 1 := by
   apply Finsupp.CarriesShift.add
   · simpa [Function.comp_def] using
-      (carriesParticleNumberCharge_create i).map (Int.castAddHom (ZMod 2))
+      (carriesParticleNumberCharge_ladderOperator (.creation i)).map (Int.castAddHom (ZMod 2))
   · have hneg : ((-1 : ℤ) : ZMod 2) = 1 := by decide
     simpa [Function.comp_def, hneg] using
-      (carriesParticleNumberCharge_annihilate i).map (Int.castAddHom (ZMod 2))
+      (carriesParticleNumberCharge_ladderOperator (.annihilation i)).map (Int.castAddHom (ZMod 2))
 
 end Fermionic
 end SecondQuantization

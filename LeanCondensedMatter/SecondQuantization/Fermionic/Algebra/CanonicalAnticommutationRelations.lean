@@ -117,13 +117,8 @@ theorem lie_totalNumberOperator_ladderProduct {n : ℕ} (f : Fin n → LadderLab
     have hleg (l : LadderLabel Mode) :
         Finsupp.CarriesShift (fun m : Occupation Mode => (particleNumber m : ℂ))
           (l.ladderOperator create annihilate) (l.energyShift (G := ℤ) (fun _ => 1) : ℂ) := by
-      cases l with
-      | creation i =>
-        simpa [Function.comp_def] using
-          (carriesParticleNumberCharge_create i).map (Int.castAddHom ℂ)
-      | annihilation i =>
-        simpa [Function.comp_def] using
-          (carriesParticleNumberCharge_annihilate i).map (Int.castAddHom ℂ)
+      simpa [Function.comp_def] using
+        (carriesParticleNumberCharge_ladderOperator l).map (Int.castAddHom ℂ)
     have ht := ih (fun i => f i.succ)
     rw [totalNumberOperator, ← Finsupp.carriesShift_iff_lie_diagonalOperator] at ht ⊢
     simp only [ladderProduct, List.ofFn_succ, List.map_cons, List.prod_cons,
