@@ -116,12 +116,12 @@ private theorem momentumIntegral_eq_endpoint
   · change momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax = _
     have hpointwise : ∀ p : ℝ,
         radialIntegrand 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
-          2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 0 -
+          2 * q ^ 2 * pref⁻¹ * (radialRung p 0 * solved 0 - radialRung p 1 * solved 1) -
             (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 * (same .retarded p + same .advanced p) := by
       intro p
       rw [radialIntegrand, angularTraceIntegral_eq_radialCoefficient,
         radialCoefficient_xx_eq_denominatorForm e v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
-      simp only [Matrix.planarRotationBlock_mulVec_zero, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
+      simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
       dsimp [q, solved, radialRung, same]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
@@ -153,7 +153,7 @@ private theorem momentumIntegral_eq_endpoint
       .advanced v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder.le hpMax
     unfold momentumIntegral
-    simp_rw [hpointwise, Matrix.planarRotationBlock_mulVec_zero]
+    simp_rw [hpointwise]
     rw [intervalIntegral.integral_sub (hActionInt.const_mul (2 * q ^ 2 * pref⁻¹))
       ((hrr.add haa).const_mul ((((2 * Real.pi : ℝ) : ℂ)) * q ^ 2)),
       intervalIntegral.integral_const_mul,
@@ -168,10 +168,9 @@ private theorem momentumIntegral_eq_endpoint
   · change momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax = _
     have hpointwise : ∀ p : ℝ,
         radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
-          (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 1 := by
+          (-2 : ℂ) * q ^ 2 * pref⁻¹ * (radialRung p 1 * solved 0 + radialRung p 0 * solved 1) := by
       intro p
       rw [radialIntegrand_xy_eq_denominatorForm e v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
-      simp only [Matrix.planarRotationBlock_mulVec_one]
       dsimp [q, pref, solved, radialRung]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
@@ -188,7 +187,7 @@ private theorem momentumIntegral_eq_endpoint
       push_cast
       ring_nf
     unfold momentumIntegral
-    simp_rw [hpointwise, Matrix.planarRotationBlock_mulVec_one]
+    simp_rw [hpointwise]
     rw [intervalIntegral.integral_const_mul,
       intervalIntegral.integral_add ((hRadialRung 1).mul_const (solved 0))
         ((hRadialRung 0).mul_const (solved 1)),
