@@ -312,6 +312,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
          finiteCutoffBornDysonScalarGreenFunction
           .advanced v m probeEnergy broadening disorderStrength hbar pMax radius) := by
   dsimp only
+  have _hden (p : ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+    v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   obtain ⟨hk₀, _hk₂⟩ := continuous_gaussianCrossed_diagonalRA
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have hdiag :=
@@ -377,6 +379,8 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have hdiff := (hInv .retarded).sub (hInv .advanced)
   have _hsub := (hweight.mul hdiff).intervalIntegrable (μ := volume) 0 pMax
+  have _hden (p : ℝ) := finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
+    v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   obtain ⟨_hk₀, hk₂⟩ := continuous_gaussianCrossed_diagonalRA
     v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have _hiLeft := (hk₂.intervalIntegrable (μ := volume) 0 pMax).const_mul (gap * measure)
