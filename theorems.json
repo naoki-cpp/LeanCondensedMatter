@@ -106453,7 +106453,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "The `L²` expectation of the bounded charge-density observable is exactly the complexification of\n`∫ test(x) q |ψ(x)|² dx`.\n\nThis is the analytic one-particle charge-density identity required by #1093. The only operator-domain\nhypothesis is the explicit `L∞` boundedness of the real test function.",
+    "docString": "The `L²` expectation of the bounded charge-density observable is exactly the complexification of\n`∫ test(x) q |ψ(x)|² dx`.\n\nEssential boundedness of the real test function makes the observable bounded on all of `L²`.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -167843,7 +167843,7 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Exact finite-cutoff comparison of the mixed ordered bubble with the published X/Ψ\nkernel. Both vertices here are scaled by the *same diagonal factor* to isolate orientation\nfrom dressing: `FourierVertex_smul` recovers the corresponding factors on bare blocks.\nOnly the second leg changes. Its defect is a **signed reflected transpose minus the\noriginal current**, inside the trace and, for Ψ, also inside its conjugate. Ado et al.,\n[Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4), use the same AR current and\njustify diagonal dressing at leading weak disorder. This is not an equality of the bare\nquartic coefficient and a resummed weak-disorder conductivity.",
+    "docString": "Exact finite-cutoff comparison of the mixed ordered bubble with the published X/Ψ\nkernel. Both vertices here are scaled by the *same diagonal factor* to isolate orientation\nfrom dressing. The theorem `finiteCutoffContinuumBornDysonFourierVertex_smul` recovers\nthe corresponding factors on bare blocks.\nOnly the second leg changes. Its defect is a **signed reflected transpose minus the\noriginal current**, inside the trace and, for Ψ, also inside its conjugate. Ado et al.,\n[Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4), use the same AR current and\njustify diagonal dressing at leading weak disorder. This is not an equality of the bare\nquartic coefficient and a resummed weak-disorder conductivity.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [],
@@ -209704,6 +209704,74 @@
       "QuantumTheory.spectralParameter_retarded_ofRegulator"
     ],
     "compiledConsumerCount": 3,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {A : Type u_1} [inst : Ring A] [inst_1 : Algebra ℂ A] (s : QuantumTheory.SpectralSide)\n  (D : QuantumTheory.SpectralSide → ℂ) (L V R : A),\n  (∀ (t : QuantumTheory.SpectralSide), D t ≠ 0) →\n    star (D QuantumTheory.SpectralSide.retarded) = D QuantumTheory.SpectralSide.advanced →\n      (D s)⁻¹ • L * V * (D s.opposite)⁻¹ • R =\n        (↑(Complex.normSq (D QuantumTheory.SpectralSide.retarded)))⁻¹ • (L * V * R)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": true,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.SpectralSide.sandwich_eq_inv_normSq_smul",
+    "module": "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hd",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hstar",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "In either RA or AR order, conjugate scalar denominators combine into\nthe squared modulus of the retarded denominator without commuting the vertex.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.green_current_eq_normSq_inv_smul"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.green_current_eq_normSq_inv_smul"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -341561,6 +341629,7 @@
     "dependencies": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonDenominator_ne_zero",
       "QuantumTheory.Models.MassiveDirac.star_finiteCutoffContinuumBornDysonDenominator",
+      "QuantumTheory.SpectralSide.sandwich_eq_inv_normSq_smul",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.CurrentInPlaneResolvent.0.QuantumTheory.Models.MassiveDirac.greenMatrix_eq_split_numerator"
     ],
     "crossModuleDirectWrapper": false,
