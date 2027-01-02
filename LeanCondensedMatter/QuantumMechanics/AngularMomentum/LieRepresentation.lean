@@ -3,7 +3,14 @@ import LeanCondensedMatter.Math.LinearAlgebra.Matrix.SpatialRotation
 import Mathlib.Algebra.Lie.Classical
 import Mathlib.LinearAlgebra.CrossProduct
 
-/-! # Angular momentum in a representation of the rotation Lie algebra -/
+/-!
+# Angular momentum in a representation of the rotation Lie algebra
+
+Three generators satisfying the cyclic bracket relations define a real Lie
+algebra homomorphism ρ from so(3). For a complex target, multiplying the image
+of each infinitesimal rotation by iℏ gives the angular momentum components
+with commutator [J(u), J(v)] = iℏ J(u × v).
+-/
 
 namespace QuantumTheory
 
