@@ -1,3 +1,4 @@
+import Mathlib.Order.Preorder.Finite
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.Restriction
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.SimpleGraph.Sum
@@ -417,6 +418,7 @@ theorem PairingOn.preconnected_withoutPair_iff_marked_connected
     exact hsep (((G.mem_componentPartition_part a u).1 hu).symm.trans
       ((h u v hmu hmv).trans ((G.mem_componentPartition_part b v).1 hv)))
 
+open Classical in
 /-- In a connected two-terminal diagram with even arities elsewhere, a pair is
 a bridge exactly when its removal separates the terminals. -/
 theorem PairingOn.preconnected_withoutPair_iff_two_terminals
@@ -434,26 +436,27 @@ theorem PairingOn.preconnected_withoutPair_iff_two_terminals
   · exact h.symm
   · exact .refl _
 
+open Classical in
 /-- The first internal bridge splits a reducible two-terminal diagram into the
 source block and a connected remainder. The source block is canonical: it consists
 of exactly the vertices reachable from the source after every single internal cut.
 Even after the first bridge is removed these paths can stay inside the block.
 The cut is a partner orbit, so either representative leg gives the same split. -/
 theorem PairingOn.exists_first_internal_bridge
-    {L V : Type*} [Fintype L] [Finite V] (P : PairingOn L) (vertex : L → V)
+    {L V : Type*} [Fintype L] (P : PairingOn L) (vertex : L → V)
     (internal : V → Prop) (s t : V)
     (heven : ∀ v, v ≠ s → v ≠ t → Even (Fintype.card {l : L // vertex l = v}))
     (hc : (P.vertexGraph vertex).Preconnected) (hred : ¬ P.IsBridgeFreeOn vertex internal) :
     ∃ cut : L, internal (vertex cut) ∧ internal (vertex (P.val cut)) ∧
       let H := P.vertexGraphWithoutPair vertex cut
       ¬ H.Reachable s t ∧
+      (∀ l, ¬ H.Reachable (vertex l) (vertex (P.val l)) ↔ l = cut ∨ P.val l = cut) ∧
       (∀ v, ¬ H.Reachable s v ↔ H.Reachable t v) ∧
       (∀ v, H.Reachable s v ↔ ∀ l : L, internal (vertex l) → internal (vertex (P.val l)) →
         (P.vertexGraphWithoutPair vertex l).Reachable s v) ∧
       ∀ l : L, internal (vertex l) → internal (vertex (P.val l)) →
         ∀ v, H.Reachable s v → (H ⊓ P.vertexGraphWithoutPair vertex l).Reachable s v := by
   classical
-  letI := Fintype.ofFinite V
   let G := P.vertexGraphWithoutPair vertex
   let cuts := Finset.univ.filter fun l : L =>
     internal (vertex l) ∧ internal (vertex (P.val l)) ∧ ¬ (G l).Reachable s t
@@ -465,8 +468,8 @@ theorem PairingOn.exists_first_internal_bridge
     refine hred ⟨hc, fun l hl => (P.preconnected_withoutPair_iff_two_terminals
       vertex s t heven hc l).2 ?_⟩
     exact Classical.byContradiction fun hn => h ⟨l, (mem l).2 ⟨hl.1, hl.2, hn⟩⟩
-  let side := fun l : L => Finset.univ.filter ((G l).Reachable s)
-  obtain ⟨c, hcut, hmin⟩ := Finset.exists_min_image cuts (fun l => (side l).card) nonempty
+  let side := fun l : L => {v | (G l).Reachable s v}
+  obtain ⟨c, hcut, hmin⟩ := Finset.exists_minimalFor side cuts nonempty
   obtain ⟨hi, hj, hsep⟩ := (mem c).1 hcut
   have least (l : L) (hl : internal (vertex l)) (hr : internal (vertex (P.val l))) :
       ∀ v, (G c).Reachable s v → (G l).Reachable s v := by
@@ -477,23 +480,29 @@ theorem PairingOn.exists_first_internal_bridge
       (P.vertexGraph_eq_withoutPair_sup_edge vertex l) hsep h
     rcases hn with hsub | hsub
     · exact fun _ hv => hsub hv
-    have sub : side l ⊆ side c := by
-      intro v hv
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsub (Finset.mem_filter.mp hv).2⟩
-    have eq := Finset.eq_of_subset_of_card_le sub (hmin l ((mem l).2 ⟨hl, hr, h⟩))
-    intro v hv
-    have hv' : v ∈ side c := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv⟩
-    rw [← eq] at hv'
-    exact (Finset.mem_filter.mp hv').2
-  refine ⟨c, hi, hj, hsep, ?_, ?_, ?_⟩
+    exact fun _ hv => hmin ((mem l).2 ⟨hl, hr, h⟩) hsub hv
+  have hbridge : ¬ (G c).Reachable (vertex c) (vertex (P.val c)) :=
+    fun h => hsep ((P.preconnected_withoutPair_iff_reachable_endpoints vertex hc c).2 h s t)
+  refine ⟨c, hi, hj, hsep, ?_, ?_, ?_, ?_⟩
+  · intro l
+    constructor
+    · intro hn
+      exact or_iff_not_imp_left.mpr fun h => Classical.byContradiction fun h' =>
+        hn (P.reachable_partner_withoutPair vertex c l h h')
+    · rintro (rfl | h)
+      · exact hbridge
+      · rw [h]
+        intro hr
+        apply hbridge
+        rw [← h, P.partner_partner]
+        exact hr.symm
   · intro v
     have cover := SimpleGraph.reachable_or_reachable_of_sup_edge (a := vertex c) (b := vertex (P.val c))
       ((P.vertexGraph_eq_withoutPair_sup_edge vertex c) ▸ hc) hsep v
     exact ⟨cover.resolve_left, fun ht hs => hsep (hs.trans ht.symm)⟩
   · exact fun v => ⟨fun hv l hl hr => least l hl hr v hv, fun h => h c hi hj⟩
   · intro l hl hr v hv
-    apply SimpleGraph.reachable_inf_of_sup_edge (P.vertexGraph_eq_withoutPair_sup_edge vertex c)
-      (P.vertexGraphWithoutPair_le_vertexGraph vertex l) _ hv (least l hl hr v hv)
-    exact fun h => hsep ((P.preconnected_withoutPair_iff_reachable_endpoints vertex hc c).2 h s t)
+    exact SimpleGraph.reachable_inf_of_sup_edge (P.vertexGraph_eq_withoutPair_sup_edge vertex c)
+      (P.vertexGraphWithoutPair_le_vertexGraph vertex l) hbridge hv (least l hl hr v hv)
 
 end Combinatorics
