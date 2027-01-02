@@ -157,6 +157,12 @@ of the blocks matters in general, but not when every block has even size. -/
 noncomputable def koszulSign {S : Finset ι} (π : Finpartition S) : R :=
   (-1 : R) ^ π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin π.parts)
 
+/-- Changing coefficient rings preserves the sign of the canonical block shuffle. -/
+theorem map_koszulSign {A B : Type*} [Ring A] [Ring B] (φ : A →+* B)
+    {S : Finset ι} (π : Finpartition S) :
+    φ (koszulSign A π) = koszulSign B π := by
+  simp only [koszulSign, map_pow, map_neg, map_one]
+
 /-- Any enumeration computes the same sign for even blocks. -/
 theorem koszulSign_eq_of_even {S : Finset ι} (π : Finpartition S)
     (heven : ∀ B : π.parts, Even B.1.card) (order : π.parts ≃ Fin (Fintype.card π.parts)) :

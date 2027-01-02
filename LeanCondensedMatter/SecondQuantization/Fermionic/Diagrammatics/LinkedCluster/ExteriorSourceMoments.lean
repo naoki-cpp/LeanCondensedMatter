@@ -48,12 +48,8 @@ theorem exteriorPartitionCoeff_eq_externalSubsetMomentSeries
     rw [Finpartition.weightedPartitionSum, Finset.sum_smul]
     refine Finset.sum_congr rfl fun π _ => ?_
     rw [π.exteriorBasis_orderedProd_smul b (Fintype.equivFin π.parts) κ]
-    have hp : (∏ B : π.parts, κ B.val) = Finpartition.partitionProduct κ π :=
-      (Finset.prod_subtype (F := inferInstanceAs (Fintype π.parts)) π.parts
-        (fun _ => Iff.rfl) κ).symm
-    rw [hp]
-    unfold Finpartition.koszulSign
-    simp [κ]
+    rw [Finset.prod_coe_sort π.parts κ, Finpartition.map_koszulSign]
+    rfl
   change b.ExteriorAlgebra.repr
       (∑ π : Finpartition S, (List.ofFn fun i =>
         κ ((Fintype.equivFin π.parts).symm i).val •

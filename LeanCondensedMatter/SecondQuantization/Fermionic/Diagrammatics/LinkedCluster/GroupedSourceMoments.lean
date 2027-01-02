@@ -22,19 +22,6 @@ open scoped Finpartition
 
 variable {Mode : Type*} [LinearOrder Mode] [Fintype Mode] {r E : ℕ}
 
-private theorem exteriorOrderWeight_eq_sourceSign {S : Finset (Fin (2 * E))}
-    (π : Finpartition S) :
-    (-1 : PowerSeries ℂ) ^
-        π.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin π.parts) =
-      PowerSeries.C (Finpartition.koszulSign ℂ π) := by
-  simp [Finpartition.koszulSign]
-
-private theorem exteriorWeight_eq_sourceWeight {S : Finset (Fin (2 * E))}
-    (π : Finpartition S) (κ : Finset (Fin (2 * E)) → PowerSeries ℂ) :
-    π.exteriorWeight κ =
-      PowerSeries.C (Finpartition.koszulSign ℂ π) * Finpartition.partitionProduct κ π := by
-  rw [Finpartition.exteriorWeight, exteriorOrderWeight_eq_sourceSign]
-
 /-- The actual signed, vacuum-free elementary weights below a coarse partition
 factor into a product of normalized moments on its blocks when the outer
 shuffle sign is one. The internal elementary weights keep their signs. -/
@@ -52,28 +39,24 @@ theorem sum_signedConnectedRefinements_eq_partitionProduct_moments
   let b := Pi.basisFun (PowerSeries ℂ) (Fin (2 * E))
   have hodd (T : Finset (Fin (2 * E))) (h : ¬ Even T.card) : κ T = 0 :=
     (externalSubsetSeries_eq_zero_of_odd (E := E) ε β g labels times T h).2
-  have houter : (-1 : PowerSeries ℂ) ^
-        σ.shuffleOfIncreasingOrder.orderedBlockInversionCount (Fintype.equivFin σ.parts) = 1 := by
-    rw [exteriorOrderWeight_eq_sourceSign, hsign, map_one]
+  have houter : Finpartition.koszulSign (PowerSeries ℂ) σ = 1 := by
+    rw [← Finpartition.map_koszulSign (PowerSeries.C : ℂ →+* PowerSeries ℂ), hsign, map_one]
   have hprod : (∑ π ∈ Finset.Iic σ, π.exteriorWeight κ) =
       ∏ B : σ.parts, ∑ π : Finpartition B.val, π.exteriorWeight κ := by
     apply Finpartition.sum_Iic_eq_prod_sum_of_bind σ (fun π => π.exteriorWeight κ)
       (fun _ π => π.exteriorWeight κ)
     intro Q
     rw [Finpartition.exteriorWeight_bind b σ (fun B h => Q ⟨B, h⟩) κ hodd, houter, one_mul, ← Finset.univ_eq_attach]
-  have hwrap : (∑ π ∈ Finset.Iic σ, PowerSeries.C (Finpartition.koszulSign ℂ π) *
-      Finpartition.partitionProduct κ π) = ∑ π ∈ Finset.Iic σ, π.exteriorWeight κ :=
-    Finset.sum_congr rfl fun π _ => (exteriorWeight_eq_sourceWeight π κ).symm
-  change (∑ π ∈ Finset.Iic σ, PowerSeries.C (Finpartition.koszulSign ℂ π) *
-      Finpartition.partitionProduct κ π) = _
-  rw [hwrap, hprod]
+  simp only [Finpartition.map_koszulSign]
+  change (∑ π ∈ Finset.Iic σ, π.exteriorWeight κ) = _
+  rw [hprod]
   calc
     _ = ∏ B : σ.parts, externalSubsetMomentSeries ε β g labels times B.val := by
       apply Fintype.prod_congr
       intro B
       rw [externalSubsetMomentSeries_eq_signedConnected (E := E) ε β g labels times B.val
         (hβ B.val B.property), Finpartition.weightedPartitionSum]
-      exact Finset.sum_congr rfl fun π _ => exteriorWeight_eq_sourceWeight π κ
+      simp only [Finpartition.exteriorWeight, Finpartition.map_koszulSign, κ]
     _ = _ := Finset.prod_coe_sort σ.parts (externalSubsetMomentSeries ε β g labels times)
 
 open Classical in
