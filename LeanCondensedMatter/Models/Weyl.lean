@@ -131,10 +131,8 @@ private theorem slice_plateau_ae {a b G : ℝ} (σ : ℝ → ℝ)
     rw [hs z za zb]
     simp only [Set.indicator, Set.mem_Ioo]
   refine ⟨he, ?_⟩
-  have hc : IntegrableOn (fun _ : ℝ => G) (Set.Icc a b) :=
-    continuousOn_const.integrableOn_compact isCompact_Icc
   have hi : IntegrableOn (fun _ : ℝ => G) (Set.Ioo a b) :=
-    hc.mono_set Set.Ioo_subset_Icc_self
+    integrableOn_const measure_Ioo_lt_top.ne
   exact (hi.integrable_indicator measurableSet_Ioo).congr he.symm
 
 /-- Conditional two-node Hall response, following the slice integral of
@@ -150,29 +148,27 @@ theorem hall_of_slice_plateau {a b G : ℝ} (hab : a < b) (σ : ℝ → ℝ)
     (∫ z, σ z) / (2 * Real.pi) = G * (b - a) / (2 * Real.pi) := by
   intro _hint
   have he := (slice_plateau_ae σ hs).1
-  have _hi : Integrable ((Set.Ioo a b).indicator (fun _ => G)) := _hint.congr he
+  have _hi := _hint.congr he
   rw [integral_congr_ae he, integral_indicator measurableSet_Ioo, setIntegral_const,
     Real.volume_real_Ioo_of_le hab.le, smul_eq_mul, mul_comm (b - a)]
 
 open MassiveDirac in
-/-- At the band edge the occupied lower cone has Berry weight sign(m)/2.
+/-- At a nonzero mass the occupied band-edge Berry weight is sign(m)/2.
 Subtract the positive-mass reference at the same gap. With σxy = −(e²/h) W
 the negative-mass slice gains one conductance quantum. This uses the UV
-limit of the occupation integral, before integrating over the slice label. -/
-theorem relative_hall_of_mass_sign (e hbar m : ℝ) (hhbar : hbar ≠ 0) (hm : m ≠ 0) :
+limit on each slice. At zero mass the two identical terms cancel. -/
+theorem relative_hall_of_mass_sign (e hbar m : ℝ) (hhbar : hbar ≠ 0) :
     intrinsicHallConductivity e hbar m |m| hhbar -
       intrinsicHallConductivity e hbar |m| |m| hhbar =
         if m < 0 then e ^ 2 / planckConstantFromReduced hbar else 0 := by
-  have ha := abs_ne_zero.mpr hm
-  rw [intrinsicHallConductivity_eq_massiveDirac e hbar m |m| hhbar ha,
-    intrinsicHallConductivity_eq_massiveDirac e hbar |m| |m| hhbar ha, div_self ha]
-  split
-  next hn =>
-      rw [abs_of_neg hn, div_neg, div_self hm]
-      simp only [div_eq_mul_inv, mul_inv_rev]
-      ring
-  next hn =>
-      rw [abs_of_nonneg (le_of_not_gt hn), div_self hm, sub_self]
+  rcases lt_or_ge m 0 with hn | hn
+  · have ha := abs_ne_zero.mpr hn.ne
+    rw [ite_eq_left hn, intrinsicHallConductivity_eq_massiveDirac e hbar m |m| hhbar ha,
+      intrinsicHallConductivity_eq_massiveDirac e hbar |m| |m| hhbar ha, div_self ha,
+      abs_of_neg hn, div_neg, div_self hn.ne]
+    simp only [div_eq_mul_inv, mul_inv_rev]
+    ring
+  · rw [ite_eq_right (not_lt_of_ge hn), abs_of_nonneg hn, sub_self]
 
 open MassiveDirac in
 /-- Relative Hall response of the quadratic mass family in positively oriented
@@ -185,14 +181,9 @@ theorem quadratic_mass_relative_hall {a b : ℝ} (hab : a < b)
       intrinsicHallConductivity e hbar |M z| |M z| hhbar
     have hs : ∀ z, z ≠ a → z ≠ b →
         σ z = if a < z ∧ z < b then e ^ 2 / planckConstantFromReduced hbar else 0 := by
-      intro z za zb
-      have hm : M z ≠ 0 := mul_ne_zero (sub_ne_zero.mpr za) (sub_ne_zero.mpr zb)
-      have hneg : M z < 0 ↔ a < z ∧ z < b := by
-        rw [show M z = (z - a) * (z - b) from rfl, mul_neg_iff]
-        simp only [sub_pos, sub_neg]
-        exact or_iff_left (fun h => (not_lt_of_ge hab.le) (h.2.trans h.1))
-      unfold σ
-      simp only [relative_hall_of_mass_sign e hbar (M z) hhbar hm, hneg]
+      intro z _ _
+      have h : ¬ (z < a ∧ b < z) := fun h => (not_lt_of_ge hab.le) (h.2.trans h.1)
+      simp only [σ, relative_hall_of_mass_sign, M, mul_neg_iff, sub_pos, sub_neg, h, or_false]
     have _hint : Integrable σ := (slice_plateau_ae σ hs).2
     (∫ z, σ z) / (2 * Real.pi) =
       (e ^ 2 / planckConstantFromReduced hbar) * (b - a) / (2 * Real.pi) := by
