@@ -28,68 +28,6 @@ noncomputable section
 
 open scoped ComplexConjugate
 
-/-- The three retarded/advanced Green Pauli minors appearing in the finite-radius
-X topology all depend on only two scalar Fourier generators and their radial
-derivatives.
-
-The first line eliminates four separate K0 Green moments in favor of
-`(E_R M_A - E_A M_R) F_R F_A`. The other two lines isolate precisely the
-two first-order radial derivative structures required to integrate the
-X trace. The third minor has the A-scalar/R-x ordering of the physical
-X Hall integrand, not the opposite sign.
-
-At fixed nonzero `ℏ`, broadening, and nonnegative disorder/cutoff
-these are algebraic consequences of the actual Born-Dyson propagator. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0)
-    (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    let eR := finiteCutoffContinuumBornEffectiveEnergy
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax
-    let eA := finiteCutoffContinuumBornEffectiveEnergy
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax
-    let mR := finiteCutoffContinuumBornEffectiveMass
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax
-    let mA := finiteCutoffContinuumBornEffectiveMass
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax
-    let fR := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let fA := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    let dfR := deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius
-    let dfA := deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius
-    let sR := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let sA := finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    let zR := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .z
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let zA := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .z
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    let xR := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
-      .retarded v m probeEnergy broadening disorderStrength hbar pMax radius
-    let xA := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient .x
-      .advanced v m probeEnergy broadening disorderStrength hbar pMax radius
-    (sR * zA - sA * zR =
-      (eR * mA - eA * mR) * fR * fA) ∧
-    (xR * zA - zR * xA =
-      (-Complex.I * (((hbar * v : ℝ) : ℂ))) *
-        (mA * dfR * fA - mR * fR * dfA)) ∧
-    (sA * xR - sR * xA =
-      (-Complex.I * (((hbar * v : ℝ) : ℂ))) *
-        (eA * fA * dfR - eR * fR * dfA)) := by
-  dsimp only
-  have h side := bornDysonRadialGreenCoefficients_eq_generator
-    side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  simp only [(h .retarded).1, (h .advanced).1, (h .retarded).2.1, (h .advanced).2.1,
-    (h .retarded).2.2, (h .advanced).2.2]
-  constructor
-  · ring
-  constructor <;> ring
-
-
 /-- The regulated X current amplitude with an explicitly supplied advanced
 scalar Green generator and its radial derivative at `-radius`. The
 retarded Green data and physical current blocks remain fixed. -/
@@ -173,17 +111,23 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisym
     finiteCutoffContinuumBornDysonGaussianCrossedRadialTraceTensor_x_antisymmetric_eq_transverse_minors
       v m probeEnergy broadening disorderStrength hbar pMax radius
       hbroadening hdisorder hpMax
-  obtain ⟨hscalarZ, hxZ, hscalarX⟩ :=
-    finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators
-      v m probeEnergy broadening disorderStrength hbar pMax (-radius)
-      hbroadening hdisorder hpMax
-  dsimp only at htrace hscalarZ hxZ hscalarX
-  rw [htrace]
+  have hG side := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
+    side v m probeEnergy broadening disorderStrength hbar pMax (-radius) hbroadening hdisorder hpMax
+  let E side := finiteCutoffContinuumBornEffectiveEnergy side v m probeEnergy broadening disorderStrength hbar pMax
+  let M side := finiteCutoffContinuumBornEffectiveMass side v m probeEnergy broadening disorderStrength hbar pMax
+  let F side := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+    side v m probeEnergy broadening disorderStrength hbar pMax
+  have _hd side := differentiableAt_bornDysonRadialGenerator
+    side v m probeEnergy broadening disorderStrength hbar pMax (-radius) hbroadening hdisorder hpMax
+  obtain ⟨hscalarZ, hxZ, hscalarX⟩ := radialDiracGreenMatrix_minors v hbar
+    (E .retarded) (M .retarded) (F .retarded (-radius)) (deriv (F .retarded) (-radius))
+    (E .advanced) (M .advanced) (F .advanced (-radius)) (deriv (F .advanced) (-radius))
+  dsimp only at htrace
+  rw [htrace, hG .retarded, hG .advanced]
   unfold finiteCutoffContinuumBornDysonGaussianCrossedXGeneratorRadialAmplitude
     gaussianCrossedXAmplitudeWithAdvancedGenerator
   dsimp only
-  simp only [finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient,
-    finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient] at hscalarZ hxZ hscalarX
+  dsimp only [E, M, F] at hscalarZ hxZ hscalarX
   rw [hscalarZ, hxZ, hscalarX]
   ring
 

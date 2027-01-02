@@ -176,6 +176,32 @@ def radialDiracGreenMatrix (z M : ℂ) (v hbar : ℝ) (F₀ F₁ : ℂ) : PauliM
   (z * F₀) • (1 : PauliMatrix) +
     (-Complex.I * ((hbar * v : ℝ) : ℂ) * F₁) • pauliX + (M * F₀) • pauliZ
 
+open InternalSpace in
+/-- Antisymmetric products of the scalar, x and z channels of two radial Dirac
+matrices. The moments and complex parameters are independent on the two sides.
+The scalar-x minor uses the advanced scalar first, as in the crossed Hall trace. -/
+theorem radialDiracGreenMatrix_minors (v hbar : ℝ) (eR mR fR dfR eA mA fA dfA : ℂ) :
+    let R := radialDiracGreenMatrix eR mR v hbar fR dfR
+    let A := radialDiracGreenMatrix eA mA v hbar fA dfA
+    let sR := pauliScalarCoefficient R
+    let sA := pauliScalarCoefficient A
+    let xR := pauliVectorCoefficient R .x
+    let xA := pauliVectorCoefficient A .x
+    let zR := pauliVectorCoefficient R .z
+    let zA := pauliVectorCoefficient A .z
+    (sR * zA - sA * zR =
+      (eR * mA - eA * mR) * fR * fA) ∧
+    (xR * zA - zR * xA =
+      (-Complex.I * (((hbar * v : ℝ) : ℂ))) *
+        (mA * dfR * fA - mR * fR * dfA)) ∧
+    (sA * xR - sR * xA =
+      (-Complex.I * (((hbar * v : ℝ) : ℂ))) *
+        (eA * fA * dfR - eR * fR * dfA)) := by
+  dsimp only
+  simp only [pauliScalarCoefficient_eq_entries, pauliVectorCoefficient_eq_entries]
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [radialDiracGreenMatrix, pauliX, pauliZ] <;> ring
+
 end
 
 end QuantumTheory.Models.MassiveDirac
