@@ -7,6 +7,10 @@ set_option linter.style.header false
 
 /-!
 # Linear maps of entrywise interval integrals
+
+For a finite matrix of interval-integrable entries, applying a linear functional
+commutes with integration. The proof assembles the entries into an integrable
+matrix-valued function and uses continuity of linear maps in finite dimensions.
 -/
 
 open MeasureTheory
@@ -28,9 +32,8 @@ theorem prefactor_entrywise_intervalIntegral {𝕜 ι κ : Type*} [RCLike 𝕜]
   have hI : IntervalIntegrable kernel μ a b :=
     ⟨Integrable.of_eval fun i => Integrable.of_eval fun j => (hkernel i j).1,
       Integrable.of_eval fun i => Integrable.of_eval fun j => (hkernel i j).2⟩
-  have hcomp : IntervalIntegrable (fun p => L.toContinuousLinearMap (kernel p)) μ a b :=
+  have hlinear : IntervalIntegrable (fun p => L (kernel p)) μ a b :=
     ⟨L.toContinuousLinearMap.integrable_comp hI.1, L.toContinuousLinearMap.integrable_comp hI.2⟩
-  have hlinear : IntervalIntegrable (fun x => L (kernel x)) μ a b := hcomp
   have _hf : IntervalIntegrable f μ a b := by simpa only [hpoint] using hlinear
   have _hkernel := hI.def'.integrable
   have _hrow (i : ι) := hI.def'.eval i
@@ -41,10 +44,9 @@ theorem prefactor_entrywise_intervalIntegral {𝕜 ι κ : Type*} [RCLike 𝕜]
     rw [eval_integral (f := kernel) hI.def'.eval i,
       eval_integral (f := fun p => kernel p i) (hI.def'.eval i).eval j]
   change L (prefactor • (fun i j => ∫ p in a..b, kernel p i j ∂μ)) = _
-  rw [map_smul, ← heq]
-  have h := (L.toContinuousLinearMap.intervalIntegral_comp_comm hI).symm
-  simp only [LinearMap.coe_toContinuousLinearMap'] at h
-  rw [h, smul_eq_mul]
-  simp_rw [hpoint]
+  rw [map_smul, ← heq, smul_eq_mul]
+  apply congrArg (prefactor * ·)
+  simpa only [LinearMap.coe_toContinuousLinearMap', hpoint] using
+    (L.toContinuousLinearMap.intervalIntegral_comp_comm hI).symm
 
 end LinearMap

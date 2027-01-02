@@ -1,4 +1,3 @@
-import LeanCondensedMatter.Math.Analysis.Calculus.PlanarRotationIntegral
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.FinTwoCharpoly
 import LeanCondensedMatter.Math.LinearAlgebra.Matrix.PauliHarmonics
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
@@ -117,12 +116,12 @@ private theorem momentumIntegral_eq_endpoint
   · change momentumIntegral 0 0 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax = _
     have hpointwise : ∀ p : ℝ,
         radialIntegrand 0 0 e v m p probeEnergy broadening disorderStrength hbar pMax =
-          2 * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 0 -
+          2 * q ^ 2 * pref⁻¹ * (radialRung p 0 * solved 0 - radialRung p 1 * solved 1) -
             (((2 * Real.pi : ℝ) : ℂ)) * q ^ 2 * (same .retarded p + same .advanced p) := by
       intro p
       rw [radialIntegrand, angularTraceIntegral_eq_radialCoefficient,
         radialCoefficient_xx_eq_denominatorForm e v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
-      simp only [Matrix.planarRotationBlock_mulVec_zero, finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
+      simp only [finiteCutoffContinuumBornDysonRetardedAdvancedDressedSourceCurrentCoefficientVector,
         Matrix.transpose_apply, Matrix.planarRotationBlock_apply_zero_zero, Matrix.planarRotationBlock_apply_one_zero]
       dsimp [q, solved, radialRung, same]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
@@ -145,8 +144,8 @@ private theorem momentumIntegral_eq_endpoint
       field_simp [hpref]
       push_cast
       ring_nf
-    obtain ⟨hActionInt, hActionEq⟩ := Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq (μ := volume)
-      radialRung solved 0 pMax hRadialRung 0
+    have hActionInt := ((hRadialRung 0).mul_const (solved 0)).sub
+      ((hRadialRung 1).mul_const (solved 1))
     obtain ⟨hrr, hrrEq⟩ := sameSide_integrable_and_integral_eq_endpoint
       .retarded v m probeEnergy broadening disorderStrength hbar pMax
       hbroadening hdisorder.le hpMax
@@ -157,7 +156,10 @@ private theorem momentumIntegral_eq_endpoint
     simp_rw [hpointwise]
     rw [intervalIntegral.integral_sub (hActionInt.const_mul (2 * q ^ 2 * pref⁻¹))
       ((hrr.add haa).const_mul ((((2 * Real.pi : ℝ) : ℂ)) * q ^ 2)),
-      intervalIntegral.integral_const_mul, hActionEq,
+      intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_sub ((hRadialRung 0).mul_const (solved 0))
+        ((hRadialRung 1).mul_const (solved 1)),
+      intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const,
       intervalIntegral.integral_const_mul, intervalIntegral.integral_add hrr haa]
     rw [hrrEq, haaEq]
     simp only [Matrix.planarRotationBlock_mulVec_zero, q, pref, solved, radialRung, momentumEndpoint,
@@ -166,10 +168,9 @@ private theorem momentumIntegral_eq_endpoint
   · change momentumIntegral 0 1 e v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder.le hpMax = _
     have hpointwise : ∀ p : ℝ,
         radialIntegrand 0 1 e v m p probeEnergy broadening disorderStrength hbar pMax =
-          (-2 : ℂ) * q ^ 2 * pref⁻¹ * ((Matrix.planarRotationBlock (radialRung p)).mulVec solved) 1 := by
+          (-2 : ℂ) * q ^ 2 * pref⁻¹ * (radialRung p 1 * solved 0 + radialRung p 0 * solved 1) := by
       intro p
       rw [radialIntegrand_xy_eq_denominatorForm e v m p probeEnergy broadening disorderStrength hbar pMax (hdenp p)]
-      simp only [Matrix.planarRotationBlock_mulVec_one]
       dsimp [q, pref, solved, radialRung]
       rw [finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
         finiteCutoffContinuumBornDysonRetardedAdvancedCurrentRungRadialIntegrand,
@@ -185,11 +186,12 @@ private theorem momentumIntegral_eq_endpoint
       field_simp [hpref, hdenp p]
       push_cast
       ring_nf
-    obtain ⟨_, hActionEq⟩ := Matrix.planarRotationBlock_mulVec_intervalIntegrable_and_integral_eq (μ := volume)
-      radialRung solved 0 pMax hRadialRung 1
     unfold momentumIntegral
     simp_rw [hpointwise]
-    rw [intervalIntegral.integral_const_mul, hActionEq]
+    rw [intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_add ((hRadialRung 1).mul_const (solved 0))
+        ((hRadialRung 0).mul_const (solved 1)),
+      intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const]
     simp only [Matrix.planarRotationBlock_mulVec_one, q, pref, solved, radialRung, momentumEndpoint,
       finiteCutoffContinuumBornDysonCurrentRungVector,
       hreg]
