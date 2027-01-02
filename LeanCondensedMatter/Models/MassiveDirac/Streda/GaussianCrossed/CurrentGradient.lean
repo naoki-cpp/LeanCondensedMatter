@@ -212,40 +212,20 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
           .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
          deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
           .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius) := by
-  let moment : SpectralSide → ℝ → ℂ := fun side p =>
-    ((p : ℂ) ^ 2) *
-      polarFourierAngularKernel 1 (p * radius / hbar) *
-      (finiteCutoffContinuumBornDysonDenominator
-        side v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹
-  have hc (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-    side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-  have _hderiv (side : SpectralSide) := differentiableAt_finiteCutoffBornDysonScalarGreenFunction
-    side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  have _hcont (side : SpectralSide) : Continuous (moment side) :=
-    (continuous_firstHarmonicRadialWeight radius hbar).mul (hc side)
-  have hmoment :
-      finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-        v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax =
-      (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-        ((∫ p in (0 : ℝ)..pMax, moment .retarded p) -
-         (∫ p in (0 : ℝ)..pMax, moment .advanced p)) := by
-    exact congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
-      (finiteCutoffContinuumBornDyson_integral_radial_weight_mul_inv_sub
-      v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-      (fun p : ℝ => (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * radius / hbar))
-      (continuous_firstHarmonicRadialWeight radius hbar))
-  have hscaled (side : SpectralSide) :
-      (hbar : ℂ) * deriv (fun r => finiteCutoffBornDysonScalarGreenFunction
-        side v m probeEnergy broadening disorderStrength hbar pMax r) radius =
-      Complex.I * (momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..pMax, moment side p := by
-    have _hd : DifferentiableAt ℝ (bornDysonScalarGreenFunction side v m probeEnergy broadening
-        disorderStrength hbar pMax hbroadening hdisorder hpMax pMax) radius :=
-      (radialFourierTransform_hasDerivAt _ hbar pMax (hc side) radius).differentiableAt
-    simp only [finiteCutoffBornDysonScalarGreenFunction,
-      dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
-    exact radialFourierTransform_scaled_deriv _ hbar pMax (hc side) radius
-  rw [hmoment, mul_sub (hbar : ℂ), hscaled, hscaled]
-  ring
+  have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
+    s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
+  have hdiff := (hc .retarded).sub (hc .advanced)
+  have _hi := ((continuous_firstHarmonicRadialWeight radius hbar).mul hdiff).intervalIntegrable
+    (μ := volume) 0 pMax
+  have _hd (s : SpectralSide) :=
+    (radialFourierTransform_hasDerivAt _ hbar pMax (hc s) radius).differentiableAt
+  have _hdiff := (radialFourierTransform_hasDerivAt _ hbar pMax hdiff radius).differentiableAt
+  have h := radialFourierTransform_scaled_deriv _ hbar pMax hdiff radius
+  rw [deriv_radialFourierTransform_sub _ hbar pMax (hc .retarded) _ (hc .advanced), Pi.sub_apply] at h
+  simp only [finiteCutoffBornDysonScalarGreenFunction, bornDysonScalarGreenFunction,
+    dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
+  rw [h]
+  exact (mul_assoc _ _ _).symm
 
 /-- Exact center-difference-weighted gradient identity for both first-harmonic components
 and both source directions, without dividing by the gap. -/

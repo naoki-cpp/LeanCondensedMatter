@@ -1,6 +1,8 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Bessel
 import LeanCondensedMatter.Math.Analysis.Fourier.PolarRadialKernels.Derivative
 import LeanCondensedMatter.Transport.Analysis.ContinuumMeasure
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Topology.ContinuousMap.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Ring
@@ -12,8 +14,10 @@ set_option linter.style.header false
 
 For a continuous radial profile, the positive phase uses the angular integral
 `2π J₀(p r / ℏ)` and the measure `d²p / (2πℏ)²`. The finite endpoint is
-independent of any parameters of the profile. Differentiation in the signed
-radius includes zero and keeps this endpoint fixed.
+independent of any parameters of the profile. At fixed endpoint the transform
+is complex-linear on continuous profiles. The first derivative and the
+traceless Hessian therefore apply directly to profile differences, including
+at zero signed radius.
 -/
 
 namespace QuantumTheory.Transport
@@ -43,23 +47,52 @@ theorem intervalIntegrable_radialFourierDeriv [_hbar_ne : NeZero hbar] (r : ℝ)
           (show Continuous (fun p : ℝ => p * r / hbar) by fun_prop)))).intervalIntegrable (μ := volume) 0 P
 
 /-- Finite radial inverse Fourier transform with the positive momentum-to-position phase. -/
-def radialFourierTransform (f : ℝ → ℂ) (hbar : ℝ) [NeZero hbar] (P : ℝ)
-    (hf : Continuous f) (r : ℝ) : ℂ :=
-  have _hi := (continuous_radialFourierIntegrand f hbar hf r).intervalIntegrable (μ := volume) 0 P
-  (momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..P,
-    (p : ℂ) * f p * polarFourierAngularKernel 0 (p * r / hbar)
+def radialFourierTransform (hbar : ℝ) [NeZero hbar] (P : ℝ) : C(ℝ, ℂ) →ₗ[ℂ] (ℝ → ℂ) :=
+  have hi (g : C(ℝ, ℂ)) (r : ℝ) :=
+    (continuous_radialFourierIntegrand g hbar g.continuous r).intervalIntegrable (μ := volume) 0 P
+  let F (g : C(ℝ, ℂ)) (r : ℝ) : ℂ :=
+    have _hi := hi g r
+    (momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..P,
+      (p : ℂ) * g p * polarFourierAngularKernel 0 (p * r / hbar)
+  { toFun := F
+    map_add' := by
+      intro g k
+      funext r
+      have _hi := hi (g + k) r
+      simp only [F, Pi.add_apply, ContinuousMap.add_apply, mul_add, add_mul]
+      rw [intervalIntegral.integral_add (hi g r) (hi k r), mul_add]
+    map_smul' := by
+      intro c g
+      funext r
+      have _hi := hi (c • g) r
+      have _hg := hi g r
+      change F (c • g) r = c * F g r
+      simp only [F, ContinuousMap.smul_apply, smul_eq_mul]
+      rw [mul_left_comm c, ← intervalIntegral.integral_const_mul c]
+      apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
+      apply intervalIntegral.integral_congr
+      intro p _
+      ring }
+
+theorem radialFourierTransform_apply [NeZero hbar] (r : ℝ) :
+    have _hi := (continuous_radialFourierIntegrand f hbar hf r).intervalIntegrable (μ := volume) 0 P
+    radialFourierTransform hbar P ⟨f, hf⟩ r =
+      (momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..P,
+        (p : ℂ) * f p * polarFourierAngularKernel 0 (p * r / hbar) := by
+  intro hi
+  rfl
 
 /-- Conjugate profiles give conjugate transforms since the zeroth angular kernel is real. -/
 theorem radialFourierTransform_conj [NeZero hbar] (r : ℝ) (g : ℝ → ℂ)
     (hg : Continuous g) (hfg : ∀ p, conj (f p) = g p) :
-    conj (radialFourierTransform f hbar P hf r) = radialFourierTransform g hbar P hg r := by
+    conj (radialFourierTransform hbar P ⟨f, hf⟩ r) = radialFourierTransform hbar P ⟨g, hg⟩ r := by
   have hc := continuous_radialFourierIntegrand f hbar hf r
   have _hi := hc.intervalIntegrable (μ := volume) 0 P
   have _hg := (continuous_radialFourierIntegrand g hbar hg r).intervalIntegrable (μ := volume) 0 P
   have _hconj : IntervalIntegrable (fun p : ℝ => conj ((p : ℂ) * f p *
       polarFourierAngularKernel 0 (p * r / hbar))) volume 0 P :=
     (Complex.continuous_conj.comp hc).intervalIntegrable _ _
-  unfold radialFourierTransform
+  simp only [radialFourierTransform_apply]
   rw [map_mul, Complex.conj_ofReal, ← intervalIntegral.intervalIntegral_conj]
   apply congrArg (fun z : ℂ => (momentumMeasurePrefactor hbar : ℂ) * z)
   apply intervalIntegral.integral_congr
@@ -69,7 +102,7 @@ theorem radialFourierTransform_conj [NeZero hbar] (r : ℝ) (g : ℝ → ℂ)
 /-- Differentiation of the zeroth angular moment gives the first angular moment. -/
 theorem radialFourierTransform_hasDerivAt [NeZero hbar] (r : ℝ) :
     have _hi := intervalIntegrable_radialFourierDeriv f hbar P hf r
-    HasDerivAt (radialFourierTransform f hbar P hf)
+    HasDerivAt (radialFourierTransform hbar P ⟨f, hf⟩)
       ((momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..P,
         (p : ℂ) * f p *
           (Complex.I * ((p / hbar : ℝ) : ℂ) * polarFourierAngularKernel 1 (p * r / hbar))) r := by
@@ -78,6 +111,26 @@ theorem radialFourierTransform_hasDerivAt [NeZero hbar] (r : ℝ) :
   exact (hasDerivAt_integral_polarFourierZerothAngularKernel
     (fun p : ℝ => (p : ℂ) * f p)
     (Complex.continuous_ofReal.mul hf) P hbar r).const_mul (momentumMeasurePrefactor hbar : ℂ)
+
+/-- Subtraction on the underlying profiles commutes with the transform. -/
+theorem radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : Continuous g) :
+    radialFourierTransform hbar P ⟨f - g, hf.sub hg⟩ =
+      radialFourierTransform hbar P ⟨f, hf⟩ - radialFourierTransform hbar P ⟨g, hg⟩ := by
+  have h : (⟨f - g, hf.sub hg⟩ : C(ℝ, ℂ)) = ⟨f, hf⟩ - ⟨g, hg⟩ :=
+    ContinuousMap.ext fun _ => rfl
+  rw [h, map_sub]
+
+/-- Differentiating a transformed difference gives the difference of radial derivatives. -/
+theorem deriv_radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : Continuous g) :
+    have _hf (r : ℝ) := (radialFourierTransform_hasDerivAt f hbar P hf r).differentiableAt
+    have _hg (r : ℝ) := (radialFourierTransform_hasDerivAt g hbar P hg r).differentiableAt
+    have _hd (r : ℝ) := (radialFourierTransform_hasDerivAt _ hbar P (hf.sub hg) r).differentiableAt
+    deriv (radialFourierTransform hbar P ⟨f - g, hf.sub hg⟩) =
+      deriv (radialFourierTransform hbar P ⟨f, hf⟩) - deriv (radialFourierTransform hbar P ⟨g, hg⟩) := by
+  intro hdf hdg hd
+  rw [radialFourierTransform_sub f hbar P hf g hg]
+  funext r
+  exact deriv_sub (hdf r) (hdg r)
 
 /-- Second radial derivative, including the zeroth and second angular harmonics. -/
 theorem radialFourierTransform_hasDerivAt_deriv [NeZero hbar] (radius : ℝ) :
@@ -88,7 +141,7 @@ theorem radialFourierTransform_hasDerivAt_deriv [NeZero hbar] (radius : ℝ) :
       Continuous (fun p => Complex.I * ((p / hbar : ℝ) : ℂ)))).mul
       (hq.mul (((hk 0).add (hk 2)).const_mul (Complex.I / 2)))).intervalIntegrable
       (μ := volume) 0 P
-    HasDerivAt (deriv (radialFourierTransform f hbar P hf))
+    HasDerivAt (deriv (radialFourierTransform hbar P ⟨f, hf⟩))
       ((((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
         ∫ p in (0 : ℝ)..P,
           ((p : ℂ) *
@@ -114,8 +167,8 @@ theorem radialFourierTransform_tracelessHessian [NeZero hbar] (radius : ℝ) :
     have _hd₁ := (radialFourierTransform_hasDerivAt f hbar P hf radius).differentiableAt
     have _hd := (radialFourierTransform_hasDerivAt_deriv f hbar P hf radius).differentiableAt
     (hbar : ℂ) ^ 2 *
-      ((radius : ℂ) * deriv (deriv (radialFourierTransform f hbar P hf)) radius -
-        deriv (radialFourierTransform f hbar P hf) radius) =
+      ((radius : ℂ) * deriv (deriv (radialFourierTransform hbar P ⟨f, hf⟩)) radius -
+        deriv (radialFourierTransform hbar P ⟨f, hf⟩) radius) =
       -(radius : ℂ) * (momentumMeasurePrefactor hbar : ℂ) *
         ∫ p in (0 : ℝ)..P, (p : ℂ) ^ 3 * polarFourierAngularKernel 2 (p * radius / hbar) * f p := by
   intro hk hi hd₁ hd
@@ -152,10 +205,10 @@ theorem radialFourierTransform_const_moment [NeZero hbar] (r : ℝ) (c : ℂ) :
       (fun _ => c) continuous_const hf
     (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P,
       (p : ℂ) * (polarFourierAngularKernel 0 (p * r / hbar) * (f p * c))) =
-      c * radialFourierTransform f hbar P hf r := by
+      c * radialFourierTransform hbar P ⟨f, hf⟩ r := by
   intro hi
   have _hi₀ := (continuous_radialFourierIntegrand f hbar hf r).intervalIntegrable (μ := volume) 0 P
-  simp only [radialFourierTransform]
+  simp only [radialFourierTransform_apply]
   rw [mul_left_comm c, ← intervalIntegral.integral_const_mul c]
   congr 1
   apply intervalIntegral.integral_congr
@@ -168,7 +221,7 @@ theorem radialFourierTransform_linear_moment [NeZero hbar] (r v : ℝ) :
       (fun p => ((v * p : ℝ) : ℂ)) (by fun_prop) hf
     (momentumMeasurePrefactor hbar : ℂ) * (∫ p in (0 : ℝ)..P,
       (p : ℂ) * (polarFourierAngularKernel 1 (p * r / hbar) * (f p * ((v * p : ℝ) : ℂ)))) =
-      -Complex.I * ((hbar * v : ℝ) : ℂ) * deriv (radialFourierTransform f hbar P hf) r := by
+      -Complex.I * ((hbar * v : ℝ) : ℂ) * deriv (radialFourierTransform hbar P ⟨f, hf⟩) r := by
   intro hi
   have _hi₁ := intervalIntegrable_radialFourierDeriv f hbar P hf r
   have hd := radialFourierTransform_hasDerivAt f hbar P hf r
@@ -195,7 +248,7 @@ theorem continuous_firstHarmonicRadialWeight (radius hbar : ℝ) [NeZero hbar] :
 theorem radialFourierTransform_scaled_deriv [NeZero hbar] (r : ℝ) :
     have _hi := ((continuous_firstHarmonicRadialWeight r hbar).mul hf).intervalIntegrable (μ := volume) 0 P
     have _hd := (radialFourierTransform_hasDerivAt f hbar P hf r).differentiableAt
-    (hbar : ℂ) * deriv (radialFourierTransform f hbar P hf) r =
+    (hbar : ℂ) * deriv (radialFourierTransform hbar P ⟨f, hf⟩) r =
       Complex.I * (momentumMeasurePrefactor hbar : ℂ) *
         ∫ p in (0 : ℝ)..P, (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * r / hbar) * f p := by
   intro hi hd
@@ -203,7 +256,7 @@ theorem radialFourierTransform_scaled_deriv [NeZero hbar] (r : ℝ) :
     (fun p => ((1 * p : ℝ) : ℂ)) (by fun_prop) hf
   have h := radialFourierTransform_linear_moment f hbar P hf r 1
   calc
-    _ = Complex.I * (-Complex.I * ((hbar * 1 : ℝ) : ℂ) * deriv (radialFourierTransform f hbar P hf) r) := by
+    _ = Complex.I * (-Complex.I * ((hbar * 1 : ℝ) : ℂ) * deriv (radialFourierTransform hbar P ⟨f, hf⟩) r) := by
       rw [mul_one, ← mul_assoc, ← mul_assoc, mul_neg, ← pow_two, Complex.I_sq, neg_neg, one_mul]
     _ = _ := by
       rw [← h, ← mul_assoc]
