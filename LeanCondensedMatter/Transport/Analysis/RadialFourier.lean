@@ -210,7 +210,7 @@ theorem radialFourierTransform_scaled_deriv [NeZero hbar] (r : ℝ) :
       apply congrArg (fun z : ℂ => Complex.I * (momentumMeasurePrefactor hbar : ℂ) * z)
       apply intervalIntegral.integral_congr
       intro p _
-      rw [one_mul]
+      simp only [one_mul]
       ring
 
 end
