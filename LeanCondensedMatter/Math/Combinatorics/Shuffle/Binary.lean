@@ -62,111 +62,106 @@ theorem card_eq_choose (m n : ℕ) :
   simpa only [Nat.card_eq_fintype_card, Fintype.card_fin] using
     (Set.powersetCard.card (α := Fin (m + n)) (n := m))
 
-private def positions (e : Fin m ⊕ Fin n ≃ Fin (m + n)) :
-    Set.powersetCard (Fin (m + n)) m :=
-  ⟨SumEquiv.leftImage e, by simp⟩
+private def shift {k t : ℕ} (h : k + 1 = t) : Fin k ↪ Fin t :=
+  ⟨fun i => Fin.cast h i.succ, by intro i j hij; exact Fin.ext (Nat.succ.inj (congrArg Fin.val hij))⟩
 
-private theorem sumEquiv_positions (e : Fin m ⊕ Fin n ≃ Fin (m + n))
-    (hl : StrictMono (fun i => e (.inl i))) (hr : StrictMono (fun j => e (.inr j))) :
-    sumEquiv (positions e) = e := by
-  apply Equiv.ext
-  rintro (i | j)
-  · exact (congrFun (Finset.orderEmbOfFin_unique (positions e).property
-      (fun q => (SumEquiv.mem_leftImage_iff e _).2 ⟨q, rfl⟩) hl) i).symm
-  · refine (congrFun (Finset.orderEmbOfFin_unique (card_sdiff (positions e)) ?_ hr) j).symm
-    intro q
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ _,
-      (SumEquiv.mem_rightImage_iff_not_mem_leftImage e _).1
-        ((SumEquiv.mem_rightImage_iff e _).2 ⟨q, rfl⟩)⟩
+private theorem shift_pos {k t : ℕ} [NeZero t] (h : k + 1 = t) (i : Fin k) :
+    0 < shift h i := Nat.zero_lt_succ i.val
 
-/-- Split off the new left head, retaining the old tagged slots as the optional tail. -/
-private def leftStep (m n : ℕ) : Fin (m + 1) ⊕ Fin n ≃ Option (Fin m ⊕ Fin n) :=
-  (Equiv.sumCongr ((finSuccEquiv m).trans (Equiv.optionEquivSumPUnit.{0, 0} (Fin m)))
-    (Equiv.refl (Fin n))).trans
-    ((Equiv.sumAssoc (Fin m) (PUnit : Type) (Fin n)).trans
-      ((Equiv.sumCongr (Equiv.refl (Fin m)) (Equiv.sumComm (PUnit : Type) (Fin n))).trans
-        ((Equiv.sumAssoc (Fin m) (Fin n) (PUnit : Type)).symm.trans
-          (Equiv.optionEquivSumPUnit.{0, 0} (Fin m ⊕ Fin n)).symm)))
+private theorem shift_mono {k t : ℕ} (h : k + 1 = t) : StrictMono (shift h) :=
+  fun i j hij => Nat.succ_lt_succ (show i.val < j.val from hij)
 
-private def leftEquiv (σ : Set.powersetCard (Fin (m + n)) m) :
-    Fin (m + 1) ⊕ Fin n ≃ Fin (m + 1 + n) :=
-  (leftStep m n).trans
-    ((Equiv.optionCongr (sumEquiv σ)).trans
-      ((finSuccEquiv (m + n)).symm.trans (finCongr (by omega))))
+private theorem zero_notMem_shift {k t : ℕ} [NeZero t] (h : k + 1 = t) (s : Finset (Fin k)) :
+    0 ∉ s.map (shift h) := by
+  intro hz
+  obtain ⟨i, _, hi⟩ := Finset.mem_map.mp hz
+  exact (shift_pos h i).ne' hi
 
-private def rightEquiv (σ : Set.powersetCard (Fin (m + n)) m) :
-    Fin m ⊕ Fin (n + 1) ≃ Fin (m + (n + 1)) :=
-  ((Equiv.sumComm (Fin m) (Fin (n + 1))).trans (leftStep n m)).trans
-    ((Equiv.optionCongr ((Equiv.sumComm (Fin n) (Fin m)).trans (sumEquiv σ))).trans
-      ((finSuccEquiv (m + n)).symm.trans (finCongr (by omega))))
-
-/-- Adjoin the outermost left slot to an ambient shuffle. -/
+/-- Shift the selected positions and include the new first position. -/
 def consLeft (σ : Set.powersetCard (Fin (m + n)) m) : Set.powersetCard (Fin (m + 1 + n)) (m + 1) :=
-  positions (leftEquiv σ)
+  ⟨insert 0 (σ.val.map (shift (by omega))),
+    (Finset.card_insert_of_notMem (zero_notMem_shift (t := m + 1 + n) (by omega) σ.val)).trans
+      (congrArg Nat.succ ((Finset.card_map _).trans σ.property))⟩
 
-private theorem sumEquiv_consLeft (σ : Set.powersetCard (Fin (m + n)) m) :
-    sumEquiv (consLeft σ) = leftEquiv σ := by
-  apply sumEquiv_positions
-  · rw [← Fin.cons_self_tail (fun i => leftEquiv σ (.inl i)), Fin.strictMono_cons]
-    constructor
-    · intro j
-      simp [Fin.tail, leftEquiv, leftStep, Equiv.sumCongr_apply, Fin.lt_def]
-    · intro i j hij
-      simpa [Fin.tail, leftEquiv, leftStep, Equiv.sumCongr_apply] using! strictMono_inl σ hij
-  · intro i j hij
-    simpa [leftEquiv, leftStep, Equiv.sumCongr_apply] using! strictMono_inr σ hij
-
-/-- Adjoin the outermost right slot to an ambient shuffle. -/
+/-- Shift the selected positions, leaving the first position in the complement. -/
 def consRight (σ : Set.powersetCard (Fin (m + n)) m) : Set.powersetCard (Fin (m + (n + 1))) m :=
-  positions (rightEquiv σ)
+  ⟨σ.val.map (shift rfl), (Finset.card_map _).trans σ.property⟩
 
-private theorem sumEquiv_consRight (σ : Set.powersetCard (Fin (m + n)) m) :
-    sumEquiv (consRight σ) = rightEquiv σ := by
-  apply sumEquiv_positions
-  · intro i j hij
-    simpa [rightEquiv, leftStep, Equiv.sumCongr_apply] using! strictMono_inl σ hij
-  · rw [← Fin.cons_self_tail (fun j => rightEquiv σ (.inr j)), Fin.strictMono_cons]
-    constructor
-    · intro j
-      simp [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply]
-    · intro i j hij
-      simpa [Fin.tail, rightEquiv, leftStep, Equiv.sumCongr_apply] using! strictMono_inr σ hij
+private theorem prepend {k t : ℕ} [NeZero t] {s : Finset (Fin t)} (hs : s.card = k + 1)
+    (f : Fin k → Fin t) (hzero : 0 ∈ s) (hm : ∀ i, f i ∈ s)
+    (hp : ∀ i, 0 < f i) (hf : StrictMono f) :
+    (fun i => s.orderEmbOfFin hs i) = Fin.cons 0 f := by
+  symm
+  apply Finset.orderEmbOfFin_unique hs
+  · intro i
+    cases i using Fin.cases with
+    | zero => exact hzero
+    | succ j => exact hm j
+  · exact Fin.strictMono_cons.mpr ⟨hp, hf⟩
+
+private theorem leftHead (σ : Set.powersetCard (Fin (m + n)) m) :
+    (fun i => sumEquiv (consLeft σ) (.inl i)) =
+      Fin.cons 0 (fun i => shift (by omega) (sumEquiv σ (.inl i))) :=
+  prepend (consLeft σ).property _ (Finset.mem_insert_self ..)
+    (fun i => Finset.mem_insert_of_mem (Finset.mem_map_of_mem _
+      (σ.val.orderIsoOfFin σ.property i).property))
+    (fun _ => shift_pos (k := m + n) (by omega) _) ((shift_mono (k := m + n) (by omega)).comp (strictMono_inl σ))
+
+private theorem rightMem (σ : Set.powersetCard (Fin (m + n)) m) {t : ℕ}
+    (h : m + n + 1 = t) (j : Fin n) :
+    shift h (sumEquiv σ (.inr j)) ∉ σ.val.map (shift h) := by
+  intro hj
+  obtain ⟨i, hi, he⟩ := Finset.mem_map.mp hj
+  exact (Finset.mem_sdiff.mp (((Finset.univ \ σ.val).orderIsoOfFin (card_sdiff σ) j).property)).2
+    (show sumEquiv σ (.inr j) ∈ σ.val from (shift h).injective he ▸ hi)
+
+private theorem rightHead (σ : Set.powersetCard (Fin (m + n)) m) :
+    (fun j => sumEquiv (consRight σ) (.inr j)) =
+      Fin.cons 0 (fun j => shift rfl (sumEquiv σ (.inr j))) :=
+  prepend (card_sdiff (consRight σ)) _
+    (Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, zero_notMem_shift rfl σ.val⟩)
+    (fun j => Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, rightMem σ rfl j⟩)
+    (fun _ => shift_pos rfl _) ((shift_mono rfl).comp (strictMono_inr σ))
 
 @[simp]
 theorem consLeft_toEquiv_inl_zero (σ : Set.powersetCard (Fin (m + n)) m) :
-    sumEquiv (consLeft σ) (.inl 0) = 0 := by
-  rw [sumEquiv_consLeft]
-  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
+    sumEquiv (consLeft σ) (.inl 0) = 0 :=
+  congrFun (leftHead σ) 0
 
 @[simp]
 theorem consLeft_toEquiv_inl_succ (σ : Set.powersetCard (Fin (m + n)) m) (i : Fin m) :
-    sumEquiv (consLeft σ) (.inl i.succ) = Fin.cast (by lia) (sumEquiv σ (.inl i)).succ := by
-  rw [sumEquiv_consLeft]
-  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
+    sumEquiv (consLeft σ) (.inl i.succ) = Fin.cast (by lia) (sumEquiv σ (.inl i)).succ :=
+  congrFun (leftHead σ) i.succ
 
 @[simp]
 theorem consLeft_toEquiv_inr (σ : Set.powersetCard (Fin (m + n)) m) (j : Fin n) :
     sumEquiv (consLeft σ) (.inr j) = Fin.cast (by lia) (sumEquiv σ (.inr j)).succ := by
-  rw [sumEquiv_consLeft]
-  simp [leftEquiv, leftStep, Equiv.sumCongr_apply]
+  symm
+  refine congrFun (Finset.orderEmbOfFin_unique (card_sdiff (consLeft σ))
+    (f := fun q => shift (by omega) (sumEquiv σ (.inr q))) ?_
+    ((shift_mono (k := m + n) (by omega)).comp (strictMono_inr σ))) j
+  intro q
+  refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, ?_⟩
+  exact fun h => (Finset.mem_insert.mp h).elim (shift_pos (k := m + n) (by omega) _).ne' (rightMem σ _ q)
 
 @[simp]
 theorem consRight_toEquiv_inl (σ : Set.powersetCard (Fin (m + n)) m) (i : Fin m) :
     sumEquiv (consRight σ) (.inl i) = Fin.cast (by lia) (sumEquiv σ (.inl i)).succ := by
-  rw [sumEquiv_consRight]
-  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
+  symm
+  exact congrFun (Finset.orderEmbOfFin_unique (consRight σ).property
+    (f := fun q => shift rfl (sumEquiv σ (.inl q)))
+    (fun q => Finset.mem_map_of_mem _ (σ.val.orderIsoOfFin σ.property q).property)
+    ((shift_mono rfl).comp (strictMono_inl σ))) i
 
 @[simp]
 theorem consRight_toEquiv_inr_zero (σ : Set.powersetCard (Fin (m + n)) m) :
-    sumEquiv (consRight σ) (.inr 0) = 0 := by
-  rw [sumEquiv_consRight]
-  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
+    sumEquiv (consRight σ) (.inr 0) = 0 :=
+  congrFun (rightHead σ) 0
 
 @[simp]
 theorem consRight_toEquiv_inr_succ (σ : Set.powersetCard (Fin (m + n)) m) (j : Fin n) :
-    sumEquiv (consRight σ) (.inr j.succ) = Fin.cast (by lia) (sumEquiv σ (.inr j)).succ := by
-  rw [sumEquiv_consRight]
-  simp [rightEquiv, leftStep, Equiv.sumCongr_apply]
+    sumEquiv (consRight σ) (.inr j.succ) = Fin.cast (by lia) (sumEquiv σ (.inr j)).succ :=
+  congrFun (rightHead σ) j.succ
 
 /-- A shuffle with both families nonempty is determined by its outermost slot and tail. -/
 noncomputable def outerEquiv (m n : ℕ) :
