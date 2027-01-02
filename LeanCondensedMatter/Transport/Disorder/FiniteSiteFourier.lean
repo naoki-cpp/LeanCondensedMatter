@@ -1,7 +1,6 @@
 import LeanCondensedMatter.Math.Analysis.Fourier.FiniteCyclic
 import LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace
 import LeanCondensedMatter.Transport.Analysis.MomentumGrid
-import LeanCondensedMatter.Transport.Disorder.FiniteSiteTrace
 import LeanCondensedMatter.Transport.Disorder.GaussianCrossed
 import Mathlib.Tactic.FieldSimp
 
@@ -67,24 +66,6 @@ theorem opposite_site_sum (B C D E : K → Matrix ι ι ℂ) :
     sum_bijective_rows (fun a b : AddChar K ℂ => a - b)
       (fun a => (Equiv.subLeft a).bijective)
       (fun s => Matrix.trace (inverseFourierCoeff B s * inverseFourierCoeff C (-s) * inverseFourierCoeff D s * inverseFourierCoeff E (-s)))
-
-/-- All five placements of a local scalar impurity in the ordered two-Green trace,
-now with explicit inverse Fourier matrices at every displacement. The measured and
-source current symbols are `A X R` and `R Y A`. The all-on-one-branch terms remain
-at both ends; no continuum or ladder approximation is used.
-[Ado et al., Eqs. (13)–(14)](https://arxiv.org/pdf/1504.03658#page=4)
-motivate the mixed-branch loop topology. -/
-theorem quartic_site_sum (X R Y A : K → Matrix ι ι ℂ) :
-    let P := fun s : AddChar K ℂ => (characterFiberEmbedding (ι := ι) s).comp (characterFiberEmbedding s).adjoint
-    let Jx := A * X * R
-    let Jy := R * Y * A
-    let F := fun B C D E : K → Matrix ι ι ℂ =>
-      (Fintype.card (AddChar K ℂ) : ℂ) * ∑ s : AddChar K ℂ,
-        Matrix.trace (inverseFourierCoeff B s * inverseFourierCoeff C (-s) * inverseFourierCoeff D s * inverseFourierCoeff E (-s))
-    (∑ a : AddChar K ℂ, ∑ b : AddChar K ℂ,
-      quarticTwoGreenSiteWord P (matrixMultiplier X) (matrixMultiplier R) (matrixMultiplier Y) (matrixMultiplier A) a b a b) =
-      F (Jx * Y * A) A A A + F Jx Jy A A + F Jx R Jy A + F Jx R R Jy + F (Jy * X * R) R R R := by
-  simp only [quarticTwoGreenSiteWord, Finset.sum_add_distrib, ← map_mul matrixMultiplier, opposite_site_sum]
 
 end
 end QuantumTheory.Transport.FiniteSiteFourier
