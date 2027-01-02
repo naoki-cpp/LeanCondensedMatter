@@ -185,6 +185,34 @@ theorem radialFourierTransform_linear_moment [NeZero hbar] (r v : ℝ) :
   simp only [Complex.I_sq]
   ring
 
+theorem continuous_firstHarmonicRadialWeight (radius hbar : ℝ) [NeZero hbar] :
+    Continuous (fun p : ℝ => (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * radius / hbar)) :=
+  (Complex.continuous_ofReal.pow 2).mul
+    ((continuous_polarFourierAngularKernel 1).comp
+      ((continuous_id.mul continuous_const).div continuous_const fun _ => NeZero.ne hbar))
+
+/-- Restoring the Fourier scale gives the first harmonic with radial weight `p²`. -/
+theorem radialFourierTransform_scaled_deriv [NeZero hbar] (r : ℝ) :
+    have _hi := ((continuous_firstHarmonicRadialWeight r hbar).mul hf).intervalIntegrable (μ := volume) 0 P
+    have _hd := (radialFourierTransform_hasDerivAt f hbar P hf r).differentiableAt
+    (hbar : ℂ) * deriv (radialFourierTransform f hbar P hf) r =
+      Complex.I * (momentumMeasurePrefactor hbar : ℂ) *
+        ∫ p in (0 : ℝ)..P, (p : ℂ) ^ 2 * polarFourierAngularKernel 1 (p * r / hbar) * f p := by
+  intro hi hd
+  have _hi₁ := intervalIntegrable_radialFourierMoment f hbar P r 1
+    (fun p => ((1 * p : ℝ) : ℂ)) (by fun_prop) hf
+  have h := radialFourierTransform_linear_moment f hbar P hf r 1
+  calc
+    _ = Complex.I * (-Complex.I * ((hbar * 1 : ℝ) : ℂ) * deriv (radialFourierTransform f hbar P hf) r) := by
+      rw [mul_one, ← mul_assoc, ← mul_assoc, mul_neg, ← pow_two, Complex.I_sq, neg_neg, one_mul]
+    _ = _ := by
+      rw [← h, ← mul_assoc]
+      apply congrArg (fun z : ℂ => Complex.I * (momentumMeasurePrefactor hbar : ℂ) * z)
+      apply intervalIntegral.integral_congr
+      intro p _
+      rw [one_mul]
+      ring
+
 end
 
 end QuantumTheory.Transport

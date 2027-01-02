@@ -82,10 +82,8 @@ private theorem intervalIntegrable_gaussianCrossed_K0
   exact ((Complex.continuous_ofReal.mul hk0).mul
     ((hc .retarded).sub (hc .advanced))).intervalIntegrable (μ := volume) 0 pMax
 
-/-- The difference of the *actual* two finite-cutoff R/A scalar
-Green functions is the physical, first-free K0 Fourier resolvent
-difference. The interval integral is finite and its subtraction uses
-proved continuity (rather than an improper-integral manipulation). -/
+/-- The difference of the two scalar Green functions is the zeroth angular
+moment of the resolvent difference at the same finite cutoff. -/
 private theorem gaussianCrossed_scalarGreenFunction_sub_eq_K0_integral
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ)
