@@ -1,6 +1,6 @@
 # Finite-family order decomposition
 
-`Combinatorics.Shuffle.FamilyOrderShuffle` owns the decomposition of a global finite order into local
+`Combinatorics.Shuffle.Decomposition` owns the decomposition of a global finite order into local
 fiber orders and an order-preserving family shuffle. `familyOrderDecompositionEquiv` uses
 `FamilyOrders F size` with an explicit block size and a proof of each fiber cardinality.
 For canonical sizes pass `fun i => Fintype.card (F i)` and `fun _ => rfl`.
@@ -10,10 +10,8 @@ For canonical sizes pass `fun i => Fintype.card (F i)` and `fun _ => rfl`.
 fiber cardinalities, including zero for empty blocks. Its inverse enumerates each owner
 fiber in the order inherited from the ambient slots using `Fintype.orderIsoFinOfCardEq`.
 
-`inducedFamilyOrders` extracts the fiber-local orders used by the decomposition equivalence.
-`strictMono_inducedFamilyOrders` states that those orders increase in ambient slot number.
-`familyOrder_eq_of_strictMono` gives uniqueness. Each fiber inherits the ambient slot order
-via `LinearOrder.lift'` and is enumerated by `Fintype.orderIsoFinOfCardEq`.
+Both owner fibers and local orders use `increasingEnumeration` in `Shuffle.Basic`.
+Uniqueness follows from `ShuffleTo.toEquiv_eq_of_strictMono_of_owner`.
 
 `Shuffle.FinpartitionOrderShuffle` is the semantic adapter for a finite partition. It keeps
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream
