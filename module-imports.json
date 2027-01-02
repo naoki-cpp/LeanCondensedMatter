@@ -1603,14 +1603,6 @@
       "externalImportCount": 9
     },
     {
-      "name": "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
-      "sourceFile": "LeanCondensedMatter/Math/Geometry/SiteCoordinates.lean",
-      "imports": [
-        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
-      ],
-      "externalImportCount": 4
-    },
-    {
       "name": "LeanCondensedMatter.Math.Geometry.SphericalMoments",
       "sourceFile": "LeanCondensedMatter/Math/Geometry/SphericalMoments.lean",
       "imports": [],
@@ -1622,7 +1614,6 @@
       "imports": [
         "LeanCondensedMatter.Math.Geometry.Berry.Pointwise",
         "LeanCondensedMatter.Math.Geometry.PlanarRotation",
-        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Math.Geometry.SphericalMoments"
       ],
       "externalImportCount": 0
@@ -4411,9 +4402,9 @@
       "sourceFile": "LeanCondensedMatter/Models/RashbaExchange/RectangleBenchmark.lean",
       "imports": [
         "LeanCondensedMatter.Math.Algebra.SymmetrizedProduct",
-        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Models.RashbaExchange.RealSpaceHopping",
         "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Position",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.AlgebraicFock.FiniteHilbertRealization",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Transport.OneParticleResponse"
       ],
@@ -4581,7 +4572,7 @@
       "imports": [
         "LeanCondensedMatter.Math.LinearAlgebra.Matrix.Pauli",
         "LeanCondensedMatter.Math.OperatorAlgebra.FiniteTrace",
-        "LeanCondensedMatter.Models.MassiveDirac.Model.Basic",
+        "LeanCondensedMatter.Models.MassiveDirac.Conductivity.Hall.Intrinsic.Conductivity",
         "LeanCondensedMatter.Models.Weyl.Node",
         "LeanCondensedMatter.QuantumTheory.GreenFunction.Resolvent",
         "LeanCondensedMatter.Transport.Streda.ConductivityNormalization",
@@ -5046,8 +5037,8 @@
       "name": "LeanCondensedMatter.QuantumMechanics.SingleParticle.PositionGenerator",
       "sourceFile": "LeanCondensedMatter/QuantumMechanics/SingleParticle/PositionGenerator.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Position"
       ],
       "externalImportCount": 3
     },
@@ -5274,11 +5265,19 @@
       "imports": [
         "LeanCondensedMatter.Math.Analysis.Calculus.AlgebraicDerivative",
         "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
-        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
-        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw"
+        "LeanCondensedMatter.QuantumTheory.Dynamics.ConservationLaw",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Position"
       ],
       "externalImportCount": 2
+    },
+    {
+      "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Position",
+      "sourceFile": "LeanCondensedMatter/QuantumTheory/Dynamics/Position.lean",
+      "imports": [
+        "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator"
+      ],
+      "externalImportCount": 4
     },
     {
       "name": "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
@@ -5315,6 +5314,7 @@
         "LeanCondensedMatter.QuantumTheory.Dynamics.HeisenbergDerivation",
         "LeanCondensedMatter.QuantumTheory.Dynamics.OrbitDerivative",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Peierls",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Position",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Stationarity",
         "LeanCondensedMatter.QuantumTheory.Dynamics.Unitary",
         "LeanCondensedMatter.QuantumTheory.Dynamics.UnitaryGenerator"
@@ -7508,8 +7508,8 @@
       "sourceFile": "LeanCondensedMatter/SecondQuantization/Fermionic/Lattice/GeometricCurrent.lean",
       "imports": [
         "LeanCondensedMatter.Math.Analysis.ConservationLaw.FluxBalanceLaw",
-        "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
         "LeanCondensedMatter.Math.LinearAlgebra.Finsupp.Operator",
+        "LeanCondensedMatter.QuantumTheory.Dynamics.Position",
         "LeanCondensedMatter.SecondQuantization.Fermionic.Lattice.PeierlsContact"
       ],
       "externalImportCount": 0

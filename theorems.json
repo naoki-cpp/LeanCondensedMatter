@@ -169991,7 +169991,8 @@
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_eq_ado_eq12_sum",
       "QuantumTheory.Models.MassiveDirac.orderedXYRungSolvedProvenanceConductivityLimit_eq_intrinsic_sideJumpType_nonCrossingSkewType_partition",
-      "QuantumTheory.Models.MassiveDirac.tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac"
+      "QuantumTheory.Models.MassiveDirac.tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac",
+      "QuantumTheory.Models.Weyl.relative_hall_of_mass_sign"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -169999,9 +170000,10 @@
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.nonCrossingHallConductivity_eq_ado_eq12_sum",
       "QuantumTheory.Models.MassiveDirac.orderedXYRungSolvedProvenanceConductivityLimit_eq_intrinsic_sideJumpType_nonCrossingSkewType_partition",
-      "QuantumTheory.Models.MassiveDirac.tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac"
+      "QuantumTheory.Models.MassiveDirac.tendsto_bastinCleanHallConductivityCutoff_atTop_massiveDirac",
+      "QuantumTheory.Models.Weyl.relative_hall_of_mass_sign"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 4,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208396,8 +208398,8 @@
     "reviewFindings": []
   },
   {
-    "terminal": true,
-    "statement": "∀ {a b G : ℝ},\n  a < b →\n    ∀ (σ : ℝ → ℝ) (hs : ∀ (z : ℝ), z ≠ a → z ≠ b → σ z = if a < z ∧ z < b then G else 0),\n      have he := ⋯;\n      have _hint := ⋯;\n      (∫ (z : ℝ), σ z) / (2 * Real.pi) = G * (b - a) / (2 * Real.pi)",
+    "terminal": false,
+    "statement": "∀ {a b G : ℝ},\n  a < b →\n    ∀ (σ : ℝ → ℝ) (hs : ∀ (z : ℝ), z ≠ a → z ≠ b → σ z = if a < z ∧ z < b then G else 0),\n      have _hint := ⋯;\n      (∫ (z : ℝ), σ z) / (2 * Real.pi) = G * (b - a) / (2 * Real.pi)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208406,11 +208408,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
     "reviewQueues": [
-      "terminal",
-      "priorityTerminal"
+      "singleConsumer",
+      "publicSingleConsumer"
     ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
@@ -208437,15 +208439,21 @@
       }
     ],
     "externalAxioms": [],
-    "docString": "Conditional two-node Hall response, following the slice integral of\n[Burkov and Balents](https://arxiv.org/abs/1105.5138). Extend the slice conductance\nby zero outside the Brillouin interval. In right-handed axes with σxy = jx/Ey,\ntake G = e²/h for occupied-slice Chern number +1 in the convention σxy = C e²/h.\nThe plateau and zero background are global inputs. Neither gapless slice\nrequires a prescribed value.",
+    "docString": "Conditional two-node Hall response, following the slice integral of\n[Burkov and Balents](https://arxiv.org/abs/1105.5138). Extend the slice conductance\nby zero outside the Brillouin interval. In right-handed axes with σxy = jx/Ey,\nG = e²/h corresponds to a change of −1 in the occupied Berry weight W\nunder the MassiveDirac convention σxy = −W e²/h.\nThe plateau and zero background are global inputs. Neither gapless slice\nrequires a prescribed value.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
-    "dependents": [],
-    "dependencies": [],
+    "dependents": [
+      "QuantumTheory.Models.Weyl.quadratic_mass_relative_hall"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Models.Weyl.0.QuantumTheory.Models.Weyl.slice_plateau_ae"
+    ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
-    "compiledConsumers": [],
-    "compiledConsumerCount": 0,
+    "compiledConsumers": [
+      "QuantumTheory.Models.Weyl.quadratic_mass_relative_hall"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -208612,6 +208620,136 @@
     "completedMention": false,
     "compiledConsumers": [],
     "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": true,
+    "statement": "∀ {a b : ℝ} (hab : a < b) (e hbar : ℝ) (hhbar : hbar ≠ 0),\n  let M := fun z => (z - a) * (z - b);\n  let σ := fun z =>\n    QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar (M z) |M z| hhbar -\n      QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar |M z| |M z| hhbar;\n  have hs := ⋯;\n  have _hint := ⋯;\n  (∫ (z : ℝ), σ z) / (2 * Real.pi) = e ^ 2 / QuantumTheory.planckConstantFromReduced hbar * (b - a) / (2 * Real.pi)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [
+      "terminal",
+      "priorityTerminal"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.Weyl.quadratic_mass_relative_hall",
+    "module": "LeanCondensedMatter.Models.Weyl",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hab",
+        "index": 2,
+        "implicit": false
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 5,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "Relative Hall response of the quadratic mass family in positively oriented\ntransverse coordinates. The two zeros impose no condition on the integral.\nThe reference removes the common background without fixing a lattice Chern number.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [],
+    "dependencies": [
+      "QuantumTheory.Models.Weyl.hall_of_slice_plateau",
+      "QuantumTheory.Models.Weyl.relative_hall_of_mass_sign",
+      "_private.LeanCondensedMatter.Models.Weyl.0.QuantumTheory.Models.Weyl.slice_plateau_ae"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [],
+    "compiledConsumerCount": 0,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ (e hbar m : ℝ) (hhbar : hbar ≠ 0),\n  QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar m |m| hhbar -\n      QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity e hbar |m| |m| hhbar =\n    if m < 0 then e ^ 2 / QuantumTheory.planckConstantFromReduced hbar else 0",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": true,
+    "simpLemma": false,
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "QuantumTheory.Models.Weyl.relative_hall_of_mass_sign",
+    "module": "LeanCondensedMatter.Models.Weyl",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hhbar",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": "At a nonzero mass the occupied band-edge Berry weight is sign(m)/2.\nSubtract the positive-mass reference at the same gap. With σxy = −(e²/h) W\nthe negative-mass slice gains one conductance quantum. This uses the UV\nlimit on each slice. At zero mass the two identical terms cancel.",
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.Weyl.quadratic_mass_relative_hall"
+    ],
+    "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.intrinsicHallConductivity_eq_massiveDirac"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.Weyl.quadratic_mass_relative_hall"
+    ],
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282012,7 +282150,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) [inst_4 : NeZero ℏ]\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(SiteGeometry.bondCoordinate geometry direction x y) •\n            SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (direction : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) [inst_4 : NeZero ℏ]\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  (SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent geometry ℏ q K) direction =\n    2⁻¹ •\n      ∑ x,\n        ∑ y, ↑(direction (geometry y - geometry x)) • SecondQuantization.Fermionic.Lattice.boundedBondCurrent ℏ q K x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282140,8 +282278,7 @@
       "ConservationLaw.map_pairFlux_of_equiv",
       "ConservationLaw.pairFlux_apply",
       "SecondQuantization.Fermionic.Lattice.boundedBondCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum",
-      "SiteGeometry.bondCoordinate_comp_of_affine"
+      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_eq_bondSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -282222,7 +282359,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) [inst_4 : NeZero ℏ]\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          (↑(SiteGeometry.bondCoordinate geometry measured x y) * ↑(SiteGeometry.bondCoordinate geometry source x y)) •\n            SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) [inst_4 : NeZero ℏ]\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ),\n  ((SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact geometry ℏ q K) measured) source =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          (↑(measured (geometry y - geometry x)) * ↑(source (geometry y - geometry x))) •\n            SecondQuantization.Fermionic.Lattice.boundedBondContact K ℏ q x y",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -282348,8 +282485,7 @@
       "ConservationLaw.map_pairFlux_of_equiv",
       "ConservationLaw.pairFlux_apply",
       "SecondQuantization.Fermionic.Lattice.boundedBondContact_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum",
-      "SiteGeometry.bondCoordinate_comp_of_affine"
+      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_eq_bondSum"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -282429,7 +282565,7 @@
   },
   {
     "terminal": true,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) [inst_4 : NeZero ℏ]\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (A : ℂ),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K A =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(SiteGeometry.bondCoordinate geometry measured x y) •\n            SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent K ℏ q x y\n              (↑(SiteGeometry.bondCoordinate geometry source x y) * A)",
+    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] [inst_2 : LinearOrder Site]\n  [inst_3 : Fintype Site] (geometry : Site → E) (measured source : E →ₗ[ℝ] ℝ) (ℏ q : ℂ) [inst_4 : NeZero ℏ]\n  (K : (Site →₀ ℂ) →ₗ[ℂ] Site →₀ ℂ) (A : ℂ),\n  SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalPeierlsCurrent geometry measured source ℏ q K A =\n    2⁻¹ •\n      ∑ x,\n        ∑ y,\n          ↑(measured (geometry y - geometry x)) •\n            SecondQuantization.Fermionic.Lattice.boundedPeierlsBondCurrent K ℏ q x y\n              (↑(source (geometry y - geometry x)) * A)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -304213,65 +304349,6 @@
     ],
     "compiledConsumerCount": 3,
     "axioms": [
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {Site : Type u_1} {E : Type u_2} [inst : AddCommGroup E] [inst_1 : _root_.Module ℝ E] {position : Site → E}\n  {f : Site → Site} {L : E →ₗ[ℝ] E} {a : E},\n  (∀ (x : Site), position (f x) = L (position x) + a) →\n    ∀ (d : E →ₗ[ℝ] ℝ) (x y : Site),\n      SiteGeometry.bondCoordinate position (d ∘ₗ L) x y = SiteGeometry.bondCoordinate position d (f x) (f y)",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "SiteGeometry.bondCoordinate_comp_of_affine",
-    "module": "LeanCondensedMatter.Math.Geometry.SiteCoordinates",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "h",
-        "index": 8,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Affine relabeling pulls back the direction; the origin cancels even for a\nnoninvertible site map.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
-    ],
-    "dependencies": [],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "SecondQuantization.Fermionic.Lattice.boundedDirectionalCurrent_siteCovariance",
-      "SecondQuantization.Fermionic.Lattice.boundedMixedDirectionalContact_siteCovariance"
-    ],
-    "compiledConsumerCount": 2,
-    "axioms": [
-      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -361532,6 +361609,65 @@
     "compiledConsumers": [
       "QuantumTheory.Models.Weyl.Parameters.stredaI_eq_iterated",
       "_private.LeanCondensedMatter.Models.Weyl.0.QuantumTheory.Models.Weyl.Parameters.continuous_integral_z"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {a b G : ℝ} (σ : ℝ → ℝ),\n  (∀ (z : ℝ), z ≠ a → z ≠ b → σ z = if a < z ∧ z < b then G else 0) →\n    (σ =ᵐ[MeasureTheory.volume] (Set.Ioo a b).indicator fun x => G) ∧ MeasureTheory.Integrable σ MeasureTheory.volume",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Models.Weyl.0.QuantumTheory.Models.Weyl.slice_plateau_ae",
+    "module": "LeanCondensedMatter.Models.Weyl",
+    "hypotheses": [
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 4,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "QuantumTheory.Models.Weyl.hall_of_slice_plateau",
+      "QuantumTheory.Models.Weyl.quadratic_mass_relative_hall"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "QuantumTheory.Models.Weyl.hall_of_slice_plateau",
+      "QuantumTheory.Models.Weyl.quadratic_mass_relative_hall"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
