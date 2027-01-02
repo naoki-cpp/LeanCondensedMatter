@@ -322,7 +322,7 @@ theorem ExchangeAlgebra.heisenbergEvolve_ladderOperator
     (ε : Mode → ℝ) (τ : ℝ) (C : LadderLabel Mode) :
     heisenbergEvolve (diagonalEvolutionEquiv (occupationEnergy ε)) τ
         (C.ladderOperator a.create a.annihilate) =
-      Complex.exp ((τ : ℂ) * (C.energyShift ε : ℂ)) • C.ladderOperator a.create a.annihilate :=
+      Complex.exp ((τ : ℂ) * (C.energyShift (G := ℝ) ε : ℂ)) • C.ladderOperator a.create a.annihilate :=
   heisenbergEvolve_eq_smul_of_lie (occupationEnergy ε) (C.energyShift ε) τ _
     (lie_diagonalOperator_of_carriesShift (a.carriesShift_ladderOperator hN ε C))
 

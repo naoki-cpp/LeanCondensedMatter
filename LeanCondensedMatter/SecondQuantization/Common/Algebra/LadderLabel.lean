@@ -29,9 +29,10 @@ inductive LadderLabel (Mode : Type*) where
 
 namespace LadderLabel
 
-/-- The signed energy shift of a ladder operator under the free Hamiltonian. -/
+/-- Creation adds the mode weight and annihilation subtracts it. Real mode energies give
+the free energy shift, and integer unit weights give the particle-number change. -/
 @[simp]
-def energyShift (ε : Mode → ℝ) : LadderLabel Mode → ℝ
+def energyShift {G : Type*} [Neg G] (ε : Mode → G) : LadderLabel Mode → G
   | .creation i => ε i
   | .annihilation i => -ε i
 
@@ -52,7 +53,8 @@ def ladderOperator {A : Type*} (leg : LadderLabel Mode) (create annihilate : Mod
   | .annihilation i => annihilate i
 
 /-- The total energy shift of a finite family of ladder operators, independent of its ordering. -/
-def totalEnergyShift {n : ℕ} (ε : Mode → ℝ) (fields : Fin n → LadderLabel Mode) : ℝ :=
+def totalEnergyShift {G : Type*} [AddCommGroup G] {n : ℕ}
+    (ε : Mode → G) (fields : Fin n → LadderLabel Mode) : G :=
   ∑ i, (fields i).energyShift ε
 
 end LadderLabel
@@ -73,13 +75,13 @@ def NumberConservingVertexLabel.localLeg {k : ℕ} (q : NumberConservingVertexLa
     (fun i => .annihilation (q.annihilationModes i.rev)) (Fin.cast (two_mul k) l)
 
 /-- A constant dispersion measures particle number up to scale. -/
-theorem NumberConservingVertexLabel.totalEnergyShift_const {k : ℕ}
-    (q : NumberConservingVertexLabel Mode k) (μ : ℝ) :
+theorem NumberConservingVertexLabel.totalEnergyShift_const {G : Type*} [AddCommGroup G] {k : ℕ}
+    (q : NumberConservingVertexLabel Mode k) (μ : G) :
     LadderLabel.totalEnergyShift (fun _ => μ) q.localLeg = 0 := by
   let legs : Fin (k + k) → LadderLabel Mode :=
     Fin.addCases (fun i => .creation (q.creationModes i))
       (fun i => .annihilation (q.annihilationModes i.rev))
-  have hshift (η : Mode → ℝ) :
+  have hshift (η : Mode → G) :
       LadderLabel.totalEnergyShift η q.localLeg = LadderLabel.totalEnergyShift η legs :=
     Equiv.sum_comp (finCongr (two_mul k)) (fun i => (legs i).energyShift η)
   rw [hshift]

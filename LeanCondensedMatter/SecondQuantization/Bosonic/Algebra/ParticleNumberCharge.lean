@@ -27,15 +27,15 @@ annihilation lowers it by one. Annihilating an empty mode gives no transition. -
 theorem carriesParticleNumberCharge_ladderOperator (l : LadderLabel Mode) :
     Finsupp.CarriesShift (fun n : Occupation Mode => (particleNumber n : ℤ))
       (l.ladderOperator create annihilate)
-      (match l with | .creation _ => 1 | .annihilation _ => -1) := by
+      (l.energyShift (fun _ => (1 : ℤ))) := by
   cases l with
   | creation i =>
-    simp only [LadderLabel.ladderOperator]
+    simp only [LadderLabel.ladderOperator, LadderLabel.energyShift]
     refine Finsupp.CarriesShift.of_single_smul (create_basisState_eq i) ?_
     intro n _
     simp only [particleNumber_createOccupation, Nat.cast_add, Nat.cast_one]
   | annihilation i =>
-    simp only [LadderLabel.ladderOperator]
+    simp only [LadderLabel.ladderOperator, LadderLabel.energyShift]
     refine Finsupp.CarriesShift.of_single_smul (annihilate_basisState_eq i) ?_
     intro n hn
     have hi : n i ≠ 0 := fun h => hn (by simp [h])
