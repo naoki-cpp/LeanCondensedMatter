@@ -170,8 +170,9 @@ theorem relative_hall_of_mass_sign (e hbar m : ℝ) (hhbar : hbar ≠ 0) :
     ring
   · rw [ite_eq_right (not_lt_of_ge hn), abs_of_nonneg hn, sub_self]
 
-open MassiveDirac in
-/-- Relative Hall response of the quadratic mass family in positively oriented
+open MassiveDirac Filter in
+/-- At common chemical potential μ = 0 take the cutoff limit on each slice first.
+Relative Hall response of the quadratic mass family in positively oriented
 transverse coordinates. The two zeros impose no condition on the integral.
 The reference removes the common background without fixing a lattice Chern number. -/
 theorem quadratic_mass_relative_hall {a b : ℝ} (hab : a < b)
@@ -185,10 +186,15 @@ theorem quadratic_mass_relative_hall {a b : ℝ} (hab : a < b)
       have h : ¬ (z < a ∧ b < z) := fun h => (not_lt_of_ge hab.le) (h.2.trans h.1)
       simp only [σ, relative_hall_of_mass_sign, M, mul_neg_iff, sub_pos, sub_neg, h, or_false]
     have _hint : Integrable σ := (slice_plateau_ae σ hs).2
+    (∀ z, Tendsto (fun Λ => intrinsicHallConductivityCutoff e hbar (M z) 0 hhbar Λ -
+      intrinsicHallConductivityCutoff e hbar |M z| 0 hhbar Λ) atTop (nhds (σ z))) ∧
     (∫ z, σ z) / (2 * Real.pi) =
       (e ^ 2 / planckConstantFromReduced hbar) * (b - a) / (2 * Real.pi) := by
   intro M σ hs _hint
-  exact hall_of_slice_plateau hab σ hs
+  refine ⟨fun z => ?_, hall_of_slice_plateau hab σ hs⟩
+  have h (m : ℝ) := tendsto_intrinsicHallConductivityCutoff_at_chemicalPotential e hbar m 0 hhbar
+  simpa only [abs_zero, abs_abs, max_eq_left (abs_nonneg (M z)), σ] using
+    (h (M z)).sub (h |M z|)
 
 /-- Clean single-node response with independent energy and wave-vector regulators. -/
 structure Parameters where

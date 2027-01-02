@@ -126,12 +126,12 @@ or a single energy pole requires a different benchmark.
   chiralities. Following [Burkov and Balents](https://arxiv.org/abs/1105.5138),
   `hall_of_slice_plateau` integrates a supplied plateau to \(G(b-a)/(2\pi)\).
   For the quadratic mass, `quadratic_mass_relative_hall` derives the plateau
-  from the MassiveDirac band-edge limit at \(\varepsilon_F=|M|\) on each slice.
+  at common \(\mu=0\). The signed occupations reduce to an effective threshold
+  \(\max(|M|,|\mu|)\), equal to the band edge on every neutral slice.
   With positive transverse orientation and \(\sigma_{xy}=-(e^2/h)W\), subtracting
   the positive mass \(|M|\) at the same gap gives \(\Delta W=-1\) between nodes
-  and zero outside. The gapless slices have measure zero. This compares slice
-  limits before integration. A common chemical potential and the absolute
-  lattice background require separate justification.
+  and zero outside. The gapless slices have measure zero. The cutoff limit is taken
+  on each slice before integration. The absolute lattice background remains open.
 - **Rashba–exchange.** At fixed nondegenerate momentum and positive broadening,
   [interval-integrable occupation](../../LeanCondensedMatter/Models/RashbaExchange/Bastin/ResponseBridge.lean)
   suffices to combine the two ordered energy integrals; diagonal band pairs cancel

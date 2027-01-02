@@ -7,7 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 set_option linter.style.header false
 
 /-!
-# Occupation-weighted Berry weight for the metallic massive Dirac cone
+# Occupation-weighted Berry weight for the massive Dirac cone
 
 For a single continuum Dirac cone, the occupied-state response keeps the ultraviolet regulator
 explicit. After angular reduction and the change from radial momentum to the positive Dirac energy
@@ -188,6 +188,43 @@ theorem zeroTemperatureOccupiedBandBerryWeightCutoff_upper_eq
     (MeasureTheory.integral_indicator_Iio (μ := volume)
       (fun ε => radialBerryEnergyDensity .upper m ε) hmF hFΛ
       hΛ)
+
+/-- The two signed occupations give the same integrated weight as the electron
+branch at max(|m|, |μ|). Below −|m| the missing lower-band states cancel
+exactly the weight removed by filling the corresponding upper-band states.
+The strict occupation at ε = −μ only affects a singleton. -/
+theorem zeroTemperatureOccupiedBerryWeightCutoff_eq_max (m μ Λ : ℝ) :
+    zeroTemperatureOccupiedBerryWeightCutoff m μ Λ =
+      zeroTemperatureOccupiedBerryWeightCutoff m (max |m| |μ|) Λ := by
+  unfold zeroTemperatureOccupiedBerryWeightCutoff
+  rw [sum_band, sum_band]
+  by_cases hΛ : |m| ≤ Λ
+  · have hi (b : TwoBand) (u : ℝ) := intervalIntegrable_occupiedBerryDensity b m u Λ hΛ
+    simp only [zeroTemperatureOccupiedBandBerryWeightCutoff, dite_eq_left hΛ]
+    rw [← intervalIntegral.integral_add (hi .lower μ) (hi .upper μ),
+      ← intervalIntegral.integral_add (hi .lower (max |m| |μ|)) (hi .upper (max |m| |μ|))]
+    apply intervalIntegral.integral_congr_ae
+    have hn : ∀ᵐ ε ∂(volume : Measure ℝ), ε ≠ -μ := by simp [ae_iff]
+    filter_upwards [hn] with ε hne
+    rw [uIoc_of_le hΛ]
+    intro hε
+    have he := hε.1
+    have hp := (abs_nonneg m).trans_lt he
+    have hl : -ε < max |m| |μ| := (neg_neg_of_pos hp).trans_le
+      ((abs_nonneg m).trans (le_max_left _ _))
+    have hu : ε < max |m| |μ| ↔ ε < μ ∨ ε < -μ := by
+      rw [lt_max_iff, or_iff_right (not_lt.mpr he.le), abs_eq_max_neg, lt_max_iff]
+    simp only [zeroTemperatureOccupiedRadialBerryEnergyDensity, zeroTemperatureOccupation,
+      bandSign, neg_one_mul, one_mul, ite_eq_left hl, hu]
+    rcases lt_or_gt_of_ne hne with h | h
+    · have h₁ : ¬ -ε < μ := by linarith
+      have h₂ : ¬ ε < μ := by linarith
+      simp only [ite_eq_right h₁, ite_eq_right h₂, ite_eq_left (Or.inr h : ε < μ ∨ ε < -μ),
+        radialBerryEnergyDensity, bandSign]
+      ring
+    · have h₁ : -ε < μ := by linarith
+      simp only [ite_eq_left h₁, one_mul, or_iff_left (not_lt.mpr h.le)]
+  · simp [zeroTemperatureOccupiedBandBerryWeightCutoff, hΛ]
 
 /-- Metallic Berry weight, including the vanishing massless endpoint. -/
 def metallicBerryWeightUV (m εF : ℝ) : ℝ :=
