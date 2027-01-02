@@ -238,6 +238,9 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
       (hbar : ℂ) * deriv (fun r => finiteCutoffBornDysonScalarGreenFunction
         side v m probeEnergy broadening disorderStrength hbar pMax r) radius =
       Complex.I * (momentumMeasurePrefactor hbar : ℂ) * ∫ p in (0 : ℝ)..pMax, moment side p := by
+    have _hd : DifferentiableAt ℝ (bornDysonScalarGreenFunction side v m probeEnergy broadening
+        disorderStrength hbar pMax hbroadening hdisorder hpMax pMax) radius :=
+      (radialFourierTransform_hasDerivAt _ hbar pMax (hc side) radius).differentiableAt
     simp only [finiteCutoffBornDysonScalarGreenFunction,
       dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
     exact radialFourierTransform_scaled_deriv _ hbar pMax (hc side) radius
