@@ -10,7 +10,7 @@ set_option linter.style.header false
 /-!
 # Gauge-covariant Schrödinger continuity equation in one dimension
 
-This module derives the pointwise electromagnetic probability and charge continuity equations from
+This module derives the pointwise electromagnetic probability continuity equation from
 the minimal-coupling algebra in `Electromagnetic/MinimalCoupling1D` and the current in
 `Electromagnetic/Current1D`.
 
@@ -129,39 +129,6 @@ theorem oneDimensional_electromagnetic_schrodinger_continuity
   exact electromagnetic_probability_continuity_balance_of_schrodinger
     q ℏ mass (vectorPotential x) vectorPotentialDerivative scalarPotential
     (ψSpace x) ψt (ψx x) ψxx hℏ hmass hschrodinger
-
-/-- Charge continuity follows from probability continuity by the same `j_q = q j` scaling as in the
-scalar-potential theory. -/
-theorem oneDimensional_electromagnetic_charge_continuity
-    (q ℏ mass scalarPotential : ℝ) (hℏ : ℏ ≠ 0) (hmass : mass ≠ 0)
-    {ψTime ψSpace ψx : ℝ → ℂ} {vectorPotential : ℝ → ℝ}
-    {ψt ψxx : ℂ} {vectorPotentialDerivative : ℝ} {t x : ℝ}
-    (hsame : ψTime t = ψSpace x)
-    (htime : HasDerivAt ψTime ψt t)
-    (hspace : HasDerivAt ψSpace (ψx x) x)
-    (hspaceDerivative : HasDerivAt ψx ψxx x)
-    (hvectorPotential : HasDerivAt vectorPotential vectorPotentialDerivative x)
-    (hschrodinger :
-      Complex.I * (ℏ : ℂ) * ψt =
-        minimallyCoupledSchrodingerRhsValue1D
-          q ℏ mass hmass (vectorPotential x) vectorPotentialDerivative scalarPotential
-          (ψSpace x) (ψx x) ψxx) :
-    deriv (fun s => chargeDensityValue q (ψTime s)) t +
-      deriv (fun y => electromagneticChargeCurrentValue1D
-        q ℏ mass hℏ hmass (vectorPotential y) (ψSpace y) (ψx y)) x = 0 := by
-  have hρ : HasDerivAt (fun s => chargeDensityValue q (ψTime s))
-      (q * probabilityDensityDirectionalDerivativeValue (ψTime t) ψt) t :=
-    (hasDerivAt_probabilityDensityValue htime).const_mul q
-  have hj : HasDerivAt (fun y => electromagneticChargeCurrentValue1D
-      q ℏ mass hℏ hmass (vectorPotential y) (ψSpace y) (ψx y))
-      (q * electromagneticProbabilityCurrentDivergenceValue1D q ℏ mass hmass
-        (vectorPotential x) vectorPotentialDerivative (ψSpace x) (ψx x) ψxx) x :=
-    (hasDerivAt_electromagneticProbabilityCurrentValue1D
-      q ℏ mass hℏ hmass hvectorPotential hspace hspaceDerivative).const_mul q
-  rw [hρ.deriv, hj.deriv, ← mul_add, hsame,
-    electromagnetic_probability_continuity_balance_of_schrodinger
-      q ℏ mass (vectorPotential x) vectorPotentialDerivative scalarPotential
-      (ψSpace x) ψt (ψx x) ψxx hℏ hmass hschrodinger, mul_zero]
 
 end
 end Continuum
