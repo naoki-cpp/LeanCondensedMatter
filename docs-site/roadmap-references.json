@@ -641,6 +641,10 @@
     "FiniteSCBASolution",
     "existsUnique_dissipative_scbaSolution_of_contracting",
     "norm_averagedGreen_sub_green_le_of_centered",
+    "average_impurityGreen_pair_eq_firstBornRung",
+    "connected_impurityGreen_pair_eq_firstBornRung",
+    "average_impurityGreen_pair_trace",
+    "trace_averagedOperatorInsertion",
     "ChargeSymmetry",
     "resummedLadderVertex_charge_ward_consistency",
     "tendsto_norm_charge_insertion_atTop_of_green_jump",
@@ -648,6 +652,9 @@
     "Transport.Disorder.SCBA",
     "Transport.Disorder.Ladder",
     "Transport.Disorder.Born",
+    "SecondQuantization.Fermionic.Diagrammatics.ImpurityGreen",
+    "SecondQuantization.Fermionic.Transport.ImpurityVertex",
+    "Transport.Disorder.TwoGreenTrace",
     "Transport.Disorder.GaussianCrossed"
   ],
   "docs/roadmaps/impurity-vertex-correction.md#conservation-bridge": [

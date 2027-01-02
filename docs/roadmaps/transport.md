@@ -198,6 +198,8 @@ recovers `G₀ C₂(G₀) G₀` by averaging the second-order
 [connected two-point coefficient](linked-cluster-theorem.md#two-point-series-and-self-energy).
 Thermal normalization is performed separately for each configuration.
 This coefficient uses the raw second moment even when `E[V] ≠ 0`.
+Placing one first-order coefficient on each side of a fixed current vertex
+gives the [first Born rung and its disorder covariance](impurity-vertex-correction.md#first-rung-from-fermionic-matsubara-coefficients).
 
 For dissipative self-energies at a common nonreal spectral parameter, the
 [Green operator stability bound](../../LeanCondensedMatter/Math/OperatorTheory/Spectral/Resolvent.lean)

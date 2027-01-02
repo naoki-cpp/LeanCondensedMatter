@@ -40,6 +40,33 @@ The [ladder](../../LeanCondensedMatter/Transport/Disorder/Ladder.lean)
   `q = M²/(|γL| |γR|) < 1` supplies the inverse. The [centered covariance bound](../../LeanCondensedMatter/Transport/Disorder/Born.lean)
   compares the connected insertion to `G₀,L (Γ − J) G₀,R`, not an SCBA ladder.
 
+### First rung from fermionic Matsubara coefficients
+
+For finitely many modes let `L, R` be clean propagators at two independent
+fermionic Matsubara frequencies, with the same chemical potential and `β > 0`.
+The [connected two-point expansion](../../LeanCondensedMatter/SecondQuantization/Fermionic/Diagrammatics/ImpurityGreen.lean)
+gives `Aω = L Vω L` and `Bω = R Vω R` at first order. For a fixed one-body
+source `J`, the [mixed term](../../LeanCondensedMatter/SecondQuantization/Fermionic/Transport/ImpurityVertex.lean)
+uses the same sample on both lines.
+
+```text
+E[Aω J Bω]                  = L C₂(L J R) R
+E[Aω J Bω] − E[Aω] J E[Bω] = L (C₂(L J R) − E[Vω] (L J R) E[Vω]) R
+```
+
+`average_impurityGreen_pair_eq_firstBornRung` applies the [first Born identity](../../LeanCondensedMatter/Transport/Disorder/Born.lean)
+after thermal normalization in each sample. The second line gives the disorder
+covariance in `connected_impurityGreen_pair_eq_firstBornRung`. It keeps the
+original clean propagators. For zero mean disorder the two lines coincide.
+
+`average_impurityGreen_pair_trace` allows an independent measured vertex `X`,
+including a spin current with an electric current source. It uses the same
+[`trace_averagedOperatorInsertion`](../../LeanCondensedMatter/Transport/Disorder/TwoGreenTrace.lean)
+as the finite Středa calculation. Mathlib's linear maps and the finite
+ensemble average suffice to move the trace through the sum. This identifies
+the mixed order `(1, 1)` at fixed frequencies. The two single-line corrections,
+the frequency sum and continuation to real frequencies are separate steps.
+
 ## Conservation bridge
 
 A homogeneous Ward identity fixes the charge insertion at zero momentum,
