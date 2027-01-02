@@ -36,6 +36,17 @@ using a zero-consumer signal as grounds for changing its retention.
 
 ## Retained declarations
 
+- `SiteGeometry.directionalPosition_eq_smul_deriv` — Coordinate multiplication generates the position-dependent phase even without a momentum representation.
+- `QuantumTheory.ConservationLaw.heisenbergTransportFunctional_apply` — Evaluation on a test function places the Heisenberg derivative on the localization operator in the transport term.
+- `QuantumTheory.ConservationLaw.heisenbergSourceFunctional_apply` — Evaluation of the source term places the derivative on the observable while preserving symmetrization.
+- `QuantumTheory.LinearResponse.EnergyEigenbasisLehmannData.ofSingleOccupied_probability` — The single-level population simplifies to a Kronecker delta without unfolding the spectral construction.
+- `QuantumTheory.LinearResponse.coe_heisenbergObservable` — Coercion exposes operator evolution while hiding the proof that the evolved observable is self-adjoint.
+- `QuantumTheory.LinearResponse.densityOperatorFirstVariation_eq_lie_of_star_eq_neg` — Skew-adjointness of the propagator variation gives the commutator form of the density response.
+- `QuantumTheory.LinearResponse.evolveDensityOperator_op` — Operator calculations can simplify the evolved state directly to unitary conjugation by the free propagator.
+- `QuantumTheory.LinearResponse.finiteTimeAdiabaticTransform_zero_time` — A zero observation window eliminates the transform for every kernel and switching rate.
+- `QuantumTheory.LinearResponse.freePropagatorGroup_apply` — This simp rule converts the multiplicative time parameter of the group action to ordinary real time.
+- `QuantumTheory.LinearResponse.norm_freePropagator_apply` — Unitary norm preservation removes free evolution from vector estimates.
+
 - `QuantumTheory.harmonicAngularMomentum_eq_physicalGenerator` — The spatial rotation generator identifies orbital angular momentum on solid harmonics of every degree.
 
 - `QuantumTheory.LinearResponse.eigenbasisTransitionData_energyGap` — The documented simp rule exposes the ordered energy difference without expanding matrix elements.

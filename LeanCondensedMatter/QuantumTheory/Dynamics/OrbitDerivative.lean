@@ -62,11 +62,4 @@ theorem hasDerivAt_exp_orbit_zero {A : Type*} [NormedRing A]
   simpa only [Complex.coe_smul, zero_smul, NormedSpace.exp_zero, mul_one] using
     hasDerivAt_exp_smul_const' G (0 : ℝ)
 
-/-- The derivative of the phase orbit with real weight `w` at zero. -/
-theorem hasDerivAt_phase (ℏ : ℝ) (_hℏ : ℏ ≠ 0) (w : ℝ) (z : ℂ) :
-    HasDerivAt (fun t : ℝ => Complex.exp ((t : ℂ) * (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))) * z)
-      ((-(Complex.I / (ℏ : ℂ))) • ((w : ℂ) * z)) 0 := by
-  simpa only [Complex.exp_eq_exp_ℂ, smul_eq_mul, mul_assoc] using
-    (hasDerivAt_exp_orbit_zero (-(Complex.I / (ℏ : ℂ)) * (w : ℂ))).mul_const z
-
 end QuantumTheory

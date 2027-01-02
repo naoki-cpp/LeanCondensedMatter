@@ -100,21 +100,6 @@ theorem PairingOn.restrictAlongInjection_eq_iff {α β : Type*} (P : PairingOn �
   exact Subtype.ext (Equiv.ext fun i =>
     hf ((P.restrictAlongInjection_partner f hf h i).symm.trans (hQ i)))
 
-/-- Restricting a perfect pairing to an invariant subtype is
-independent of which local coordinate equivalence is chosen: the two
-restricted pairings are related by transport along the induced change
-of local coordinates. -/
-theorem PairingOn.restrictAlongEquiv_change_coordinates
-    {α β γ : Type*} (P : PairingOn α)
-    (p : α → Prop) (hp : ∀ i, p i ↔ p (P.val i))
-    (e : {i : α // p i} ≃ β)
-    (f : {i : α // p i} ≃ γ) :
-    (P.restrictAlongEquiv p hp e).transport (e.symm.trans f).symm =
-      P.restrictAlongEquiv p hp f := by
-  unfold PairingOn.restrictAlongEquiv
-  rw [PairingOn.transport_trans, Equiv.symm_trans, Equiv.symm_symm,
-    Equiv.trans_assoc, Equiv.self_trans_symm, Equiv.trans_refl]
-
 /-- A pairing is determined by its partners in the coordinates of each summand. -/
 theorem PairingOn.sigmaCongrRight_transport_eq {α ι : Type*} {β : ι → Type*}
     (F : ∀ i, PairingOn (β i)) (e : α ≃ Σ i, β i) (P : PairingOn α)
