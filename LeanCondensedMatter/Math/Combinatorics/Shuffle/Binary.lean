@@ -194,14 +194,6 @@ noncomputable def outerEquiv (m n : ℕ) :
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
         (Nat.choose_succ_succ' (m + n + 1) m).symm
 
-/-- Split a shuffle sum by the side supplying the outermost slot. -/
-theorem sum_succ_succ [AddCommMonoid M] (m n : ℕ)
-    (F : Set.powersetCard (Fin (m + 1 + (n + 1))) (m + 1) → M) :
-    ∑ σ : Set.powersetCard (Fin (m + 1 + (n + 1))) (m + 1), F σ =
-      (∑ σ : Set.powersetCard (Fin (m + (n + 1))) m, F (consLeft σ)) +
-        ∑ σ : Set.powersetCard (Fin (m + 1 + n)) (m + 1), F (consRight σ) := by
-  simpa [outerEquiv] using (Equiv.sum_comp (outerEquiv m n) F).symm
-
 end
 
 end Combinatorics.BinaryShuffle

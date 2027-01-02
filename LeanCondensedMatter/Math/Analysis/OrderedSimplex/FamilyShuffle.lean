@@ -81,15 +81,7 @@ theorem Shuffle.orderedSimplexIntegral_cons {k : ℕ}
   apply orderedSimplexIntegral_congr
   intro τ
   unfold ShuffleTo.ambientIntegrand BinaryShuffle.integrand
-  rw [Fin.prod_univ_succ]
-  apply congrArg₂ (· * ·)
-  · apply congrArg (localIntegrand 0)
-    funext j
-    simp [ShuffleTo.timeAssignment]
-  · refine Finset.prod_congr rfl fun i _ => ?_
-    apply congrArg (localIntegrand i.succ)
-    funext j
-    simp [ShuffleTo.timeAssignment]
+  rw [Fin.prod_univ_succ] <;> rfl
 
 /-- Finite-family ordered-simplex shuffle product identity under measurable local boundedness. -/
 private theorem Shuffle.sum_integral_eq_prod_fin :
