@@ -13,12 +13,11 @@ fiber in the order inherited from the ambient slots using `Fintype.orderIsoFinOf
 Both owner fibers and local orders use `increasingEnumeration` in `Shuffle.Basic`.
 Uniqueness follows from `ShuffleTo.toEquiv_eq_of_strictMono_of_owner`.
 
-`Shuffle.FinpartitionOrderShuffle` is the semantic adapter for a finite partition. It keeps
+`SetPartition.Order` is the semantic adapter for a finite partition. It keeps
 `Finset.card` in the partition-facing `PartOrders` and `PartShuffle` types, so downstream
 diagrammatic APIs do not acquire cardinality casts. The adapter uses the sized family API with
 `F B := ↥(B : Finset α)` and `Fintype.card ↥B = B.card`.
-The first projection of `π.orderDecompositionEquiv order` gives the part-local orders.
-The second gives their shuffle. The inverse reconstructs the global order.
+`shuffleOfIncreasingOrder` takes the shuffle from `familyOrderDecompositionEquiv` applied to the increasing global order.
 For increasing orders, `orderEmbOfFin_shuffleOfIncreasingOrder_toEquiv` identifies
 each shuffled slot with the corresponding element in the increasing enumeration of its part.
 

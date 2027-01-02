@@ -1,6 +1,6 @@
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.VertexGraph
 import LeanCondensedMatter.Math.Combinatorics.Cumulant.ConnectedDecomposition
-import LeanCondensedMatter.Math.Combinatorics.Shuffle.FinpartitionOrderShuffle
+import LeanCondensedMatter.Math.Combinatorics.SetPartition.Order
 import LeanCondensedMatter.Math.Combinatorics.PerfectPairing.CrossingParity
 import Mathlib.Order.Sigma
 
