@@ -347,37 +347,6 @@ theorem singletonBlockMap_strictMono
   · rw [hint, hint]
     exact blockIndex_lt_of_subset hTS _ _ _ _ hab
 
-variable {T : Finset (Fin N)} {M : ℕ} {U : Finset (Fin M)}
-
-/-- Relabeling the blocks relabels the flattened legs. -/
-noncomputable def singletonBlockCongr (e : ↥T ≃ ↥U) :
-    Fin (2 * (r * T.card + E)) ≃ Fin (2 * (r * U.card + E)) :=
-  (singletonBlockEquiv (r := r) E T).trans
-    ((Equiv.sumCongr (Equiv.refl (Fin (2 * E))) (e.prodCongr (Equiv.refl (Fin (2 * r))))).trans
-      (singletonBlockEquiv (r := r) E U).symm)
-
-/-- Relabeling blocks leaves every singleton at
-its original singleton index. -/
-@[simp]
-theorem singletonBlockCongr_singletonIndex
-    (e : ↥T ≃ ↥U) (x : Fin (2 * E)) :
-    singletonBlockCongr (r := r) (E := E) e
-      (singletonIndex (r := r) E T x) =
-      singletonIndex (r := r) E U x := by
-  apply (singletonBlockEquiv (r := r) E U).injective
-  simp [singletonBlockCongr, singletonIndex]
-
-/-- Relabeling an even-width block does not change the
-corresponding local block leg number. -/
-@[simp]
-theorem singletonBlockCongr_blockIndex
-    (e : ↥T ≃ ↥U) (v : ↥T) (i : Fin (2 * r)) :
-    singletonBlockCongr (r := r) (E := E) e
-      (blockIndex (r := r) (E := E) v i) =
-      blockIndex (r := r) (E := E) (e v) i := by
-  apply (singletonBlockEquiv (r := r) E U).injective
-  simp [singletonBlockCongr, blockIndex]
-
 /-- The vertex incident to a flattened singleton/block position. -/
 noncomputable abbrev singletonBlockVertex {E : ℕ} {S : Finset (Fin N)}
     (leg : Fin (2 * (r * S.card + E))) : (Fin (2 * E) ⊕ ↥S) :=
@@ -430,23 +399,6 @@ theorem singletonBlockFamilyVertexEquiv_vertex (leg : BlockLeg r E S) :
   rcases leg with ⟨v | v, l⟩ <;> rfl
 
 end Family
-
-/-- The increasing support-slot standardization preserves the actual flattened
-leg positions. Neither the singleton positions nor the even-width blocks are
-permuted within their sectors. -/
-theorem singletonBlockCongr_standardize
-    (T : Finset (Fin N)) :
-    singletonBlockCongr (r := r) (E := E)
-      (standardSlotEquiv T rfl) =
-      finCongr (by simp) := by
-  refine Equiv.ext fun p => Fin.ext ?_
-  cases p using singletonBlock_cases (r := r) (S := T) (E := E)
-  · rw [singletonBlockCongr_singletonIndex, finCongr_apply_coe,
-      singletonIndex_val, singletonIndex_val]
-  · rw [singletonBlockCongr_blockIndex, finCongr_apply_coe,
-      blockIndex_val, blockIndex_val,
-      univ_orderIsoOfFin_symm_val]
-    rfl
 
 end SingletonBlock
 
