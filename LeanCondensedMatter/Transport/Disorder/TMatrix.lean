@@ -6,6 +6,12 @@ set_option linter.style.header false
 
 /-!
 # Density-linear impurity self-energy
+
+For impurity density n, scalar strength u and a supplied Green function loop G,
+the self-energy nT splits exactly into the mean potential, the quadratic term
+n u² G and repeated scattering. Under |u| ‖G‖ ≤ 1/2 the remainder admits a cubic
+bound in |u| with explicit dependence on G. The loop may depend on the impurity
+parameters and is supplied independently of any self-consistency equation.
 -/
 
 namespace QuantumTheory.Transport

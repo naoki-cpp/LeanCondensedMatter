@@ -3,7 +3,14 @@ import LeanCondensedMatter.Models.RashbaExchange.TwoMomentumBenchmark
 
 set_option linter.style.header false
 
-/-! # A physical one-electron state for the clean two-momentum benchmark -/
+/-!
+# A physical one-electron state for the clean two-momentum benchmark
+
+The two sampled momenta are (0,0) and (0,1). A single electron in the lower
+spin-x orbital at (0,1) defines a stationary state on the full fermionic Fock
+space. Its spin-charge response agrees with the finite Lehmann table for every
+real frequency and positive switching rate. At ω = η = 1 the response is (3 − i)/10.
+-/
 
 namespace QuantumTheory.Models.RashbaExchange.TwoMomentumBenchmark
 
