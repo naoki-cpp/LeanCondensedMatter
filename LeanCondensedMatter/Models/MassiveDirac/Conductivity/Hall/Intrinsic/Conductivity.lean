@@ -5,7 +5,7 @@ import Mathlib.Topology.Algebra.Order.Field
 set_option linter.style.header false
 
 /-!
-# Metallic intrinsic Hall conductivity for the massive Dirac cone
+# Intrinsic Hall conductivity for the massive Dirac cone
 
 For `|m| ≤ εF ≤ Λ`, the occupied Berry weight at energy cutoff `Λ` is
 `m / (2 εF) - m / (2 Λ)`. Removing the cutoff and applying the 2D intrinsic Hall
@@ -60,6 +60,17 @@ theorem tendsto_intrinsicHallConductivityCutoff_atTop (e hbar m εF : ℝ)
   unfold intrinsicHallConductivityCutoff intrinsicHallConductivity
   exact tendsto_const_nhds.mul
     (tendsto_zeroTemperatureOccupiedBerryWeightCutoff_atTop m εF hmF)
+
+/-- At arbitrary chemical potential the UV limit uses the larger of the gap
+edge and |μ|. This covers both carrier signs and the insulating interval. -/
+theorem tendsto_intrinsicHallConductivityCutoff_at_chemicalPotential
+    (e hbar m μ : ℝ) (hhbar : hbar ≠ 0) :
+    Tendsto (intrinsicHallConductivityCutoff e hbar m μ hhbar) atTop
+      (nhds (intrinsicHallConductivity e hbar m (max |m| |μ|) hhbar)) := by
+  refine (tendsto_intrinsicHallConductivityCutoff_atTop e hbar m (max |m| |μ|)
+    hhbar (le_max_left _ _)).congr' (Eventually.of_forall fun Λ => ?_)
+  unfold intrinsicHallConductivityCutoff
+  rw [zeroTemperatureOccupiedBerryWeightCutoff_eq_max m μ Λ]
 
 /-- Massive-Dirac intrinsic AHE closed form,
 `σxy^int = -(e²/2h) (m/εF)`, for nonzero Fermi energy. -/
