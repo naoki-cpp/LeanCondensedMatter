@@ -59515,7 +59515,7 @@
     "dependents": [
       "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "dependencies": [],
@@ -59524,7 +59524,7 @@
     "compiledConsumers": [
       "InternalSpace.sum_pauliBasis_mul_pauliBasis",
       "InternalSpace.trace_four_antisymmetric_eq_pauliCoefficients",
-      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.SpinHalf.existsUnique_spinLieRepresentation_iff"
     ],
     "compiledConsumerCount": 4,
@@ -60429,10 +60429,10 @@
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "InternalSpace.trace_inPlanePauliOperator",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_massless_eq_components",
-      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
       "QuantumTheory.Models.Weyl.Parameters.continuous_green",
@@ -60458,10 +60458,10 @@
       "InternalSpace.pauliCombination_mul_pauliCombination",
       "InternalSpace.polarPauliMatrix_inPlane_sandwich_eq_harmonics",
       "InternalSpace.trace_inPlanePauliOperator",
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.forceMatrixTraceNumerator_xy_eq",
       "QuantumTheory.Models.MassiveDirac.hamiltonianOperator_eq_pauli",
       "QuantumTheory.Models.MassiveDirac.hamiltonian_massless_eq_components",
-      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
       "QuantumTheory.Models.QWZ.blochHamiltonian",
       "QuantumTheory.Models.RashbaExchange.CollinearGrid.table_eigenframe",
       "QuantumTheory.Models.RashbaExchange.forceMatrixBerryCurvature_eq_berryCurvature",
@@ -146165,6 +146165,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Streda.GaussianCrossed.OrientationTail.0.QuantumTheory.Models.MassiveDirac.measurable_bornDysonCleanFourierGreen"
     ],
     "dependencies": [
+      "QuantumTheory.Models.MassiveDirac.differentiableAt_bornDysonRadialGenerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffBornDyson_ordered_fourierData",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_conj",
@@ -151658,6 +151659,7 @@
     "directWrapperOf": null,
     "dependents": [
       "QuantumTheory.Models.MassiveDirac.bornDysonRadialGreenCoefficients_eq_generator",
+      "QuantumTheory.Models.MassiveDirac.bounded_finiteCutoffBornDysonRadialGreen_ordered",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop",
@@ -151676,6 +151678,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.bornDysonRadialGreenCoefficients_eq_generator",
+      "QuantumTheory.Models.MassiveDirac.bounded_finiteCutoffBornDysonRadialGreen_ordered",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonGaussianCrossedXGreenMinors_eq_generators",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauli_x_conj_eq_neg_advanced",
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenScalarZ_zero_disorder_tendsto_atTop",
@@ -151686,7 +151689,7 @@
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.eventually_differentiable_radial_generator",
       "_private.LeanCondensedMatter.Models.MassiveDirac.Disorder.Propagator.BornDyson.RealSpace.SpectralBoundary.0.QuantumTheory.Models.MassiveDirac.exists_uniform_retarded_generator_and_deriv"
     ],
-    "compiledConsumerCount": 10,
+    "compiledConsumerCount": 11,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162450,7 +162453,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ (side : QuantumTheory.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)\n  [inst : NeZero hbar],\n  broadening ≠ 0 →\n    0 ≤ disorderStrength →\n      0 ≤ pMax →\n        QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m probeEnergy\n            broadening disorderStrength hbar pMax radius =\n          (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy side v m probeEnergy broadening\n                    disorderStrength hbar pMax *\n                  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                    probeEnergy broadening disorderStrength hbar pMax radius) •\n                1 +\n              (-Complex.I * ↑(hbar * v) *\n                  deriv\n                    (fun r =>\n                      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v\n                        m probeEnergy broadening disorderStrength hbar pMax r)\n                    radius) •\n                InternalSpace.pauliX +\n            (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass side v m probeEnergy broadening\n                  disorderStrength hbar pMax *\n                QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m\n                  probeEnergy broadening disorderStrength hbar pMax radius) •\n              InternalSpace.pauliZ",
+    "statement": "∀ (side : QuantumTheory.SpectralSide) (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ)\n  [inst : NeZero hbar] (hbroadening : broadening ≠ 0) (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax),\n  QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix side v m probeEnergy\n      broadening disorderStrength hbar pMax radius =\n    have F :=\n      QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator side v m probeEnergy\n        broadening disorderStrength hbar pMax;\n    have _hd := ⋯;\n    QuantumTheory.Models.MassiveDirac.radialDiracGreenMatrix\n      (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveEnergy side v m probeEnergy broadening\n        disorderStrength hbar pMax)\n      (QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornEffectiveMass side v m probeEnergy broadening\n        disorderStrength hbar pMax)\n      v hbar (F radius) (deriv F radius)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -162478,7 +162481,7 @@
         "implicit": true
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hbroadening",
@@ -162486,7 +162489,7 @@
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hdisorder",
@@ -162494,7 +162497,7 @@
         "implicit": false
       },
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
         "name": "hpMax",
@@ -162511,10 +162514,11 @@
       "QuantumTheory.Models.MassiveDirac.tendsto_finiteCutoffBornDysonRadialRealSpaceGreenMatrix_ordered"
     ],
     "dependencies": [
+      "InternalSpace.eq_pauliAffine_coefficients",
+      "InternalSpace.pauliCombination_eq_components",
       "QuantumTheory.Models.MassiveDirac.bornDysonRadialGreenCoefficients_eq_generator",
       "QuantumTheory.Models.MassiveDirac.differentiableAt_bornDysonRadialGenerator",
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_y_eq_zero",
-      "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients"
+      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_y_eq_zero"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -174150,101 +174154,6 @@
     "completedMention": false,
     "compiledConsumers": [
       "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialScalarGreenGenerator_tracelessHessian"
-    ],
-    "compiledConsumerCount": 1,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ (G : InternalSpace.PauliMatrix) (z M : ℂ) (v hbar r : ℝ) (F : ℝ → ℂ),\n  DifferentiableAt ℝ F r →\n    InternalSpace.pauliScalarCoefficient G = z * F r →\n      InternalSpace.pauliVectorCoefficient G InternalSpace.PauliAxis.x = -Complex.I * ↑(hbar * v) * deriv F r →\n        InternalSpace.pauliVectorCoefficient G InternalSpace.PauliAxis.y = 0 →\n          InternalSpace.pauliVectorCoefficient G InternalSpace.PauliAxis.z = M * F r →\n            G =\n              (z * F r) • 1 + (-Complex.I * ↑(hbar * v) * deriv F r) • InternalSpace.pauliX +\n                (M * F r) • InternalSpace.pauliZ",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
-    "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "QuantumTheory.Models.MassiveDirac.radialGreenMatrix_eq_of_coefficients",
-    "module": "LeanCondensedMatter.Models.MassiveDirac.Propagator.RadialGenerator",
-    "hypotheses": [
-      {
-        "usedByType": false,
-        "usedByProof": false,
-        "physicalAnnotation": null,
-        "name": "_hd",
-        "index": 7,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hs",
-        "index": 8,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hx",
-        "index": 9,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hy",
-        "index": 10,
-        "implicit": false
-      },
-      {
-        "usedByType": false,
-        "usedByProof": true,
-        "physicalAnnotation": null,
-        "name": "hz",
-        "index": 11,
-        "implicit": false
-      }
-    ],
-    "externalAxioms": [],
-    "docString": "Reconstruct the radial Green matrix on the x-axis from the scalar generator\nand its radial derivative for arbitrary complex energy and mass.",
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator"
-    ],
-    "dependencies": [
-      "InternalSpace.eq_pauliAffine_coefficients",
-      "InternalSpace.pauliCombination_eq_components"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "QuantumTheory.Models.MassiveDirac.finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator"
     ],
     "compiledConsumerCount": 1,
     "axioms": [
