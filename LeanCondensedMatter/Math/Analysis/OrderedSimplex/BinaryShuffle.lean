@@ -193,9 +193,13 @@ theorem sum_orderedSimplexIntegral_integrand_eq_mul_of_measurableLocallyBounded 
       (∑ σ : Set.powersetCard (Fin (m + n)) m, orderedSimplexIntegral (m + n) β (integrand σ f g)) =
         orderedSimplexIntegral m β f * orderedSimplexIntegral n β g
   | 0, n, β, f, g, _hf, hg => by
-      simp [fun σ => orderedSimplexIntegral_zero_left σ β f g hg, card_eq_choose]
+      simp only [fun σ => orderedSimplexIntegral_zero_left σ β f g hg,
+        Finset.sum_const, Finset.card_univ, card_eq_choose]
+      simp
   | m + 1, 0, β, f, g, hf, _hg => by
-      simp [fun σ => orderedSimplexIntegral_zero_right σ β f g hf, card_eq_choose]
+      simp only [fun σ => orderedSimplexIntegral_zero_right σ β f g hf,
+        Finset.sum_const, Finset.card_univ, card_eq_choose]
+      simp
   | m + 1, n + 1, β, f, g, hf, hg => by
       rw [sum_succ_succ]
       have hleft := fun t : ℝ =>
