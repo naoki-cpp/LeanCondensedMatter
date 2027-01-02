@@ -28,6 +28,8 @@ noncomputable def orderedVacuumMixedPositionEquiv {r k : ℕ}
 
 variable {r : ℕ}
 
+open VertexDiagram.EvenBlocks
+
 /-- Canonical mixed-time leg equivalence for an external support and its ordered even-width
 complement. Both sectors use their own mixed-time atomic positions. -/
 noncomputable def mixedSupportLegEquiv
@@ -44,9 +46,11 @@ noncomputable def mixedSupportLegEquiv
     ofLex.trans (Equiv.sigmaCongrLeft (β := fun _ : ↥S => Fin (2 * r)) order)
   let rightFixed := (orderedVacuumMixedPositionEquiv (r := r)
     (σ ∘ fun i : Fin S.card => (order i).1)).symm.trans ordered
-  (Equiv.sumCongr localFixed rightFixed).trans
-    ((FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)).trans
-      (ambientLegPositionEquiv (r := r) externalTime σ).symm)
+  let left := localFixed.trans (blockLegEquiv (r := r) E T)
+  let ambient := (ambientLegPositionEquiv (r := r) externalTime σ).trans
+    (blockLegEquiv (r := r) E Finset.univ)
+  (Equiv.sumCongr left rightFixed).trans
+    ((supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)).trans ambient.symm)
 
 /-- The increasing vertex order of the vacuum complement gives the exact
 ambient mixed-time position of every ordered even-width vacuum leg. -/
@@ -63,14 +67,12 @@ private theorem splitEquiv_right_orderedMixedPosition
         (Sum.inr ((order p.1).1, p.2)) := by
   intro S order e splitting
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
-  simp only [splitting, mixedSupportLegEquiv, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply]
-  change FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)
-      (Sum.inr ⟨order (e.symm (e p)).1, (e.symm (e p)).2⟩) = _
-  rw [Equiv.symm_apply_apply, FiniteIndex.singletonBlockSplitEquiv_inr,
+  simp only [splitting, e, order, S, mixedSupportLegEquiv, Equiv.symm_trans_apply, Equiv.trans_apply,
+    Equiv.sumCongr_apply, Sum.map_inr, Equiv.apply_symm_apply, Equiv.symm_apply_apply,
     ambientLegPositionEquiv_legPosition]
   rfl
 
+set_option maxRecDepth 4096 in
 /-- Every vacuum event contributes an even number of inter-sector inversions,
 regardless of the times or order of the other events. -/
 theorem mixedSupportLegEquiv_inversions_mod_two
@@ -126,11 +128,13 @@ theorem mixedSupportLegEquiv_left
             externalTime (σ ∘ f) p)) := by
   intro f
   apply (ambientLegPositionEquiv (r := r) externalTime σ).injective
-  simp only [mixedSupportLegEquiv, Equiv.trans_apply, Equiv.sumCongr_apply,
-    Sum.map_inl, Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
-  rw [legOrderPerm_symm_apply T, FiniteIndex.singletonBlockSplitEquiv_inl]
+  simp only [mixedSupportLegEquiv, Equiv.symm_trans_apply, Equiv.trans_apply,
+    Equiv.sumCongr_apply, Sum.map_inl, Equiv.apply_symm_apply, ambientLegPositionEquiv_legPosition]
+  rw [legOrderPerm_symm_apply T]
+  simp only [blockLegEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
   rcases timeOrderedLegEquiv (r := r) externalTime (σ ∘ f) p with e | ⟨v, l⟩ <;> rfl
 
+set_option maxRecDepth 4096 in
 /-- The complementary sector embeds by the increasing enumeration of its vertices. -/
 theorem mixedSupportLegEquiv_right {E n : ℕ} (T : Finset (Fin n))
     (externalTime : Fin (2 * E) → α) (σ : Fin n → α) :
@@ -176,6 +180,7 @@ theorem mixedSupportLegEquiv_strictMono {E n : ℕ} (T : Finset (Fin n))
       (Fin.elim0 : Fin 0 → α) from Subsingleton.elim _ _] at hm
     exact hm hab
 
+set_option maxRecDepth 4096 in
 /-- Reassemble the pairing in the two standalone mixed-time coordinates. -/
 theorem assembleExternalVacuum_pairingInMixedOrder
     {ExternalLabel InternalLabel : Type*} {E n : ℕ} (T : Finset (Fin n))
@@ -197,15 +202,14 @@ theorem assembleExternalVacuum_pairingInMixedOrder
   let fixed := ambientLegPositionEquiv (r := r) externalTime σ
   let ordered := VertexDiagram.orderedLegEquiv
     (Leg := fun _ : InternalLabel => Fin (2 * r)) vac.1 order
-  let ambient := (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E) (Finset.subset_univ T)).trans fixed.symm
-  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, VertexDiagram.EvenBlocks.assembleExternalVacuum_pairing]
-  change (PairingOn.ofSplit (FiniteIndex.singletonBlockSplitEquiv (r := r) (E := E)
-    (Finset.subset_univ T)) ext.pairing vac.2).transport fixed =
-      PairingOn.ofSplit ((Equiv.sumCongr localFixed (e.symm.trans ordered)).trans ambient)
-        (ext.pairing.transport localFixed) ((vac.2.transport ordered).transport e.symm)
-  rw [PairingOn.transport_trans, PairingOn.ofSplit_reindex,
-    PairingOn.ofSplit, PairingOn.transport_trans]
-  rfl
+  let left := blockLegEquiv (r := r) E T
+  let ambient := (supportLegEquiv (r := r) (E := E) (Finset.subset_univ T)).trans
+    (fixed.trans (blockLegEquiv (r := r) E Finset.univ)).symm
+  simp only [VertexDiagram.EvenBlocks.pairingInMixedOrder, mixedSplit, mixedSupportLegEquiv]
+  change PairingOn.ofSplit ambient ext.2 vac.2 =
+    PairingOn.ofSplit ((Equiv.sumCongr (localFixed.trans left) (e.symm.trans ordered)).trans ambient)
+      ((ext.2.transport left).transport localFixed) ((vac.2.transport ordered).transport e.symm)
+  rw [PairingOn.transport_trans, PairingOn.transport_trans, PairingOn.ofSplit_reindex]
 
 /-- A mixed-order vacuum split factors the weighted evaluation. The kernels only
 need to agree on the embedded endpoints of normalized pairs. -/
