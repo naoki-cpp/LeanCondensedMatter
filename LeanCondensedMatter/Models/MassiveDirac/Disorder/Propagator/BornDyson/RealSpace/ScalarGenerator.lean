@@ -254,30 +254,25 @@ theorem finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenera
     (hpMax : 0 ≤ pMax) :
     finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
         side v m probeEnergy broadening disorderStrength hbar pMax radius =
-      (finiteCutoffContinuumBornEffectiveEnergy
-          side v m probeEnergy broadening disorderStrength hbar pMax *
-        finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-          side v m probeEnergy broadening disorderStrength hbar pMax radius) •
-        (1 : InternalSpace.PauliMatrix) +
-      ((-Complex.I * (((hbar * v : ℝ) : ℂ))) *
-        deriv (fun r : ℝ => finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-          side v m probeEnergy broadening disorderStrength hbar pMax r) radius) •
-        InternalSpace.pauliX +
-      (finiteCutoffContinuumBornEffectiveMass
-          side v m probeEnergy broadening disorderStrength hbar pMax *
-        finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
-          side v m probeEnergy broadening disorderStrength hbar pMax radius) •
-        InternalSpace.pauliZ := by
+      let F := finiteCutoffContinuumBornDysonRadialScalarGreenGenerator
+        side v m probeEnergy broadening disorderStrength hbar pMax
+      have _hd := differentiableAt_bornDysonRadialGenerator side v m probeEnergy broadening disorderStrength
+        hbar pMax radius hbroadening hdisorder hpMax
+      radialDiracGreenMatrix
+        (finiteCutoffContinuumBornEffectiveEnergy side v m probeEnergy broadening disorderStrength hbar pMax)
+        (finiteCutoffContinuumBornEffectiveMass side v m probeEnergy broadening disorderStrength hbar pMax)
+        v hbar (F radius) (deriv F radius) := by
   let G : InternalSpace.PauliMatrix := finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix
     side v m probeEnergy broadening disorderStrength hbar pMax radius
   obtain ⟨hs, hz, hx⟩ := bornDysonRadialGreenCoefficients_eq_generator
     side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have hy := finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient_y_eq_zero
     side v m probeEnergy broadening disorderStrength hbar pMax radius
-  exact radialGreenMatrix_eq_of_coefficients G _ _ v hbar radius _
-    (differentiableAt_bornDysonRadialGenerator side v m probeEnergy broadening disorderStrength
-      hbar pMax radius hbroadening hdisorder hpMax) hs hx hy hz
-
+  unfold finiteCutoffContinuumBornDysonRadialGreenScalarCoefficient at hs
+  unfold finiteCutoffContinuumBornDysonRadialGreenPauliCoefficient at hx hy hz
+  refine (InternalSpace.eq_pauliAffine_coefficients G).trans ?_
+  dsimp only [G, radialDiracGreenMatrix]
+  rw [InternalSpace.pauliCombination_eq_components, hs, hx, hy, hz, zero_smul, add_zero, add_assoc]
 
 end
 

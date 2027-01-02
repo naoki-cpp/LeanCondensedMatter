@@ -384,9 +384,7 @@ def finiteCutoffBornDysonRadialGreenCleanBoundary
     | .advanced => conj z
   let M₀ := select (moment _ (radialShellZeroth_regular v hbar r hv hshell.1))
   let M₁ := select (moment _ (radialShellFirst_regular v hbar r hv hshell.1))
-  ((E : ℂ) * M₀) • (1 : InternalSpace.PauliMatrix) +
-    ((-Complex.I * (((hbar * v : ℝ) : ℂ))) * M₁) • InternalSpace.pauliX +
-    ((m : ℂ) * M₀) • InternalSpace.pauliZ
+  radialDiracGreenMatrix E m v hbar M₀ M₁
 
 /-- The actual two-by-two Green matrix on the signed radial axis converges for both
 causal sides, with external broadening removed before disorder. Neither cutoff removal
@@ -871,6 +869,7 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
         exact ⟨h0', h1'⟩
     rw [finiteCutoffContinuumBornDysonRadialRealSpaceGreenMatrix_eq_scalarGenerator
       s v m E q.2 q.1 hbar P r hpos.1.ne' hpos.2 P.property]
+    dsimp only [radialDiracGreenMatrix]
     refine norm_add_le_of_le ((norm_add_le _ _).trans ?_) ?_
     · simp only [norm_smul, norm_mul, k]
       gcongr
@@ -882,9 +881,9 @@ theorem bounded_finiteCutoffBornDysonRadialGreen_ordered
       · exact (hq s).2
       · exact (hnorm s).1
   · intro s
-    let C (r : ℝ) := ((E : ℂ) * select s (L₀ r)) • (1 : InternalSpace.PauliMatrix) +
-      (k * select s (L₁ r)) • InternalSpace.pauliX + ((m : ℂ) * select s (L₀ r)) • InternalSpace.pauliZ
+    let C (r : ℝ) := radialDiracGreenMatrix E m v hbar (select s (L₀ r)) (select s (L₁ r))
     have hc : Continuous C := by
+      unfold C radialDiracGreenMatrix
       have h₀ := (hselect s).comp hL₀
       have h₁ := (hselect s).comp hL₁
       exact (((h₀.const_mul _).smul continuous_const).add
