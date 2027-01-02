@@ -470,6 +470,20 @@ theorem singletonBlockFamilyEquiv_blockIndex (v : ↥S) (i : Fin (2 * r)) :
         blockIndex (r := r) (E := pairs (interaction v).1) (interaction v).2 i⟩ := by
   simp [singletonBlockFamilyEquiv, blockIndex, Equiv.sigmaSumDistrib, Sigma.map]
 
+@[simp]
+theorem singletonBlockFamilyEquiv_symm_singletonIndex (B : ι) (e : Fin (2 * pairs B)) :
+    (singletonBlockFamilyEquiv (r := r) source interaction).symm
+      ⟨B, singletonIndex (r := r) (pairs B) (slots B) e⟩ =
+      singletonIndex (r := r) E S (source.symm ⟨B, e⟩) := by
+  rw [Equiv.symm_apply_eq, singletonBlockFamilyEquiv_singletonIndex, Equiv.apply_symm_apply]
+
+@[simp]
+theorem singletonBlockFamilyEquiv_symm_blockIndex (B : ι) (v : ↥(slots B)) (l : Fin (2 * r)) :
+    (singletonBlockFamilyEquiv (r := r) source interaction).symm
+      ⟨B, blockIndex (r := r) (E := pairs B) v l⟩ =
+      blockIndex (r := r) (E := E) (interaction.symm ⟨B, v⟩) l := by
+  rw [Equiv.symm_apply_eq, singletonBlockFamilyEquiv_blockIndex, Equiv.apply_symm_apply]
+
 /-- The family leg and vertex equivalences retain the same incident vertex. -/
 theorem singletonBlockFamilyVertexEquiv_vertex (leg : Fin (2 * (r * S.card + E))) :
     singletonBlockFamilyVertexEquiv source interaction (singletonBlockVertex (r := r) leg) =
