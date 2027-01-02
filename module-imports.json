@@ -1459,8 +1459,7 @@
       "name": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
       "sourceFile": "LeanCondensedMatter/Math/Combinatorics/Shuffle/Binary.lean",
       "imports": [
-        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
-        "LeanCondensedMatter.Math.Combinatorics.Shuffle.FamilyOrderShuffle"
+        "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition"
       ],
       "externalImportCount": 8
     },
