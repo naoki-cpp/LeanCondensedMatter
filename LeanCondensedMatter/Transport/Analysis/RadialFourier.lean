@@ -115,8 +115,10 @@ theorem radialFourierTransform_hasDerivAt [NeZero hbar] (r : ℝ) :
 /-- Subtraction on the underlying profiles commutes with the transform. -/
 theorem radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : Continuous g) :
     radialFourierTransform hbar P ⟨f - g, hf.sub hg⟩ =
-      radialFourierTransform hbar P ⟨f, hf⟩ - radialFourierTransform hbar P ⟨g, hg⟩ :=
-  map_sub (radialFourierTransform hbar P) ⟨f, hf⟩ ⟨g, hg⟩
+      radialFourierTransform hbar P ⟨f, hf⟩ - radialFourierTransform hbar P ⟨g, hg⟩ := by
+  have h : (⟨f - g, hf.sub hg⟩ : C(ℝ, ℂ)) = ⟨f, hf⟩ - ⟨g, hg⟩ :=
+    ContinuousMap.ext fun _ => rfl
+  rw [h, map_sub]
 
 /-- Differentiating a transformed difference gives the difference of radial derivatives. -/
 theorem deriv_radialFourierTransform_sub [NeZero hbar] (g : ℝ → ℂ) (hg : Continuous g) :
