@@ -10846,21 +10846,25 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
       "Combinatorics.BinaryShuffle.strictMono_inr",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightMem",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
       "Combinatorics.BinaryShuffle.strictMono_inr",
       "Combinatorics.BinaryShuffle.sumEquiv",
       "Combinatorics.VertexDiagram.EvenBlocks.standardizedSupportFiberDataEquiv",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightMem",
       "_private.LeanCondensedMatter.SecondQuantization.Fermionic.Diagrammatics.LinkedCluster.VacuumCancellation.0.SecondQuantization.Fermionic.standardizedSupportFiber_dysonAmplitude_eq_shuffleIntegral"
     ],
-    "compiledConsumerCount": 5,
+    "compiledConsumerCount": 7,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -10903,7 +10907,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_consLeft_boundary"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -10954,7 +10958,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_consLeft_boundary"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11012,7 +11016,11 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_consLeft_boundary"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft"
+      "Combinatorics.BinaryShuffle.card_sdiff",
+      "Combinatorics.BinaryShuffle.strictMono_inr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightMem",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_mono",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11062,7 +11070,8 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_consRight_boundary"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "Combinatorics.BinaryShuffle.strictMono_inl",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_mono"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11120,7 +11129,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_consRight_boundary"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11177,7 +11186,7 @@
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_consRight_boundary"
     ],
     "dependencies": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -11280,18 +11289,18 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inl",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_zero_right",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inl",
       "Combinatorics.Shuffle.cons",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_zero_right",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -11333,9 +11342,9 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_zero_left",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
     ],
     "dependencies": [
       "Combinatorics.BinaryShuffle.card_sdiff"
@@ -11343,10 +11352,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
       "Combinatorics.Shuffle.cons",
       "_private.LeanCondensedMatter.Math.Analysis.OrderedSimplex.BinaryShuffle.0.Combinatorics.BinaryShuffle.orderedSimplexIntegral_zero_left",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
     ],
     "compiledConsumerCount": 4,
     "axioms": [
@@ -20276,9 +20285,11 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": true,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -20297,10 +20308,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.SumEquiv.card_rightImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.positions"
+      "Combinatorics.SumEquiv.card_rightImage"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20435,18 +20445,16 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.SumEquiv.mem_rightImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.SumEquiv.mem_rightImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20470,11 +20478,16 @@
     ],
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleConsumerChain": [
+      "Combinatorics.SumEquiv.mem_rightImage_iff",
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
+      "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage"
+    ],
+    "singleCompiledConsumer": true,
     "simpLemma": true,
     "reviewQueues": [
-      "retainedReaudit"
+      "retainedReaudit",
+      "consumerChain"
     ],
     "retainedRationale": "Canonical `@[simp]` membership characterization of the right image, paired with the left-image rule.",
     "retainedNeedsReview": true,
@@ -20488,8 +20501,7 @@
     "directWrapperTargetModule": "LeanCondensedMatter.Math.Combinatorics.FiniteSetDecomposition",
     "directWrapperOf": "Combinatorics.SumEquiv.mem_leftImage_iff",
     "dependents": [
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
     "dependencies": [
       "Combinatorics.SumEquiv.mem_leftImage_iff"
@@ -20497,10 +20509,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
+      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -20525,9 +20536,12 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
+    "singleCompiledConsumer": true,
     "simpLemma": false,
-    "reviewQueues": [],
+    "reviewQueues": [
+      "singleConsumer",
+      "publicSingleConsumer"
+    ],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -20540,8 +20554,7 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
+      "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage"
     ],
     "dependencies": [
       "Combinatorics.SumEquiv.mem_leftImage_iff",
@@ -20550,10 +20563,9 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
+      "Combinatorics.SumEquiv.rightImage_eq_sdiff_leftImage"
     ],
-    "compiledConsumerCount": 2,
+    "compiledConsumerCount": 1,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52524,12 +52536,9 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [],
-    "singleCompiledConsumer": true,
+    "singleCompiledConsumer": false,
     "simpLemma": false,
-    "reviewQueues": [
-      "singleConsumer",
-      "publicSingleConsumer"
-    ],
+    "reviewQueues": [],
     "retainedRationale": null,
     "retainedNeedsReview": false,
     "retainedMention": false,
@@ -52559,7 +52568,8 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create"
+      "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create",
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "dependencies": [
       "Finsupp.exists_mem_support_of_apply_ne_zero"
@@ -52567,9 +52577,10 @@
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create"
+      "SecondQuantization.Bosonic.diagonalCoeff_evolve_annihilate_comp_create",
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
-    "compiledConsumerCount": 1,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -52695,7 +52706,7 @@
     "dependents": [
       "SecondQuantization.Common.lie_diagonalOperator_of_carriesShift",
       "SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "dependencies": [],
     "crossModuleDirectWrapper": false,
@@ -52703,7 +52714,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.lie_diagonalOperator_of_carriesShift",
       "SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -53090,7 +53101,7 @@
     "dependents": [
       "SecondQuantization.Common.carriesShift_occupationEnergy",
       "SecondQuantization.Common.lie_diagonalOperator_of_carriesShift",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "dependencies": [
       "Finsupp.lie_diagonalOperator_single_apply"
@@ -53100,7 +53111,7 @@
     "compiledConsumers": [
       "SecondQuantization.Common.carriesShift_occupationEnergy",
       "SecondQuantization.Common.lie_diagonalOperator_of_carriesShift",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "compiledConsumerCount": 3,
     "axioms": [
@@ -288913,7 +288924,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "dependencies": [
       "Finsupp.CarriesShift.of_single_smul",
@@ -288924,7 +288935,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -288967,7 +288978,7 @@
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "dependencies": [
       "Finsupp.CarriesShift.of_single_smul",
@@ -288978,7 +288989,7 @@
     "completedMention": false,
     "compiledConsumers": [
       "SecondQuantization.Fermionic.carriesFermionParity_create_add_annihilate",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
@@ -297481,7 +297492,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] (l : SecondQuantization.Common.LadderLabel Mode),\n  ⁅SecondQuantization.Fermionic.totalNumberOperator,\n      l.ladderOperator SecondQuantization.Fermionic.create SecondQuantization.Fermionic.annihilate⁆ =\n    ↑(SecondQuantization.Common.LadderLabel.energyShift (fun x => 1) l) •\n      l.ladderOperator SecondQuantization.Fermionic.create SecondQuantization.Fermionic.annihilate",
+    "statement": "∀ {Mode : Type u_1} [inst : LinearOrder Mode] {n : ℕ} (f : Fin n → SecondQuantization.Common.LadderLabel Mode),\n  ⁅SecondQuantization.Fermionic.totalNumberOperator,\n      SecondQuantization.Common.ladderProduct SecondQuantization.Fermionic.create\n        SecondQuantization.Fermionic.annihilate (List.ofFn f)⁆ =\n    ↑(SecondQuantization.Common.LadderLabel.totalEnergyShift (fun x => 1) f) •\n      SecondQuantization.Common.ladderProduct SecondQuantization.Fermionic.create\n        SecondQuantization.Fermionic.annihilate (List.ofFn f)",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -297490,7 +297501,7 @@
     "sorryAxioms": [],
     "soleCompiledConsumerPrivate": false,
     "singleConsumerChain": [
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator",
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct",
       "SecondQuantization.Fermionic.totalNumberOperator_commutes_ladderInteractionOn",
       "SecondQuantization.Fermionic.Transport.number_commutes_peierlsCouplingHamiltonian",
       "SecondQuantization.Fermionic.Transport.peierlsLiouvilleResponse_ofReal_eq_causal"
@@ -297501,21 +297512,22 @@
       "retainedReaudit",
       "consumerChain"
     ],
-    "retainedRationale": "The total-number commutator gives the signed charge of either ladder operator, +1 for creation and −1 for annihilation.",
+    "retainedRationale": "An ordered product changes particle number by the number of creations minus the number of annihilations. Balanced products commute with total number.",
     "retainedNeedsReview": true,
     "retainedMention": true,
     "projectAxioms": [],
-    "name": "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator",
+    "name": "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct",
     "module": "LeanCondensedMatter.SecondQuantization.Fermionic.Algebra.CanonicalAnticommutationRelations",
     "hypotheses": [],
     "externalAxioms": [],
-    "docString": "The total-number commutator multiplies a ladder operator by its charge.\nUnit mode energies give +1 for creation and −1 for annihilation.",
+    "docString": "The total-number commutator counts creations minus annihilations in an ordered\nproduct. Unit mode energies assign charges +1 and −1 respectively.",
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
       "SecondQuantization.Fermionic.totalNumberOperator_commutes_ladderInteractionOn"
     ],
     "dependencies": [
+      "Finsupp.CarriesShift.comp",
       "Finsupp.CarriesShift.map",
       "Finsupp.carriesShift_iff_lie_diagonalOperator",
       "SecondQuantization.Fermionic.carriesParticleNumberCharge_annihilate",
@@ -301229,7 +301241,7 @@
     ],
     "dependencies": [
       "SecondQuantization.Common.NumberConservingVertexLabel.totalEnergyShift_const",
-      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderOperator"
+      "SecondQuantization.Fermionic.lie_totalNumberOperator_ladderProduct"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
@@ -319085,7 +319097,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : ↑(Set.powersetCard (Fin (m + n)) m)),\n  Combinatorics.BinaryShuffle.sumEquiv (Combinatorics.BinaryShuffle.consLeft σ) =\n    Combinatorics.BinaryShuffle.leftEquiv✝ σ",
+    "statement": "∀ {m n : ℕ} (σ : ↑(Set.powersetCard (Fin (m + n)) m)),\n  (fun i => (Combinatorics.BinaryShuffle.sumEquiv (Combinatorics.BinaryShuffle.consLeft σ)) (Sum.inl i)) =\n    Fin.cons 0 fun i => (Combinatorics.BinaryShuffle.shift✝ ⋯) ((Combinatorics.BinaryShuffle.sumEquiv σ) (Sum.inl i))",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319101,7 +319113,7 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
     "hypotheses": [],
     "externalAxioms": [],
@@ -319110,22 +319122,21 @@
     "directWrapperOf": null,
     "dependents": [
       "Combinatorics.BinaryShuffle.consLeft_toEquiv_inl_succ",
-      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inl_zero",
-      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr"
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inl_zero"
     ],
     "dependencies": [
       "Combinatorics.BinaryShuffle.strictMono_inl",
-      "Combinatorics.BinaryShuffle.strictMono_inr",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.prepend",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_mono",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_pos"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
       "Combinatorics.BinaryShuffle.consLeft_toEquiv_inl_succ",
-      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inl_zero",
-      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr"
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inl_zero"
     ],
-    "compiledConsumerCount": 3,
+    "compiledConsumerCount": 2,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319141,7 +319152,7 @@
   },
   {
     "terminal": false,
-    "statement": "∀ {m n : ℕ} (σ : ↑(Set.powersetCard (Fin (m + n)) m)),\n  Combinatorics.BinaryShuffle.sumEquiv (Combinatorics.BinaryShuffle.consRight σ) =\n    Combinatorics.BinaryShuffle.rightEquiv✝ σ",
+    "statement": "∀ {k t : ℕ} [inst : NeZero t] {s : Finset (Fin t)} (hs : s.card = k + 1) (f : Fin k → Fin t),\n  0 ∈ s →\n    (∀ (i : Fin k), f i ∈ s) →\n      (∀ (i : Fin k), 0 < f i) → StrictMono f → (fun i => (s.orderEmbOfFin hs) i) = Fin.cons 0 f",
     "standardAxioms": [
       "Classical.choice",
       "Quot.sound",
@@ -319157,78 +319168,171 @@
     "retainedNeedsReview": false,
     "retainedMention": false,
     "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight",
-    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
-    "hypotheses": [],
-    "externalAxioms": [],
-    "docString": null,
-    "directWrapperTargetModule": null,
-    "directWrapperOf": null,
-    "dependents": [
-      "Combinatorics.BinaryShuffle.consRight_toEquiv_inl",
-      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_succ",
-      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_zero"
-    ],
-    "dependencies": [
-      "Combinatorics.BinaryShuffle.strictMono_inl",
-      "Combinatorics.BinaryShuffle.strictMono_inr",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions"
-    ],
-    "crossModuleDirectWrapper": false,
-    "completedMention": false,
-    "compiledConsumers": [
-      "Combinatorics.BinaryShuffle.consRight_toEquiv_inl",
-      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_succ",
-      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_zero"
-    ],
-    "compiledConsumerCount": 3,
-    "axioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "definitionallyEquivalentTo": [],
-    "replacementCandidates": [],
-    "replacementCandidateCount": 0,
-    "mathlibDefinitionallyEquivalentTo": [],
-    "mathlibReplacementCandidates": [],
-    "mathlibReplacementCandidateCount": 0,
-    "reviewFindings": []
-  },
-  {
-    "terminal": false,
-    "statement": "∀ {m n : ℕ} (e : Fin m ⊕ Fin n ≃ Fin (m + n)),\n  (StrictMono fun i => e (Sum.inl i)) →\n    (StrictMono fun j => e (Sum.inr j)) →\n      Combinatorics.BinaryShuffle.sumEquiv (Combinatorics.BinaryShuffle.positions✝ e) = e",
-    "standardAxioms": [
-      "Classical.choice",
-      "Quot.sound",
-      "propext"
-    ],
-    "sorryAxioms": [],
-    "soleCompiledConsumerPrivate": false,
-    "singleConsumerChain": [],
-    "singleCompiledConsumer": false,
-    "simpLemma": false,
-    "reviewQueues": [],
-    "retainedRationale": null,
-    "retainedNeedsReview": false,
-    "retainedMention": false,
-    "projectAxioms": [],
-    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_positions",
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.prepend",
     "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
     "hypotheses": [
       {
-        "usedByType": false,
+        "usedByType": true,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hl",
-        "index": 3,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.3892347779._hygCtx._hyg.14",
+        "index": 2,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hs",
+        "index": 4,
         "implicit": false
       },
       {
         "usedByType": false,
         "usedByProof": true,
         "physicalAnnotation": null,
-        "name": "hr",
+        "name": "hzero",
+        "index": 6,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hm",
+        "index": 7,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hp",
+        "index": 8,
+        "implicit": false
+      },
+      {
+        "usedByType": false,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "hf",
+        "index": 9,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : ↑(Set.powersetCard (Fin (m + n)) m)),\n  (fun j => (Combinatorics.BinaryShuffle.sumEquiv (Combinatorics.BinaryShuffle.consRight σ)) (Sum.inr j)) =\n    Fin.cons 0 fun j => (Combinatorics.BinaryShuffle.shift✝ ⋯) ((Combinatorics.BinaryShuffle.sumEquiv σ) (Sum.inr j))",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
+    "hypotheses": [],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_succ",
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_zero"
+    ],
+    "dependencies": [
+      "Combinatorics.BinaryShuffle.card_sdiff",
+      "Combinatorics.BinaryShuffle.strictMono_inr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.prepend",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightMem",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_mono",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_pos",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.zero_notMem_shift"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_succ",
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inr_zero"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {m n : ℕ} (σ : ↑(Set.powersetCard (Fin (m + n)) m)) {t : ℕ} (h : m + n + 1 = t) (j : Fin n),\n  (Combinatorics.BinaryShuffle.shift✝ h) ((Combinatorics.BinaryShuffle.sumEquiv σ) (Sum.inr j)) ∉\n    Finset.map (Combinatorics.BinaryShuffle.shift✝ h) ↑σ",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightMem",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
         "index": 4,
         "implicit": false
       }
@@ -319238,20 +319342,215 @@
     "directWrapperTargetModule": null,
     "directWrapperOf": null,
     "dependents": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
     ],
     "dependencies": [
-      "Combinatorics.BinaryShuffle.card_sdiff",
-      "Combinatorics.SumEquiv.mem_leftImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff",
-      "Combinatorics.SumEquiv.mem_rightImage_iff_not_mem_leftImage"
+      "Combinatorics.BinaryShuffle.card_sdiff"
     ],
     "crossModuleDirectWrapper": false,
     "completedMention": false,
     "compiledConsumers": [
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consLeft",
-      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.sumEquiv_consRight"
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
+    ],
+    "compiledConsumerCount": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {k t : ℕ} (h : k + 1 = t), StrictMono ⇑(Combinatorics.BinaryShuffle.shift✝ h)",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_mono",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 2,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inl",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
+      "Combinatorics.BinaryShuffle.consRight_toEquiv_inl",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {k t : ℕ} [inst : NeZero t] (h : k + 1 = t) (i : Fin k), 0 < (Combinatorics.BinaryShuffle.shift✝ h) i",
+    "standardAxioms": [
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_pos",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.1379910835._hygCtx._hyg.14",
+        "index": 2,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": false,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.zero_notMem_shift"
+    ],
+    "dependencies": [],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.BinaryShuffle.consLeft_toEquiv_inr",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.leftHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.zero_notMem_shift"
+    ],
+    "compiledConsumerCount": 4,
+    "axioms": [
+      "propext"
+    ],
+    "definitionallyEquivalentTo": [],
+    "replacementCandidates": [],
+    "replacementCandidateCount": 0,
+    "mathlibDefinitionallyEquivalentTo": [],
+    "mathlibReplacementCandidates": [],
+    "mathlibReplacementCandidateCount": 0,
+    "reviewFindings": []
+  },
+  {
+    "terminal": false,
+    "statement": "∀ {k t : ℕ} [inst : NeZero t] (h : k + 1 = t) (s : Finset (Fin k)),\n  0 ∉ Finset.map (Combinatorics.BinaryShuffle.shift✝ h) s",
+    "standardAxioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorryAxioms": [],
+    "soleCompiledConsumerPrivate": false,
+    "singleConsumerChain": [],
+    "singleCompiledConsumer": false,
+    "simpLemma": false,
+    "reviewQueues": [],
+    "retainedRationale": null,
+    "retainedNeedsReview": false,
+    "retainedMention": false,
+    "projectAxioms": [],
+    "name": "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.zero_notMem_shift",
+    "module": "LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary",
+    "hypotheses": [
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "inst._@.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.1837419906._hygCtx._hyg.14",
+        "index": 2,
+        "implicit": true
+      },
+      {
+        "usedByType": true,
+        "usedByProof": true,
+        "physicalAnnotation": null,
+        "name": "h",
+        "index": 3,
+        "implicit": false
+      }
+    ],
+    "externalAxioms": [],
+    "docString": null,
+    "directWrapperTargetModule": null,
+    "directWrapperOf": null,
+    "dependents": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
+    ],
+    "dependencies": [
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.shift_pos"
+    ],
+    "crossModuleDirectWrapper": false,
+    "completedMention": false,
+    "compiledConsumers": [
+      "Combinatorics.BinaryShuffle.consLeft",
+      "_private.LeanCondensedMatter.Math.Combinatorics.Shuffle.Binary.0.Combinatorics.BinaryShuffle.rightHead"
     ],
     "compiledConsumerCount": 2,
     "axioms": [
