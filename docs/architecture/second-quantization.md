@@ -371,12 +371,11 @@ and interaction sectors using `Finset.toLeft` and `Combinatorics.rightSubtypeSec
 `Finpartition.rightSubtypeSectorEquiv` decomposes the right sector for any finite partition,
 not only a graph's connected components. Each component has an even external count
 because its restricted pairing has even cardinality and the internal vertices contribute
-an even number of legs each. `Finset.evenOrderIso` and the increasing inclusion of its flattened legs
-define the same embedding used by `componentLegShuffle` and pairing restriction.
+an even number of legs each. `componentLegEquiv` groups intrinsic legs by component for pairing restriction.
+`componentLegShuffle` applies the ordered coordinates for sign and time calculations.
 `PairingOn.vertexGraphRestrictAlongEquivIso` identifies the induced graph, including
 isolated zero-leg vertices in generic vertex diagrams. Loops and parallel contractions
-remain in the pairing. Both the external-only and full-leg shuffles use
-`Finpartition.shuffleOfFibers`, allowing empty fibers.
+remain in the pairing. The external shuffle uses `Finpartition.shuffleOfFibers` and allows empty fibers.
 
 The support split separates the pure-vacuum components into a `VertexDiagram` of the
 same even valence on the complementary slots. `supportSigmaEquiv` partitions
