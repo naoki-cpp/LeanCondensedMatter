@@ -120,16 +120,6 @@ theorem timeDependentPerturbedObservable_zero_coupling
       heisenbergEvolution U t A := by
   simp [timeDependentPerturbedObservable, ContinuousLinearMap.adjointConjugate]
 
-/-- For a stationary ordinary expectation, the zero-coupling pullback is exactly the original
-expectation. -/
-theorem timeDependentPerturbedExpectationFunctional_zero_coupling_apply_of_stationary
-    (expectation : (H →L[ℂ] H) →L[ℂ] ℂ)
-    (hstationary : IsStationary U expectation)
-    (V : ℝ → (H →L[ℂ] H)) (A : H →L[ℂ] H) (t : ℝ) :
-    timeDependentPerturbedExpectationFunctional U hbar expectation V 0 t A =
-      expectation A := by
-  simpa using hstationary t A
-
 /-- First variation of a differentiable measured observable conjugated by the interaction
 propagator, before imposing Hermiticity of the perturbation. -/
 theorem hasDerivAt_timeDependentPerturbedObservable_zero_of_bound

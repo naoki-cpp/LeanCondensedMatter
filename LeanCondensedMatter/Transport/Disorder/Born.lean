@@ -76,16 +76,6 @@ theorem bornSelfEnergyOfRegulator_dissipative
     spectralParameterOfRegulator_im, ← mul_assoc, mul_neg, neg_mul]
   exact neg_nonpos.mpr (mul_nonneg (mul_self_nonneg _) (sq_nonneg _))
 
-/-- Adjointing the first-Born self-energy reverses the signed regulator. -/
-theorem star_bornSelfEnergyOfRegulator
-    (hstar : ∀ K, C₂ (star K) = star (C₂ K))
-    (energy regulator : ℝ) :
-    star (bornSelfEnergyOfRegulator H₀ C₂ energy regulator) =
-      bornSelfEnergyOfRegulator H₀ C₂ energy (-regulator) := by
-  unfold bornSelfEnergyOfRegulator
-  rw [← hstar,
-    star_resolvent_spectralParameterOfRegulator _ H₀.2]
-
 end
 end Transport
 
