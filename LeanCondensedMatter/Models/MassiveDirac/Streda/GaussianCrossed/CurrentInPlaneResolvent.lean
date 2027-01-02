@@ -33,22 +33,20 @@ import Mathlib.Topology.UniformSpace.UniformConvergence
 set_option linter.style.header false
 
 /-!
-# In-plane Gaussian-crossed current: scalar Green difference and K2 remainder
+# In-plane Gaussian-crossed current from radial Green functions
 
-For the *physical* source/Pauli in-plane crossed-current coefficients,
-the transverse Pauli channel and the sum of the diagonal Pauli channels
-have only the zeroth Fourier harmonic. Their RA two-propagator kernels
-are therefore exact multiples of F_R(r) - F_A(r), after multiplication
-by the physical spectral-center difference.
+At finite broadening, multiplying by the spectral-center difference converts
+the product of retarded and advanced resolvents into their difference.
+The transverse channel and the diagonal sum select the zeroth angular
+harmonic and hence the radial Green function difference. The diagonal
+difference selects the second harmonic and gives the traceless Hessian
+after multiplication by the signed radius, including at the origin.
 
-The traceless diagonal combination has an independent second-harmonic
-K2 kernel, already evaluated to a resolvent-difference moment in
-`RadialHarmonics`. It remains as a *specific nonzero-regulator residual*,
-not an assumed vanishing term. Together with `CurrentGradient`,
-this accounts for every radial-axis scalar/Pauli current component
-without postulating [Ado et al., Eq. (14)](https://arxiv.org/pdf/1504.03658#page=4).
-Here K2 denotes the second angular Fourier coefficient `−2π J₂` by
-[DLMF 10.9.2](https://dlmf.nist.gov/10.9.E2), not the modified Bessel function.
+Together with the first harmonic in `CurrentGradient`, these identities
+account for every radial-axis scalar and Pauli current component without
+postulating [Ado et al., Eq. (14)](https://arxiv.org/pdf/1504.03658#page=4).
+Here K₂ denotes the angular Fourier coefficient `−2π J₂` with the sign fixed by
+[DLMF 10.9.2](https://dlmf.nist.gov/10.9.E2).
 The shell variable `v²p² − Re D₀` and its width `Im D₀` both have units of energy squared.
 -/
 
@@ -265,10 +263,28 @@ theorem gaussianCrossed_origin_signedOrientation_ordered_limit
     Complex.continuous_ofReal.continuousAt.tendsto.mono_left hl
   simpa only [zero_mul] using hw.mul hδ
 
-/-- Physical diagonal source-x and source-y Pauli trace: the K0
-part of the full current is an *exact* Green function difference.
-The traceless diagonal K2 harmonic is independent and is not silently
-dropped as an assumed vanishing residual. -/
+/-- Continuity of the diagonal RA kernels with a constant isotropic numerator
+and the squared Dirac momentum in the anisotropic channel. -/
+private theorem continuous_gaussianCrossed_diagonalRA
+    (v m E η W hbar P r : ℝ) [NeZero hbar] (hη : η ≠ 0) (hW : 0 ≤ W) (hP : 0 ≤ P) :
+    let d := fun p => (finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct v m p E η W hbar P)⁻¹
+    let c := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor v m E η W hbar P
+    (∀ a : ℂ, Continuous (fun p : ℝ => 2 * (p : ℂ) *
+      (polarFourierAngularKernel 0 (p * r / hbar) * (d p * a * c)))) ∧
+    Continuous (fun p : ℝ => 2 * (p : ℂ) *
+      (polarFourierAngularKernel 2 (p * r / hbar) * (d p * ((v * p : ℝ) : ℂ) ^ 2 * c))) := by
+  intro d c
+  have hd := continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
+    v m E η W hbar P hη hW hP
+  have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * r / hbar)) :=
+    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
+  have hw := Complex.continuous_ofReal.const_mul (2 : ℂ)
+  exact ⟨fun a => hw.fun_mul ((hk 0).fun_mul ((hd.mul_const a).mul_const c)),
+    hw.fun_mul ((hk 2).fun_mul ((hd.fun_mul
+      (show Continuous (fun p : ℝ => ((v * p : ℝ) : ℂ) ^ 2) by fun_prop)).mul_const c))⟩
+
+/-- The diagonal trace selects the isotropic part of the current, proportional
+to the retarded minus advanced Green function after weighting by the center gap. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_difference
     (v m probeEnergy broadening disorderStrength hbar : ℝ) [_hbar_ne : NeZero hbar]
     (pMax radius : ℝ)
@@ -296,63 +312,24 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneTrace_gap_eq_Green_d
          finiteCutoffBornDysonScalarGreenFunction
           .advanced v m probeEnergy broadening disorderStrength hbar pMax radius) := by
   dsimp only
-  let factor : ℂ := finiteCutoffContinuumBornDysonGaussianCrossedCurrentFactor
-    v m probeEnergy broadening disorderStrength hbar pMax
-  let advanced (p : ℝ) :=
-    bornDysonRadialCoefficients
-      .advanced v m p probeEnergy broadening disorderStrength hbar pMax
-  let retarded (p : ℝ) :=
-    bornDysonRadialCoefficients
-      .retarded v m p probeEnergy broadening disorderStrength hbar pMax
-  have hx (side : SpectralSide) := continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
-    .x side v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-  have _hi2 : IntervalIntegrable (fun p : ℝ =>
-      2 * (p : ℂ) * (polarFourierAngularKernel 2 (p * radius / hbar) *
-        (((advanced p).2 .x) * ((retarded p).2 .x) * factor))) volume 0 pMax :=
-    ((Complex.continuous_ofReal.const_mul (2 : ℂ)).mul
-      (((continuous_polarFourierAngularKernel 2).comp (by fun_prop)).mul
-        (((hx .advanced).mul (hx .retarded)).mul_const factor))).intervalIntegrable _ _
-  have hdiag := (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_harmonics
-      v m probeEnergy broadening disorderStrength hbar pMax radius
-      hbroadening hdisorder hpMax).1
+  obtain ⟨hk₀, _hk₂⟩ := continuous_gaussianCrossed_diagonalRA
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  have hdiag :=
+    (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax).1
   dsimp only at hdiag
   rw [hdiag]
   apply gaussianCrossed_K0_current_gap_eq_Green_difference
-    v m probeEnergy broadening disorderStrength hbar pMax radius
-    hbroadening hdisorder hpMax
-  · have hs (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonScalarCoefficient_radial
-      s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-    have hz (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonPauliCoefficient_radial
-      .z s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-    have hk0 : Continuous (fun p : ℝ => polarFourierAngularKernel 0 (p * radius / hbar)) :=
-      (continuous_polarFourierAngularKernel 0).comp (by fun_prop)
-    exact (Complex.continuous_ofReal.const_mul (2 : ℂ)).mul
-      (hk0.mul ((((hs .advanced).mul (hs .retarded)).sub
-        ((hz .advanced).mul (hz .retarded))).mul_const factor))
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  · exact hk₀ _
   intro p
   have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
-    v m probeEnergy broadening disorderStrength hbar pMax p
-    hbroadening hdisorder hpMax
-  dsimp [factor, advanced, retarded, bornDysonRadialCoefficients, diracGreenPauliCoefficients,
-    InternalSpace.pauliAxisComponent]
-  have hinv (s : SpectralSide) := diracGreenReciprocal_of_ne_zero
-    (finiteCutoffContinuumBornDysonDenominator_ne_zero s v m p 0 probeEnergy broadening
-      disorderStrength hbar pMax hbroadening hdisorder hpMax)
-  simp only [hinv]
-  rw [← hgap]
+    v m probeEnergy broadening disorderStrength hbar pMax p hbroadening hdisorder hpMax
+  rw [← hgap, finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct, mul_inv]
   ring
 
-
-/-- **Physical traceless K2 current = radial Green Hessian.**
-At any finite momentum cutoff and nonzero external broadening, the
-retarded/advanced center-difference-weighted difference of the two
-diagonal Gaussian-crossed current components is exactly the traceless
-Hessian of the actual scalar Dyson Green functions. The radius is
-multiplied rather than divided, so this also holds at the origin.
-
-In particular, the anisotropic K2 current is *part* of the physical
-matrix-gradient relation; it is not assumed to vanish or be subleading.
-No disorder/broadening/UV/radius limit is taken. -/
+/-- The traceless diagonal current is determined by the radial Green Hessian.
+Multiplication by the signed radius keeps the identity valid at the origin. -/
 theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessHessian
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0)
@@ -400,57 +377,24 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_gap_eq_tracelessH
     s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have hdiff := (hInv .retarded).sub (hInv .advanced)
   have _hsub := (hweight.mul hdiff).intervalIntegrable (μ := volume) 0 pMax
-  have _hi0 (a : ℂ) : IntervalIntegrable (fun p : ℝ =>
-      2 * (p : ℂ) * (((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 0 ((p * radius / hbar : ℝ) : ℂ)) *
-        (a * factor) * (invR p - invA p)) volume 0 pMax := by
-    have hk : Continuous (fun p : ℝ => (((2 * Real.pi : ℝ) : ℂ) *
-        Complex.besselJ 0 ((p * radius / hbar : ℝ) : ℂ))) := by
-      simpa only [Function.comp_def, polarFourierAngularKernel_eq_besselJ, Nat.cast_zero,
-        pow_zero, mul_one] using
-        (continuous_polarFourierAngularKernel 0).comp
-          (show Continuous (fun p : ℝ => p * radius / hbar) by fun_prop)
-    exact ((((Complex.continuous_ofReal.const_mul (2 : ℂ)).mul hk).mul_const
-      (a * factor)).mul ((hInv .retarded).sub (hInv .advanced))).intervalIntegrable _ _
-  have _hi2 : IntervalIntegrable (fun p : ℝ =>
-      2 * (p : ℂ) * (-(((2 * Real.pi : ℝ) : ℂ) * Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))) *
-        (((v * p : ℝ) : ℂ) ^ 2 * factor) * (invR p - invA p)) volume 0 pMax := by
-    have hk : Continuous (fun p : ℝ => -(((2 * Real.pi : ℝ) : ℂ) *
-        Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))) := by
-      simpa only [Function.comp_def, polarFourierAngularKernel_eq_besselJ, Nat.cast_ofNat,
-        Complex.I_sq, mul_neg_one, neg_mul] using
-        (continuous_polarFourierAngularKernel 2).comp
-          (show Continuous (fun p : ℝ => p * radius / hbar) by fun_prop)
-    apply Continuous.intervalIntegrable
-    exact (((Complex.continuous_ofReal.const_mul (2 : ℂ)).mul hk).mul
-      (by fun_prop)).mul ((hInv .retarded).sub (hInv .advanced))
-  have hiK : IntervalIntegrable (fun p : ℝ =>
-      2 * (p : ℂ) * k2 p * (((v * p : ℝ) : ℂ) ^ 2 * factor) * (invR p - invA p))
-      volume 0 pMax := by
-    simpa only [k2, polarFourierAngularKernel_eq_besselJ, Nat.cast_ofNat, Complex.I_sq,
-      mul_neg_one, neg_mul] using _hi2
-  have _hiLeft := hiK.const_mul measure
+  obtain ⟨_hk₀, hk₂⟩ := continuous_gaussianCrossed_diagonalRA
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  have _hiLeft := (hk₂.intervalIntegrable (μ := volume) 0 pMax).const_mul (gap * measure)
   have _hiRight := _hsub.const_mul (2 * (v : ℂ) ^ 2 * factor * measure)
-  have hk2 := (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_spectral_difference
-    v m probeEnergy broadening disorderStrength hbar pMax radius
-    hbroadening hdisorder hpMax).2
-  have hraw : gap * j = measure * ∫ p in (0 : ℝ)..pMax,
-      (2 * (p : ℂ) * k2 p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) *
-        (invR p - invA p) := by
-    refine hk2.trans ?_
-    apply congrArg (fun z : ℂ => measure * z)
-    apply intervalIntegral.integral_congr
-    intro p _
-    change (2 * (p : ℂ) * (-(((2 * Real.pi : ℝ) : ℂ) *
-        Complex.besselJ 2 ((p * radius / hbar : ℝ) : ℂ))) *
-        ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (invR p - invA p) =
-      (2 * (p : ℂ) * k2 p * ((((v * p : ℝ) : ℂ) ^ 2) * factor)) * (invR p - invA p)
-    simp only [k2, polarFourierAngularKernel_eq_besselJ, Nat.cast_ofNat, Complex.I_sq, mul_neg_one, neg_mul]
+  have hdiag :=
+    (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics
+      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax).2
+  dsimp only at hdiag
   have hk : gap * j = 2 * (v : ℂ) ^ 2 * factor * measure *
       ∫ p in (0 : ℝ)..pMax, (p : ℂ) ^ 3 * k2 p * (invR p - invA p) := by
-    rw [hraw, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    dsimp only [j]
+    rw [hdiag, ← mul_assoc, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
     apply intervalIntegral.integral_congr
     intro p _
-    dsimp only
+    have hgap := finiteCutoffContinuumBornDysonRACenterDifference_mul_inv_product
+      v m probeEnergy broadening disorderStrength hbar pMax p hbroadening hdisorder hpMax
+    dsimp only [invR, invA, k2, gap, factor, measure]
+    rw [← hgap, finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct, mul_inv]
     push_cast
     ring
   have _hd (s : SpectralSide) :=
@@ -567,16 +511,9 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedInPlaneK2_eq_realLorentzian
     exact finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_ne_zero
       v m p probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have _hi := intervalIntegrable_gaussianCrossed_K2 v radius hbar 0 pMax D0 hpMax (fun p _ => hne p)
-  have hprod := continuous_finiteCutoffContinuumBornDysonRetardedAdvancedDenominatorProduct_inv
-    v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-  have hk (n : ℕ) : Continuous (fun p : ℝ => polarFourierAngularKernel n (p * radius / hbar)) :=
-    (continuous_polarFourierAngularKernel n).comp (by fun_prop)
-  have _hkernel₀ (a : ℂ) := ((Complex.continuous_ofReal.const_mul (2 : ℂ)).fun_mul
-    ((hk 0).fun_mul ((hprod.mul_const a).mul_const factor))).intervalIntegrable (μ := volume) 0 pMax
-  have _hkernel₂ := ((Complex.continuous_ofReal.const_mul (2 : ℂ)).fun_mul
-    ((hk 2).fun_mul ((hprod.fun_mul (show Continuous (fun p : ℝ => ((v * p : ℝ) : ℂ) ^ 2)
-      by fun_prop)).mul_const factor))).intervalIntegrable (μ := volume) 0 pMax
-  have _hleft := _hkernel₂.const_mul measure
+  obtain ⟨_hk₀, hk₂⟩ := continuous_gaussianCrossed_diagonalRA
+    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
+  have _hleft := (hk₂.intervalIntegrable (μ := volume) 0 pMax).const_mul measure
   have _hright := _hi.const_mul (2 * measure * (v : ℂ) ^ 2 * factor)
   have hdiag :=
     (finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_diagonal_ra_denominator_harmonics

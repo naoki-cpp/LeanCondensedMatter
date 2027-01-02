@@ -10,10 +10,10 @@ set_option linter.style.header false
 /-!
 # Physical Gaussian-crossed current gradient identities
 
-For the finite-cutoff retarded/advanced Born-Dyson Green functions, the common quadratic
-spectral-center difference converts the two-resolvent first harmonics into a single-resolvent difference.
-The integrated difference moment is then identified with the difference of the actual
-radial scalar Green function derivatives, retaining the Fourier scale and momentum measure.
+At finite cutoff, the spectral-center difference converts the product of retarded
+and advanced resolvents into their difference. The first angular harmonic then
+gives the radial derivative of the Green function difference, with the factor
+of `I` fixed by the positive Fourier phase.
 
 The first angular harmonic carries the diagonal Pauli components. The in-plane components
 use the zeroth and second harmonics.
@@ -30,6 +30,8 @@ noncomputable section
 
 open QuantumTheory.Transport
 open PolarRadialKernels
+open MeasureTheory
+open scoped Interval
 
 /-- Momentum-independent first-harmonic weight for either component and source direction. -/
 noncomputable def finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight
@@ -124,41 +126,26 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
       push_cast
       ring
 
-/-- The physical RA first-harmonic *difference moment*, with exactly
-one radial physical momentum measure. It is the derivative kernel of
-the R/A scalar Green function difference (before the explicit
-derivative identification), not an independent reference Bessel model. -/
-noncomputable def finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0)
-    (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) : ℂ :=
-  have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
-    s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
-  have _hi := ((continuous_firstHarmonicRadialWeight radius hbar).fun_mul
-    ((hc .retarded).fun_sub (hc .advanced))).intervalIntegrable (μ := MeasureTheory.volume) 0 pMax
-  (((momentumMeasurePrefactor hbar : ℝ) : ℂ)) *
-    ∫ p in (0 : ℝ)..pMax,
-      ((p : ℂ) ^ 2) *
-        polarFourierAngularKernel 1 (p * radius / hbar) *
-        ((finiteCutoffContinuumBornDysonDenominator
-          .retarded v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹ -
-         (finiteCutoffContinuumBornDysonDenominator
-          .advanced v m p 0 probeEnergy broadening disorderStrength hbar pMax)⁻¹)
-
-/-- Each integrated first harmonic is its weight times the physical R/A difference moment. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
+/-- Exact center-difference-weighted gradient identity for both first-harmonic components
+and both source directions, without dividing by the gap. -/
+theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient
     (component : DiagonalPauliComponent) (source : Fin 2)
     (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
     (hbroadening : broadening ≠ 0)
     (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    finiteCutoffContinuumBornDysonRACenterDifference
+    Complex.I * (finiteCutoffContinuumBornDysonRACenterDifference
         v m probeEnergy broadening disorderStrength hbar pMax *
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent
-        component source v m probeEnergy broadening disorderStrength hbar pMax radius =
+        component source v m probeEnergy broadening disorderStrength hbar pMax radius) =
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight
         component source v m probeEnergy broadening disorderStrength hbar pMax *
-      finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-        v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax := by
+      ((hbar : ℂ) *
+        (deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
+          .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
+         deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
+          .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius)) := by
+  have _hderiv (side : SpectralSide) := differentiableAt_finiteCutoffBornDysonScalarGreenFunction
+    side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
   have _hkernel : Continuous (fun q : ℝ =>
       finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel
         component source v m probeEnergy broadening disorderStrength hbar pMax radius q) := by
@@ -183,35 +170,6 @@ theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
     | z =>
       exact finiteCutoffContinuumBornDysonGaussianCrossedRadialCurrentPauliCoefficient_eq_radialKernel_integral
         .z source v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  rw [hIntegral]
-  unfold finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-  rw [← mul_assoc,
-    mul_comm (finiteCutoffContinuumBornDysonRACenterDifference
-      v m probeEnergy broadening disorderStrength hbar pMax), mul_assoc,
-    ← intervalIntegral.integral_const_mul]
-  simp_rw [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
-    component source v m probeEnergy broadening disorderStrength hbar pMax radius _
-    hbroadening hdisorder hpMax]
-  rw [intervalIntegral.integral_const_mul]
-  ring
-
-open MeasureTheory
-open scoped Interval
-
-/-- For the Born–Dyson scalar Green functions, the difference of first
-harmonics gives the radial derivative of the retarded minus advanced response.
-The factor of `I` comes from the positive Fourier phase. -/
-theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0)
-    (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    Complex.I * finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment
-      v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax =
-      (hbar : ℂ) *
-        (deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
-          .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
-         deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
-          .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius) := by
   have hc (s : SpectralSide) := continuous_finiteCutoffContinuumBornDysonDenominator_inv_radial
     s v m probeEnergy broadening disorderStrength hbar pMax hbroadening hdisorder hpMax
   have hdiff := (hc .retarded).sub (hc .advanced)
@@ -221,37 +179,16 @@ theorem finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradien
     (radialFourierTransform_hasDerivAt _ hbar pMax (hc s) radius).differentiableAt
   have _hdiff := (radialFourierTransform_hasDerivAt _ hbar pMax hdiff radius).differentiableAt
   have h := radialFourierTransform_scaled_deriv _ hbar pMax hdiff radius
-  rw [deriv_radialFourierTransform_sub _ hbar pMax (hc .retarded) _ (hc .advanced), Pi.sub_apply] at h
+  rw [deriv_radialFourierTransform_sub _ hbar pMax (hc .retarded) _ (hc .advanced)] at h
+  simp only [Pi.sub_apply] at h
   simp only [finiteCutoffBornDysonScalarGreenFunction, bornDysonScalarGreenFunction,
     dite_eq_left hbroadening, dite_eq_left hdisorder, dite_eq_left hpMax]
-  rw [h]
-  exact (mul_assoc _ _ _).symm
-
-/-- Exact center-difference-weighted gradient identity for both first-harmonic components
-and both source directions, without dividing by the gap. -/
-theorem finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_gradient
-    (component : DiagonalPauliComponent) (source : Fin 2)
-    (v m probeEnergy broadening disorderStrength hbar pMax radius : ℝ) [NeZero hbar]
-    (hbroadening : broadening ≠ 0)
-    (hdisorder : 0 ≤ disorderStrength) (hpMax : 0 ≤ pMax) :
-    Complex.I * (finiteCutoffContinuumBornDysonRACenterDifference
-        v m probeEnergy broadening disorderStrength hbar pMax *
-      finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent
-        component source v m probeEnergy broadening disorderStrength hbar pMax radius) =
-      finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicWeight
-        component source v m probeEnergy broadening disorderStrength hbar pMax *
-      ((hbar : ℂ) *
-        (deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
-          .retarded v m probeEnergy broadening disorderStrength hbar pMax r) radius -
-         deriv (fun r : ℝ => finiteCutoffBornDysonScalarGreenFunction
-          .advanced v m probeEnergy broadening disorderStrength hbar pMax r) radius)) := by
-  have _hderiv (side : SpectralSide) := differentiableAt_finiteCutoffBornDysonScalarGreenFunction
-    side v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax
-  rw [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicCurrent_gap_eq
-    component source v m probeEnergy broadening disorderStrength hbar pMax radius
+  rw [hIntegral, mul_left_comm (finiteCutoffContinuumBornDysonRACenterDifference
+    v m probeEnergy broadening disorderStrength hbar pMax), ← intervalIntegral.integral_const_mul]
+  simp_rw [finiteCutoffContinuumBornDysonGaussianCrossedFirstHarmonicKernel_gap_eq
+    component source v m probeEnergy broadening disorderStrength hbar pMax radius _
     hbroadening hdisorder hpMax]
-  rw [← finiteCutoffContinuumBornDysonRAFirstHarmonicDifferenceMoment_eq_gradient
-    v m probeEnergy broadening disorderStrength hbar pMax radius hbroadening hdisorder hpMax]
+  rw [intervalIntegral.integral_const_mul, h]
   ring
 
 end
