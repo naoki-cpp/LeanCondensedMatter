@@ -6,7 +6,14 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 set_option linter.style.header false
 
-/-! # Scalar Lehmann transitions and analytic estimates -/
+/-!
+# Scalar Lehmann transitions and analytic estimates
+
+For the ordered pair `(m,n)`, `orderedLehmannTransitionData` uses the gap `Eₘ - Eₙ` and
+the weight `(i / ℏ)(pₘ - pₙ)AₘₙBₙₘ`. Integrating the damped time response over positive
+lags gives the frequency response. For positive damping and absolutely summable weights,
+the integral commutes with the sum over transitions.
+-/
 
 namespace QuantumTheory
 namespace LinearResponse
@@ -27,16 +34,15 @@ noncomputable abbrev orderedLehmannTransitionWeight
   (Complex.I / (hbar : ℂ)) *
     ((probabilityM - probabilityN : ℝ) : ℂ) * matrixAMN * matrixBNM
 
-/-- Canonical scalar data for one ordered Lehmann transition.
+/-- Scalar data for one Lehmann transition.
 
-The orientation is always the ordered pair `(m,n)`: `energyGap = Eₘ - Eₙ`, while `weight`
-is the physical coefficient `(i / ℏ)(pₘ-pₙ)AₘₙBₙₘ`.  The `hbar` type index ties that weight to
-the same reduced Planck constant used by the time phase and frequency denominator, so later
-representations cannot mix conventions accidentally. -/
+The index `hbar` fixes the parameter used in the time phase and frequency denominator.
+The fields accept arbitrary values. Use `orderedLehmannTransitionData` to compute both
+fields from spectral data with the weight normalized by the same `hbar`. -/
 structure LehmannTransitionData (hbar : ℝ) where
   /-- Ordered energy gap `Eₘ - Eₙ`. -/
   energyGap : ℝ
-  /-- Physical transition weight `(i / ℏ)(pₘ-pₙ)AₘₙBₙₘ`. -/
+  /-- Complex amplitude multiplying the time phase. -/
   weight : ℂ
 
 /-- Build the canonical transition data from ordered spectral entries. -/

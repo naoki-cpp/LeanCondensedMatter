@@ -117,8 +117,7 @@ noncomputable def l2ChargeDensityOperator1D
 /-- The `L²` expectation of the bounded charge-density observable is exactly the complexification of
 `∫ test(x) q |ψ(x)|² dx`.
 
-This is the analytic one-particle charge-density identity required by #1093. The only operator-domain
-hypothesis is the explicit `L∞` boundedness of the real test function. -/
+Essential boundedness of the real test function makes the observable bounded on all of `L²`. -/
 theorem inner_l2ChargeDensityOperator1D_eq_wholeSpaceSmearedChargeDensity1D
     (q : ℝ) (test : ℝ → ℝ)
     (htest : MemLp (fun x => (test x : ℂ)) ∞ (volume : Measure ℝ))
