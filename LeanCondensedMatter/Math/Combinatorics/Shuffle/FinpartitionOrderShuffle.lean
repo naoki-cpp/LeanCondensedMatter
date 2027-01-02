@@ -244,10 +244,10 @@ theorem koszulSign_eq_one_of_le_of_separated
 /-- The indiscrete partition introduces no inversions. -/
 theorem koszulSign_top (S : Finset ι) : koszulSign R (⊤ : Finpartition S) = 1 := by
   classical
-  haveI : Subsingleton (↥(⊤ : Finpartition S).parts) :=
-    ⟨fun B C => Subtype.ext (parts_top_subsingleton S B.2 C.2)⟩
-  unfold koszulSign
-  rw [Combinatorics.ShuffleTo.orderedBlockInversionCount_eq_zero_of_subsingleton, pow_zero]
+  unfold koszulSign Combinatorics.ShuffleTo.orderedBlockInversionCount
+  rw [Finset.sum_eq_zero, pow_zero]
+  rintro ⟨B, C⟩ h
+  exact ((Finset.mem_offDiag.mp h).2.2 (Subtype.ext (parts_top_subsingleton S B.2 C.2))).elim
 
 end Koszul
 
